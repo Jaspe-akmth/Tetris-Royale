@@ -12,7 +12,7 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
  - Marouane ANNAIM
  - Safouane ABBIT
  - Ines BOULAHYA (000)595996
- - Yousra EL AIDI
+ - Yousra EL AIDI (000)595879
  - Jaspe AKUMUTAHO
  - Guillaume VAN DER SCHELDEN
  - Esteban VARONA RODRIGUEZ (000)513600
