@@ -7,11 +7,11 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
 
 
 ## Prénom, NOM, Matricule
-Mourad EL HADDAOUI
-Marouane ANNAIM
-Safouane ABBIT
-Ines BOULAHYA
-Yousra EL AIDI
-Jaspe AKUMUTAHO
-Guillaume VAN DER SCHELDEN
-Esteban VARONA RODRIGUEZ (000)513600
+ - Mourad EL HADDAOUI
+ - Marouane ANNAIM
+ - Safouane ABBIT
+ - Ines BOULAHYA
+ - Yousra EL AIDI
+ - Jaspe AKUMUTAHO
+ - Guillaume VAN DER SCHELDEN
+ - Esteban VARONA RODRIGUEZ (000)513600
