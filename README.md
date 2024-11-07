@@ -11,7 +11,7 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
  - Mourad EL HADDAOUI
  - Marouane ANNAIM
  - Safouane ABBIT
- - Ines BOULAHYA
+ - Ines BOULAHYA (000)595996
  - Yousra EL AIDI
  - Jaspe AKUMUTAHO
  - Guillaume VAN DER SCHELDEN
