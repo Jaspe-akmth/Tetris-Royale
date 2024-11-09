@@ -10,7 +10,7 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
  
  - Mourad EL HADDAOUI (000)572339
  - Marouane ANNAIM
- - Safouane ABBIT
+ - Safouane ABBIT (000)567603
  - Ines BOULAHYA (000)595996
  - Yousra EL AIDI (000)595879
  - Jaspe AKUMUTAHO
