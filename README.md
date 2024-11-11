@@ -14,5 +14,5 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
  - Ines BOULAHYA (000)595996
  - Yousra EL AIDI (000)595879
  - Jaspe AKUMUTAHO (000)583191
- - Guillaume VAN DER SCHELDEN
+ - Guillaume VAN DER SCHELDEN (000)546908
  - Esteban VARONA RODRIGUEZ (000)513600
