@@ -1,0 +1,22 @@
+#include "player.hpp"
+
+
+
+Player::Player(){
+    combo = 0;
+    score = 0;
+};
+
+void Player::addCombo(int amount=1){
+    combo += amount;
+};
+
+void Player::setScore(int newScore){
+    score = newScore;
+};
+
+void Player::addScore(int amount){
+    score += amount;
+};
+
+Player::~Player(){};
