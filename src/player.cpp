@@ -19,4 +19,12 @@ void Player::addScore(int amount){
     score += amount;
 };
 
+int Player::getCombo(){
+    return combo;
+}
+
+void Player::resetCombo(){
+    combo = 0;
+}   
+
 Player::~Player(){};

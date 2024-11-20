@@ -11,5 +11,7 @@ class EndlessGame: public Game{
 
         void addLB(int score);
 
+        void computingScore(int numberLinesBreak, int playerIndex);
+
         ~EndlessGame();
 };

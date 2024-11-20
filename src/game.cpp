@@ -18,5 +18,15 @@ void Game::createGrid(){
     // Grid();
 };
 
+Player Game::getPlayer(int playerIndex){
+    return players[playerIndex];
+}
+
+void Game::addPlayer(Player player){
+    if(players.size() < maxPlayers)
+        players.push_back(player);
+}
+
+
 Game::~Game(){};
 

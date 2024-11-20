@@ -23,7 +23,8 @@ class Game{
 
         void startParty();
         void createGrid();// Should return Grid or not ?? TODO
-
+        Player getPlayer(int playerIndex);
+        void addPlayer(Player player);
         ~Game();
 };
 

@@ -4,7 +4,7 @@
 
 class Player: public User{
     private:
-        int combo;// nombre de ligne cassé d'AFFILÉ (pas le nombre en une fois)=>pas pour malus/bonus.
+        int combo;// nombre de ligne cassé d'AFFILÉ (pas le nombre en une fois) => pas pour malus/bonus.
         int score; //Use for energy in Royale competition
 
     public:
@@ -12,5 +12,8 @@ class Player: public User{
         void addCombo(int amount=1);
         void setScore(int newScore);
         void addScore(int amount);
+        void resetCombo();
+        int getCombo();
+
         ~Player();
 };
