@@ -1,10 +1,10 @@
 #include "game.hpp"
 
+int Game::countId = 0;
 
+Game::Game(): gameId(countId++), maxPlayers(0){};
 
-Game::Game(){};
-
-Game::Game(Player host, int maxPlayers): maxPlayers(maxPlayers), gameId(countId++){
+Game::Game(Player host, int maxPlayers):gameId(countId++), maxPlayers(maxPlayers){
     players.push_back(host);
     state = "matchmaking";
     createGrid();

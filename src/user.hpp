@@ -2,14 +2,14 @@
 #include <string>
 #include <vector>
 
-#include "player.hpp"
+// #include "player.hpp"  //Circular dependencies
 
 
 class User{
     private:
         std::string pseudo;
         std::string password;
-        std::vector<Player> friendsList;
+        std::vector<User> friendsList;
         int id;
     public:
         User();

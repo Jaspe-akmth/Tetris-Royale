@@ -14,7 +14,7 @@ class Game{
         std::string state; //Could be a char check if possible TODO
     
     protected:
-        int maxPlayers;
+        long unsigned int maxPlayers;
     
     public:
         Game();
@@ -28,4 +28,3 @@ class Game{
         ~Game();
 };
 
-static int countId = 0;

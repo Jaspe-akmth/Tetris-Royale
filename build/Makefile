@@ -2,29 +2,44 @@
 CXX = g++
 
 # Compiler flags
-CXXFLAGS = -Wall -std=c++11
+CXXFLAGS = -Wall -std=c++23
 
 # Linker flags
 LDFLAGS = -lncurses
 
-# Source files
-SRCS = main.cpp Grid.cpp Cell.cpp Point.cpp Tetriminos.cpp
-# Object files
-OBJS = $(SRCS:.cpp=.o)
+# Source files (wildcard to find all .cpp files in src/)
+SRCS = $(wildcard ../src/*.cpp)
 
-# Executable
+# Object files (convert .cpp to .o, placing them in the ../build/obj directory)
+OBJS = $(SRCS:../src/%.cpp=../build/obj/%.o)
+
+# Executable name
 EXEC = test
 
-# Build the executable
+# Directories
+OBJDIR = ../build/obj
+
+# Default target
 all: $(EXEC)
 
+# Create object directory if it doesn't exist
+$(OBJDIR):
+	mkdir -p $(OBJDIR)
+
+# Build the executable from object files
 $(EXEC): $(OBJS)
 	$(CXX) $(OBJS) -o $(EXEC) $(LDFLAGS)
 
-# Compile source files into object files
-%.o: %.cpp
+# Rule to compile .cpp files into .o files in the OBJDIR
+../build/obj/%.o: ../src/%.cpp | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# Clean up
+# Clean up compiled files
 clean:
 	rm -f $(OBJS) $(EXEC)
+
+# Debugging info (optional)
+print:
+	@echo "Sources: $(SRCS)"
+	@echo "Objects: $(OBJS)"
+	@echo "Executable: $(EXEC)"

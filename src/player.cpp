@@ -7,7 +7,7 @@ Player::Player(){
     score = 0;
 };
 
-void Player::addCombo(int amount=1){
+void Player::addCombo(int amount){
     combo += amount;
 };
 

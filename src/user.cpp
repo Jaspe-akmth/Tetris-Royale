@@ -6,7 +6,7 @@ User::User(){
     pseudo = "";
     id = -1;
 };
-User(std::string pseudo, std::password): pseudo(pseudo), password(password){
+User::User(std::string pseudo, std::string password): pseudo(pseudo), password(password){
 };
 
 void User::addFriend(int idPlayer){
