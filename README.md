@@ -16,3 +16,15 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
  - Jaspe AKUMUTAHO (000)583191
  - Guillaume VAN DER SCHELDEN (000)546908
  - Esteban VARONA RODRIGUEZ (000)513600
+
+## To compile
+Go in the build using:
+
+    cd build
+then compile the program using:
+
+    make 
+
+then launch it using:
+
+    ./test
