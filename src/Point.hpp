@@ -1,6 +1,9 @@
+#pragma once
 
-#ifndef POINT_HPP
-#define POINT_HPP
+#include <iostream>
+#include <string>
+#include <tuple>
+
 class Point {
     int x;
     int y;
@@ -17,5 +20,3 @@ public:
     void display() const ;
    
 };
-
-#endif

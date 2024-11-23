@@ -2,7 +2,7 @@
 CXX = g++
 
 # Compiler flags
-CXXFLAGS = -Wall -std=c++23
+CXXFLAGS = -Wall -Wextra -pedantic -std=c++23
 
 # Linker flags
 LDFLAGS = -lncurses

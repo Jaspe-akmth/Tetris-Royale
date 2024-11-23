@@ -1,6 +1,3 @@
-#include <iostream>
-#include <string>
-#include <tuple>
 #include "Point.hpp"
 
 using namespace std;

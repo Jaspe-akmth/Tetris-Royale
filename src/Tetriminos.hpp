@@ -1,16 +1,18 @@
-#ifndef TETRIMINOS_HPP
-#define TETRIMINOS_HPP
+#pragma once
 
+#include <iostream>
 #include <vector>
+
 #include "Cell.hpp"
 #include "Point.hpp"
+
 
 enum class TetriminoType { I, O, T, S, Z, L, J };
 
 class Tetriminos {
+    TetriminoType type;
     vector<vector<Cell>> form;
     Point pos;
-    TetriminoType type;
 
 public:
     Tetriminos(TetriminoType type, const vector<vector<Cell>>& form, const Point& pos);
@@ -22,4 +24,4 @@ public:
 
 };
 
-#endif 
+

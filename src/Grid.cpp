@@ -1,9 +1,3 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include "Point.hpp"
-#include "Cell.hpp"
-#include "Tetriminos.hpp"
 #include "Grid.hpp"
 using namespace std;
 

@@ -1,8 +1,5 @@
-#include <iostream>
-#include <vector>
-#include "Cell.hpp"
-#include "Point.hpp"
 #include "Tetriminos.hpp"
+
 using namespace std;
 
 Tetriminos::Tetriminos(TetriminoType type, const vector<vector<Cell>>& form, const Point& pos) 

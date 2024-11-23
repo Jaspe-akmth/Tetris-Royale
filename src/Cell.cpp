@@ -1,11 +1,5 @@
-#include <iostream>
-#include <string>
-#include <ncurses.h>
-#include <vector>
 #include "Cell.hpp"
 #include "Point.hpp"
-using namespace std;
-
 
 
 Cell::Cell(Point pos,string color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {}

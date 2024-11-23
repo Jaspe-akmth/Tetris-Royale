@@ -1,7 +1,8 @@
-#ifndef GRID_HPP
-#define GRID_HPP
-
+#pragma once
+#include <iostream>
 #include <vector>
+#include <string>
+
 #include "Point.hpp"
 #include "Cell.hpp"
 #include "Tetriminos.hpp"
@@ -22,4 +23,4 @@ public:
     
 };
 
-#endif 
+

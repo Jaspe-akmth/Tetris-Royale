@@ -1,4 +1,6 @@
 #include "endlessGame.hpp"
+using namespace std;
+
 
 EndlessGame::EndlessGame(){
     maxPlayers = 1;

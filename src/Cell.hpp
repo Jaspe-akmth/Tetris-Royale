@@ -1,11 +1,15 @@
 
-#ifndef CELL_HPP
-#define CELL_HPP
+#pragma once
 #include <iostream>
 #include <string>
 #include <tuple>
+#include <ncurses.h>
+#include <vector>
+
 #include "Point.hpp"
 using namespace std;
+
+
 class Cell{ 
     Point pos ;
     string color;
@@ -26,5 +30,5 @@ class Cell{
 
 
 };
-#endif 
+
 
