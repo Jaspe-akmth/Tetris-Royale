@@ -1,6 +1,9 @@
 #pragma once
 #include "player.hpp"
-//#inclue "grid.hpp"
+#include "Grid.hpp"
+
+#include "ncursesw/cursesw.h"
+#include <locale.h>
 
 #include <vector>
 #include <string>
@@ -12,7 +15,9 @@ class Game{
         std::vector<Player> players;
         std::vector<Player> watchers;
         std::string state; //Could be a char check if possible TODO
-    
+        Grid grid;
+        std::vector<Tetriminos> listPiece;
+
     protected:
         long unsigned int maxPlayers;
     
@@ -25,6 +30,7 @@ class Game{
         void createGrid();// Should return Grid or not ?? TODO
         Player getPlayer(int playerIndex);
         void addPlayer(Player player);
+        void displayGrid(WINDOW* window);
         ~Game();
 };
 

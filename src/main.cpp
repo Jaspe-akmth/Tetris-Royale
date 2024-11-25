@@ -1,8 +1,24 @@
-#include "Grid.hpp"
+#include "game.hpp"
+#include "ncursesw/cursesw.h"
+#include <locale.h>
 
 int main() {
-    Grid grid;
+    setlocale(LC_ALL, "");
+    initscr();
+    noecho();
+    cbreak();
+    refresh();
     
-    grid.drawTerminal();
-    return 0;
+    Game game;
+    
+    game.displayGrid(stdscr);
+    
+
+    wrefresh(stdscr);
+    getch();
+    endwin();
+    // deallocates memory and ends ncurses
+
+
+
 }

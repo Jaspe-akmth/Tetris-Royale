@@ -5,7 +5,7 @@ CXX = g++
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++23
 
 # Linker flags
-LDFLAGS = -lncurses
+LDFLAGS = -lncursesw
 
 # Source files (wildcard to find all .cpp files in src/)
 SRCS = $(wildcard ../src/*.cpp)

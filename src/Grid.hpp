@@ -11,7 +11,7 @@ class Grid {
     int gridWidthSize;
     int gridHeightSize;
     std::vector<std::vector<Cell>> grid;
-    std::vector<Tetriminos> listPiece;
+    
 
 public:
     Grid();
@@ -19,7 +19,9 @@ public:
     void drawTerminal();
     void dropPiece();
     void clearLine();
-    void testRotation();
+    int getWidth();
+    int getHeight();
+    std::vector<std::vector<Cell>> getGrid();
     
 };
 
