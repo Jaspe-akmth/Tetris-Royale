@@ -1,5 +1,4 @@
 #include "Grid.hpp"
-#include <string> // TEST
 using namespace std;
 
 string EMPTY_CASE_COLOR = "WHITE";
@@ -48,11 +47,9 @@ void Grid::dropPiece() {
                 grid[y][x-1].getIsPiece() || // Left
                 grid[y][x+1].getIsPiece() || // Right
                 grid[y-1][x].getIsPiece()){   // Up
-                    mvwaddstr(stdscr, 26, 10, "Dans le IF");
                 }
                 else{
                     grid[y][x].switchIsPiece();
-                    mvwaddstr(stdscr, 30, 10, "Dans le ELSE");
                     grid[y+1][x].switchIsPiece();
                 }
             }
