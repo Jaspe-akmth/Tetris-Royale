@@ -51,9 +51,9 @@ void Grid::dropPiece() {
                     mvwaddstr(stdscr, 26, 10, "Dans le IF");
                 }
                 else{
-                    grid[y][x].setPos(Point(x, y+1));
+                    grid[y][x].setIsPiece();
                     mvwaddstr(stdscr, 30, 10, "Dans le ELSE");
-                    grid[y][x].getPos().display();
+                    grid[y+1][x].setIsPiece();
                 }
             }
         }

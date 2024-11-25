@@ -16,17 +16,14 @@ int main() {
 
     char input = 'r';
     
-    while(true){
+    while(input != 'q'){
         switch(input){
-            case 'q':
+            case 'a':
                 game.displayGrid(stdscr);
                 mvwaddstr(stdscr, 26, 10, "You pressed q");
-                wrefresh(stdscr);
-                break;
-            case 'a':
-                mvwaddstr(stdscr, 26, 10, "You pressed a");
                 break;
         }
+        wrefresh(stdscr);   
         input = getch();
     }
 

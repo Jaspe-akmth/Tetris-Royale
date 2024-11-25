@@ -6,12 +6,11 @@ Cell::Cell(Point pos,string color,bool isPiece,int size) : pos(pos), color(color
 string Cell::getColor()const {return color;}
 bool Cell::getIsPiece()const {return isPiece;}
 void Cell::setColor(string newColor){ color =newColor;}
-Point Cell:: getPos()const{return pos;}
+Point Cell::getPos()const{return pos;}
 void Cell::setIsPiece(){isPiece= !isPiece;}
 void Cell::draw()  {cout << "(" <<pos.x << ", " <<pos.y<<")"; }
 
-void Cell::setPos(Point newPos) {    pos = newPos;
-}
+void Cell::setPos(Point newPos) {pos = newPos;}
 
 void rectangle(int y1, int x1, int y2, int x2){
     mvhline(y1, x1, 0, x2-x1);
