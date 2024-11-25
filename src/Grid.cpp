@@ -1,4 +1,5 @@
 #include "Grid.hpp"
+#include <string> // TEST
 using namespace std;
 
 string EMPTY_CASE_COLOR = "WHITE";
@@ -7,7 +8,7 @@ Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
         vector<Cell> row;
         for (int x = 0; x < gridWidthSize; x++) {
-            if(x%2){
+            if(x == 5 && y == 3){
                 row.push_back(Cell{Point{x, y}, "blue", true, 1});
             }else{
                 row.push_back(Cell{Point{x, y}, "blue", false, 1});
@@ -40,8 +41,25 @@ void Grid::drawTerminal()  {
 }
 
 void Grid::dropPiece() {
-    // Implémentation de dropPiece
+    for(int y = gridHeightSize-2; y > 0; y--){
+        for(int x = gridWidthSize - 1; x > 0; x--){
+            if(grid[y][x].getIsPiece()){
+                if(grid[y+1][x].getIsPiece() || // Down
+                grid[y][x-1].getIsPiece() || // Left
+                grid[y][x+1].getIsPiece() || // Right
+                grid[y-1][x].getIsPiece()){   // Up
+                    mvwaddstr(stdscr, 26, 10, "Dans le IF");
+                }
+                else{
+                    grid[y][x].setPos(Point(x, y+1));
+                    mvwaddstr(stdscr, 30, 10, "Dans le ELSE");
+                    grid[y][x].getPos().display();
+                }
+            }
+        }
+    }
 }
+
 
 void Grid::clearLine() {
     // Implémentation de clearLine
@@ -62,6 +80,6 @@ int Grid::getHeight(){
 
 
 
-std::vector<std::vector<Cell>> Grid::getGrid(){
+std::vector<std::vector<Cell>>& Grid::getGrid(){
     return grid;
 }

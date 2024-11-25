@@ -31,6 +31,7 @@ class Game{
         Player getPlayer(int playerIndex);
         void addPlayer(Player player);
         void displayGrid(WINDOW* window);
+        void refreshGrid();
         ~Game();
 };
 

@@ -21,7 +21,7 @@ public:
     void clearLine();
     int getWidth();
     int getHeight();
-    std::vector<std::vector<Cell>> getGrid();
+    std::vector<std::vector<Cell>>& getGrid();
     
 };
 

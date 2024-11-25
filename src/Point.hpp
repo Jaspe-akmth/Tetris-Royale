@@ -7,5 +7,6 @@
 struct Point {
     int x;
     int y;
-    void display() const ;   
+    void display() const;
+    Point(int x, int y):x(x),y(y){};   
 };
