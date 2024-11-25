@@ -8,13 +8,12 @@ bool Cell::getIsPiece()const {return isPiece;}
 void Cell::setColor(string newColor){ color =newColor;}
 Point Cell:: getPos()const{return pos;}
 void Cell::setIsPiece(){isPiece= !isPiece;}
-void Cell::draw()  {cout << "(" <<pos.getX() <<pos.getY()<<")"; }
+void Cell::draw()  {cout << "(" <<pos.x << ", " <<pos.y<<")"; }
 
 void Cell::setPos(Point newPos) {    pos = newPos;
 }
 
-void rectangle(int y1, int x1, int y2, int x2)
-    {
+void rectangle(int y1, int x1, int y2, int x2){
     mvhline(y1, x1, 0, x2-x1);
     mvhline(y2, x1, 0, x2-x1);
     mvvline(y1, x1, 0, y2-y1);
@@ -23,8 +22,7 @@ void rectangle(int y1, int x1, int y2, int x2)
     mvaddch(y2, x1, ACS_LLCORNER);
     mvaddch(y1, x2, ACS_URCORNER);
     mvaddch(y2, x2, ACS_LRCORNER);
-    }
-
+}
 
 /*
 int main(int argc,char ** argv){

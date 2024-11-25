@@ -6,8 +6,8 @@ Tetriminos::Tetriminos(TetriminoType type, const vector<vector<Cell>>& form, con
     : type(type), form(form), pos(pos) {}
 
 void Tetriminos::setPosition(int x, int y) {
-    pos.setX(x);
-    pos.setY(y);
+    pos.x = x;
+    pos.y = y;
 }
 
 void Tetriminos::rotate() {
