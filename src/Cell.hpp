@@ -17,7 +17,7 @@ class Cell{
     int size;
     public:
     Cell(Point pos,string color,bool isPiece,int size);
-    void setIsPiece();
+    void switchIsPiece();
     void setPos(Point newPos);
     bool getIsPiece()const;
     Point getPos()const;
