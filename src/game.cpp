@@ -31,7 +31,7 @@ void Game::addListPiece(){
     }
 };
 
-Player Game::getPlayer(int playerIndex){
+Player Game::getPlayer(int playerIndex) const{
     return players[playerIndex];
 }
 
@@ -40,7 +40,7 @@ void Game::addPlayer(Player player){
         players.push_back(player);
 }
 
-void Game::displayGrid(WINDOW* window){
+void Game::displayGrid(WINDOW* window) const{
     refreshGrid();
     
     for(int y=0; y< grid.getHeight(); y++){

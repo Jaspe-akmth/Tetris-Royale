@@ -19,9 +19,9 @@ public:
     void drawTerminal();
     void dropPiece();
     void clearLine();
-    int getWidth();
-    int getHeight();
-    std::vector<std::vector<Cell>>& getGrid();
+    int getWidth() const;
+    int getHeight() const;
+    std::vector<std::vector<Cell>>& getGrid() const;
     
 };
 

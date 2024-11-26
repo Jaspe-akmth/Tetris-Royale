@@ -13,7 +13,7 @@ class Player: public User{
         void setScore(int newScore);
         void addScore(int amount);
         void resetCombo();
-        int getCombo();
+        int getCombo() const;
 
         ~Player();
 };

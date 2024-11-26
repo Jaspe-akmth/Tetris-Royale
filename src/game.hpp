@@ -30,9 +30,9 @@ class Game{
         void startParty();
         void createGrid(); // Should return Grid or not ?? TODO
         void addListPiece();
-        Player getPlayer(int playerIndex);
+        Player getPlayer(int playerIndex) const;
         void addPlayer(Player player);
-        void displayGrid(WINDOW* window);
+        void displayGrid(WINDOW* window) const;
         void refreshGrid();
         ~Game();
 };

@@ -19,7 +19,7 @@ void Player::addScore(int amount){
     score += amount;
 };
 
-int Player::getCombo(){
+int Player::getCombo() const {
     return combo;
 }
 

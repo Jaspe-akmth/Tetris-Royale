@@ -96,16 +96,16 @@ void Grid::insertTetriminos(const Tetriminos& tetriminos) {
     }
 }
 
-int Grid::getWidth(){
+int Grid::getWidth() const {
     return gridWidthSize;
 }
 
-int Grid::getHeight(){
+int Grid::getHeight() const {
     return gridHeightSize;
 }
 
 
 
-std::vector<std::vector<Cell>>& Grid::getGrid(){
+std::vector<std::vector<Cell>>& Grid::getGrid() const {
     return grid;
 }
