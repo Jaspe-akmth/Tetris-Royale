@@ -7,11 +7,13 @@ Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
         vector<Cell> row;
         for (int x = 0; x < gridWidthSize; x++) {
-            if(x == 5 && y == 3){
-                row.push_back(Cell{Point{x, y}, "blue", true, 1});
-            }else{
-                row.push_back(Cell{Point{x, y}, "blue", false, 1});
-            }
+            // if(x == 5 && y == 3){
+            //     row.push_back(Cell{Point{x, y}, "blue", true, 1});
+            // }else{
+            //     row.push_back(Cell{Point{x, y}, "blue", false, 1});
+            // }
+            row.push_back(Cell{Point{x, y}, "blue", false, 1});
+
         }
         grid.push_back(row);
     }
@@ -39,24 +41,48 @@ void Grid::drawTerminal()  {
     // }
 }
 
-void Grid::dropPiece() {
-    for(int y = gridHeightSize-2; y > 0; y--){
-        for(int x = gridWidthSize - 1; x > 0; x--){
-            if(grid[y][x].getIsPiece()){
-                if(grid[y+1][x].getIsPiece() || // Down
-                grid[y][x-1].getIsPiece() || // Left
-                grid[y][x+1].getIsPiece() || // Right
-                grid[y-1][x].getIsPiece()){   // Up
-                }
-                else{
-                    grid[y][x].switchIsPiece();
-                    grid[y+1][x].switchIsPiece();
-                }
-            }
+void Grid::dropPiece(vector<Point>& object) {
+    vector<Point> toCheck;
+    for(Point elem:object){
+        toCheck.push_back(Point(elem.x, elem.y+1));
+    }
+
+    for(size_t i=0; i < toCheck.size(); i++){
+        if(find(object.begin(), object.end(), toCheck[0]) != object.end()){
+            toCheck.erase(toCheck.begin() + i);
         }
     }
+    
+    if(checkDropPiece(toCheck)){
+        for(Point pos:object){
+            pos.y +=1;
+        };
+    }
+
+    // for(int y = gridHeightSize-2; y > 0; y--){
+    //     for(int x = gridWidthSize - 1; x > 0; x--){
+    //         if(grid[y][x].getIsPiece()){
+    //             if(grid[y+1][x].getIsPiece() || // Down
+    //             grid[y][x-1].getIsPiece() ||    // Left
+    //             grid[y][x+1].getIsPiece() ||    // Right
+    //             grid[y-1][x].getIsPiece()){     // Up
+    //             }
+    //             else{
+    //                 grid[y][x].switchIsPiece();
+    //                 grid[y+1][x].switchIsPiece();
+    //             }
+    //         }
+    //     }
+    // }
 }
 
+bool Grid::checkDropPiece(vector<Point> nextPos) const {
+    for(Point pos:nextPos){
+        if(grid[pos.y][pos.x].getIsPiece())
+            return false;
+    }
+    return true;
+}
 
 void Grid::clearLine() {
     for (int y = 0; y < gridHeightSize; y++) {
@@ -82,18 +108,26 @@ void Grid::clearLine() {
 
 
 void Grid::insertTetriminos(const Tetriminos& tetriminos) {
-    int startX = (gridWidthSize - tetriminos.getWidth()) / 2;
-    int startY = 0;
-    for (int row = 0; row < tetriminos.getHeight(); row++) {
-        for (int col = 0; col < tetriminos.getWidth(); col++) {
-            const Cell& cell = tetriminos.getForm()[row][col];
-            if (cell.getIsPiece()) {
-                int x = startX + col;
-                int y = startY + row;
-                grid[y][x] = cell;
-            }
-        }
+    
+    
+    
+    // int startX = (gridWidthSize - tetriminos.getWidth()) / 2;
+    // int startY = tetriminos.getWidth() + 1;
+
+    for(Point elem:tetriminos.getForm()){ 
+        grid[elem.y][elem.x].switchIsPiece(); // Should be set
     }
+
+    // for (int row = 0; row < tetriminos.getHeight(); row++) {
+    //     for (int col = 0; col < tetriminos.getWidth(); col++) {
+    //         const Cell& cell = tetriminos.getForm()[row][col];
+    //         if (cell.getIsPiece()) {
+    //             int x = startX + col;
+    //             int y = startY + row;
+    //             grid[y][x] = cell;
+    //         }
+    //     }
+    // }
 }
 
 int Grid::getWidth() const {
@@ -106,6 +140,6 @@ int Grid::getHeight() const {
 
 
 
-std::vector<std::vector<Cell>>& Grid::getGrid() const {
+std::vector<std::vector<Cell>> Grid::getGrid() const {
     return grid;
 }

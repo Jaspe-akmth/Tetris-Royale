@@ -14,15 +14,20 @@ int main() {
     game.displayGrid(stdscr);
     wrefresh(stdscr);
 
-    char input = 'r';
+    char input = ' ';
     
     while(input != 'q'){
         switch(input){
             case 'a':
-                game.displayGrid(stdscr);
-                mvwaddstr(stdscr, 26, 10, "You pressed q");
+                mvwaddstr(stdscr, 26, 10, "You pressed a Button that does nothing");
+                break;
+            default:
+                game.userAction(input);
+                mvwaddstr(stdscr, 26, 10, "You pressed a user actions button :   ");
+                mvwaddch(stdscr, 27, 10, input);
                 break;
         }
+        game.displayGrid(stdscr);
         wrefresh(stdscr);   
         input = getch();
     }

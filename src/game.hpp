@@ -18,6 +18,7 @@ class Game{
         std::string state; //Could be a char check if possible TODO
         Grid grid;
         std::vector<TetriminoType> listPiece;
+        Tetriminos tetriminos;
 
     protected:
         long unsigned int maxPlayers;
@@ -32,8 +33,10 @@ class Game{
         void addListPiece();
         Player getPlayer(int playerIndex) const;
         void addPlayer(Player player);
-        void displayGrid(WINDOW* window) const;
+        void displayGrid(WINDOW* window);
         void refreshGrid();
+        void endgame();
+        void userAction(char input);
         ~Game();
 };
 

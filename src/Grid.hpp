@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <algorithm>
 
 #include "Point.hpp"
 #include "Cell.hpp"
@@ -17,11 +18,12 @@ public:
     Grid();
     void insertTetriminos(const Tetriminos& tetriminos);
     void drawTerminal();
-    void dropPiece();
+    void dropPiece(vector<Point>& object);
+    bool checkDropPiece(vector<Point> nextPos) const;
     void clearLine();
     int getWidth() const;
     int getHeight() const;
-    std::vector<std::vector<Cell>>& getGrid() const;
+    std::vector<std::vector<Cell>> getGrid() const;
     
 };
 

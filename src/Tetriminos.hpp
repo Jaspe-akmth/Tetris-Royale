@@ -11,16 +11,18 @@ enum class TetriminoType { I, O, T, S, Z, L, J };
 
 class Tetriminos {
     TetriminoType type;
-    vector<vector<Cell>> form;
-    Point pos;
+    vector<Point> form;
 
 public:
-    Tetriminos(TetriminoType type, const vector<vector<Cell>>& form, const Point& pos);
+    Tetriminos();
+    Tetriminos(TetriminoType type, Point pos);
     void setPosition(int x, int y);
     void rotate();
-    vector<vector<Cell>> getForm() const;
+    vector<Point> getForm() const;
     Point getPosition() const;
     TetriminoType getType() const;
+    int getWidth() const;
+    int getHeight() const;
 
 };
 
