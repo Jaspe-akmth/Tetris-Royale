@@ -47,39 +47,32 @@ void Grid::dropPiece(vector<Point>& object) {
         toCheck.push_back(Point(elem.x, elem.y+1));
     }
 
-    for(size_t i=0; i < toCheck.size(); i++){
-        if(find(object.begin(), object.end(), toCheck[0]) != object.end()){
+    for(size_t i = 0; i < toCheck.size(); i++){
+        if(find(object.begin(), object.end(), toCheck[i]) != object.end()){
             toCheck.erase(toCheck.begin() + i);
+            i--;
         }
-    }
-    
-    if(checkDropPiece(toCheck)){
-        for(Point pos:object){
-            pos.y +=1;
-        };
-    }
 
-    // for(int y = gridHeightSize-2; y > 0; y--){
-    //     for(int x = gridWidthSize - 1; x > 0; x--){
-    //         if(grid[y][x].getIsPiece()){
-    //             if(grid[y+1][x].getIsPiece() || // Down
-    //             grid[y][x-1].getIsPiece() ||    // Left
-    //             grid[y][x+1].getIsPiece() ||    // Right
-    //             grid[y-1][x].getIsPiece()){     // Up
-    //             }
-    //             else{
-    //                 grid[y][x].switchIsPiece();
-    //                 grid[y+1][x].switchIsPiece();
-    //             }
-    //         }
-    //     }
-    // }
+    }
+    if(checkDropPiece(toCheck)){
+        for(Point& pos:object){
+
+            grid[pos.y][pos.x].setIsPiece(false);
+            pos.y += 1;
+        };
+        vector<Point> temp = object;
+        std::sort(temp.begin(), temp.end(), std::greater<Point>());
+        for(Point pos:temp)
+            grid[pos.y][pos.x].setIsPiece(true);
+    }
 }
 
 bool Grid::checkDropPiece(vector<Point> nextPos) const {
     for(Point pos:nextPos){
-        if(grid[pos.y][pos.x].getIsPiece())
+        if(pos.y >= gridHeightSize) return false;
+        if(grid[pos.y][pos.x].getIsPiece()){
             return false;
+        }
     }
     return true;
 }
@@ -107,27 +100,10 @@ void Grid::clearLine() {
 }
 
 
-void Grid::insertTetriminos(const Tetriminos& tetriminos) {
-    
-    
-    
-    // int startX = (gridWidthSize - tetriminos.getWidth()) / 2;
-    // int startY = tetriminos.getWidth() + 1;
-
+void Grid::insertTetriminos(Tetriminos& tetriminos) {
     for(Point elem:tetriminos.getForm()){ 
-        grid[elem.y][elem.x].switchIsPiece(); // Should be set
+        grid[elem.y][elem.x].setIsPiece(true);
     }
-
-    // for (int row = 0; row < tetriminos.getHeight(); row++) {
-    //     for (int col = 0; col < tetriminos.getWidth(); col++) {
-    //         const Cell& cell = tetriminos.getForm()[row][col];
-    //         if (cell.getIsPiece()) {
-    //             int x = startX + col;
-    //             int y = startY + row;
-    //             grid[y][x] = cell;
-    //         }
-    //     }
-    // }
 }
 
 int Grid::getWidth() const {
@@ -138,8 +114,6 @@ int Grid::getHeight() const {
     return gridHeightSize;
 }
 
-
-
-std::vector<std::vector<Cell>> Grid::getGrid() const {
+std::vector<std::vector<Cell>>& Grid::getGrid(){
     return grid;
 }

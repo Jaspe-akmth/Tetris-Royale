@@ -38,3 +38,13 @@ bool Point::operator==(const Point& toCompare) const {
 bool Point::operator!=(const Point& toCompare) const {
     return !(*this == toCompare);
 }
+
+int Point::operator<=>(const Point& toCompare) const{
+    if(y > toCompare.y) return 1;
+    if(y < toCompare.y) return -1;
+    if(y == toCompare.y){
+        if(x > toCompare.x) return 1;
+        if(x < toCompare.x) return -1;
+        if(x == toCompare.x) return 0;
+    }
+}

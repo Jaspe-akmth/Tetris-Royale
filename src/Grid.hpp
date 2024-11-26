@@ -16,14 +16,14 @@ class Grid {
 
 public:
     Grid();
-    void insertTetriminos(const Tetriminos& tetriminos);
+    void insertTetriminos(Tetriminos& tetriminos);
     void drawTerminal();
     void dropPiece(vector<Point>& object);
     bool checkDropPiece(vector<Point> nextPos) const;
     void clearLine();
     int getWidth() const;
     int getHeight() const;
-    std::vector<std::vector<Cell>> getGrid() const;
+    std::vector<std::vector<Cell>>& getGrid();
     
 };
 

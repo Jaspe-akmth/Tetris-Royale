@@ -15,4 +15,5 @@ struct Point {
     Point operator-(const Point& other) const;
     bool operator==(const Point& toCompare)const;
     bool operator!=(const Point& toCompare)const;
+    int operator<=>(const Point& toCompare) const;
 };

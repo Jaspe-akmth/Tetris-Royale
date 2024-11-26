@@ -1,14 +1,13 @@
 #include "game.hpp"
-#include <string>
 using namespace std;
 
 int Game::countId = 0;
 
-Game::Game(): gameId(countId++), maxPlayers(0), tetriminos(Tetriminos()){
+Game::Game(): gameId(countId++), tetriminos(Tetriminos()), maxPlayers(0){
     addListPiece();
 };
 
-Game::Game(Player host, int maxPlayers):gameId(countId++), maxPlayers(maxPlayers){
+Game::Game(Player host, int maxPlayers):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(maxPlayers){
     players.push_back(host);
     state = "matchmaking";
     createGrid();
@@ -33,6 +32,11 @@ void Game::addListPiece(){
     //     int randomValue = min + (rand() % (max - min + 1));
     //     listPiece.push_back(static_cast<TetriminoType>(randomValue));
     // }
+    listPiece.push_back(TetriminoType::T);
+    listPiece.push_back(TetriminoType::T);
+    listPiece.push_back(TetriminoType::T);
+    listPiece.push_back(TetriminoType::T);
+    listPiece.push_back(TetriminoType::T);
     listPiece.push_back(TetriminoType::T);
 };
 
@@ -60,8 +64,6 @@ void Game::displayGrid(WINDOW* window) {
 
 void Game::refreshGrid(){
     if(tetriminos.getForm()[0] == Point(-1, -1)){
-        mvaddstr(29, 0, std::to_string(listPiece.size()).c_str()); // TEST
-        mvaddstr(29, 0, std::to_string(static_cast<int>(listPiece[0])).c_str()); // TEST        
         if(listPiece.size() > 0){
             tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
             listPiece.pop_back();
@@ -69,8 +71,6 @@ void Game::refreshGrid(){
         }
     }
 
-    mvaddstr(30, 0, std::to_string(tetriminos.getPosition().x).c_str());
-    mvaddstr(30, 5, std::to_string(tetriminos.getPosition().y).c_str());
     grid.dropPiece(tetriminos.getForm());
 }
 void Game::endgame(){};
@@ -78,7 +78,13 @@ void Game::endgame(){};
 void Game::userAction(char input){
     switch(input){
         case 'r':
+            for(Point& pos:tetriminos.getForm()){
+                grid.getGrid()[pos.y][pos.x].setIsPiece(false);
+            }
             tetriminos.rotate();
+            for(Point& pos:tetriminos.getForm()){
+                grid.getGrid()[pos.y][pos.x].setIsPiece(true);
+            }
             break;
     }
 }

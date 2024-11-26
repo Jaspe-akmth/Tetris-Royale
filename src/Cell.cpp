@@ -8,6 +8,7 @@ bool Cell::getIsPiece()const {return isPiece;}
 void Cell::setColor(string newColor){ color =newColor;}
 Point Cell::getPos()const{return pos;}
 void Cell::switchIsPiece(){isPiece= !isPiece;}
+void Cell::setIsPiece(bool newIsPiece){isPiece = newIsPiece;}
 void Cell::draw()  {cout << "(" <<pos.x << ", " <<pos.y<<")"; }
 
 void Cell::setPos(Point newPos) {pos = newPos;}

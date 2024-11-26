@@ -72,7 +72,7 @@ void Tetriminos::rotate() {
    }
 }
 
-vector<Point> Tetriminos::getForm() const {
+vector<Point>& Tetriminos::getForm(){
     return form;
 }
 
