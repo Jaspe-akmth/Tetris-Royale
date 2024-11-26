@@ -7,6 +7,7 @@
 
 #include <vector>
 #include <string>
+#include <random>
 
 class Game{
     private:
@@ -16,7 +17,7 @@ class Game{
         std::vector<Player> watchers;
         std::string state; //Could be a char check if possible TODO
         Grid grid;
-        std::vector<Tetriminos> listPiece;
+        std::vector<TetriminoType> listPiece;
 
     protected:
         long unsigned int maxPlayers;
@@ -27,7 +28,8 @@ class Game{
         Game(Player host, int maxPlayers);
 
         void startParty();
-        void createGrid();// Should return Grid or not ?? TODO
+        void createGrid(); // Should return Grid or not ?? TODO
+        void addListPiece();
         Player getPlayer(int playerIndex);
         void addPlayer(Player player);
         void displayGrid(WINDOW* window);

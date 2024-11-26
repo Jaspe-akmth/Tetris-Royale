@@ -9,6 +9,7 @@ Game::Game(Player host, int maxPlayers):gameId(countId++), maxPlayers(maxPlayers
     players.push_back(host);
     state = "matchmaking";
     createGrid();
+    addListPiece();
 };
 
 void Game::startParty(){
@@ -17,6 +18,17 @@ void Game::startParty(){
 
 void Game::createGrid(){
     grid = Grid();
+};
+
+void Game::addListPiece(){
+    int min = static_cast<int>(TetriminoType::I);
+    int max = static_cast<int>(TetriminoType::J);
+
+    // Generate random value and cast to TetriminoType
+    for(int i = 0; i < 100; ++i){
+        int randomValue = min + (rand() % (max - min + 1));
+        listPiece.push_back(static_cast<TetriminoType>(randomValue);)
+    }
 };
 
 Player Game::getPlayer(int playerIndex){
