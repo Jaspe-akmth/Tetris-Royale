@@ -69,23 +69,36 @@ void Game::refreshGrid(){
 void Game::endgame(){};
 
 void Game::userAction(char input){
-    switch(input){
-        case 'r':
-        case 'l':
-            if(tetriminos.getForm()[0] == Point(-1, -1)) break;
-            bool clockwise = (input =='r');
+    if(tetriminos.getForm()[0] == Point(-1, -1)) return;
 
-            for(Point& pos:tetriminos.getForm()){
-                grid.getGrid()[pos.y][pos.x].setIsPiece(false);
-            }
-            if(grid.checkDropPiece(tetriminos.rotate(clockwise).getForm())){
+    for(Point& pos:tetriminos.getForm()){
+        grid.getGrid()[pos.y][pos.x].setIsPiece(false);
+    }
+
+    switch(input){
+        case 'j':
+        case 'k':{
+            bool clockwise = (input =='k');
+
+            if(grid.checkYMove(tetriminos.rotate(clockwise).getForm())){
+                mvwaddstr(stdscr, 34, 0, "OUI");
                 tetriminos = tetriminos.rotate(clockwise);
-            }
-            
-            for(Point& pos:tetriminos.getForm()){
-                grid.getGrid()[pos.y][pos.x].setIsPiece(true);
-            }
+                grid.checkXMove(tetriminos.getForm());
+            }else{mvwaddstr(stdscr, 34, 0, "NON");}
             break;
+        }
+        case 'q':
+        case 'd':{
+            int direction = (input == 'd')?1:-1;
+            for(Point& elem:tetriminos.getForm())
+                elem.x += direction;
+            grid.checkXMove(tetriminos.getForm());
+        break;
+        }
+    }
+
+    for(Point& pos:tetriminos.getForm()){
+        grid.getGrid()[pos.y][pos.x].setIsPiece(true);
     }
 }
 Game::~Game(){};

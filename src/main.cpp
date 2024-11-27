@@ -16,7 +16,7 @@ int main() {
 
     char input = ' ';
     
-    while(input != 'q'){
+    while(input != 'm'){
         switch(input){
             case 'a':
                 break;
@@ -24,6 +24,9 @@ int main() {
                 game.userAction(input);
                 break;
         }
+
+
+
         game.displayGrid(stdscr);
         wrefresh(stdscr);   
         input = getch();

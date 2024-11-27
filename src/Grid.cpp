@@ -1,7 +1,7 @@
 #include "Grid.hpp"
 using namespace std;
 
-string EMPTY_CASE_COLOR = "WHITE"; // To change
+string EMPTY_CASE_COLOR = "WHITE"; // TO-DO shouldn't be there (Global variable)
 
 Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
@@ -26,7 +26,7 @@ void Grid::dropPiece(vector<Point>& object){
         }
 
     }
-    if(checkDropPiece(toCheck)){
+    if(checkYMove(toCheck)){
         for(Point& pos:object){
 
             grid[pos.y][pos.x].setIsPiece(false);
@@ -36,10 +36,11 @@ void Grid::dropPiece(vector<Point>& object){
         std::sort(object.begin() + 1, object.end(), std::greater<Point>());
         for(Point pos:object)
             grid[pos.y][pos.x].setIsPiece(true);
-    }else{object = {Point(-1, -1)};}
+    }else{object = {Point(-1, -1)};} // If cannot drop => Invalid State
 }
 
-bool Grid::checkDropPiece(vector<Point> nextPos) const {
+bool Grid::checkYMove(vector<Point>& nextPos) {
+    checkXMove(nextPos);
     for(Point pos:nextPos){
         if(pos.y >= gridHeightSize) return false;
         if(grid[pos.y][pos.x].getIsPiece()){
@@ -47,6 +48,22 @@ bool Grid::checkDropPiece(vector<Point> nextPos) const {
         }
     }
     return true;
+}
+
+void Grid::checkXMove(vector<Point>& nextPos) const { //TO-DO could probably be better // Should maybe be 2 separate check && rectify
+    int diff = 0;
+    for(Point elem:nextPos){
+        if(diff >= 0 && elem.x > (gridWidthSize - 1) && elem.x - (gridWidthSize - 1) > diff)
+            diff = elem.x - (gridWidthSize - 1);
+        else if(diff <= 0 && elem.x < 0 && elem.x < diff)
+            diff = elem.x;
+    }
+
+    if(diff == 0) return;
+    
+    for(Point& elem:nextPos){
+        elem.x -= diff;
+    }
 }
 
 void Grid::clearLine() {
