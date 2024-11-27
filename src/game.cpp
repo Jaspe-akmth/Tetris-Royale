@@ -43,9 +43,7 @@ void Game::addPlayer(Player player){
         players.push_back(player);
 }
 
-void Game::displayGrid(WINDOW* window) {
-    refreshGrid();
-    
+void Game::displayGrid(WINDOW* window) {    
     for(int y=0; y< grid.getHeight(); y++){
         for(int x=0; x < grid.getWidth(); x++){
             if(grid.getGrid()[y][x].getIsPiece())
@@ -66,6 +64,7 @@ void Game::refreshGrid(){
     }
     grid.dropPiece(tetriminos.getForm());
 }
+
 void Game::endgame(){};
 
 void Game::userAction(char input){

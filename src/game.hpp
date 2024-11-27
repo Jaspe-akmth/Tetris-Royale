@@ -8,6 +8,7 @@
 #include <vector>
 #include <string>
 #include <random>
+#include <chrono>
 
 class Game{
     private:

@@ -24,11 +24,11 @@ void Grid::dropPiece(vector<Point>& object){
             toCheck.erase(toCheck.begin() + i);
             i--;
         }
-
     }
-    if(checkYMove(toCheck)){
-        for(Point& pos:object){
 
+    if(checkYMove(toCheck)){
+        
+        for(Point& pos:object){
             grid[pos.y][pos.x].setIsPiece(false);
             pos.y += 1;
         };
@@ -36,10 +36,11 @@ void Grid::dropPiece(vector<Point>& object){
         std::sort(object.begin() + 1, object.end(), std::greater<Point>());
         for(Point pos:object)
             grid[pos.y][pos.x].setIsPiece(true);
+
     }else{object = {Point(-1, -1)};} // If cannot drop => Invalid State
 }
 
-bool Grid::checkYMove(vector<Point>& nextPos) {
+bool Grid::checkYMove(vector<Point>& nextPos){
     checkXMove(nextPos);
     for(Point pos:nextPos){
         if(pos.y >= gridHeightSize) return false;
