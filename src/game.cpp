@@ -55,9 +55,9 @@ void Game::displayGrid(WINDOW* window) {
     for(int y=0; y< grid.getHeight(); y++){
         for(int x=0; x < grid.getWidth(); x++){
             if(grid.getGrid()[y][x].getIsPiece())
-                mvwaddwstr(window, y, x, L"█");
+                mvwaddwstr(window, y, x*2, L"██");
             else 
-                mvwaddstr(window, y, x, " ");
+                mvwaddstr(window, y, x*2, "  ");
         }
     }
 }
