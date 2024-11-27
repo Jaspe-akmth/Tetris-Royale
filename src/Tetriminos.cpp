@@ -50,25 +50,30 @@ void Tetriminos::setPosition(int x, int y){
     form[0].y = y;
 }
 
-Tetriminos Tetriminos::rotate(){
+Tetriminos Tetriminos::rotate(bool antiClockwise){
    Tetriminos res = Tetriminos(*this);
+   vector<Point>& resForm = res.getForm();
+   int rotation = antiClockwise? -1: 1;
+   
    switch(type){
-    case TetriminoType::I:
-
-        break;
     case TetriminoType::O:
         break;
+    case TetriminoType::I:
+        
+        if(resForm[0].y == resForm[1].y){rotation = 1;}
+        else{rotation = -1;}
+
     default:
-        for (size_t i = 1; i < res.getForm().size(); ++i){
-            res.getForm()[i] -= res.getForm()[0];
+        for (size_t i = 1; i < resForm.size(); ++i){
+            resForm[i] -= resForm[0];
 
-            int newX = res.getForm()[i].y;
-            int newY = -res.getForm()[i].x;
+            int newX = -1 * rotation * resForm[i].y;
+            int newY =      rotation * resForm[i].x;
 
-            res.getForm()[i].x = newX;
-            res.getForm()[i].y = newY;
+            resForm[i].x = newX;
+            resForm[i].y = newY;
 
-            res.getForm()[i] += res.getForm()[0];
+            resForm[i] += resForm[0];
         }
    }
    return res;

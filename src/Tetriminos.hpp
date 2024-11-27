@@ -17,7 +17,7 @@ public:
     Tetriminos();
     Tetriminos(TetriminoType type, Point pos);
     void setPosition(int x, int y);
-    Tetriminos rotate();
+    Tetriminos rotate(bool antiClockwise = false);
     vector<Point>& getForm();
     Point getPosition() const;
     TetriminoType getType() const;

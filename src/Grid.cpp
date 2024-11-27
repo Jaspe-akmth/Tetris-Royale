@@ -36,7 +36,7 @@ void Grid::dropPiece(vector<Point>& object){
         std::sort(object.begin() + 1, object.end(), std::greater<Point>());
         for(Point pos:object)
             grid[pos.y][pos.x].setIsPiece(true);
-    }
+    }else{object = {Point(-1, -1)};}
 }
 
 bool Grid::checkDropPiece(vector<Point> nextPos) const {

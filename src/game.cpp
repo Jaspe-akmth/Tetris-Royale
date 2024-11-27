@@ -32,12 +32,13 @@ void Game::addListPiece(){
     //     int randomValue = min + (rand() % (max - min + 1));
     //     listPiece.push_back(static_cast<TetriminoType>(randomValue));
     // }
+    listPiece.push_back(TetriminoType::O);
+    listPiece.push_back(TetriminoType::Z);
+    listPiece.push_back(TetriminoType::S);
+    listPiece.push_back(TetriminoType::J);
+    listPiece.push_back(TetriminoType::L);
     listPiece.push_back(TetriminoType::T);
-    listPiece.push_back(TetriminoType::T);
-    listPiece.push_back(TetriminoType::T);
-    listPiece.push_back(TetriminoType::T);
-    listPiece.push_back(TetriminoType::T);
-    listPiece.push_back(TetriminoType::T);
+    listPiece.push_back(TetriminoType::I);
 };
 
 Player Game::getPlayer(int playerIndex) const{
@@ -82,6 +83,18 @@ void Game::userAction(char input){
             }
             if(grid.checkDropPiece(tetriminos.rotate().getForm())){
                 tetriminos = tetriminos.rotate();
+            }
+            
+            for(Point& pos:tetriminos.getForm()){
+                grid.getGrid()[pos.y][pos.x].setIsPiece(true);
+            }
+            break;
+        case 't': //TO-DO Duplicate code from r case
+            for(Point& pos:tetriminos.getForm()){
+                grid.getGrid()[pos.y][pos.x].setIsPiece(false);
+            }
+            if(grid.checkDropPiece(tetriminos.rotate(true).getForm())){
+                tetriminos = tetriminos.rotate(true);
             }
             
             for(Point& pos:tetriminos.getForm()){
