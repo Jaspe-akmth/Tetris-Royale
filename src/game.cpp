@@ -80,10 +80,9 @@ void Game::userAction(char input){
             bool clockwise = (input =='k');
 
             if(grid.checkYMove(tetriminos.rotate(clockwise).getForm())){
-                mvwaddstr(stdscr, 34, 0, "OUI");
                 tetriminos = tetriminos.rotate(clockwise);
                 grid.checkXMove(tetriminos.getForm());
-            }else{mvwaddstr(stdscr, 34, 0, "NON");}
+            }
             break;
         }
         case 'q':

@@ -1,4 +1,6 @@
 #pragma once
+#include <iostream>
+#include "logger.hpp"
 
 struct Point {
     
@@ -14,4 +16,6 @@ struct Point {
     bool operator==(const Point& toCompare)const;
     bool operator!=(const Point& toCompare)const;
     int operator<=>(const Point& toCompare) const;
+    friend std::ostream& operator<<(std::ostream& os, const Point& obj);
 };
+

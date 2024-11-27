@@ -3,6 +3,8 @@
 #include <locale.h>
 
 int main() {
+    Logger::getLogger() -> reset();
+
     setlocale(LC_ALL, "");
     initscr();
     noecho();
@@ -40,6 +42,4 @@ int main() {
     }
 
     endwin();
-
-
 }

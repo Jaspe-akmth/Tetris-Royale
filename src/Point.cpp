@@ -1,5 +1,4 @@
 #include "Point.hpp"
-#include <string>
 
 using namespace std;
 
@@ -43,4 +42,8 @@ int Point::operator<=>(const Point& toCompare) const{
         else if(x < toCompare.x) {return -1;}
         else {return 0;} // x == toCompare.x
     }
+}
+std::ostream& operator<<(std::ostream& os, const Point& obj){
+    os << "y: " << obj.y << " x: " << obj.x;
+    return os;
 }
