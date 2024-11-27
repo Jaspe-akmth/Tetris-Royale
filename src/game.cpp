@@ -78,23 +78,15 @@ void Game::endgame(){};
 void Game::userAction(char input){
     switch(input){
         case 'r':
+        case 'l': //TO-DO Duplicate code from r case
+            if(tetriminos.getForm()[0] == Point(-1, -1)) break;
+            bool clockwise = (input =='r');
+
             for(Point& pos:tetriminos.getForm()){
                 grid.getGrid()[pos.y][pos.x].setIsPiece(false);
             }
-            if(grid.checkDropPiece(tetriminos.rotate().getForm())){
-                tetriminos = tetriminos.rotate();
-            }
-            
-            for(Point& pos:tetriminos.getForm()){
-                grid.getGrid()[pos.y][pos.x].setIsPiece(true);
-            }
-            break;
-        case 't': //TO-DO Duplicate code from r case
-            for(Point& pos:tetriminos.getForm()){
-                grid.getGrid()[pos.y][pos.x].setIsPiece(false);
-            }
-            if(grid.checkDropPiece(tetriminos.rotate(true).getForm())){
-                tetriminos = tetriminos.rotate(true);
+            if(grid.checkDropPiece(tetriminos.rotate(clockwise).getForm())){
+                tetriminos = tetriminos.rotate(clockwise);
             }
             
             for(Point& pos:tetriminos.getForm()){
