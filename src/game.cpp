@@ -24,21 +24,14 @@ void Game::createGrid(){
 };
 
 void Game::addListPiece(){
-    // int min = static_cast<int>(TetriminoType::I);
-    // int max = static_cast<int>(TetriminoType::J);
+    int min = static_cast<int>(TetriminoType::I);
+    int max = static_cast<int>(TetriminoType::J);
 
-    // // Generate random value and cast to TetriminoType
-    // for(int i = 0; i < 100; ++i){
-    //     int randomValue = min + (rand() % (max - min + 1));
-    //     listPiece.push_back(static_cast<TetriminoType>(randomValue));
-    // }
-    listPiece.push_back(TetriminoType::O);
-    listPiece.push_back(TetriminoType::Z);
-    listPiece.push_back(TetriminoType::S);
-    listPiece.push_back(TetriminoType::J);
-    listPiece.push_back(TetriminoType::L);
-    listPiece.push_back(TetriminoType::T);
-    listPiece.push_back(TetriminoType::I);
+    // Generate random value and cast to TetriminoType
+    for(int i = 0; i < 100; ++i){
+        int randomValue = min + (rand() % (max - min + 1));
+        listPiece.push_back(static_cast<TetriminoType>(randomValue));
+    }
 };
 
 Player Game::getPlayer(int playerIndex) const{
@@ -78,7 +71,7 @@ void Game::endgame(){};
 void Game::userAction(char input){
     switch(input){
         case 'r':
-        case 'l': //TO-DO Duplicate code from r case
+        case 'l':
             if(tetriminos.getForm()[0] == Point(-1, -1)) break;
             bool clockwise = (input =='r');
 
