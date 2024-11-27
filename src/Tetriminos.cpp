@@ -2,7 +2,7 @@
 
 using namespace std;
 
-Tetriminos::Tetriminos(){
+Tetriminos::Tetriminos(){ // Invalid State
     type = TetriminoType::O;
     form = {{-1, -1}};
 }
@@ -45,12 +45,13 @@ Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type){
 
 }
 
-void Tetriminos::setPosition(int x, int y) {
+void Tetriminos::setPosition(int x, int y){
     form[0].x = x;
     form[0].y = y;
 }
 
-void Tetriminos::rotate() {
+Tetriminos Tetriminos::rotate(){
+   Tetriminos res = Tetriminos(*this);
    switch(type){
     case TetriminoType::I:
 
@@ -58,18 +59,19 @@ void Tetriminos::rotate() {
     case TetriminoType::O:
         break;
     default:
-        for (size_t i = 1; i < form.size(); ++i) {
-            form[i] -= form[0];
+        for (size_t i = 1; i < res.getForm().size(); ++i){
+            res.getForm()[i] -= res.getForm()[0];
 
-            int newX = form[i].y;
-            int newY = -form[i].x;
+            int newX = res.getForm()[i].y;
+            int newY = -res.getForm()[i].x;
 
-            form[i].x = newX;
-            form[i].y = newY;
+            res.getForm()[i].x = newX;
+            res.getForm()[i].y = newY;
 
-            form[i] += form[0];
+            res.getForm()[i] += res.getForm()[0];
         }
    }
+   return res;
 }
 
 vector<Point>& Tetriminos::getForm(){

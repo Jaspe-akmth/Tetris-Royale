@@ -1,47 +1,19 @@
 #include "Grid.hpp"
 using namespace std;
 
-string EMPTY_CASE_COLOR = "WHITE";
+string EMPTY_CASE_COLOR = "WHITE"; // To change
 
 Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
         vector<Cell> row;
         for (int x = 0; x < gridWidthSize; x++) {
-            // if(x == 5 && y == 3){
-            //     row.push_back(Cell{Point{x, y}, "blue", true, 1});
-            // }else{
-            //     row.push_back(Cell{Point{x, y}, "blue", false, 1});
-            // }
             row.push_back(Cell{Point{x, y}, "blue", false, 1});
-
         }
         grid.push_back(row);
     }
 }
 
-void Grid::drawTerminal()  {
-    // for (int y = 0; y < gridHeightSize; y++) {
-    //     for (int x = 0; x < gridWidthSize; x++) {
-    //         bool isPiece = false;
-    //         for (const auto& piece : listPiece) {
-    //             for (const auto& row : piece.getForm()) {
-    //                 for (const auto& cell : row) {
-    //                     if (cell.getPos().x == x && cell.getPos().y == y && cell.getIsPiece()) {
-    //                         isPiece = true;
-    //                         break;
-    //                     }
-    //                 }
-    //                 if (isPiece) break;
-    //             }
-    //             if (isPiece) break;
-    //         }
-    //         cout << (isPiece ? 'X' : '.');
-    //     }
-    //     cout << endl;
-    // }
-}
-
-void Grid::dropPiece(vector<Point>& object) {
+void Grid::dropPiece(vector<Point>& object){
     vector<Point> toCheck;
     for(Point elem:object){
         toCheck.push_back(Point(elem.x, elem.y+1));
@@ -60,9 +32,9 @@ void Grid::dropPiece(vector<Point>& object) {
             grid[pos.y][pos.x].setIsPiece(false);
             pos.y += 1;
         };
-        vector<Point> temp = object;
-        std::sort(temp.begin(), temp.end(), std::greater<Point>());
-        for(Point pos:temp)
+
+        std::sort(object.begin() + 1, object.end(), std::greater<Point>());
+        for(Point pos:object)
             grid[pos.y][pos.x].setIsPiece(true);
     }
 }

@@ -3,26 +3,31 @@
 
 
 Cell::Cell(Point pos,string color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {}
+
 string Cell::getColor()const {return color;}
+
 bool Cell::getIsPiece()const {return isPiece;}
-void Cell::setColor(string newColor){ color =newColor;}
+
+void Cell::setColor(string newColor){ color = newColor;}
+
 Point Cell::getPos()const{return pos;}
-void Cell::switchIsPiece(){isPiece= !isPiece;}
-void Cell::setIsPiece(bool newIsPiece){isPiece = newIsPiece;}
-void Cell::draw()  {cout << "(" <<pos.x << ", " <<pos.y<<")"; }
 
 void Cell::setPos(Point newPos) {pos = newPos;}
 
-void rectangle(int y1, int x1, int y2, int x2){
-    mvhline(y1, x1, 0, x2-x1);
-    mvhline(y2, x1, 0, x2-x1);
-    mvvline(y1, x1, 0, y2-y1);
-    mvvline(y1, x2, 0, y2-y1);
-    mvaddch(y1, x1, ACS_ULCORNER);
-    mvaddch(y2, x1, ACS_LLCORNER);
-    mvaddch(y1, x2, ACS_URCORNER);
-    mvaddch(y2, x2, ACS_LRCORNER);
-}
+void Cell::switchIsPiece(){isPiece = !isPiece;}
+
+void Cell::setIsPiece(bool newIsPiece){isPiece = newIsPiece;}
+
+// void rectangle(int y1, int x1, int y2, int x2){
+//     mvhline(y1, x1, 0, x2-x1);
+//     mvhline(y2, x1, 0, x2-x1);
+//     mvvline(y1, x1, 0, y2-y1);
+//     mvvline(y1, x2, 0, y2-y1);
+//     mvaddch(y1, x1, ACS_ULCORNER);
+//     mvaddch(y2, x1, ACS_LLCORNER);
+//     mvaddch(y1, x2, ACS_URCORNER);
+//     mvaddch(y2, x2, ACS_LRCORNER);
+// }
 
 /*
 int main(int argc,char ** argv){

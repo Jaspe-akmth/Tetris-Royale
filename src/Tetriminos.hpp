@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <vector>
 
 #include "Cell.hpp"
@@ -10,6 +9,7 @@
 enum class TetriminoType { I, O, T, S, Z, L, J };
 
 class Tetriminos {
+    
     TetriminoType type;
     vector<Point> form;
 
@@ -17,7 +17,7 @@ public:
     Tetriminos();
     Tetriminos(TetriminoType type, Point pos);
     void setPosition(int x, int y);
-    void rotate();
+    Tetriminos rotate();
     vector<Point>& getForm();
     Point getPosition() const;
     TetriminoType getType() const;

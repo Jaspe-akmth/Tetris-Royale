@@ -3,19 +3,15 @@
 
 using namespace std;
 
-void Point::display() const {
-        // cout << "Point(" << x << ", " << y << ")" << endl;
-    }
-
 Point& Point::operator+=(const Point& other) {
-        x += other.x;
-        y += other.y;
-        return *this;
-    }
+    x += other.x;
+    y += other.y;
+    return *this;
+}
 
 Point Point::operator+(const Point& other) const {
     Point result = *this;
-        result += other;
+    result += other;
     return result;
 }
 
@@ -40,11 +36,11 @@ bool Point::operator!=(const Point& toCompare) const {
 }
 
 int Point::operator<=>(const Point& toCompare) const{
-    if(y > toCompare.y) return 1;
-    if(y < toCompare.y) return -1;
-    if(y == toCompare.y){
-        if(x > toCompare.x) return 1;
-        if(x < toCompare.x) return -1;
-        if(x == toCompare.x) return 0;
+    if(y > toCompare.y) {return 1;}
+    else if(y < toCompare.y) {return -1;}
+    else { // y == toCompare.y
+        if(x > toCompare.x) {return 1;}
+        else if(x < toCompare.x) {return -1;}
+        else {return 0;} // x == toCompare.x
     }
 }

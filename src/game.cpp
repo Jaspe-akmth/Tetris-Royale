@@ -70,7 +70,6 @@ void Game::refreshGrid(){
             grid.insertTetriminos(tetriminos);
         }
     }
-
     grid.dropPiece(tetriminos.getForm());
 }
 void Game::endgame(){};
@@ -81,7 +80,10 @@ void Game::userAction(char input){
             for(Point& pos:tetriminos.getForm()){
                 grid.getGrid()[pos.y][pos.x].setIsPiece(false);
             }
-            tetriminos.rotate();
+            if(grid.checkDropPiece(tetriminos.rotate().getForm())){
+                tetriminos = tetriminos.rotate();
+            }
+            
             for(Point& pos:tetriminos.getForm()){
                 grid.getGrid()[pos.y][pos.x].setIsPiece(true);
             }
