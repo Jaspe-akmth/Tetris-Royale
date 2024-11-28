@@ -25,7 +25,7 @@ void Grid::dropPiece(vector<Point>& object){
 }
 
 bool Grid::checkYMove(vector<Point>& actualPos){ //TODO
-    correctXMove(actualPos); // Put the correct X
+    // correctXMove(actualPos); // Put the correct X
     vector<Point> toCheck;
     for(Point elem:actualPos){
         toCheck.push_back(Point(elem.x, elem.y+1));
@@ -40,6 +40,29 @@ bool Grid::checkYMove(vector<Point>& actualPos){ //TODO
 
     for(Point pos:toCheck){
         if(pos.y >= gridHeightSize) return false;
+        if(grid[pos.y][pos.x].getIsPiece()){
+            return false;
+        }
+    }
+    return true;
+}
+
+bool Grid::checkXMove(vector<Point>& actualPos, int direction){ //TODO
+    // correctXMove(actualPos); // Put the correct X
+    vector<Point> toCheck;
+    for(Point elem:actualPos){
+        toCheck.push_back(Point(elem.x + direction, elem.y));
+    }
+    // Erase the elem that we don't have to check ie: center of T
+    for(size_t i = 0; i < toCheck.size(); i++){
+        if(find(actualPos.begin(), actualPos.end(), toCheck[i]) != actualPos.end()){
+            toCheck.erase(toCheck.begin() + i);
+            i--;
+        }
+    }
+
+    correctXMove(toCheck);
+    for(Point pos:toCheck){
         if(grid[pos.y][pos.x].getIsPiece()){
             return false;
         }

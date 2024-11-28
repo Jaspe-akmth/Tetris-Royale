@@ -85,18 +85,20 @@ void Game::userAction(char input){
         case 'j':
         case 'k':{
             bool clockwise = (input =='k');
-
-            if(grid.checkYMove(tetriminos.rotate(clockwise).getForm())){ //TODO
-                tetriminos = tetriminos.rotate(clockwise);
-                grid.correctXMove(tetriminos.getForm());
+            Tetriminos temp = tetriminos.rotate(clockwise);
+            grid.correctXMove(temp.getForm());
+            if(grid.checkYMove(temp.getForm())){
+                tetriminos = temp;
+                // grid.correctXMove(tetriminos.getForm());
             }
             break;
         }
         case 'q':
         case 'd':{
             int direction = (input == 'd')?1:-1;
-            for(Point& elem:tetriminos.getForm())
-                elem.x += direction;
+            if(grid.checkXMove(tetriminos.getForm(), direction))
+                for(Point& elem:tetriminos.getForm())
+                    elem.x += direction;
             grid.correctXMove(tetriminos.getForm());
         break;
         }
