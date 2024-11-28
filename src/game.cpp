@@ -55,20 +55,27 @@ void Game::displayGrid(WINDOW* window) {
 }
 
 void Game::refreshGrid(){
-    if(tetriminos.getForm()[0] == Point(-1, -1)){
+    if(!tetriminos.isValid()){
         if(listPiece.size() > 0){
             tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
             listPiece.pop_back();
             grid.insertTetriminos(tetriminos);
         }
     }
-    grid.dropPiece(tetriminos.getForm());
+    if(grid.checkYMove(tetriminos.getForm()))
+        grid.dropPiece(tetriminos.getForm());//TODO
+    else{tetriminos.setInvalid();}
 }
 
 void Game::endgame(){};
 
 void Game::userAction(char input){
-    if(tetriminos.getForm()[0] == Point(-1, -1)) return;
+    if(!tetriminos.isValid()){
+        tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
+        listPiece.pop_back();
+        grid.insertTetriminos(tetriminos);
+        return;
+    }
 
     for(Point& pos:tetriminos.getForm()){
         grid.getGrid()[pos.y][pos.x].setIsPiece(false);
@@ -79,9 +86,9 @@ void Game::userAction(char input){
         case 'k':{
             bool clockwise = (input =='k');
 
-            if(grid.checkYMove(tetriminos.rotate(clockwise).getForm())){
+            if(grid.checkYMove(tetriminos.rotate(clockwise).getForm())){ //TODO
                 tetriminos = tetriminos.rotate(clockwise);
-                grid.checkXMove(tetriminos.getForm());
+                grid.correctXMove(tetriminos.getForm());
             }
             break;
         }
@@ -90,10 +97,26 @@ void Game::userAction(char input){
             int direction = (input == 'd')?1:-1;
             for(Point& elem:tetriminos.getForm())
                 elem.x += direction;
-            grid.checkXMove(tetriminos.getForm());
+            grid.correctXMove(tetriminos.getForm());
         break;
         }
+        case 's':
+            if(!tetriminos.isValid()) return;
+
+            if(grid.checkYMove(tetriminos.getForm())){ //TODO
+                grid.dropPiece(tetriminos.getForm());//TODO
+            }
+            else{
+                //redraw
+                for(Point& pos:tetriminos.getForm()){
+                    grid.getGrid()[pos.y][pos.x].setIsPiece(true);
+                }
+                tetriminos.setInvalid();
+                return;
+            }
+            break;
     }
+    // if(!tetriminos.isValid()) return;
 
     for(Point& pos:tetriminos.getForm()){
         grid.getGrid()[pos.y][pos.x].setIsPiece(true);

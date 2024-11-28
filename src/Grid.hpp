@@ -17,8 +17,8 @@ public:
     Grid();
     void insertTetriminos(Tetriminos& tetriminos);
     void dropPiece(vector<Point>& object);
-    bool checkYMove(vector<Point>& nextPos) ;
-    void checkXMove(vector<Point>& nextPos) const;
+    bool checkYMove(vector<Point>& actualPos) ;
+    void correctXMove(vector<Point>& nextPos) const;
     void clearLine();
     int getWidth() const;
     int getHeight() const;

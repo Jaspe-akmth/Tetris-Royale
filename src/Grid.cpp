@@ -13,36 +13,32 @@ Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     }
 }
 
-void Grid::dropPiece(vector<Point>& object){
+void Grid::dropPiece(vector<Point>& object){        
+    for(Point& pos:object){
+        grid[pos.y++][pos.x].setIsPiece(false);
+    };
+    vector<Point> temp = object;
+    std::sort(temp.begin(), temp.end(), std::greater<Point>());
+    for(Point pos:temp)
+        grid[pos.y][pos.x].setIsPiece(true);
+
+}
+
+bool Grid::checkYMove(vector<Point>& actualPos){ //TODO
+    correctXMove(actualPos); // Put the correct X
     vector<Point> toCheck;
-    for(Point elem:object){
+    for(Point elem:actualPos){
         toCheck.push_back(Point(elem.x, elem.y+1));
     }
-
+    // Erase the elem that we don't have to check ie: center of T
     for(size_t i = 0; i < toCheck.size(); i++){
-        if(find(object.begin(), object.end(), toCheck[i]) != object.end()){
+        if(find(actualPos.begin(), actualPos.end(), toCheck[i]) != actualPos.end()){
             toCheck.erase(toCheck.begin() + i);
             i--;
         }
     }
 
-    if(checkYMove(toCheck)){
-        
-        for(Point& pos:object){
-            grid[pos.y][pos.x].setIsPiece(false);
-            pos.y += 1;
-        };
-
-        std::sort(object.begin() + 1, object.end(), std::greater<Point>());
-        for(Point pos:object)
-            grid[pos.y][pos.x].setIsPiece(true);
-
-    }else{object = {Point(-1, -1)};} // If cannot drop => Invalid State
-}
-
-bool Grid::checkYMove(vector<Point>& nextPos){
-    checkXMove(nextPos);
-    for(Point pos:nextPos){
+    for(Point pos:toCheck){
         if(pos.y >= gridHeightSize) return false;
         if(grid[pos.y][pos.x].getIsPiece()){
             return false;
@@ -51,7 +47,7 @@ bool Grid::checkYMove(vector<Point>& nextPos){
     return true;
 }
 
-void Grid::checkXMove(vector<Point>& nextPos) const { //TO-DO could probably be better // Should maybe be 2 separate check && rectify
+void Grid::correctXMove(vector<Point>& nextPos) const { //TO-DO could probably be better // Should maybe be 2 separate check && rectify
     int diff = 0;
     for(Point elem:nextPos){
         if(diff >= 0 && elem.x > (gridWidthSize - 1) && elem.x - (gridWidthSize - 1) > diff)
