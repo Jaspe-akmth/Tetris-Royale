@@ -44,6 +44,6 @@ int Point::operator<=>(const Point& toCompare) const{
     }
 }
 std::ostream& operator<<(std::ostream& os, const Point& obj){
-    os << "y: " << obj.y << " x: " << obj.x;
+    os << "y: " << obj.y << " x: " << obj.x << std::endl;
     return os;
 }
