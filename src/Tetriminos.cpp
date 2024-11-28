@@ -110,3 +110,12 @@ int Tetriminos::getHeight() const {
     }
     return maxY - minY;
 }
+
+void Tetriminos::setInvalid(){
+    type = TetriminoType::O;
+    form = {{-1, -1}};
+}
+
+bool Tetriminos::isValid(){
+    return !(type == TetriminoType::O && form == vector<Point>{Point{-1, -1}});
+}

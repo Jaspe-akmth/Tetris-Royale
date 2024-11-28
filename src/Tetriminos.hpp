@@ -23,6 +23,8 @@ public:
     TetriminoType getType() const;
     int getWidth() const;
     int getHeight() const;
+    void setInvalid();
+    bool isValid();
 
 };
 
