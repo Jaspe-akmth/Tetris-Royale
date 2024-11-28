@@ -10,16 +10,6 @@ Logger* Logger::getLogger() {
     return pointer;
 }
 
-void Logger::add(const std::string& data) {
-    std::ofstream file("log.txt", std::ios::app);
-
-    if (!file) { // Check if the file opened successfully
-        std::cerr << "Error: Unable to open log file!" << std::endl;
-        return;
-    }
-
-    file << data << "\n"; // Write data to the file
-}
 
 void Logger::reset() {
     std::ofstream file("log.txt", std::ios::trunc); // Open in truncate mode to clear the file

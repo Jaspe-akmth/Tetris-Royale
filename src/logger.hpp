@@ -19,7 +19,20 @@ public:
     static Logger* getLogger();
 
     // Method to add a log entry
-    void add(const std::string& data);
+    template<typename T>
+    void add(const T& data);
 
     void reset();
 };
+
+template <typename T>
+void Logger::add(const T& data) {
+    std::ofstream file("log.txt", std::ios::app);
+
+    if (!file) { // Check if the file opened successfully
+        std::cerr << "Error: Unable to open log file!" << std::endl;
+        return;
+    }
+
+    file << data; // Write the data to the file using operator<<
+}
