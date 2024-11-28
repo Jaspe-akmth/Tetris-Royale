@@ -3,6 +3,19 @@ using namespace std;
 
 int Game::countId = 0;
 
+void Game::checkEndGame(){
+    if (tetriminos.isValid()){
+        return;
+    } 
+    Tetriminos newTetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
+    for (Point& elem: newTetriminos.getForm()){
+        if (grid.getGrid()[elem.y][elem.x].getIsPiece()){
+            setState("Game Over");
+            return;
+        }
+    }
+}
+
 Game::Game(): gameId(countId++), tetriminos(Tetriminos()), maxPlayers(0){
     addListPiece();
 };
@@ -70,9 +83,14 @@ void Game::refreshGrid(){
         grid.dropPiece(tetriminos.getForm());//TODO 
     else{tetriminos.setInvalid();}
     grid.clearLine();
+    checkEndGame();
 }
 
-void Game::endgame(){}
+void Game::setState(std::string newState){
+    state = newState;
+}
+
+std::string Game::getState(){return state;}
 
 void Game::userAction(int input){
     if(!tetriminos.isValid()){

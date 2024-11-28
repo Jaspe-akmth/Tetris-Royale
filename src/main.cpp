@@ -1,6 +1,7 @@
 #include "game.hpp"
 #include "ncursesw/cursesw.h"
 #include <locale.h>
+#include <string.h>
 
 int main() {
     Logger::getLogger() -> reset();
@@ -20,7 +21,7 @@ int main() {
     int input;
     auto lastTime = std::chrono::steady_clock::now();
     int speed = 1.5;
-    while(input != 'e'){
+    while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
         switch(input){
             case 'a':
                 break;

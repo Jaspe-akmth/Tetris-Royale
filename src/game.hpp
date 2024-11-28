@@ -20,7 +20,8 @@ class Game{
         Grid grid;
         std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
-
+        void checkEndGame();
+    
     protected:
         long unsigned int maxPlayers;
     
@@ -37,9 +38,9 @@ class Game{
         void addPlayer(Player player);
         void displayGrid(WINDOW* window);
         void refreshGrid();
-        void endgame();
+        std::string getState();
+        void setState(std::string newState);
         void userAction(int input);
         Tetriminos getTetriminos();
         ~Game();
 };
-
