@@ -1,5 +1,4 @@
 #include "Cell.hpp"
-#include "Point.hpp"
 
 
 Cell::Cell(Point pos,string color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {}

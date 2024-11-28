@@ -28,11 +28,15 @@ void Game::addListPiece(){
     int max = static_cast<int>(TetriminoType::J);
 
     // Generate random value and cast to TetriminoType
-    for(int i = 0; i < 100; ++i){
+    for(int i = 0; i < 1999; ++i){
         int randomValue = min + (rand() % (max - min + 1));
         listPiece.push_back(static_cast<TetriminoType>(randomValue));
     }
 };
+
+size_t Game::getSizeListPiece(){
+    return listPiece.size();
+}
 
 Player Game::getPlayer(int playerIndex) const{
     return players[playerIndex];
@@ -63,13 +67,14 @@ void Game::refreshGrid(){
         }
     }
     if(grid.checkYMove(tetriminos.getForm()))
-        grid.dropPiece(tetriminos.getForm());//TODO
+        grid.dropPiece(tetriminos.getForm());//TODO 
     else{tetriminos.setInvalid();}
+    grid.clearLine();
 }
 
-void Game::endgame(){};
+void Game::endgame(){}
 
-void Game::userAction(char input){
+void Game::userAction(int input){
     if(!tetriminos.isValid()){
         tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
         listPiece.pop_back();
@@ -105,8 +110,8 @@ void Game::userAction(char input){
         case 's':
             if(!tetriminos.isValid()) return;
 
-            if(grid.checkYMove(tetriminos.getForm())){ //TODO
-                grid.dropPiece(tetriminos.getForm());//TODO
+            if(grid.checkYMove(tetriminos.getForm())){ 
+                grid.dropPiece(tetriminos.getForm());
             }
             else{
                 //redraw
@@ -117,6 +122,10 @@ void Game::userAction(char input){
                 return;
             }
             break;
+        case '\n':
+            while(grid.checkYMove(tetriminos.getForm())){
+                grid.dropPiece(tetriminos.getForm());
+            }
     }
     // if(!tetriminos.isValid()) return;
 
@@ -124,5 +133,8 @@ void Game::userAction(char input){
         grid.getGrid()[pos.y][pos.x].setIsPiece(true);
     }
 }
+
+Tetriminos Game::getTetriminos(){return tetriminos;}
+
 Game::~Game(){};
 

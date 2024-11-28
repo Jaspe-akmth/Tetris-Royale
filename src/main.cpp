@@ -17,10 +17,10 @@ int main() {
     game.displayGrid(stdscr);
     wrefresh(stdscr);
 
-    char input = ' ';
+    int input;
     auto lastTime = std::chrono::steady_clock::now();
-
-    while(input != 'm'){
+    int speed = 1.5;
+    while(input != 'e'){
         switch(input){
             case 'a':
                 break;
@@ -30,9 +30,13 @@ int main() {
         }
         
         auto currentTime = std::chrono::steady_clock::now();
+        if (game.getSizeListPiece() % 10 == 0 && !game.getTetriminos().isValid()){
+            speed *= 0.95;
+            
+        }
 
-        if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= 1.5){
-            game.refreshGrid(); 
+        if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= speed){
+            game.refreshGrid();
             lastTime = currentTime; // Reset timer
         }
 

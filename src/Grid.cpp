@@ -87,6 +87,7 @@ void Grid::correctXMove(vector<Point>& nextPos) const { //TO-DO could probably b
 }
 
 void Grid::clearLine() {
+    //TODO could be optimisation?
     for (int y = 0; y < gridHeightSize; y++) {
         bool isFullLine = true;
         for (int x = 0; x < gridWidthSize; x++) {

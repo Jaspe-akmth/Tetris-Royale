@@ -32,12 +32,14 @@ class Game{
         void startParty();
         void createGrid(); // Should return Grid or not ?? TODO
         void addListPiece();
+        size_t getSizeListPiece();
         Player getPlayer(int playerIndex) const;
         void addPlayer(Player player);
         void displayGrid(WINDOW* window);
         void refreshGrid();
         void endgame();
-        void userAction(char input);
+        void userAction(int input);
+        Tetriminos getTetriminos();
         ~Game();
 };
 
