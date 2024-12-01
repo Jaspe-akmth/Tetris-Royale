@@ -25,6 +25,7 @@ public:
     int getHeight() const;
     std::vector<std::vector<Cell>>& getGrid();
     
+    friend std::ostream& operator<<(std::ostream& os, Grid obj);
 };
 
 

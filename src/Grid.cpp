@@ -127,3 +127,17 @@ int Grid::getHeight() const {
 std::vector<std::vector<Cell>>& Grid::getGrid(){
     return grid;
 }
+
+
+
+std::ostream& operator<<(std::ostream& os, Grid obj){
+    
+    for(size_t y = 0; y < obj.grid.size(); y++){
+        for(size_t x = 0; x < obj.grid[0].size(); x++){
+            os << obj.grid[y][x].getIsPiece() << ' '; 
+        }
+        os << "\n";
+    }
+    os << "\n";
+    return os;
+}
