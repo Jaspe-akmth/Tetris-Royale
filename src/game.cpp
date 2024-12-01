@@ -81,8 +81,10 @@ void Game::refreshGrid(){
     }
     if(grid.checkYMove(tetriminos.getForm()))
         grid.dropPiece(tetriminos.getForm());//TODO 
-    else{tetriminos.setInvalid();}
-    grid.clearLine();
+    else{
+        tetriminos.setInvalid();
+        grid.clearLine();
+    }
     checkEndGame();
 }
 
@@ -130,6 +132,7 @@ void Game::userAction(int input){
 
             if(grid.checkYMove(tetriminos.getForm())){ 
                 grid.dropPiece(tetriminos.getForm());
+                grid.clearLine();
             }
             else{
                 //redraw
@@ -144,6 +147,7 @@ void Game::userAction(int input){
             while(grid.checkYMove(tetriminos.getForm())){
                 grid.dropPiece(tetriminos.getForm());
             }
+            grid.clearLine();
     }
     // if(!tetriminos.isValid()) return;
 
