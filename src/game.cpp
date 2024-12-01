@@ -37,6 +37,8 @@ void Game::createGrid(){
 };
 
 void Game::addListPiece(){
+    std::srand(static_cast<unsigned int>(std::time(nullptr)));
+    
     int min = static_cast<int>(TetriminoType::I);
     int max = static_cast<int>(TetriminoType::J);
 
