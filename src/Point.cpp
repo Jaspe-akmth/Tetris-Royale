@@ -34,7 +34,7 @@ bool Point::operator!=(const Point& toCompare) const {
     return !(*this == toCompare);
 }
 
-int Point::operator<=>(const Point& toCompare) const{
+int Point::operator<=>(const Point &toCompare) const{
     if(y > toCompare.y) {return 1;}
     else if(y < toCompare.y) {return -1;}
     else { // y == toCompare.y

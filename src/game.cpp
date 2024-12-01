@@ -141,7 +141,7 @@ void Game::userAction(int input){
                 for(Point& pos:tetriminos.getForm()){
                     grid.getGrid()[pos.y][pos.x].setIsPiece(true);
                 }
-                tetriminos.setInvalid();
+                // tetriminos.setInvalid();
                 return;
             }
             break;
@@ -151,7 +151,7 @@ void Game::userAction(int input){
                 grid.dropPiece(tetriminos.getForm());
             }
             grid.clearLine();
-            tetriminos.setInvalid();
+            // tetriminos.setInvalid();
             return;
     }
     // if(!tetriminos.isValid()) return;
