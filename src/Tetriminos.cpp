@@ -119,3 +119,9 @@ void Tetriminos::setInvalid(){
 bool Tetriminos::isValid(){
     return !(type == TetriminoType::O && form == vector<Point>{Point{-1, -1}});
 }
+ std::ostream& operator<<(std::ostream& os, Tetriminos obj){
+    for(Point elem:obj.form)
+        os << elem;
+    
+    return os;
+ }

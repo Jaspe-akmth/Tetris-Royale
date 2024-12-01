@@ -26,6 +26,7 @@ public:
     void setInvalid();
     bool isValid();
 
+    friend std::ostream& operator<<(std::ostream& os, Tetriminos obj);
 };
 
 
