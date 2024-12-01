@@ -146,17 +146,20 @@ void Game::userAction(int input){
             }
             break;
         case '\n':
+        case ' ':
             while(grid.checkYMove(tetriminos.getForm())){
                 grid.dropPiece(tetriminos.getForm());
             }
             grid.clearLine();
+            tetriminos.setInvalid();
+            return;
     }
     // if(!tetriminos.isValid()) return;
 
     for(Point& pos:tetriminos.getForm()){
         grid.getGrid()[pos.y][pos.x].setIsPiece(true);
     }
-}
+} 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}
 
