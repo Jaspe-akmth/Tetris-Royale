@@ -41,6 +41,7 @@ int main() {
         }
 
         game.displayGrid(stdscr);
+        game.displayScore(stdscr);
         wrefresh(stdscr);   
         input = getch(); //if Nothing == ERR
     }

@@ -16,8 +16,9 @@ void Game::checkEndGame(){
     }
 }
 
-Game::Game(): gameId(countId++), tetriminos(Tetriminos()), maxPlayers(0){
+Game::Game(): gameId(countId++), tetriminos(Tetriminos()), maxPlayers(1){
     addListPiece();
+    addPlayer(Player());
 };
 
 Game::Game(Player host, int maxPlayers):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(maxPlayers){
@@ -73,6 +74,15 @@ void Game::displayGrid(WINDOW* window) {
     }
 }
 
+void Game::displayScore(WINDOW* window){
+    int x = 0;
+    int y = 22;
+    for (Player player: players){
+        mvwaddstr(window, y, x, "score: ");
+        mvwaddstr(window, y++, x + 8, to_string(player.getScore()).c_str());
+    }
+}
+
 void Game::refreshGrid(){
     if(!tetriminos.isValid()){
         if(listPiece.size() > 0){
@@ -83,11 +93,15 @@ void Game::refreshGrid(){
         }
     }
     
-    if(grid.checkYMove(tetriminos.getForm()))
+    if(grid.checkYMove(tetriminos.getForm())){
         grid.dropPiece(tetriminos.getForm());//TODO 
+        players[0].addScore(1);
+    }
     else{
         tetriminos.setInvalid();
-        grid.clearLine();
+        int countClearLines = grid.clearLine();
+        players[0].addScore(countClearLines);
+        players[0].addCombo();
     }
     checkEndGame();
 }
@@ -136,6 +150,7 @@ void Game::userAction(int input){
 
             if(grid.checkYMove(tetriminos.getForm())){ 
                 grid.dropPiece(tetriminos.getForm());
+                players[0].addScore(1);
             }
             else{
                 //redraw
@@ -143,7 +158,9 @@ void Game::userAction(int input){
                     grid.getGrid()[pos.y][pos.x].setIsPiece(true);
                 }
                 tetriminos.setInvalid();
-                grid.clearLine();
+                int countClearLines = grid.clearLine();
+                players[0].addScore(countClearLines);
+                players[0].addCombo();
                 return;
             }
             break;
@@ -151,9 +168,12 @@ void Game::userAction(int input){
         case ' ':
             while(grid.checkYMove(tetriminos.getForm())){
                 grid.dropPiece(tetriminos.getForm());
+                players[0].addScore(1);
             }
             tetriminos.setInvalid();
-            grid.clearLine();
+            int countClearLines = grid.clearLine();
+            players[0].addScore(countClearLines);
+            players[0].addCombo();
             return;
     }
     // if(!tetriminos.isValid()) return;

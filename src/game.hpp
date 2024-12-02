@@ -37,6 +37,7 @@ class Game{
         Player getPlayer(int playerIndex) const;
         void addPlayer(Player player);
         void displayGrid(WINDOW* window);
+        void displayScore(WINDOW* window);
         void refreshGrid();
         std::string getState();
         void setState(std::string newState);

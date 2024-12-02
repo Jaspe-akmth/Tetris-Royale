@@ -20,7 +20,7 @@ public:
     bool checkYMove(vector<Point>& actualPos);
     bool checkXMove(vector<Point>& actualPos, int direction);
     void correctXMove(vector<Point>& nextPos) const;
-    void clearLine();
+    int clearLine();
     int getWidth() const;
     int getHeight() const;
     std::vector<std::vector<Cell>>& getGrid();
