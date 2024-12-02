@@ -2,8 +2,8 @@
 
 #include <vector>
 
-#include "Cell.hpp"
-#include "Point.hpp"
+#include "cell.hpp"
+#include "point.hpp"
 
 
 enum class TetriminoType { I, O, T, S, Z, L, J };

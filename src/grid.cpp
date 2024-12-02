@@ -1,4 +1,4 @@
-#include "Grid.hpp"
+#include "grid.hpp"
 using namespace std;
 
 string EMPTY_CASE_COLOR = "WHITE"; // TO-DO shouldn't be there (Global variable)
@@ -113,9 +113,9 @@ int Grid::clearLine() {
 }
 
 
-void Grid::insertTetriminos(Tetriminos& tetriminos) {
-    for(Point elem:tetriminos.getForm()){ 
-        grid[elem.y][elem.x].setIsPiece(true);
+void Grid::setIsPiece(std::vector<Point> positions, bool isPiece) {
+    for(Point elem:positions){ 
+        grid[elem.y][elem.x].setIsPiece(isPiece);
     }
 }
 

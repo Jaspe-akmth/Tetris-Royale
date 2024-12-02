@@ -1,4 +1,4 @@
-#include "Tetriminos.hpp"
+#include "tetriminos.hpp"
 
 using namespace std;
 

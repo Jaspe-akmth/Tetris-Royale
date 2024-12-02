@@ -3,9 +3,9 @@
 #include <string>
 #include <algorithm>
 
-#include "Point.hpp"
-#include "Cell.hpp"
-#include "Tetriminos.hpp"
+#include "point.hpp"
+#include "cell.hpp"
+#include "tetriminos.hpp"
 
 class Grid {
     
@@ -15,7 +15,7 @@ class Grid {
 
 public:
     Grid();
-    void insertTetriminos(Tetriminos& tetriminos);
+    void setIsPiece(std::vector<Point> positions, bool isPiece);
     void dropPiece(vector<Point>& object);
     bool checkYMove(vector<Point>& actualPos);
     bool checkXMove(vector<Point>& actualPos, int direction);

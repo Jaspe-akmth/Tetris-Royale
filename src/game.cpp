@@ -71,27 +71,35 @@ Grid Game::getGrid() const{
     return grid;
 }
 
-void Game::refreshGrid(){
+void Game::insertTetriminos(){
     if(!tetriminos.isValid()){
         if(listPiece.size() > 0){
             tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
             listPiece.pop_back();
-            grid.insertTetriminos(tetriminos);
+            grid.setIsPiece(tetriminos.getForm(), true);
             return;
         }
     }
-    
+}
+
+void Game::refreshGrid(){
+    insertTetriminos();
     if(grid.checkYMove(tetriminos.getForm())){
         grid.dropPiece(tetriminos.getForm());//TODO 
         players[0].addScore(1);
     }
     else{
-        tetriminos.setInvalid();
-        int countClearLines = grid.clearLine();
-        players[0].addScore(countClearLines);
-        players[0].addCombo();
+        tetriminosLanding();
     }
     checkEndGame();
+}
+
+void Game::tetriminosLanding(){
+    grid.setIsPiece(tetriminos.getForm(), true);
+    tetriminos.setInvalid();
+    int countClearLines = grid.clearLine();
+    players[0].addScore(countClearLines);
+    players[0].addCombo();
 }
 
 void Game::setState(std::string newState){
@@ -101,13 +109,7 @@ void Game::setState(std::string newState){
 std::string Game::getState(){return state;}
 
 void Game::userAction(int input){
-    if(!tetriminos.isValid()){
-        tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
-        listPiece.pop_back();
-        grid.insertTetriminos(tetriminos);
-        return;
-    }
-
+    insertTetriminos();
     for(Point& pos:tetriminos.getForm()){
         grid[pos.y][pos.x].setIsPiece(false);
     }
@@ -134,44 +136,20 @@ void Game::userAction(int input){
         break;
         }
         case 's':
-            if(!tetriminos.isValid()) return;
-
-            if(grid.checkYMove(tetriminos.getForm())){ 
-                grid.dropPiece(tetriminos.getForm());
-                players[0].addScore(1);
-            }
-            else{
-                //redraw
-                for(Point& pos:tetriminos.getForm()){
-                    grid[pos.y][pos.x].setIsPiece(true);
-                }
-                tetriminos.setInvalid();
-                int countClearLines = grid.clearLine();
-                players[0].addScore(countClearLines);
-                players[0].addCombo();
-                return;
-            }
-            break;
+            refreshGrid();
+            return;
         case '\n':
         case ' ':
             while(grid.checkYMove(tetriminos.getForm())){
                 grid.dropPiece(tetriminos.getForm());
                 players[0].addScore(1);
             }
-            for(Point& pos:tetriminos.getForm()){
-                grid[pos.y][pos.x].setIsPiece(true); //TODO optimize
-            }
-            tetriminos.setInvalid();
-            int countClearLines = grid.clearLine();
-            players[0].addScore(countClearLines);
-            players[0].addCombo();
+            tetriminosLanding();
             return;
     }
     // if(!tetriminos.isValid()) return;
 
-    for(Point& pos:tetriminos.getForm()){
-        grid[pos.y][pos.x].setIsPiece(true);
-    }
+    grid.setIsPiece(tetriminos.getForm(), true);
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}

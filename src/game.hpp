@@ -1,6 +1,6 @@
 #pragma once
 #include "player.hpp"
-#include "Grid.hpp"
+#include "grid.hpp"
 
 #include "ncursesw/cursesw.h"
 #include <locale.h>
@@ -38,7 +38,9 @@ class Game{
         std::vector<Player> getPlayers() const;
         void addPlayer(Player player);
         Grid getGrid() const;
+        void insertTetriminos();
         void refreshGrid();
+        void tetriminosLanding();
         std::string getState();
         void setState(std::string newState);
         void userAction(int input);

@@ -2,7 +2,7 @@
 #pragma once
 #include <string>
 
-#include "Point.hpp"
+#include "point.hpp"
 using namespace std;
 
 
