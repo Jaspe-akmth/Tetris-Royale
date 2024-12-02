@@ -1,15 +1,6 @@
 #include "logger.hpp"
 
 // Define and initialize the static pointer
-Logger* Logger::pointer = nullptr;
-
-Logger* Logger::getLogger() {
-    if (!pointer) {
-        pointer = new Logger(); // Create the singleton instance
-    }
-    return pointer;
-}
-
 
 void Logger::reset() {
     std::ofstream file("log.txt", std::ios::trunc); // Open in truncate mode to clear the file

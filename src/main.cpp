@@ -4,7 +4,7 @@
 #include <string.h>
 
 int main() {
-    Logger::getLogger() -> reset();
+    Logger::reset();
 
     setlocale(LC_ALL, "");
     initscr();
