@@ -1,5 +1,6 @@
 #include "game.hpp"
 #include "ncursesw/cursesw.h"
+#include "displayer.hpp"
 #include <locale.h>
 #include <string.h>
 
@@ -14,8 +15,9 @@ int main() {
     nodelay(stdscr, TRUE);
 
     Game game;
-    
-    game.displayGrid(stdscr);
+    Displayer displayer;
+
+    displayer.displayGrid(stdscr, game.getGrid());
     wrefresh(stdscr);
 
     int input;
@@ -40,8 +42,8 @@ int main() {
             lastTime = currentTime; // Reset timer
         }
 
-        game.displayGrid(stdscr);
-        game.displayScore(stdscr);
+        displayer.displayGrid(stdscr, game.getGrid());
+        displayer.displayScore(stdscr, game.getPlayers());
         wrefresh(stdscr);   
         input = getch(); //if Nothing == ERR
     }

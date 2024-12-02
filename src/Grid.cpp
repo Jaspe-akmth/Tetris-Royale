@@ -127,11 +127,13 @@ int Grid::getHeight() const {
     return gridHeightSize;
 }
 
-std::vector<std::vector<Cell>>& Grid::getGrid(){
+std::vector<std::vector<Cell>> Grid::getGrid() const{
     return grid;
 }
 
-
+std::vector<Cell>& Grid::operator[](size_t index){
+    return grid[index];
+}
 
 std::ostream& operator<<(std::ostream& os, Grid obj){
     

@@ -9,7 +9,7 @@ void Game::checkEndGame(){
     } 
     Tetriminos newTetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
     for (Point& elem: newTetriminos.getForm()){
-        if (grid.getGrid()[elem.y][elem.x].getIsPiece()){
+        if (grid[elem.y][elem.x].getIsPiece()){
             setState("Game Over");
             return;
         }
@@ -58,29 +58,17 @@ Player Game::getPlayer(int playerIndex) const{
     return players[playerIndex];
 }
 
+std::vector<Player> Game:: getPlayers() const{
+    return players;
+}
+
 void Game::addPlayer(Player player){
     if(players.size() < maxPlayers)
         players.push_back(player);
 }
 
-void Game::displayGrid(WINDOW* window) {    
-    for(int y=0; y< grid.getHeight(); y++){
-        for(int x=0; x < grid.getWidth(); x++){
-            if(grid.getGrid()[y][x].getIsPiece())
-                mvwaddwstr(window, y, x*2, L"██");
-            else 
-                mvwaddstr(window, y, x*2, "  ");
-        }
-    }
-}
-
-void Game::displayScore(WINDOW* window){
-    int x = 0;
-    int y = 22;
-    for (Player player: players){
-        mvwaddstr(window, y, x, "score: ");
-        mvwaddstr(window, y++, x + 8, to_string(player.getScore()).c_str());
-    }
+Grid Game::getGrid() const{
+    return grid;
 }
 
 void Game::refreshGrid(){
@@ -121,7 +109,7 @@ void Game::userAction(int input){
     }
 
     for(Point& pos:tetriminos.getForm()){
-        grid.getGrid()[pos.y][pos.x].setIsPiece(false);
+        grid[pos.y][pos.x].setIsPiece(false);
     }
 
     switch(input){
@@ -155,7 +143,7 @@ void Game::userAction(int input){
             else{
                 //redraw
                 for(Point& pos:tetriminos.getForm()){
-                    grid.getGrid()[pos.y][pos.x].setIsPiece(true);
+                    grid[pos.y][pos.x].setIsPiece(true);
                 }
                 tetriminos.setInvalid();
                 int countClearLines = grid.clearLine();
@@ -171,7 +159,7 @@ void Game::userAction(int input){
                 players[0].addScore(1);
             }
             for(Point& pos:tetriminos.getForm()){
-                grid.getGrid()[pos.y][pos.x].setIsPiece(true); //TODO optimize
+                grid[pos.y][pos.x].setIsPiece(true); //TODO optimize
             }
             tetriminos.setInvalid();
             int countClearLines = grid.clearLine();
@@ -182,7 +170,7 @@ void Game::userAction(int input){
     // if(!tetriminos.isValid()) return;
 
     for(Point& pos:tetriminos.getForm()){
-        grid.getGrid()[pos.y][pos.x].setIsPiece(true);
+        grid[pos.y][pos.x].setIsPiece(true);
     }
 } 
 

@@ -23,8 +23,8 @@ public:
     int clearLine();
     int getWidth() const;
     int getHeight() const;
-    std::vector<std::vector<Cell>>& getGrid();
-    
+    std::vector<std::vector<Cell>> getGrid() const;
+    std::vector<Cell>& operator[](size_t index);
     friend std::ostream& operator<<(std::ostream& os, Grid obj);
 };
 

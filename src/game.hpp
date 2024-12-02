@@ -35,9 +35,9 @@ class Game{
         void addListPiece();
         size_t getSizeListPiece();
         Player getPlayer(int playerIndex) const;
+        std::vector<Player> getPlayers() const;
         void addPlayer(Player player);
-        void displayGrid(WINDOW* window);
-        void displayScore(WINDOW* window);
+        Grid getGrid() const;
         void refreshGrid();
         std::string getState();
         void setState(std::string newState);
