@@ -170,6 +170,9 @@ void Game::userAction(int input){
                 grid.dropPiece(tetriminos.getForm());
                 players[0].addScore(1);
             }
+            for(Point& pos:tetriminos.getForm()){
+                grid.getGrid()[pos.y][pos.x].setIsPiece(true); //TODO optimize
+            }
             tetriminos.setInvalid();
             int countClearLines = grid.clearLine();
             players[0].addScore(countClearLines);
