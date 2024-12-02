@@ -79,8 +79,10 @@ void Game::refreshGrid(){
             tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
             listPiece.pop_back();
             grid.insertTetriminos(tetriminos);
+            return;
         }
     }
+    
     if(grid.checkYMove(tetriminos.getForm()))
         grid.dropPiece(tetriminos.getForm());//TODO 
     else{
@@ -134,14 +136,14 @@ void Game::userAction(int input){
 
             if(grid.checkYMove(tetriminos.getForm())){ 
                 grid.dropPiece(tetriminos.getForm());
-                grid.clearLine();
             }
             else{
                 //redraw
                 for(Point& pos:tetriminos.getForm()){
                     grid.getGrid()[pos.y][pos.x].setIsPiece(true);
                 }
-                // tetriminos.setInvalid();
+                tetriminos.setInvalid();
+                grid.clearLine();
                 return;
             }
             break;
@@ -150,8 +152,8 @@ void Game::userAction(int input){
             while(grid.checkYMove(tetriminos.getForm())){
                 grid.dropPiece(tetriminos.getForm());
             }
+            tetriminos.setInvalid();
             grid.clearLine();
-            // tetriminos.setInvalid();
             return;
     }
     // if(!tetriminos.isValid()) return;

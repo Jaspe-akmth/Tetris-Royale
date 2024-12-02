@@ -20,7 +20,7 @@ int main() {
 
     int input;
     auto lastTime = std::chrono::steady_clock::now();
-    int speed = 1.5;
+    float speed = 1.5;
     while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
         switch(input){
             case 'a':
@@ -33,7 +33,6 @@ int main() {
         auto currentTime = std::chrono::steady_clock::now();
         if (game.getSizeListPiece() % 10 == 0 && !game.getTetriminos().isValid()){
             speed *= 0.95;
-            
         }
 
         if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= speed){
