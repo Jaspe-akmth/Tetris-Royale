@@ -54,7 +54,7 @@ size_t Game::getSizeListPiece(){
     return listPiece.size();
 }
 
-Player Game::getPlayer(int playerIndex) const{
+Player& Game::getPlayer(int playerIndex){
     return players[playerIndex];
 }
 
@@ -97,9 +97,9 @@ void Game::refreshGrid(){
 void Game::tetriminosLanding(){
     grid.setIsPiece(tetriminos.getForm(), true);
     tetriminos.setInvalid();
-    int countClearLines = grid.clearLine();
-    players[0].addScore(countClearLines);
-    players[0].addCombo();
+    // int countClearLines = grid.clearLine();
+    // players[0].addScore(countClearLines);
+    // players[0].addCombo();
 }
 
 void Game::setState(std::string newState){

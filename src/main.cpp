@@ -1,4 +1,4 @@
-#include "game.hpp"
+#include "endlessGame.hpp"
 #include "ncursesw/cursesw.h"
 #include "displayer.hpp"
 #include <locale.h>
@@ -14,7 +14,7 @@ int main() {
     refresh();
     nodelay(stdscr, TRUE);
 
-    Game game;
+    EndlessGame game;
     Displayer displayer;
 
     displayer.displayGrid(stdscr, game.getGrid());

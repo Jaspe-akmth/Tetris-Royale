@@ -13,5 +13,7 @@ class EndlessGame: public Game{
 
         void computingScore(int numberLinesBreak, int playerIndex);
 
+        void tetriminosLanding() override;
+
         ~EndlessGame();
 };

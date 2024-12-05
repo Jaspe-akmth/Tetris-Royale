@@ -16,7 +16,7 @@ void EndlessGame::addLB(int score){
 }
 
 void EndlessGame::computingScore(int numberLinesBreak, int playerIndex){
-    Player player = getPlayer(playerIndex);
+    Player& player = getPlayer(playerIndex);
     player.addCombo();
     switch (numberLinesBreak){
         case 1:
@@ -40,4 +40,10 @@ void EndlessGame::computingScore(int numberLinesBreak, int playerIndex){
 }
 
 EndlessGame::~EndlessGame(){
+}
+
+void EndlessGame::tetriminosLanding(){
+    Game::tetriminosLanding();
+    int countClearLines = grid.clearLine();
+    computingScore(countClearLines, 0);
 }
