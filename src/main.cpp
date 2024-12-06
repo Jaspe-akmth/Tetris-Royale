@@ -39,6 +39,7 @@ void startingGame(){
     
         displayer.displayGrid(stdscr, game.getGrid());
         displayer.displayScore(stdscr, game.getPlayers());
+        displayer.displayCombo(stdscr, game.getPlayers());
         wrefresh(stdscr);   
         input = getch(); //if Nothing == ERR
     }

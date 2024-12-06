@@ -19,3 +19,12 @@ void Displayer::displayScore(WINDOW* window, vector<Player> players){
         mvwaddstr(window, y++, x + 8, to_string(player.getScore()).c_str());
     }
 }
+
+void Displayer::displayCombo(WINDOW *window, vector<Player> players){
+    int x = 15;
+    int y = 22;
+    for (Player player: players){
+        mvwaddstr(window, y, x, "Combo: ");
+        mvwaddstr(window, y++, x + 8, to_string(player.getCombo()).c_str());
+    }
+}
