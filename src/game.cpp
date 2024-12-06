@@ -74,7 +74,7 @@ Grid Game::getGrid() const{
 void Game::insertTetriminos(){
     if(!tetriminos.isValid()){
         if(listPiece.size() > 0){
-            tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 1));
+            tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 2));
             listPiece.pop_back();
             grid.setIsPiece(tetriminos.getForm(), true);
             return;

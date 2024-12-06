@@ -16,6 +16,7 @@ void closeProgram(MenuManager menuManager){
     endwin();
     exit(0);
 }
+
 template<typename T>
 void startingGame(){
 
