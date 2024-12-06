@@ -21,10 +21,14 @@ void startingGame(){
 
     T game;
     Displayer displayer;
+    WINDOW* window = newwin(30, 23, 3, 5);
+    
+    keypad(window, true);
+    nodelay(window, TRUE);
 
-    displayer.displayGrid(stdscr, game.getGrid());
-    wrefresh(stdscr);
-
+    box(derwin(window, 22, 23, 0, 0), 0, 0);
+    displayer.displayGrid(window, game.getGrid());
+    wrefresh(window);
     int input;
     while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
         switch(input){
@@ -34,14 +38,14 @@ void startingGame(){
                 game.userAction(input);
                 break;
         }
-    
+
         game.refreshGrid();
     
-        displayer.displayGrid(stdscr, game.getGrid());
-        displayer.displayScore(stdscr, game.getPlayers());
-        displayer.displayCombo(stdscr, game.getPlayers());
-        wrefresh(stdscr);   
-        input = getch(); //if Nothing == ERR
+        displayer.displayGrid(window, game.getGrid());
+        displayer.displayScore(window, game.getPlayers());
+        displayer.displayCombo(window, game.getPlayers());
+        wrefresh(window);   
+        input = wgetch(window); //if Nothing == ERR
     }
 }
 
@@ -51,7 +55,6 @@ void initNcurses(){
     noecho();
     cbreak();
     keypad(stdscr, true);
-    nodelay(stdscr, FALSE);
     refresh();
 }
 

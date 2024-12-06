@@ -18,8 +18,8 @@ void Grid::dropPiece(vector<Point>& object){
         grid[pos.y++][pos.x].setIsPiece(false);
     };
     vector<Point> temp = object;
-    std::sort(temp.begin(), temp.end(), std::greater<Point>());
-    for(Point pos:temp)
+    // std::sort(temp.begin(), temp.end(), std::greater<Point>());
+    for(Point pos:object)
         grid[pos.y][pos.x].setIsPiece(true);
 
 }

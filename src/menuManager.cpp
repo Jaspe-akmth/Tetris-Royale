@@ -21,7 +21,7 @@ void MenuManager::displayMenuNames() {
         bool highlight = (i == current_menu_index);
         menus[i]->displayMenuName(x, highlight);
         
-        x += 15;
+        x += 30;
     }
     wrefresh(menuWindow);
 }
@@ -35,7 +35,6 @@ void MenuManager::switchMenu(int number){
 
     post_menu(menus[current_menu_index]->menu);
     wrefresh(menus[current_menu_index]->subwindow);
-
 }
 
 void MenuManager::handleNavigation(int ch) {
@@ -61,7 +60,6 @@ void MenuManager::handleNavigation(int ch) {
         }
     wrefresh(menuWindow);
     displayMenuNames();
-
 }
 
 const std::vector<Menu*>& MenuManager::getMenus() const {

@@ -12,7 +12,7 @@ Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std
     // Create the menu
     menu = new_menu(items.data());
     set_menu_win(menu, window);
-    subwindow = derwin(window, LINES - 4, COLS / 2 - 6, 2, 2);
+    subwindow = derwin(window, LINES - 4, COLS / 2, 2, 2);
     set_menu_sub(menu, subwindow);
 }
 
