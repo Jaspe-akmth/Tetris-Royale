@@ -5,7 +5,7 @@ CXX = g++
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++23
 
 # Linker flags
-LDFLAGS = -lncursesw
+LDFLAGS = -lmenuw -lformw -lncursesw
 
 # Source files (wildcard to find all .cpp files in src/)
 SRCS = $(wildcard ../src/*.cpp)
@@ -37,6 +37,7 @@ $(EXEC): $(OBJS)
 # Clean up compiled files
 clean:
 	rm -f $(OBJS) $(EXEC)
+	make
 
 # Debugging info (optional)
 print:

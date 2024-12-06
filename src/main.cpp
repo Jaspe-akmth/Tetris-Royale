@@ -4,6 +4,11 @@
 #include <locale.h>
 #include <string.h>
 
+
+
+#include "ncurses.h"
+#include "menu.cpp"
+
 int main() {
     Logger::reset();
 
@@ -11,8 +16,47 @@ int main() {
     initscr();
     noecho();
     cbreak();
-    refresh();
+    keypad(stdscr, true);
     nodelay(stdscr, TRUE);
+    refresh();
+
+/////////////////////////////////
+    int rows = LINES;
+    int cols = COLS;
+
+    // Menu window
+
+    std::vector<std::string> gameMenuItem = {"Endless Game", "Duel Game", "Royal Game"};
+    std::vector<std::string> friendMenuItem = {"Add friend", "Delete friend"};
+    Menu* gameMenu = new Menu("Games", gameMenuItem, stdscr);
+    Menu* friendMenu = new Menu("Friend", friendMenuItem, stdscr);
+    
+    MenuManager menuManager(stdscr);
+    menuManager.addMenu(gameMenu);
+    menuManager.addMenu(friendMenu);
+    
+    menuManager.initializeMenus();
+
+    int ch = 1;
+    while ((ch = wgetch(stdscr)) != '\n') {
+        // Display menu names and highlight the selected one
+        menuManager.displayMenuNames();
+        // Handle menu navigation based on user input
+        menuManager.handleNavigation(ch);
+        refresh();
+
+        // Refresh window
+        wrefresh(stdscr);
+
+    }
+
+    // Cleanup
+    for (auto& menu : menuManager.getMenus()) {
+        delete menu;
+    }
+
+
+/////////////////////////////////
 
     EndlessGame game;
     Displayer displayer;
