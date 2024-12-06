@@ -18,8 +18,7 @@ Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std
 
 Menu::~Menu() {
     for (auto& item : items) {
-        if(item_userptr)
-            delete (std::function<void()>*)item_userptr(item);
+        delete (std::function<void()>*)item_userptr(item);
         free_item(item);
     }
     free_menu(menu);

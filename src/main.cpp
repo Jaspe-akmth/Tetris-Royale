@@ -8,51 +8,7 @@
 
 #include "ncurses.h"
 #include "menuManager.hpp"
-void closeProgram(MenuManager menuManager);
-void startingGame();
 
-
-int main() {
-    Logger::reset();
-
-    setlocale(LC_ALL, "");
-    initscr();
-    noecho();
-    cbreak();
-    keypad(stdscr, true);
-    nodelay(stdscr, FALSE);
-    refresh();
-
-    // Menu window
-    MenuManager menuManager(stdscr);
-
-    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", []{wclear(stdscr);nodelay(stdscr, TRUE);startingGame();wclear(stdscr);}}, 
-                                                                                {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
-                                                                                {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
-                                                                                {"Exit", [&menuManager]{closeProgram(menuManager);}}
-                                                                              };
-    std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {{"Add friend (TBA)", []{Logger::add("Starting Adding Friend\n");}},
-                                                                                 {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
-                                                                                 {"Exit", [&menuManager]{closeProgram(menuManager);}}
-                                                                                };
-    Menu* gameMenu = new Menu("Games", gameMenuItem, stdscr);
-    Menu* friendMenu = new Menu("Friend", friendMenuItem, stdscr);
-    
-    menuManager.addMenu(gameMenu);
-    menuManager.addMenu(friendMenu);
-    
-    menuManager.initializeMenus();
-
-    int ch = ERR;
-    while (true) {
-        
-        menuManager.displayMenuNames();
-        menuManager.handleNavigation(ch);
-
-        wrefresh(stdscr);
-        if((ch = wgetch(stdscr)) == ERR) nodelay(stdscr,FALSE);
-    }    
-}
 
 void closeProgram(MenuManager menuManager){
     for (auto& menu : menuManager.getMenus())
@@ -96,4 +52,50 @@ void startingGame(){
         wrefresh(stdscr);   
         input = getch(); //if Nothing == ERR
     }
+}
+
+void initNcurses(){
+    setlocale(LC_ALL, "");
+    initscr();
+    noecho();
+    cbreak();
+    keypad(stdscr, true);
+    nodelay(stdscr, FALSE);
+    refresh();
+}
+
+int main() {
+    Logger::reset();
+    initNcurses();
+    
+    
+    MenuManager menuManager(stdscr);
+
+    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", []{wclear(stdscr);nodelay(stdscr, TRUE);startingGame();wclear(stdscr);}}, 
+                                                                                {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
+                                                                                {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
+                                                                                {"Exit", [&menuManager]{closeProgram(menuManager);}}
+                                                                              };
+    std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {{"Add friend (TBA)", []{Logger::add("Starting Adding Friend\n");}},
+                                                                                 {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
+                                                                                 {"Exit", [&menuManager]{closeProgram(menuManager);}}
+                                                                                };
+    Menu* gameMenu = new Menu("Games", gameMenuItem, stdscr);
+    Menu* friendMenu = new Menu("Friend", friendMenuItem, stdscr);
+    
+    menuManager.addMenu(gameMenu);
+    menuManager.addMenu(friendMenu);
+    
+    menuManager.initializeMenus();    
+    
+    
+    int ch = ERR;
+    while (true) {
+        
+        menuManager.displayMenuNames();
+        menuManager.handleNavigation(ch);
+
+        wrefresh(stdscr);
+        if((ch = wgetch(stdscr)) == ERR) nodelay(stdscr,FALSE);
+    }    
 }
