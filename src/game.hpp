@@ -14,6 +14,8 @@ class Game{
     private:
         static int countId;
         int gameId;
+        float speed = 1.5;
+        std::chrono::time_point<std::chrono::steady_clock> lastTime = std::chrono::steady_clock::now();
         std::vector<Player> players;
         std::vector<Player> watchers;
         std::string state; //Could be a char check if possible TODO
@@ -39,11 +41,15 @@ class Game{
         void addPlayer(Player player);
         Grid getGrid() const;
         void insertTetriminos();
-        void refreshGrid();
+        virtual void refreshGrid();
+        void _refreshGrid();
         virtual void tetriminosLanding();
         std::string getState();
         void setState(std::string newState);
         void userAction(int input);
         Tetriminos getTetriminos();
         ~Game();
+        void setSpeed(float amount);
+        float getSpeed() const;
+
 };

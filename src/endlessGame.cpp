@@ -5,12 +5,6 @@ using namespace std;
 EndlessGame::EndlessGame(){
     maxPlayers = 1;
 };
-
-void EndlessGame::setSpeed(float amount){
-    speed = amount;
-};
-
-
 void EndlessGame::addLB(int score){
     // push sur le server
 }
@@ -39,6 +33,13 @@ void EndlessGame::computingScore(int numberLinesBreak, int playerIndex){
 
 }
 
+void EndlessGame::refreshGrid(){
+    if (getSizeListPiece() % 10 == 0 && !getTetriminos().isValid()){
+            setSpeed(getSpeed() * 0.95);
+        }
+    Game::refreshGrid();
+}
+
 EndlessGame::~EndlessGame(){
 }
 
@@ -48,6 +49,3 @@ void EndlessGame::tetriminosLanding(){
     computingScore(countClearLines, 0);
 }
 
-float EndlessGame::getSpeed() const{
-    return speed;
-}

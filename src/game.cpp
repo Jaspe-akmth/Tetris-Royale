@@ -44,7 +44,7 @@ void Game::addListPiece(){
     int max = static_cast<int>(TetriminoType::J);
 
     // Generate random value and cast to TetriminoType
-    for(int i = 0; i < 1999; ++i){
+    for(int i = 0; i < 2047; ++i){
         int randomValue = min + (rand() % (max - min + 1));
         listPiece.push_back(static_cast<TetriminoType>(randomValue));
     }
@@ -83,6 +83,14 @@ void Game::insertTetriminos(){
 }
 
 void Game::refreshGrid(){
+    auto currentTime = std::chrono::steady_clock::now(); 
+    if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= speed){
+        _refreshGrid();
+        lastTime = currentTime;
+    }
+}
+
+void Game::_refreshGrid(){
     insertTetriminos();
     if(grid.checkYMove(tetriminos.getForm())){
         grid.dropPiece(tetriminos.getForm());//TODO 
@@ -92,14 +100,12 @@ void Game::refreshGrid(){
         tetriminosLanding();
     }
     checkEndGame();
+
 }
 
 void Game::tetriminosLanding(){
     grid.setIsPiece(tetriminos.getForm(), true);
     tetriminos.setInvalid();
-    // int countClearLines = grid.clearLine();
-    // players[0].addScore(countClearLines);
-    // players[0].addCombo();
 }
 
 void Game::setState(std::string newState){
@@ -122,7 +128,6 @@ void Game::userAction(int input){
             grid.correctXMove(temp.getForm());
             if(grid.checkYMove(temp.getForm())){
                 tetriminos = temp;
-                // grid.correctXMove(tetriminos.getForm());
             }
             break;
         }
@@ -136,7 +141,8 @@ void Game::userAction(int input){
         break;
         }
         case 's':
-            refreshGrid();
+            _refreshGrid();
+            lastTime = std::chrono::steady_clock::now();
             return;
         case '\n':
         case ' ':
@@ -145,9 +151,9 @@ void Game::userAction(int input){
                 players[0].addScore(1);
             }
             tetriminosLanding();
+            checkEndGame();
             return;
     }
-    // if(!tetriminos.isValid()) return;
 
     grid.setIsPiece(tetriminos.getForm(), true);
 } 
@@ -156,3 +162,9 @@ Tetriminos Game::getTetriminos(){return tetriminos;}
 
 Game::~Game(){};
 
+void Game::setSpeed(float amount){
+    speed = amount;
+};
+float Game::getSpeed() const{
+    return speed;
+}

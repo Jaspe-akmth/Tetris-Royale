@@ -16,17 +16,16 @@ void closeProgram(MenuManager menuManager){
     endwin();
     exit(0);
 }
-
+template<typename T>
 void startingGame(){
 
-    EndlessGame game;
+    T game;
     Displayer displayer;
 
     displayer.displayGrid(stdscr, game.getGrid());
     wrefresh(stdscr);
 
     int input;
-    auto lastTime = std::chrono::steady_clock::now();
     while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
         switch(input){
             case 'a':
@@ -35,18 +34,9 @@ void startingGame(){
                 game.userAction(input);
                 break;
         }
-        
-        auto currentTime = std::chrono::steady_clock::now();
-        if (game.getSizeListPiece() % 10 == 0 && !game.getTetriminos().isValid()){
-            game.setSpeed(game.getSpeed() * 0.95) ;
-            Logger::add("Speed Up");
-        }
-
-        if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= game.getSpeed()){
-            game.refreshGrid();
-            lastTime = currentTime; // Reset timer
-        }
-
+    
+        game.refreshGrid();
+    
         displayer.displayGrid(stdscr, game.getGrid());
         displayer.displayScore(stdscr, game.getPlayers());
         wrefresh(stdscr);   
@@ -71,7 +61,7 @@ int main() {
     
     MenuManager menuManager(stdscr);
 
-    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", []{wclear(stdscr);nodelay(stdscr, TRUE);startingGame();wclear(stdscr);}}, 
+    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", []{wclear(stdscr);nodelay(stdscr, TRUE);startingGame<EndlessGame>();wclear(stdscr);}}, 
                                                                                 {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
                                                                                 {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
                                                                                 {"Exit", [&menuManager]{closeProgram(menuManager);}}

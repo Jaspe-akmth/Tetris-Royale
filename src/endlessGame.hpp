@@ -3,11 +3,8 @@
 
 class EndlessGame: public Game{
     private:
-        float speed = 1.5;
     public:
         EndlessGame();
-
-        void setSpeed(float amount);
 
         void addLB(int score);
 
@@ -15,7 +12,7 @@ class EndlessGame: public Game{
 
         void tetriminosLanding() override;
 
-        float getSpeed() const ;
-
+        void refreshGrid() override;
+        
         ~EndlessGame();
 };
