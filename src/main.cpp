@@ -7,7 +7,10 @@
 
 
 #include "ncurses.h"
-#include "menu.cpp"
+#include "menuManager.hpp"
+void closeProgram(MenuManager menuManager);
+void startingGame();
+
 
 int main() {
     Logger::reset();
@@ -17,46 +20,48 @@ int main() {
     noecho();
     cbreak();
     keypad(stdscr, true);
-    nodelay(stdscr, TRUE);
+    nodelay(stdscr, FALSE);
     refresh();
 
-/////////////////////////////////
-    int rows = LINES;
-    int cols = COLS;
-
     // Menu window
+    MenuManager menuManager(stdscr);
 
-    std::vector<std::string> gameMenuItem = {"Endless Game", "Duel Game", "Royal Game"};
-    std::vector<std::string> friendMenuItem = {"Add friend", "Delete friend"};
+    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", []{wclear(stdscr);nodelay(stdscr, TRUE);startingGame();wclear(stdscr);}}, 
+                                                                                {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
+                                                                                {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
+                                                                                {"Exit", [&menuManager]{closeProgram(menuManager);}}
+                                                                              };
+    std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {{"Add friend (TBA)", []{Logger::add("Starting Adding Friend\n");}},
+                                                                                 {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
+                                                                                 {"Exit", [&menuManager]{closeProgram(menuManager);}}
+                                                                                };
     Menu* gameMenu = new Menu("Games", gameMenuItem, stdscr);
     Menu* friendMenu = new Menu("Friend", friendMenuItem, stdscr);
     
-    MenuManager menuManager(stdscr);
     menuManager.addMenu(gameMenu);
     menuManager.addMenu(friendMenu);
     
     menuManager.initializeMenus();
 
-    int ch = 1;
-    while ((ch = wgetch(stdscr)) != '\n') {
-        // Display menu names and highlight the selected one
+    int ch = ERR;
+    while (true) {
+        
         menuManager.displayMenuNames();
-        // Handle menu navigation based on user input
         menuManager.handleNavigation(ch);
-        refresh();
 
-        // Refresh window
         wrefresh(stdscr);
+        if((ch = wgetch(stdscr)) == ERR) nodelay(stdscr,FALSE);
+    }    
+}
 
-    }
-
-    // Cleanup
-    for (auto& menu : menuManager.getMenus()) {
+void closeProgram(MenuManager menuManager){
+    for (auto& menu : menuManager.getMenus())
         delete menu;
-    }
+    endwin();
+    exit(0);
+}
 
-
-/////////////////////////////////
+void startingGame(){
 
     EndlessGame game;
     Displayer displayer;
@@ -66,7 +71,6 @@ int main() {
 
     int input;
     auto lastTime = std::chrono::steady_clock::now();
-    float speed = 1.5;
     while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
         switch(input){
             case 'a':
@@ -78,10 +82,11 @@ int main() {
         
         auto currentTime = std::chrono::steady_clock::now();
         if (game.getSizeListPiece() % 10 == 0 && !game.getTetriminos().isValid()){
-            speed *= 0.95;
+            game.setSpeed(game.getSpeed() * 0.95) ;
+            Logger::add("Speed Up");
         }
 
-        if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= speed){
+        if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= game.getSpeed()){
             game.refreshGrid();
             lastTime = currentTime; // Reset timer
         }
@@ -91,6 +96,4 @@ int main() {
         wrefresh(stdscr);   
         input = getch(); //if Nothing == ERR
     }
-
-    endwin();
 }

@@ -6,7 +6,7 @@ EndlessGame::EndlessGame(){
     maxPlayers = 1;
 };
 
-void EndlessGame::setSpeed(int amount){
+void EndlessGame::setSpeed(float amount){
     speed = amount;
 };
 
@@ -46,4 +46,8 @@ void EndlessGame::tetriminosLanding(){
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
     computingScore(countClearLines, 0);
+}
+
+float EndlessGame::getSpeed() const{
+    return speed;
 }

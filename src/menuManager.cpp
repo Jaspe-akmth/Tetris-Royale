@@ -52,6 +52,12 @@ void MenuManager::handleNavigation(int ch) {
         case KEY_UP:
             menu_driver(menus[current_menu_index]->menu, REQ_UP_ITEM);
             break;
+        case '\n':
+            menus[current_menu_index]->executeCallback();
+            break;
+        case ERR:
+            switchMenu(0);
+            break;
         }
     wrefresh(menuWindow);
     displayMenuNames();

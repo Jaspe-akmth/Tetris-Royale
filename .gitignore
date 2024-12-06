@@ -1,8 +1,7 @@
-.vscode/settings.json
-
 *
 !*/
 !*.*
 !Makefile
 *.o
 log.txt
+.vscode/*
