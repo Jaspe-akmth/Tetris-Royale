@@ -36,7 +36,7 @@ void Displayer::displayGrid(WINDOW* window, Grid grid) {
             if(grid.getGrid()[y][x].getIsPiece())
                 mvwaddwstr(window, y+1, (x+1)*2, L"██"); //+1 due to the box function who draw a line in 0
             else 
-                mvwaddstr(window, y, x*2, "  ");
+                mvwaddstr(window, y+1, (x+1)*2, "  "); // +1 same reason
         }
     }
 }
