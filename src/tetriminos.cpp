@@ -1,4 +1,6 @@
 #include "tetriminos.hpp"
+#include <vector>
+#include <cstdlib>
 
 using namespace std;
 
@@ -7,7 +9,14 @@ Tetriminos::Tetriminos(){ // Invalid State
     form = {{-1, -1}};
 }
 
-Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type){
+Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
+    
+    //Attribuer une couleur aléatoire
+    static const std::vector<std::string> colors = {"red", "green", "yellow", "blue", "magenta", "cyan", "white"};
+    color = colors[rand() % colors.size()];
+
+    
+
     switch (type) {
         case TetriminoType::I:
             // Straight line
@@ -125,3 +134,6 @@ bool Tetriminos::isValid(){
     
     return os;
  }
+ std::string Tetriminos::getColor() const {
+    return color;
+}

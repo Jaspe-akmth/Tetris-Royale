@@ -12,6 +12,7 @@ class Tetriminos {
     
     TetriminoType type;
     vector<Point> form;
+    std::string color; // Utiliser std::string pour la couleur
 
 public:
     Tetriminos();
@@ -25,6 +26,7 @@ public:
     int getHeight() const;
     void setInvalid();
     bool isValid();
+    std::string getColor() const; // Utiliser std::string pour la couleur
 
     friend std::ostream& operator<<(std::ostream& os, Tetriminos obj);
 };
