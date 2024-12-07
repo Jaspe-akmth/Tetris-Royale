@@ -93,6 +93,7 @@ void Game::refreshGrid(){
 void Game::_refreshGrid(){
     insertTetriminos();
     if(grid.checkYMove(tetriminos.getForm())){
+        grid.setIsPiece(tetriminos.getForm(), false);
         grid.dropPiece(tetriminos.getForm());//TODO 
         players[0].addScore(1);
     }
@@ -152,6 +153,7 @@ void Game::userAction(int input){
             }
             tetriminosLanding();
             checkEndGame();
+            lastTime = std::chrono::steady_clock::now();
             return;
     }
 
