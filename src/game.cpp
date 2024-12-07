@@ -76,7 +76,7 @@ void Game::insertTetriminos(){
         if(listPiece.size() > 0){
             tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 2));
             listPiece.pop_back();
-            grid.setIsPiece(tetriminos.getForm(), true);
+            grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
             return;
         }
     }
@@ -104,7 +104,7 @@ void Game::_refreshGrid(){
 }
 
 void Game::tetriminosLanding(){
-    grid.setIsPiece(tetriminos.getForm(), true);
+    grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
     tetriminos.setInvalid();
 }
 
@@ -116,10 +116,10 @@ std::string Game::getState(){return state;}
 
 void Game::userAction(int input){
     insertTetriminos();
-    for(Point& pos:tetriminos.getForm()){
-        grid[pos.y][pos.x].setIsPiece(false);
-    }
-
+    // for(Point& pos:tetriminos.getForm()){
+    //     grid[pos.y][pos.x].setIsPiece(false);
+    // }
+    grid.setIsPiece(tetriminos.getForm(), false);
     switch(input){
         case 'j':
         case 'k':{
@@ -155,7 +155,7 @@ void Game::userAction(int input){
             return;
     }
 
-    grid.setIsPiece(tetriminos.getForm(), true);
+    grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}

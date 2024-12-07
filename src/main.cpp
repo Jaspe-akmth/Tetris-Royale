@@ -21,7 +21,7 @@ template<typename T>
 void startingGame(){
 
     T game;
-    Displayer displayer;
+    Displayer displayer;    
     WINDOW* window = newwin(30, 23, 3, 5);
     
     keypad(window, true);

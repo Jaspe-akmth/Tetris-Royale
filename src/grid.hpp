@@ -15,7 +15,7 @@ class Grid {
 
 public:
     Grid();
-    void setIsPiece(std::vector<Point> positions, bool isPiece);
+    void setIsPiece(std::vector<Point> positions, bool isPiece, string color = "black");
     void dropPiece(vector<Point>& object);
     bool checkYMove(vector<Point>& actualPos);
     bool checkXMove(vector<Point>& actualPos, int direction);

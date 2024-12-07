@@ -10,41 +10,41 @@ Tetriminos::Tetriminos(){ // Invalid State
 }
 
 Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
-    
-    //Attribuer une couleur aléatoire
-    static const std::vector<std::string> colors = {"red", "green", "yellow", "blue", "magenta", "cyan", "white"};
-    color = colors[rand() % colors.size()];
-
-    
-
     switch (type) {
         case TetriminoType::I:
             // Straight line
             form = {{2, 0}, {0, 0}, {1, 0}, {3, 0}};
+            color = "cyan";
             break;
         case TetriminoType::O:
             // Square
             form = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+            color = "yellow";
             break;
         case TetriminoType::T:
             // T-shape
             form = {{0, 0},{0, -1},{1, 0},{0, 1}};
+            color = "magenta";
             break;
         case TetriminoType::L:
             // L-shape
             form = {{0, 0},{0, 1},{-1, 0},{-2, 0}};
+            color = "blue";
             break;
         case TetriminoType::J:
             // Reverse L-shape
             form = {{0, 0},{0, -1},{-1, 0},{-2, 0}};
+            color = "blue";
             break;
         case TetriminoType::S:
             // Zigzag
             form = {{0, 0},{-1, 0},{-1, 1},{0, -1}};
+            color = "green";
             break;
         case TetriminoType::Z:
             // Reverse Zigzag
             form = {{0, 0},{-1, 0},{-1, -1},{0, 1}};
+            color = "red";
             break;
     }    
     for (Point& elem : form) {
