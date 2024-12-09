@@ -5,18 +5,12 @@ using namespace std;
 EndlessGame::EndlessGame(){
     maxPlayers = 1;
 };
-
-void EndlessGame::setSpeed(int amount){
-    speed = amount;
-};
-
-
 void EndlessGame::addLB(int score){
     // push sur le server
 }
 
 void EndlessGame::computingScore(int numberLinesBreak, int playerIndex){
-    Player player = getPlayer(playerIndex);
+    Player& player = getPlayer(playerIndex);
     player.addCombo();
     switch (numberLinesBreak){
         case 1:
@@ -39,5 +33,19 @@ void EndlessGame::computingScore(int numberLinesBreak, int playerIndex){
 
 }
 
+void EndlessGame::refreshGrid(){
+    if (getSizeListPiece() % 10 == 0 && !getTetriminos().isValid()){
+            setSpeed(getSpeed() * 0.95);
+        }
+    Game::refreshGrid();
+}
+
 EndlessGame::~EndlessGame(){
 }
+
+void EndlessGame::tetriminosLanding(){
+    Game::tetriminosLanding();
+    int countClearLines = grid.clearLine();
+    computingScore(countClearLines, 0);
+}
+

@@ -14,16 +14,18 @@ class Game{
     private:
         static int countId;
         int gameId;
+        float speed = 1.5;
+        std::chrono::time_point<std::chrono::steady_clock> lastTime = std::chrono::steady_clock::now();
         std::vector<Player> players;
         std::vector<Player> watchers;
         std::string state; //Could be a char check if possible TODO
-        Grid grid;
         std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
         void checkEndGame();
     
     protected:
         long unsigned int maxPlayers;
+        Grid grid;
     
     public:
         Game();
@@ -34,16 +36,20 @@ class Game{
         void createGrid(); // Should return Grid or not ?? TODO
         void addListPiece();
         size_t getSizeListPiece();
-        Player getPlayer(int playerIndex) const;
+        Player& getPlayer(int playerIndex);
         std::vector<Player> getPlayers() const;
         void addPlayer(Player player);
         Grid getGrid() const;
         void insertTetriminos();
-        void refreshGrid();
-        void tetriminosLanding();
+        virtual void refreshGrid();
+        void _refreshGrid();
+        virtual void tetriminosLanding();
         std::string getState();
         void setState(std::string newState);
         void userAction(int input);
         Tetriminos getTetriminos();
         ~Game();
+        void setSpeed(float amount);
+        float getSpeed() const;
+
 };

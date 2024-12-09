@@ -1,27 +1,30 @@
 #include "grid.hpp"
 using namespace std;
 
-string EMPTY_CASE_COLOR = "WHITE"; // TO-DO shouldn't be there (Global variable)
-
 Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
         vector<Cell> row;
         for (int x = 0; x < gridWidthSize; x++) {
-            row.push_back(Cell{Point{x, y}, "blue", false, 1});
+            row.push_back(Cell{Point{x, y}, "black", false, 1});
         }
         grid.push_back(row);
     }
 }
 
-void Grid::dropPiece(vector<Point>& object){        
+void Grid::dropPiece(vector<Point>& object){
+    // Optimisation : ordering
+    vector<string> colors;
     for(Point& pos:object){
         grid[pos.y++][pos.x].setIsPiece(false);
+        colors.push_back(grid[pos.y][pos.x].getColor());
+        grid[pos.y][pos.x].setColor("black");
     };
-    vector<Point> temp = object;
-    std::sort(temp.begin(), temp.end(), std::greater<Point>());
-    for(Point pos:temp)
-        grid[pos.y][pos.x].setIsPiece(true);
 
+    for(Point pos:object){
+        grid[pos.y][pos.x].setIsPiece(true);
+        grid[pos.y][pos.x].setColor(colors.back());
+        colors.pop_back();
+    }
 }
 
 bool Grid::checkYMove(vector<Point>& actualPos){ //TODO
@@ -105,7 +108,7 @@ int Grid::clearLine() {
                 }
             }
             for (int xx = 0; xx < gridWidthSize; xx++) {
-                grid[0][xx] = Cell{Point{xx, 0}, EMPTY_CASE_COLOR, false, 1};
+                grid[0][xx] = Cell{Point{xx, 0}, "black", false, 1};
             }
         }
     }
@@ -113,9 +116,10 @@ int Grid::clearLine() {
 }
 
 
-void Grid::setIsPiece(std::vector<Point> positions, bool isPiece) {
-    for(Point elem:positions){ 
+void Grid::setIsPiece(std::vector<Point> positions, bool isPiece, string color) {
+    for(Point elem:positions){
         grid[elem.y][elem.x].setIsPiece(isPiece);
+        grid[elem.y][elem.x].setColor(color);
     }
 }
 
@@ -127,7 +131,7 @@ int Grid::getHeight() const {
     return gridHeightSize;
 }
 
-std::vector<std::vector<Cell>> Grid::getGrid() const{
+std::vector<std::vector<Cell>> Grid::getGrid() const {
     return grid;
 }
 
