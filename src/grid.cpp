@@ -15,9 +15,10 @@ void Grid::dropPiece(vector<Point>& object){
     // Optimisation : ordering
     vector<string> colors;
     for(Point& pos:object){
-        grid[pos.y++][pos.x].setIsPiece(false);
+        grid[pos.y][pos.x].setIsPiece(false);
         colors.push_back(grid[pos.y][pos.x].getColor());
         grid[pos.y][pos.x].setColor("black");
+        pos.y++;
     };
 
     for(Point pos:object){
