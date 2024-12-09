@@ -21,6 +21,7 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
 Go in the build using:
 
     cd build
+
 then compile the program using:
 
     make 
@@ -28,3 +29,7 @@ then compile the program using:
 then launch it using:
 
     ./test
+if you have a slow running, add the flag --colorless
+
+    ./test --colorless
+
