@@ -24,7 +24,7 @@ class Game{
         void checkEndGame();
     
     protected:
-        long unsigned int maxPlayers;
+        unsigned int maxPlayers;
         Grid grid;
     
     public:

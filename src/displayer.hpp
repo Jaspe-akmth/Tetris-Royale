@@ -1,5 +1,6 @@
 #pragma once
 #include "ncursesw/cursesw.h"
+#include <unordered_map>
 #include "game.hpp"
 
 class Displayer{
