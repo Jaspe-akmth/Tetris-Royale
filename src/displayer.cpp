@@ -70,4 +70,4 @@ void Displayer::displayCombo(WINDOW *window, vector<Player> players){
         mvwaddstr(window, y, x, "Combo: ");
         mvwaddstr(window, y++, x + 8, to_string(player.getCombo()).c_str());
     }
-}
+} 
