@@ -18,10 +18,10 @@ void closeProgram(MenuManager menuManager){
 }
 
 template<typename T>
-void startingGame(){
+void startingGame(bool colorless){
 
     T game;
-    Displayer displayer;    
+    Displayer displayer(colorless);    
     WINDOW* window = newwin(30, 23, 3, 5);
     
     keypad(window, true);
@@ -59,14 +59,20 @@ void initNcurses(){
     refresh();
 }
 
-int main() {
+int main(int argc, const char* argv[]) {
     Logger::reset();
     initNcurses();
-    
+    bool colorless;
+    for (int i = 1; i < argc; ++i) { // Start at 1 since argv[0] is the program name
+        std::string arg = argv[i];
+        if (arg == "--colorless") {
+            colorless = true;
+        }
+    }
     
     MenuManager menuManager(stdscr);
 
-    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", []{wclear(stdscr);nodelay(stdscr, TRUE);startingGame<EndlessGame>();wclear(stdscr);}}, 
+    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr);nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr);}}, 
                                                                                 {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
                                                                                 {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
                                                                                 {"Exit", [&menuManager]{closeProgram(menuManager);}}

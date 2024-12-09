@@ -1,7 +1,7 @@
 #include "displayer.hpp"
 #define COLOR_ORANGE 9
 
-Displayer::Displayer(){
+Displayer::Displayer(bool colorless): colorless(colorless){
     initColors();
 }
 
@@ -44,12 +44,20 @@ int Displayer::getColorPair(const string& color) {
 void Displayer::displayGrid(WINDOW* window, Grid grid) {    
     for(int y=0; y< grid.getHeight(); y++){
         for(int x=0; x < grid.getWidth(); x++){
+            if(!colorless){
             std::string color = grid.getGrid()[y][x].getColor(); // Assuming getColor() returns a std::string
             int colorPair = getColorPair(color);
            
             wattron(window, COLOR_PAIR(colorPair));
-                mvwaddwstr(window, y+1, (x+1)*2, L"██"); //+1 due to the box function who draw a line in 0
+            mvwaddwstr(window, y+1, (x+1)*2, L"██"); //+1 due to the box function who draw a line in 0
             wattroff(window, COLOR_PAIR(colorPair));
+            }
+            else{
+                if(grid.getGrid()[y][x].getIsPiece())
+                    mvwaddwstr(window, y+1, (x+1)*2, L"██"); //+1 due to the box function who draw a line in 0
+                else
+                    mvwaddwstr(window, y+1, (x+1)*2, L"  "); //+1 due to the box function who draw a line in 0
+            }
         }
     }
 }

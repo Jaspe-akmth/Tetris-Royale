@@ -3,8 +3,9 @@
 #include "game.hpp"
 
 class Displayer{
+    bool colorless;
     public:
-        Displayer();
+        Displayer(bool colorless);
         void displayGrid(WINDOW* window, Grid grid);
         void displayScore(WINDOW* window, vector<Player> players);
         void displayCombo(WINDOW* window, vector<Player> players);
