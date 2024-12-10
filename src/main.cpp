@@ -33,8 +33,6 @@ void startingGame(bool colorless){
     int input;
     while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
         switch(input){
-            case 'a':
-                break;
             default:
                 game.userAction(input);
                 break;
@@ -72,7 +70,7 @@ int main(int argc, const char* argv[]) {
     
     MenuManager menuManager(stdscr);
 
-    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr);nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr);}}, 
+    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr); wrefresh(stdscr); nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr); wrefresh(stdscr);}}, 
                                                                                 {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
                                                                                 {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
                                                                                 {"Exit", [&menuManager]{closeProgram(menuManager);}}
