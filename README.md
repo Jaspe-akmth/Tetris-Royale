@@ -19,12 +19,16 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
 
 ## To compile:
 Run the Makefile in the global directory using
+
     make
+
 The Build directory and his sub directories will be created if they don't exist
 
 
 then launch the main executable with:
+
     ./build/bin/main
 
 if you have a slow running, add the flag --colorless
+
     ./build/bin/main --colorless
