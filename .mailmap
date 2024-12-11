@@ -1,7 +1,9 @@
 # Si des commits ont été faits avec le nom "simon12" et avec l'addresse mail "simon12@gmail.com", ajouter la ligne suivant pour qu'il soit associé à "Simon Renard" et l'addresse "simon.renard@ulb.be"
-Simon Renard <simon.renard@ulb.be> simon12 <simon12@gmail.com>
+Simon Renard <simon.renard@ulb.be>
+Simon Renard <simon12@gmail.com>
 Mourad El Haddaoui <mourad.el.haddaoui@ulb.be>
-Esteban Varona Rodriguez <esteban.varona-rodriguez@ulb.be>
+Esteban VARONA-RODRIGUEZ <esteban.varona-rodriguez@ulb.be> 
+Esteban VARONA-RODRIGUEZ <estevar18@gmail.com>
 Safouane Abbit <safouane.abbit@ulb.be>
 Yousra El Aidi <yousra.el.aidi@ulb.be>
 Guillaume van der Schelden <guillaume.van.der.schelden@ulb.be>
