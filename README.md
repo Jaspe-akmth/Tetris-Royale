@@ -17,19 +17,14 @@ Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.
  - Guillaume VAN DER SCHELDEN (000)546908
  - Esteban VARONA RODRIGUEZ (000)513600
 
-## To compile
-Go in the build using:
+## To compile:
+Run the Makefile in the global directory using
+    make
+The Build directory and his sub directories will be created if they don't exist
 
-    cd build
 
-then compile the program using:
+then launch the main executable with:
+    ./build/bin/main
 
-    make 
-
-then launch it using:
-
-    ./test
 if you have a slow running, add the flag --colorless
-
-    ./test --colorless
-
+    ./build/bin/main --colorless
