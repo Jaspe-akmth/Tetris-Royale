@@ -21,10 +21,10 @@ void Displayer::initColors() {
     init_pair(9, COLOR_ORANGE, COLOR_BLACK);
 }
 
-int Displayer::getColorPair(const string& color) {
+int Displayer::getColorPair(const std::string& color) {
     Logger::add(color);
     Logger::add("\n");
-    static unordered_map<string, int> colorMap = {
+    static std::unordered_map<std::string, int> colorMap = {
         {"red", 1},
         {"green", 2},
         {"yellow", 3},
@@ -62,20 +62,20 @@ void Displayer::displayGrid(WINDOW* window, Grid grid) {
     }
 }
 
-void Displayer::displayScore(WINDOW* window, vector<Player> players){
+void Displayer::displayScore(WINDOW* window, std::vector<Player> players){
     int x = 0;
     int y = 25;
     for (Player player: players){
         mvwaddstr(window, y, x, "score: ");
-        mvwaddstr(window, y++, x + 8, to_string(player.getScore()).c_str());
+        mvwaddstr(window, y++, x + 8, std::to_string(player.getScore()).c_str());
     }
 }
 
-void Displayer::displayCombo(WINDOW *window, vector<Player> players){
+void Displayer::displayCombo(WINDOW *window, std::vector<Player> players){
     int x = 15;
     int y = 25;
     for (Player player: players){
         mvwaddstr(window, y, x, "Combo: ");
-        mvwaddstr(window, y++, x + 8, to_string(player.getCombo()).c_str());
+        mvwaddstr(window, y++, x + 8, std::to_string(player.getCombo()).c_str());
     }
 } 
