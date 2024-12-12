@@ -19,5 +19,5 @@ class MenuManager {
         void handleNavigation(int ch);
 
         const std::vector<Menu*>& getMenus() const;
-        int getCurrentMenuIndex() const;
+        // int getCurrentMenuIndex() const;
 };

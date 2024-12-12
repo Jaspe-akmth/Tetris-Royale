@@ -62,20 +62,29 @@ void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
     }
 }
 
-void Displayer::displayScore(WINDOW* window, const std::vector<Player>& players){
+void Displayer::displayHUD(WINDOW* window, const std::vector<Player>& players){
     int x = 0;
     int y = 25;
     for (Player player: players){
-        mvwaddstr(window, y, x, "score: ");
-        mvwaddstr(window, y++, x + 8, std::to_string(player.getScore()).c_str());
+        std::string res = "Scores: " + std::to_string(player.getScore()) + " Combo: " + std::to_string(player.getCombo());
+        mvwaddstr(window, y, x, res.c_str());
     }
 }
 
-void Displayer::displayCombo(WINDOW *window, const std::vector<Player>& players){
-    int x = 15;
-    int y = 25;
-    for (Player player: players){
-        mvwaddstr(window, y, x, "Combo: ");
-        mvwaddstr(window, y++, x + 8, std::to_string(player.getCombo()).c_str());
-    }
-} 
+// void Displayer::displayScore(WINDOW* window, const std::vector<Player>& players){
+//     int x = 0;
+//     int y = 25;
+//     for (Player player: players){
+//         mvwaddstr(window, y, x, "score: ");
+//         mvwaddstr(window, y++, x + 8, std::to_string(player.getScore()).c_str());
+//     }
+// }
+
+// void Displayer::displayCombo(WINDOW *window, const std::vector<Player>& players){
+//     int x = 15;
+//     int y = 25;
+//     for (Player player: players){
+//         mvwaddstr(window, y, x, "Combo: ");
+//         mvwaddstr(window, y++, x + 8, std::to_string(player.getCombo()).c_str());
+//     }
+// } 

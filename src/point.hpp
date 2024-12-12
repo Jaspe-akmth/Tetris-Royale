@@ -20,4 +20,3 @@ struct Point {
     int operator<=>(const Point& toCompare) const;
     friend std::ostream& operator<<(std::ostream& os, const Point& obj);
 };
-

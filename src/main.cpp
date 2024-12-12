@@ -26,7 +26,7 @@ void startingGame(bool colorless){
     displayer.displayGrid(window, game.getGrid());
     wrefresh(window);
 
-    int input = 0;
+    int input = ERR;
     while((input != 'e') && (game.getState() != "Game Over")){
         switch(input){
             default:
@@ -37,8 +37,9 @@ void startingGame(bool colorless){
         game.refreshGrid();
     
         displayer.displayGrid(window, game.getGrid());
-        displayer.displayScore(window, game.getPlayers());
-        displayer.displayCombo(window, game.getPlayers());
+        displayer.displayHUD(window, game.getPlayers());
+        // displayer.displayScore(window, game.getPlayers());
+        // displayer.displayCombo(window, game.getPlayers());
         wrefresh(window);   
         input = wgetch(window); //if Nothing == ERR
     }
