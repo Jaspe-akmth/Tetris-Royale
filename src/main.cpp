@@ -1,14 +1,11 @@
-#include "endlessGame.hpp"
-#include "ncursesw/cursesw.h"
-#include "displayer.hpp"
+// #include <string.h>
+// #include "ncurses.h"
 #include <locale.h>
-#include <string.h>
+#include "ncursesw/cursesw.h"
 
-
-
-#include "ncurses.h"
+#include "endlessGame.hpp"
 #include "menuManager.hpp"
-
+#include "displayer.hpp"
 
 void closeProgram(){
     endwin();
@@ -28,8 +25,9 @@ void startingGame(bool colorless){
     box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
     wrefresh(window);
+
     int input = 0;
-    while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
+    while((input != 'e') && (game.getState() != "Game Over")){
         switch(input){
             default:
                 game.userAction(input);
