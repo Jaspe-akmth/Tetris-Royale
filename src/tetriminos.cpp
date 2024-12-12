@@ -26,7 +26,7 @@ Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
         case TetriminoType::L:
             // L-shape
             form = {{0, 0},{0, 1},{-1, 0},{-2, 0}};
-            color = "blue";
+            color = "orange";
             break;
         case TetriminoType::J:
             // Reverse L-shape
