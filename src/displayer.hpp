@@ -1,12 +1,16 @@
 #pragma once
-#include "ncursesw/cursesw.h"
+
 #include <unordered_map>
+
+#include "ncursesw/cursesw.h"
+
 #include "game.hpp"
 
 class Displayer{
-    bool colorless;
+        bool colorless;
     public:
         Displayer(bool colorless);
+        
         void displayGrid(WINDOW* window, const Grid& grid);
         void displayScore(WINDOW* window, const std::vector<Player>& players);
         void displayCombo(WINDOW* window, const std::vector<Player>& players);

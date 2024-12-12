@@ -1,14 +1,15 @@
 #pragma once
-#include "player.hpp"
-#include "grid.hpp"
-
-#include "ncursesw/cursesw.h"
-#include <locale.h>
 
 #include <vector>
 #include <string>
 #include <random>
 #include <chrono>
+
+#include "ncursesw/cursesw.h"
+#include <locale.h>
+
+#include "player.hpp"
+#include "grid.hpp"
 
 class Game{
     private:
@@ -29,27 +30,28 @@ class Game{
     
     public:
         Game();
-
         Game(Player host, int maxPlayers);
+        ~Game();
 
         void startParty();
         void createGrid(); // Should return Grid or not ?? TODO
         void addListPiece();
-        size_t getSizeListPiece();
-        Player& getPlayer(int playerIndex);
-        std::vector<Player> getPlayers() const;
         void addPlayer(Player player);
-        Grid getGrid() const;
+        void userAction(int input);
         void insertTetriminos();
         virtual void refreshGrid();
         void _refreshGrid();
         virtual void tetriminosLanding();
+        
+        size_t getSizeListPiece();
+        Player& getPlayer(int playerIndex);
+        std::vector<Player> getPlayers() const;
+        Grid getGrid() const;
         std::string getState();
-        void setState(const std::string& newState);
-        void userAction(int input);
         Tetriminos getTetriminos();
-        ~Game();
-        void setSpeed(float amount);
         float getSpeed() const;
+
+        void setState(const std::string& newState);
+        void setSpeed(float amount);
 
 };

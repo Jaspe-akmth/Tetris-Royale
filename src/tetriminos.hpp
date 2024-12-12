@@ -17,16 +17,19 @@ class Tetriminos {
 public:
     Tetriminos();
     Tetriminos(TetriminoType type, Point pos);
-    void setPosition(int x, int y);
+    
     Tetriminos rotate(bool antiClockwise = false);
+    bool isValid();
+
     std::vector<Point>& getForm();
     Point getPosition() const;
     TetriminoType getType() const;
     int getWidth() const;
     int getHeight() const;
-    void setInvalid();
-    bool isValid();
     std::string getColor() const; // Utiliser std::string pour la couleur
+        
+    void setPosition(int x, int y);
+    void setInvalid();
 
     friend std::ostream& operator<<(std::ostream& os, Tetriminos obj);
 };

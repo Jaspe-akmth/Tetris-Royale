@@ -11,10 +11,8 @@ class User{
     public:
         User();
         User(std::string pseudo, std::string password);
+        ~User();
 
         void addFriend(int idPlayer);
         void removeFriend(int idPlayer);
-
-
-        ~User();
 };

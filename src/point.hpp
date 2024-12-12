@@ -1,5 +1,7 @@
 #pragma once
+
 #include <iostream>
+
 #include "logger.hpp"
 
 struct Point {

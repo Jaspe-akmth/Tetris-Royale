@@ -9,12 +9,15 @@ class Player: public User{
 
     public:
         Player();
+        ~Player();
+
         void addCombo(int amount=1);
-        void setScore(int newScore);
-        int getScore() const;
         void addScore(int amount);
         void resetCombo();
+        
         int getCombo() const;
+        int getScore() const;
+        
+        void setScore(int newScore);
 
-        ~Player();
 };

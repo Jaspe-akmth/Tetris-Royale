@@ -1,15 +1,14 @@
 #pragma once
+
 #include <string>
 #include <fstream>
 #include <iostream>
 
 class Logger {
-private:
-
-public:
-    template<typename T>
-    static void add(const T& data);
-    static void reset();
+    public:
+        template<typename T>
+        static void add(const T& data);
+        static void reset();
 };
 
 template <typename T>
