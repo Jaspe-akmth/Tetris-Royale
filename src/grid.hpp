@@ -15,11 +15,11 @@ class Grid {
 
 public:
     Grid();
-    void setIsPiece(std::vector<Point> positions, bool isPiece, string color = "black");
-    void dropPiece(vector<Point>& object);
-    bool checkYMove(vector<Point>& actualPos);
-    bool checkXMove(vector<Point>& actualPos, int direction);
-    void correctXMove(vector<Point>& nextPos) const;
+    void setIsPiece(std::vector<Point> positions, bool isPiece, std::string color = "black");
+    void dropPiece(std::vector<Point>& object);
+    bool checkYMove(std::vector<Point>& actualPos);
+    bool checkXMove(std::vector<Point>& actualPos, int direction);
+    void correctXMove(std::vector<Point>& nextPos) const;
     int clearLine();
     int getWidth() const;
     int getHeight() const;

@@ -2,9 +2,6 @@
 #include <string>
 #include <vector>
 
-// #include "player.hpp"  //Circular dependencies
-
-
 class User{
     private:
         std::string pseudo;

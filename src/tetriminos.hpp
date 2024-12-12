@@ -11,7 +11,7 @@ enum class TetriminoType { I, O, T, S, Z, L, J };
 class Tetriminos {
     
     TetriminoType type;
-    vector<Point> form;
+    std::vector<Point> form;
     std::string color; // Utiliser std::string pour la couleur
 
 public:
@@ -19,7 +19,7 @@ public:
     Tetriminos(TetriminoType type, Point pos);
     void setPosition(int x, int y);
     Tetriminos rotate(bool antiClockwise = false);
-    vector<Point>& getForm();
+    std::vector<Point>& getForm();
     Point getPosition() const;
     TetriminoType getType() const;
     int getWidth() const;

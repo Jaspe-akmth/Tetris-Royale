@@ -1,5 +1,4 @@
 #include "user.hpp"
-using namespace std;
 
 User::User(){
     password = "";

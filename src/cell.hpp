@@ -3,22 +3,21 @@
 #include <string>
 
 #include "point.hpp"
-using namespace std;
 
 
 class Cell{ 
     
     Point pos ;
-    string color;
+    std::string color;
     bool isPiece ;
     int size;
     
     public:
     
-    Cell(Point pos,string color,bool isPiece,int size);
-    string getColor () const;
+    Cell(Point pos,std::string color,bool isPiece,int size);
+    std::string getColor () const;
     bool getIsPiece()const;
-    void setColor(string newColor);
+    void setColor(std::string newColor);
     Point getPos()const;
     void setPos(Point newPos);
     void switchIsPiece();

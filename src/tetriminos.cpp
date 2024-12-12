@@ -1,8 +1,5 @@
 #include "tetriminos.hpp"
-#include <vector>
-#include <cstdlib>
 
-using namespace std;
 
 Tetriminos::Tetriminos(){ // Invalid State
     type = TetriminoType::O;
@@ -61,7 +58,7 @@ void Tetriminos::setPosition(int x, int y){
 
 Tetriminos Tetriminos::rotate(bool clockwise){
    Tetriminos res = Tetriminos(*this);
-   vector<Point>& resForm = res.getForm();
+   std::vector<Point>& resForm = res.getForm();
    int rotation = clockwise? 1: -1;
    
    switch(type){
@@ -89,7 +86,7 @@ Tetriminos Tetriminos::rotate(bool clockwise){
    return res;
 }
 
-vector<Point>& Tetriminos::getForm(){
+std::vector<Point>& Tetriminos::getForm(){
     return form;
 }
 
@@ -126,7 +123,7 @@ void Tetriminos::setInvalid(){
 }
 
 bool Tetriminos::isValid(){
-    return !(type == TetriminoType::O && form == vector<Point>{Point{-1, -1}});
+    return !(type == TetriminoType::O && form == std::vector<Point>{Point{-1, -1}});
 }
  std::ostream& operator<<(std::ostream& os, Tetriminos obj){
     for(Point elem:obj.form)

@@ -1,5 +1,4 @@
 #include "game.hpp"
-using namespace std;
 
 int Game::countId = 0;
 

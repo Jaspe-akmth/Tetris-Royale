@@ -1,7 +1,5 @@
 #include "point.hpp"
 
-using namespace std;
-
 Point& Point::operator+=(const Point& other) {
     x += other.x;
     y += other.y;

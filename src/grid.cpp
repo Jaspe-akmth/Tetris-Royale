@@ -1,9 +1,8 @@
 #include "grid.hpp"
-using namespace std;
 
 Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
-        vector<Cell> row;
+        std::vector<Cell> row;
         for (int x = 0; x < gridWidthSize; x++) {
             row.push_back(Cell{Point{x, y}, "black", false, 1});
         }
@@ -11,9 +10,9 @@ Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     }
 }
 
-void Grid::dropPiece(vector<Point>& object){
+void Grid::dropPiece(std::vector<Point>& object){
     // Optimisation : ordering
-    vector<string> colors;
+    std::vector<std::string> colors;
     for(Point& pos:object){
         grid[pos.y][pos.x].setIsPiece(false);
         colors.push_back(grid[pos.y][pos.x].getColor());
@@ -28,9 +27,9 @@ void Grid::dropPiece(vector<Point>& object){
     }
 }
 
-bool Grid::checkYMove(vector<Point>& actualPos){ //TODO
+bool Grid::checkYMove(std::vector<Point>& actualPos){ //TODO
     // correctXMove(actualPos); // Put the correct X
-    vector<Point> toCheck;
+    std::vector<Point> toCheck;
     for(Point elem:actualPos){
         toCheck.push_back(Point(elem.x, elem.y+1));
     }
@@ -51,9 +50,9 @@ bool Grid::checkYMove(vector<Point>& actualPos){ //TODO
     return true;
 }
 
-bool Grid::checkXMove(vector<Point>& actualPos, int direction){ //TODO
+bool Grid::checkXMove(std::vector<Point>& actualPos, int direction){ //TODO
     // correctXMove(actualPos); // Put the correct X
-    vector<Point> toCheck;
+    std::vector<Point> toCheck;
     for(Point elem:actualPos){
         toCheck.push_back(Point(elem.x + direction, elem.y));
     }
@@ -74,7 +73,7 @@ bool Grid::checkXMove(vector<Point>& actualPos, int direction){ //TODO
     return true;
 }
 
-void Grid::correctXMove(vector<Point>& nextPos) const { //TO-DO could probably be better // Should maybe be 2 separate check && rectify
+void Grid::correctXMove(std::vector<Point>& nextPos) const { //TO-DO could probably be better // Should maybe be 2 separate check && rectify
     int diff = 0;
     for(Point elem:nextPos){
         if(diff >= 0 && elem.x > (gridWidthSize - 1) && elem.x - (gridWidthSize - 1) > diff)
@@ -117,7 +116,7 @@ int Grid::clearLine() {
 }
 
 
-void Grid::setIsPiece(std::vector<Point> positions, bool isPiece, string color) {
+void Grid::setIsPiece(std::vector<Point> positions, bool isPiece, std::string color) {
     for(Point elem:positions){
         grid[elem.y][elem.x].setIsPiece(isPiece);
         grid[elem.y][elem.x].setColor(color);
