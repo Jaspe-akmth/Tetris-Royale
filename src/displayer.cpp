@@ -41,7 +41,7 @@ int Displayer::getColorPair(const std::string& color) {
 }
 
 
-void Displayer::displayGrid(WINDOW* window, Grid grid) {    
+void Displayer::displayGrid(WINDOW* window, const Grid& grid) {    
     for(int y=0; y< grid.getHeight(); y++){
         for(int x=0; x < grid.getWidth(); x++){
             if(!colorless){
@@ -62,7 +62,7 @@ void Displayer::displayGrid(WINDOW* window, Grid grid) {
     }
 }
 
-void Displayer::displayScore(WINDOW* window, std::vector<Player> players){
+void Displayer::displayScore(WINDOW* window, const std::vector<Player>& players){
     int x = 0;
     int y = 25;
     for (Player player: players){
@@ -71,7 +71,7 @@ void Displayer::displayScore(WINDOW* window, std::vector<Player> players){
     }
 }
 
-void Displayer::displayCombo(WINDOW *window, std::vector<Player> players){
+void Displayer::displayCombo(WINDOW *window, const std::vector<Player>& players){
     int x = 15;
     int y = 25;
     for (Player player: players){

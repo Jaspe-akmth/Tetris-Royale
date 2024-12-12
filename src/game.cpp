@@ -108,7 +108,7 @@ void Game::tetriminosLanding(){
     tetriminos.setInvalid();
 }
 
-void Game::setState(std::string newState){
+void Game::setState(const std::string& newState){
     state = newState;
 }
 

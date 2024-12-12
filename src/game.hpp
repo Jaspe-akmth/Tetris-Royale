@@ -45,7 +45,7 @@ class Game{
         void _refreshGrid();
         virtual void tetriminosLanding();
         std::string getState();
-        void setState(std::string newState);
+        void setState(const std::string& newState);
         void userAction(int input);
         Tetriminos getTetriminos();
         ~Game();

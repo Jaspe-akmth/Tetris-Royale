@@ -69,3 +69,8 @@ const std::vector<Menu*>& MenuManager::getMenus() const {
 int MenuManager::getCurrentMenuIndex() const {
     return current_menu_index;
 }
+
+MenuManager::~MenuManager(){
+    for (auto& menu : getMenus())
+        delete menu;
+}

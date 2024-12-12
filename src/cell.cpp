@@ -1,13 +1,13 @@
 #include "cell.hpp"
 
 
-Cell::Cell(Point pos,std::string color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {}
+Cell::Cell(Point pos,const std::string& color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {}
 
 std::string Cell::getColor()const {return color;}
 
 bool Cell::getIsPiece()const {return isPiece;}
 
-void Cell::setColor(std::string newColor){ color = newColor;}
+void Cell::setColor(const std::string& newColor){ color = newColor;}
 
 Point Cell::getPos()const{return pos;}
 

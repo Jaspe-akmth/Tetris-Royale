@@ -10,9 +10,7 @@
 #include "menuManager.hpp"
 
 
-void closeProgram(MenuManager menuManager){
-    for (auto& menu : menuManager.getMenus())
-        delete menu;
+void closeProgram(){
     endwin();
     exit(0);
 }
@@ -30,7 +28,7 @@ void startingGame(bool colorless){
     box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
     wrefresh(window);
-    int input;
+    int input = 0;
     while((input != 'e') && (strcmp(game.getState().c_str(), "Game Over")) != 0){
         switch(input){
             default:
@@ -73,11 +71,11 @@ int main(int argc, const char* argv[]) {
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr); wrefresh(stdscr); nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr); wrefresh(stdscr);}}, 
                                                                                 {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
                                                                                 {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
-                                                                                {"Exit", [&menuManager]{closeProgram(menuManager);}}
+                                                                                {"Exit", []{closeProgram();}}
                                                                               };
     std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {{"Add friend (TBA)", []{Logger::add("Starting Adding Friend\n");}},
                                                                                  {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
-                                                                                 {"Exit", [&menuManager]{closeProgram(menuManager);}}
+                                                                                 {"Exit", []{closeProgram();}}
                                                                                 };
     Menu* gameMenu = new Menu("Games", gameMenuItem, stdscr);
     Menu* friendMenu = new Menu("Friend", friendMenuItem, stdscr);

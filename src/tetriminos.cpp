@@ -1,10 +1,7 @@
 #include "tetriminos.hpp"
 
 
-Tetriminos::Tetriminos(){ // Invalid State
-    type = TetriminoType::O;
-    form = {{-1, -1}};
-}
+Tetriminos::Tetriminos(): type(TetriminoType::O), form({{-1, -1}}){} // Invalid State
 
 Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
     switch (type) {

@@ -14,10 +14,10 @@ class Cell{
     
     public:
     
-    Cell(Point pos,std::string color,bool isPiece,int size);
+    Cell(Point pos,const std::string& color,bool isPiece,int size);
     std::string getColor () const;
     bool getIsPiece()const;
-    void setColor(std::string newColor);
+    void setColor(const std::string& newColor);
     Point getPos()const;
     void setPos(Point newPos);
     void switchIsPiece();

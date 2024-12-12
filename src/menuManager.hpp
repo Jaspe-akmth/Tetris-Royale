@@ -22,4 +22,5 @@ public:
     const std::vector<Menu*>& getMenus() const;
 
     int getCurrentMenuIndex() const;
+    ~MenuManager();
 };

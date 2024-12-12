@@ -116,7 +116,7 @@ int Grid::clearLine() {
 }
 
 
-void Grid::setIsPiece(std::vector<Point> positions, bool isPiece, std::string color) {
+void Grid::setIsPiece(std::vector<Point> positions, bool isPiece, const std::string& color) {
     for(Point elem:positions){
         grid[elem.y][elem.x].setIsPiece(isPiece);
         grid[elem.y][elem.x].setColor(color);
