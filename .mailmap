@@ -1,12 +1,15 @@
 # Si des commits ont été faits avec le nom "simon12" et avec l'addresse mail "simon12@gmail.com", ajouter la ligne suivant pour qu'il soit associé à "Simon Renard" et l'addresse "simon.renard@ulb.be"
-Simon Renard <simon.renard@ulb.be>
-Simon Renard <simon.renard@ulb.be> <simon12@gmail.com>
-Mourad El Haddaoui <mourad.el.haddaoui@ulb.be> <root@LAPTOP-PTVRJ6M2>
-Esteban VARONA-RODRIGUEZ <esteban.varona-rodriguez@ulb.be> 
-Esteban VARONA-RODRIGUEZ <esteban.varona-rodriguez@ulb.be> <estevar18@gmail.com>
-Safouane Abbit <safouane.abbit@ulb.be>
-Yousra El Aidi <yousra.el.aidi@ulb.be>
-Guillaume van der Schelden <guillaume.van.der.schelden@ulb.be>
-Jaspe Akumutaho <jaspe.akumutaho@ulb.be>
-Marouane Annaim <marouane.annaim@ulb.be>
-Ines Boulahya <ines.boulahya@ulb.be> nessnos <nesssnos@gmail.com>
+Alexis_Reynouard	<alexis.reynouard@ulb.be>
+Esteban_VARONA-RODRIGUEZ	<esteban.varona-rodriguez@ulb.be>
+Esteban_VARONA-RODRIGUEZ	<esteban.varona-rodriguez@ulb.be>	<estevar18@gmail.com>
+Guillaume_van_der_Schelden	<guillaume.van.der.schelden@ulb.be>
+Ines_Boulahya	<ines.boulahya@ulb.be>
+Ines_Boulahya	<ines.boulahya@ulb.be>	nessnos	<nesssnos@gmail.com>
+Jaspe_Akumutaho	<jaspe.akumutaho@ulb.be>
+Marouane_Annaim	<marouane.annaim@ulb.be>
+Mourad_El_Haddaoui	<mourad.el.haddaoui@ulb.be>
+Mourad_El_Haddaoui	<mourad.el.haddaoui@ulb.be>	<root@LAPTOP-PTVRJ6M2>
+Safouane_Abbit	<safouane.abbit@ulb.be>
+Simon_Renard	<simon.renard@ulb.be>
+Yousra_El_Aidi	<yousra.el.aidi@ulb.be>
+# vim: ts=36 noexpandtab list listchars=tab\:\ -\ 
