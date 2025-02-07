@@ -63,34 +63,34 @@ OK
 SRD
 ---------
 
-- Vous confondez CLI et TUI.
-- On vous impose le C++. Le C et le C/C++ sont interdits pour ce projet.
-- On ne vous demande pas d'avoir une base de données SQL ou équivalente.
+- [ ] Vous confondez CLI et TUI.
+- [ ] On vous impose le C++. Le C et le C/C++ sont interdits pour ce projet.
+- [ ] On ne vous demande pas d'avoir une base de données SQL ou équivalente.
   C'est autorisé, mais vous pouvez aussi utiliser des fichiers de façon intelligente.
   Je vous conseil soit sqlite3, soit des fichiers.
   Dans les deux cas, il faut que ce soit encapsulé.
-- Diagramme de classe:
-   - Game::_refreshGrid
-   - Displayer vs Screen
-- Diagramme Use-Case: Faire action et co...
+- [ ] Diagramme de classe:
+   - [ ] Game::_refreshGrid
+   - [ ] Displayer vs Screen
+- [ ] Diagramme Use-Case: Faire action et co...
 
 Demande client
 ---------
 
-- SRD page 4: 1.1 2e par.: «Solo, Par équipes et un mode Classé»?
-- SRD page 4: 1.1 3e par.: «Sans possibilité de triche»: qu'avez-vous prévu?
-- SRD page 5: 2.2: «gestion des profils»?
-- SRD: expliquez moi les sections 2.6 et 2.7.
-- Ne donner des points que pour les combos (ce n'était pas dans le SRD, la chance que j'ai déjà eu une démo entre les mains!).
-- Éviter l'utilisation de 100% du processeur.
-- Pourquoi le jeu fini parfois avant la fin?
-- Pouvoir bouger à gauche avec A aussi et tourner avec W et Z aussi.
+- [ ] SRD page 4: 1.1 2e par.: «Solo, Par équipes et un mode Classé»?
+- [ ] SRD page 4: 1.1 3e par.: «Sans possibilité de triche»: qu'avez-vous prévu?
+- [ ] SRD page 5: 2.2: «gestion des profils»?
+- [ ] SRD: expliquez moi les sections 2.6 et 2.7.
+- [ ] Ne donner des points que pour les combos (ce n'était pas dans le SRD, la chance que j'ai déjà eu une démo entre les mains!).
+- [ ] Éviter l'utilisation de 100% du processeur.
+- [ ] Pourquoi le jeu fini parfois avant la fin?
+- [ ] Pouvoir bouger à gauche avec A aussi et tourner avec W et Z aussi.
 
 Code review
 ---------
 
-- Naming: closeProgram vs startingGame -> startGame
-- Voir les annotations dans les fichiers.
+- [ ] Naming: closeProgram vs startingGame -> startGame
+- [ ] Voir les annotations dans les fichiers.
 
 
 
