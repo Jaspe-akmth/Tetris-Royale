@@ -1,11 +1,5 @@
 # Tetris Royale
 
-Ajoutez ici tout ce qu’il faut savoir pour pouvoir compiler et lancer votre programme, ainsi que les prénoms, noms et matricules des membres du groupe
-
-Ceci est un fichier Markdown. Suivez donc la [syntaxe appropriée](https://docs.gitlab.com/ee/user/markdown.html).
-
-
-
 ## Prénom, NOM, Matricule
  
  - Mourad EL HADDAOUI (000)572339
@@ -32,3 +26,6 @@ then launch the main executable with:
 if you have a slow running, add the flag --colorless
 
     ./build/bin/main --colorless
+
+
+[syntaxe appropriée pour un .md](https://docs.gitlab.com/ee/user/markdown.html).
