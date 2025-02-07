@@ -22,18 +22,16 @@ Participation
 
 (estimation très approximative et seulement à titre indicatif)
 
-========================== ==== === =====
-Nom                        src  doc total
-========================== ==== === =====
-Esteban VARONA-RODRIGUEZ   1084  24  1084
-Guillaume van der Schelden  133   1   134
-Mourad El Haddaoui          132   1   133
-Yousra El Aidi                    1     1
-Safouane Abbit                    1     1
-Marouane Annaim                   1     1
-Jaspe Akumutaho                   1     1
-Ines Boulahya                     1     1
-========================== ==== === =====
+|Nom                       |src  |doc |total|
+|--------------------------|-----|----|-----|
+|Esteban VARONA-RODRIGUEZ  |1084 |24  |1084 |
+|Guillaume van der Schelden| 133 | 1  | 134 |
+|Mourad El Haddaoui        | 132 | 1  | 133 |
+|Yousra El Aidi            |     | 1  |   1 |
+|Safouane Abbit            |     | 1  |   1 |
+|Marouane Annaim           |     | 1  |   1 |
+|Jaspe Akumutaho           |     | 1  |   1 |
+|Ines Boulahya             |     | 1  |   1 |
 
 Readme
 ---------
