@@ -8,10 +8,10 @@ Dernier commit
 ---------
 
 OK
-
->>> git show -s --format=%ci
+```bash
+git show -s --format=%ci
 2024-12-13 19:59:35 +0100
-
+```
 Mailmap
 ---------
 
