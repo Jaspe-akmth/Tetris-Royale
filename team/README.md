@@ -5,7 +5,7 @@ Livrables
 ---------
 
 Dernier commit
-``````````````
+---------
 
 OK
 
@@ -13,12 +13,12 @@ OK
 2024-12-13 19:59:35 +0100
 
 Mailmap
-```````
+---------
 
 OK
 
 Participation
-`````````````
+---------
 
 (estimation très approximative et seulement à titre indicatif)
 
@@ -36,22 +36,22 @@ Ines Boulahya                     1     1
 ========================== ==== === =====
 
 Readme
-``````
+---------
 
 OK, mais enlevez les instructions qu'on vous a données.
 
 Build
-`````
+---------
 
 OK
 
 .gitignore
-``````````
+---------
 
 OK
 
 src
-```
+---------
 
 Il faudra diviser comme demandé.
 
@@ -61,7 +61,7 @@ Programme
 OK
 
 SRD
----
+---------
 
 - Vous confondez CLI et TUI.
 - On vous impose le C++. Le C et le C/C++ sont interdits pour ce projet.
@@ -75,7 +75,7 @@ SRD
 - Diagramme Use-Case: Faire action et co...
 
 Demande client
---------------
+---------
 
 - SRD page 4: 1.1 2e par.: «Solo, Par équipes et un mode Classé»?
 - SRD page 4: 1.1 3e par.: «Sans possibilité de triche»: qu'avez-vous prévu?
@@ -87,7 +87,7 @@ Demande client
 - Pouvoir bouger à gauche avec A aussi et tourner avec W et Z aussi.
 
 Code review
------------
+---------
 
 - Naming: closeProgram vs startingGame -> startGame
 - Voir les annotations dans les fichiers.
