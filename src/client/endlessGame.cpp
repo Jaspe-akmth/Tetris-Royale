@@ -1,6 +1,6 @@
 #include "endlessGame.hpp"
 
-
+//TODO
 EndlessGame::EndlessGame(){
     maxPlayers = 1;
 };

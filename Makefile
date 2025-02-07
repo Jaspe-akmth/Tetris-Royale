@@ -5,7 +5,7 @@ CXX = g++
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b
 
 # Linker flags
-LDFLAGS = -L ./lib -lmenuw -lformw -lncursesw
+LDFLAGS = -L ./lib -lmenuw -lformw -lncursesw 
 
 # Directories
 BUILD_DIR = ./build
@@ -15,7 +15,6 @@ SRCS_DIR = ./src
 
 # Source files (wildcard to find all .cpp files in src/)
 SRCS = $(wildcard $(SRCS_DIR)/*.cpp)
-
 # Object files (convert .cpp to .o, placing them in the OBJ_DIR directory)
 OBJS = $(SRCS:$(SRCS_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 
