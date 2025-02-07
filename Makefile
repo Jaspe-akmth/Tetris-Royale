@@ -11,7 +11,7 @@ LDFLAGS = -L./lib -static -lmenuw -lformw -lncursesw -ltinfo
 BUILD_DIR = ./build
 OBJ_DIR = $(BUILD_DIR)/obj
 BIN_DIR = $(BUILD_DIR)/bin
-SRCS_DIR = ./src
+SRCS_DIR = ./src/client
 
 # Source files (wildcard to find all .cpp files in src/)
 SRCS = $(wildcard $(SRCS_DIR)/*.cpp)
