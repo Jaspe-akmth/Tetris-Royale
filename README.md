@@ -13,19 +13,21 @@
 
 ## To compile:
 Run the Makefile in the global directory using
-
-    make
+```bash
+make
+```
 
 The Build directory and his sub directories will be created if they don't exist
 
 
 then launch the main executable with:
 
-    ./build/bin/main
-
+```bash
+./build/bin/main
+```
 if you have a slow running, add the flag --colorless
-
-    ./build/bin/main --colorless
-
+```bash
+./build/bin/main --colorless
+```
 
 [syntaxe appropriée pour un .md](https://docs.gitlab.com/ee/user/markdown.html).
