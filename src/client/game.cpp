@@ -16,7 +16,7 @@ void Game::checkEndGame(){
 }
 
 Game::Game(): gameId(countId++), tetriminos(Tetriminos()), maxPlayers(1){
-    addListPiece();
+    generateNewTetrimino();
     addPlayer(Player());
 };
 
@@ -24,7 +24,7 @@ Game::Game(Player host, int maxPlayers):gameId(countId++), tetriminos(Tetriminos
     players.push_back(host);
     state = "matchmaking";
     createGrid();
-    addListPiece();
+    generateNewTetrimino();
 
 };
 
@@ -36,17 +36,18 @@ void Game::createGrid(){
     grid = Grid();
 };
 
-void Game::addListPiece(){
+void Game::generateNewTetrimino(){
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
     
     int min = static_cast<int>(TetriminoType::I);
     int max = static_cast<int>(TetriminoType::J);
 
-    // Generate random value and cast to TetriminoType
-    for(int i = 0; i < 2047; ++i){
-        int randomValue = min + (rand() % (max - min + 1));
-        listPiece.push_back(static_cast<TetriminoType>(randomValue));
-    }
+    int randomValue = min + (rand() % (max - min + 1));
+    TetriminoType newType = static_cast<TetriminoType>(randomValue);
+    tetriminos = Tetriminos(newType, Point(grid.getWidth()/2, 2));
+    listPiece.push_back(newType);
+    grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+
 };
 
 size_t Game::getSizeListPiece(){
@@ -70,14 +71,10 @@ Grid Game::getGrid() const{
     return grid;
 }
 
+
 void Game::insertTetriminos(){
     if(!tetriminos.isValid()){
-        if(listPiece.size() > 0){
-            tetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 2));
-            listPiece.pop_back();
-            grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
-            return;
-        }
+        generateNewTetrimino();
     }
 }
 
@@ -116,9 +113,6 @@ std::string Game::getState(){return state;}
 
 void Game::userAction(int input){
     insertTetriminos();
-    // for(Point& pos:tetriminos.getForm()){
-    //     grid[pos.y][pos.x].setIsPiece(false);
-    // }
     grid.setIsPiece(tetriminos.getForm(), false);
     switch(input){
         case 'j':
