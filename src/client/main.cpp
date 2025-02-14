@@ -20,14 +20,16 @@ void startingGame(bool colorless){
     WINDOW* window = newwin(30, 23, 3, 5);
     
     keypad(window, true);
-    nodelay(window, TRUE);
+    wtimeout(window, 85); //milliseconds 
+
 
     box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
     wrefresh(window);
 
     int input = ERR;
-    while((input != 'e') && (game.getState() != "Game Over")){
+    while(( (input=wgetch(window)) != 'e') &&
+		    (game.getState() != "Game Over")){
         switch(input){
             default:
                 game.userAction(input);
@@ -38,10 +40,9 @@ void startingGame(bool colorless){
     
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
-        // displayer.displayScore(window, game.getPlayers());
-        // displayer.displayCombo(window, game.getPlayers());
-        wrefresh(window);   
-        input = wgetch(window); //if Nothing == ERR
+        
+	wrefresh(window);   
+	Logger::add("On boucle");
     }
 }
 
