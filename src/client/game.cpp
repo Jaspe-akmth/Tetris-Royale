@@ -135,6 +135,7 @@ void Game::userAction(int input){
             break;
         }
         case 'a':
+        case 'q':
         case 'd':{
             int direction = (input == 'd')?1:-1;
             if(grid.checkXMove(tetriminos.getForm(), direction))
