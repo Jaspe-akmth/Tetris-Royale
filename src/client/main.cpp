@@ -82,8 +82,7 @@ int main(int argc, const char* argv[]) {
     menuManager.addMenu(gameMenu);
     menuManager.addMenu(friendMenu);
     
-    menuManager.initializeMenus();    
-    
+    menuManager.initializeMenus();
     
     int ch = ERR;
     while (true) {

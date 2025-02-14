@@ -7,18 +7,16 @@ Displayer::Displayer(bool colorless): colorless(colorless){
 
 void Displayer::initColors() {
     start_color();
-
     init_color(COLOR_ORANGE, 1000, 647, 0);
 
-    init_pair(1, COLOR_RED, COLOR_BLACK);
-    init_pair(2, COLOR_GREEN, COLOR_BLACK);
-    init_pair(3, COLOR_YELLOW, COLOR_BLACK);
-    init_pair(4, COLOR_BLUE, COLOR_BLACK);
-    init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
-    init_pair(6, COLOR_CYAN, COLOR_BLACK);
-    init_pair(7, COLOR_WHITE, COLOR_BLACK);
-    init_pair(8, COLOR_BLACK, COLOR_BLACK);
-    init_pair(9, COLOR_ORANGE, COLOR_BLACK);
+    const int baseColors[] = {
+            COLOR_RED, COLOR_GREEN, COLOR_YELLOW, COLOR_BLUE,
+            COLOR_MAGENTA, COLOR_CYAN, COLOR_WHITE, COLOR_BLACK, COLOR_ORANGE
+    };
+
+    for (int i = 0; i < 9; ++i) {
+        init_pair(i + 1, baseColors[i], COLOR_BLACK);
+    }
 }
 
 int Displayer::getColorPair(const std::string& color) {
@@ -63,8 +61,7 @@ void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
 }
 
 void Displayer::displayHUD(WINDOW* window, const std::vector<Player>& players){
-    int x = 0;
-    int y = 25;
+    int x = 0, y = 25;
     for (Player player: players){
         std::string res = "Scores: " + std::to_string(player.getScore()) + " Combo: " + std::to_string(player.getCombo());
         mvwaddstr(window, y, x, res.c_str());
