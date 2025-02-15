@@ -18,11 +18,11 @@ template<typename T>
 void startingGame(bool colorless){
 
     T game;
-    Displayer displayer(colorless);    
+    Displayer displayer(colorless);
     WINDOW* window = newwin(30, 23, 3, 5);
-    
+
     keypad(window, true);
-    wtimeout(window, 85); //milliseconds 
+    wtimeout(window, 85); //milliseconds
 
 
     box(derwin(window, 22, 23, 0, 0), 0, 0);
@@ -31,7 +31,7 @@ void startingGame(bool colorless){
 
     int input = ERR;
     while(( (input=wgetch(window)) != 'e') &&
-		    (game.getState() != "Game Over")){
+          (game.getState() != "Game Over")){
         switch(input){
             default:
                 game.userAction(input);
@@ -39,12 +39,12 @@ void startingGame(bool colorless){
         }
 
         game.refreshGrid();
-    
+
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
-        
-	wrefresh(window);   
-	Logger::add("On boucle");
+
+        wrefresh(window);
+        Logger::add("On boucle");
     }
 }
 
@@ -67,18 +67,18 @@ int main(int argc, const char* argv[]) {
             colorless = true;
         }
     }
-    
+
     MenuManager menuManager(stdscr);
 
-    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr); wrefresh(stdscr); nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr); wrefresh(stdscr);}}, 
-                                                                                {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
+    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr); wrefresh(stdscr); nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr); wrefresh(stdscr);}},
+                                                                                {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}},
                                                                                 {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
                                                                                 {"Exit", []{closeProgram();}}
-                                                                              };
+    };
     std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {{"Add friend (TBA)", []{Logger::add("Starting Adding Friend\n");}},
                                                                                  {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
                                                                                  {"Exit", []{closeProgram();}}
-                                                                                };
+    };
 
 
     std::unique_ptr<Menu> gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
@@ -90,16 +90,16 @@ int main(int argc, const char* argv[]) {
     menuManager.addMenu(friendMenu.get());
 
 
-    menuManager.initializeMenus();    
-    
-    
+    menuManager.initializeMenus();
+
+
     int ch = ERR;
     while (true) {
-        
+
         menuManager.displayMenuNames();
         menuManager.handleNavigation(ch);
 
         wrefresh(stdscr);
         if((ch = wgetch(stdscr)) == ERR) nodelay(stdscr,FALSE);
-    }    
+    }
 }

@@ -23,22 +23,22 @@ void Displayer::initColors() {
 int Displayer::getColorPair(const std::string& color) {
     Logger::add(color);
     static std::unordered_map<std::string, int> colorMap = {
-        {"red", 1},
-        {"green", 2},
-        {"yellow", 3},
-        {"blue", 4},
-        {"magenta", 5},
-        {"cyan", 6},
-        {"white", 7},
-        //{"black", 8},
-        {"orange", 9}
+            {"red", 1},
+            {"green", 2},
+            {"yellow", 3},
+            {"blue", 4},
+            {"magenta", 5},
+            {"cyan", 6},
+            {"white", 7},
+            //{"black", 8},
+            {"orange", 9}
     };
     Logger::add(colorMap[color]);
     return colorMap[color];
 }
 
 
-void Displayer::displayGrid(WINDOW* window, const Grid& grid) {    
+void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
     int colorPair;
     for(int y=0; y< grid.getHeight(); y++){
         for(int x=0; x < grid.getWidth(); x++){
