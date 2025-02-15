@@ -2,6 +2,8 @@
 // #include "ncurses.h"
 #include <locale.h>
 #include "ncursesw/cursesw.h"
+#include <memory>  // For std::unique_ptr
+
 
 #include "endlessGame.hpp"
 #include "menuManager.hpp"
@@ -76,12 +78,17 @@ int main(int argc, const char* argv[]) {
                                                                                  {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
                                                                                  {"Exit", []{closeProgram();}}
                                                                                 };
-    Menu* gameMenu = new Menu("Games", gameMenuItem, stdscr);
-    Menu* friendMenu = new Menu("Friend", friendMenuItem, stdscr);
-    
-    menuManager.addMenu(gameMenu);
-    menuManager.addMenu(friendMenu);
-    
+
+
+    std::unique_ptr<Menu> gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
+    std::unique_ptr<Menu> friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
+
+
+
+    menuManager.addMenu(gameMenu.get());
+    menuManager.addMenu(friendMenu.get());
+
+
     menuManager.initializeMenus();    
     
     

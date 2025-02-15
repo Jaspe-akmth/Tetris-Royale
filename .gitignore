@@ -5,4 +5,5 @@
 *.o
 log.txt
 .vscode/*
-teest
+.idea/
+
