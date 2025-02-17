@@ -8,21 +8,21 @@ char buffer[2000];
 std::size_t byteReceived;
 
 int main(){
- 	sf::IpAddress ip = sf::IpAddress::getLocalAddress();
 	std::cout << "I'm the client" << std::endl;
 	sf::TcpSocket socket;
-	sf::Socket::Status status = socket.connect(ip, 2000);
+	sf::Socket::Status status = socket.connect("127.0.0.1", 6000);
 	if (status != sf::Socket::Status::Done)
 	{
 		std::cout << "Connecté" << std::endl;	
 	}
 	
-	std::string text = "This is a send message";
+	while(true){
+		std::string text;
+		std::cin >> text;
+		socket.send(text.c_str(), text.size() + 1);
+		socket.receive(buffer, sizeof(buffer), byteReceived);	
+	}
 	
-	socket.send(text.c_str(), text.length() + 1);
-	socket.receive(buffer, sizeof(buffer), byteReceived);
-	
-
 	std::cout << buffer << std::endl;
 	return 0;
 }
