@@ -7,9 +7,9 @@
 #include "point.hpp"
 #include "cell.hpp"
 #include "tetriminos.hpp"
+#include "game.hpp"
 
 class Grid {
-    
         int gridWidthSize;
         int gridHeightSize;
         std::vector<std::vector<Cell>> grid;

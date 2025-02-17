@@ -1,5 +1,4 @@
-#include <SFML/Network.hpp>
-#include <iostream>
+#include "server.hpp"
 
 int main(){
     char data [100] = "I don't know?";

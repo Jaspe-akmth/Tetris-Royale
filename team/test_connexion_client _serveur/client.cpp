@@ -8,7 +8,7 @@ std::size_t byteReceived;
 int main(){
 	std::cout << "I'm the client" << std::endl;
 	sf::TcpSocket socket;
-	sf::Socket::Status status = socket.connect(ip, 5000);
+	sf::Socket::Status status = socket.connect("127.0.0.1", 5000);
 	if (status != sf::Socket::Done) {
         std::cout << "Failed to connect to server" << std::endl;
         return -1;
