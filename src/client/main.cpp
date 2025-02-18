@@ -78,15 +78,22 @@ int main(int argc, const char* argv[]) {
                                                                                  {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
                                                                                  {"Exit", []{closeProgram();}}
                                                                                 };
+    std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {{"Create account", []{Logger::add("To do \n");}},
+                                                                                 {"Login account", []{Logger::add("To do\n");}},
+                                                                                 {"Exit", []{closeProgram();}}
+    };
 
 
     std::unique_ptr<Menu> gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
     std::unique_ptr<Menu> friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
+    std::unique_ptr<Menu> accountMenu = std::make_unique<Menu>("Account", accountMenuItem, stdscr);
+
 
 
 
     menuManager.addMenu(gameMenu.get());
     menuManager.addMenu(friendMenu.get());
+    menuManager.addMenu(accountMenu.get());
 
 
     menuManager.initializeMenus();    
