@@ -20,7 +20,7 @@ void MenuManager::displayMenuNames() {
     for (size_t i = 0; i < menus.size(); ++i) {
         bool highlight = (i == current_menu_index);
         menus[i]->displayMenuName(x, highlight);
-        
+
         x += 30;
     }
     wrefresh(menuWindow);

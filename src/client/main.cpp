@@ -62,33 +62,115 @@ int main(int argc, const char* argv[]) {
     DatabaseManager db("database.db");
     AccountManager accountManager(db);
 
-
-
     Logger::reset();
     initNcurses();
-    bool colorless;
-    for (int i = 1; i < argc; ++i) { // Start at 1 since argv[0] is the program name
+
+    bool colorless = false;
+    for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--colorless") {
             colorless = true;
         }
     }
-    
+
     MenuManager menuManager(stdscr);
+
+    // Helper function to pick number of players and mode
+    auto pickGameOptions = [&]() {
+        int numberOfPlayers = 0;
+        int selectedMode = 0; // Store mode selection as an integer
+
+        // Window for picking number of players
+        WINDOW* playersWin = newwin(10, 40, 5, 5);
+        box(playersWin, 0, 0);
+        mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-4): ");
+        wrefresh(playersWin);
+
+        // Input for number of players
+        echo();
+        wscanw(playersWin, "%d", &numberOfPlayers);
+        noecho();
+
+        // Validate number of players
+        if (numberOfPlayers < 1 || numberOfPlayers > 4) {
+            mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
+            numberOfPlayers = 1;
+        } else {
+            mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
+        }
+        wrefresh(playersWin);
+        wgetch(playersWin);
+
+        // Clear the window to reuse it for picking the game mode
+        wclear(playersWin);
+        box(playersWin, 0, 0);
+        wrefresh(playersWin);
+
+        // Window for picking the game mode
+        mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
+        mvwprintw(playersWin, 2, 3, "1 - Endless");
+        mvwprintw(playersWin, 3, 3, "2 - Duel");
+        mvwprintw(playersWin, 4, 3, "3 - Royal");
+        mvwprintw(playersWin, 6, 1, "Enter your choice: ");
+        wrefresh(playersWin);
+
+        // Input for game mode
+        echo();
+        wscanw(playersWin, "%d", &selectedMode);
+        noecho();
+
+        // Validate game mode selection
+        std::string mode;
+        switch (selectedMode) {
+            case 1:
+                mode = "Endless";
+                break;
+            case 2:
+                mode = "Duel";
+                break;
+            case 3:
+                mode = "Royal";
+                break;
+            default:
+                mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
+                mode = "Endless";
+                selectedMode = 1;
+                break;
+        }
+
+        mvwprintw(playersWin, 8, 1, "Game Created!");
+        mvwprintw(playersWin, 9, 1, "Number of Players: %d", numberOfPlayers);
+        mvwprintw(playersWin, 10, 1, "Mode: %s", mode.c_str());
+        wrefresh(playersWin);
+        wgetch(playersWin);
+
+        delwin(playersWin);
+
+        Logger::add("Game created with " + std::to_string(numberOfPlayers) + " players in mode: " + mode);
+
+        // Trigger game logic if desired
+        if (selectedMode == 1) {
+            wclear(stdscr);
+            wrefresh(stdscr);
+            startingGame<EndlessGame>(colorless); // Endless Game Example
+        }
+        // You can add logic to start other game modes like Duel or Royal here
+        wclear(stdscr);
+        wrefresh(stdscr);
+    };
+
 
     // Define dynamic menus (Games and Friends)
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
-            {"Endless Game", [&] {
+            {"Create Game", [&]() {
                 wclear(stdscr);
                 wrefresh(stdscr);
-                nodelay(stdscr, TRUE);
-                startingGame<EndlessGame>(colorless);
+                pickGameOptions(); // Call the helper function to handle player/mode selection
                 wclear(stdscr);
                 wrefresh(stdscr);
             }},
-            {"Duel Game (TBA)", [] { Logger::add("Starting Duel\n"); }},
-            {"Royal Game (TBA)", [] { Logger::add("Starting Royal\n"); }},
-            {"Exit", [] { closeProgram(); }}
+            {"Join Game (TBA)", []() { Logger::add("Joining multiplayer game... (TBA)\n"); }},
+            {"Exit", []() { closeProgram(); }}
     };
 
     // Declare the menus as unique pointers
@@ -104,16 +186,16 @@ int main(int argc, const char* argv[]) {
 
     // Define the Account menu
     std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
-            {"Create account", [&accountManager] {
+            {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu] {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu]() {
                 if (accountManager.handleLogin(stdscr)) { // If login is successful
                     menuManager.addMenu(gameMenu.get());   // Add Games menu
                     menuManager.addMenu(friendMenu.get()); // Add Friends menu
                 }
             }},
-            {"Exit", [] { closeProgram(); }}
+            {"Exit", []() { closeProgram(); }}
     };
 
     auto accountMenu = std::make_unique<Menu>("Account", accountMenuItem, stdscr);
@@ -124,35 +206,34 @@ int main(int argc, const char* argv[]) {
     // Initialize menus
     menuManager.initializeMenus();
 
-
-
-
-    /////////////////
-
-
-    //db.addFriend("player1", "player2");
-    // création d'une partie : player1 est l'hôte
-
-    //int gameId = db.createGame("player1");
-    //std::cout << "Partie créée avec ID: " << gameId << std::endl;
-
-    // Envoi d'un message dans le chat par play1
-
-    //db.sendMessage("player1", "Salut tout le monde !");
-    // Mise à jour du classement : par exemple, ply1 obtient 1000 points
-
-    //db.updateLeaderboard("player1", 1000);
-
-    /////////////////
-    
-    
+    // Main loop
     int ch = ERR;
     while (true) {
-        
+        // Display menu names
         menuManager.displayMenuNames();
         menuManager.handleNavigation(ch);
 
         wrefresh(stdscr);
-        if((ch = wgetch(stdscr)) == ERR) nodelay(stdscr,FALSE);
-    }    
+        if ((ch = wgetch(stdscr)) == ERR) {
+            nodelay(stdscr, FALSE);
+        }
+    }
 }
+
+/////////////////
+
+
+//db.addFriend("player1", "player2");
+// création d'une partie : player1 est l'hôte
+
+//int gameId = db.createGame("player1");
+//std::cout << "Partie créée avec ID: " << gameId << std::endl;
+
+// Envoi d'un message dans le chat par play1
+
+//db.sendMessage("player1", "Salut tout le monde !");
+// Mise à jour du classement : par exemple, ply1 obtient 1000 points
+
+//db.updateLeaderboard("player1", 1000);
+
+/////////////////

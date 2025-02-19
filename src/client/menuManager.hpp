@@ -9,8 +9,10 @@ class MenuManager {
         std::vector<Menu*> menus;
         size_t current_menu_index = 0;
         WINDOW* menuWindow;
+        Menu* temporaryMenu = nullptr; // Pointer to a temporary menu
 
-    public:
+
+public:
         MenuManager(WINDOW* win);
         ~MenuManager();
 
@@ -19,8 +21,11 @@ class MenuManager {
         void displayMenuNames();
         void switchMenu(int number);
         void handleNavigation(int ch);
+        void addTemporaryMenu(Menu* menu);  // Adds a temporary menu
+        void removeTemporaryMenu();        // Removes the temporary menu
 
 
-        const std::vector<Menu*>& getMenus() const;
+
+    const std::vector<Menu*>& getMenus() const;
         // int getCurrentMenuIndex() const;
 };
