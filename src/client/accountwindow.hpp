@@ -50,8 +50,9 @@ public:
     }
 
     // Other features like login can also go here:
-    void handleLogin(WINDOW* parentWindow) {
+    bool handleLogin(WINDOW* parentWindow) {
         // Create window for login input
+        bool answer;
         int height = 10, width = 40, startY = 5, startX = 5;
         WINDOW* inputWindow = newwin(height, width, startY, startX);
 
@@ -75,9 +76,11 @@ public:
             std::string successMessage = "Welcome back, " + std::string(username) + "!";
             mvwprintw(inputWindow, 6, 2, successMessage.c_str());
             Logger::add("User " + std::string(username) + " logged in successfully.");
+            answer = true;
         } else {
             mvwprintw(inputWindow, 6, 2, "Invalid username or password.");
             Logger::add("Login failed: Invalid credentials for username " + std::string(username));
+            answer = false;
         }
 
         // Wait for the user to press a key
@@ -88,7 +91,9 @@ public:
         wclear(inputWindow);
         wrefresh(inputWindow);
         delwin(inputWindow);
+        return answer;
     }
+
 
 };
 

@@ -39,7 +39,7 @@ void startingGame(bool colorless){
         }
 
         game.refreshGrid();
-    
+
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
         // displayer.displayScore(window, game.getPlayers());
@@ -76,42 +76,59 @@ int main(int argc, const char* argv[]) {
     
     MenuManager menuManager(stdscr);
 
+    // Define dynamic menus (Games and Friends)
+    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
+            {"Endless Game", [&] {
+                wclear(stdscr);
+                wrefresh(stdscr);
+                nodelay(stdscr, TRUE);
+                startingGame<EndlessGame>(colorless);
+                wclear(stdscr);
+                wrefresh(stdscr);
+            }},
+            {"Duel Game (TBA)", [] { Logger::add("Starting Duel\n"); }},
+            {"Royal Game (TBA)", [] { Logger::add("Starting Royal\n"); }},
+            {"Exit", [] { closeProgram(); }}
+    };
 
-    std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr); wrefresh(stdscr); nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr); wrefresh(stdscr);}}, 
-                                                                                {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
-                                                                                {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
-                                                                                {"Exit", []{closeProgram();}}
-                                                                              };
-    std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {{"Add friend (TBA)", []{Logger::add("Starting Adding Friend\n");}},
-                                                                                 {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
-                                                                                 {"Exit", []{closeProgram();}}
-                                                                                };
+    // Declare the menus as unique pointers
+    auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
+
+    std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
+            {"Add friend (TBA)", [] { Logger::add("Adding Friend\n"); }},
+            {"Delete friend (TBA)", [] { Logger::add("Deleting Friend\n"); }},
+            {"Exit", [] { closeProgram(); }}
+    };
+
+    auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
+
+    // Define the Account menu
     std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
             {"Create account", [&accountManager] {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager] {
-                accountManager.handleLogin(stdscr);
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu] {
+                if (accountManager.handleLogin(stdscr)) { // If login is successful
+                    menuManager.addMenu(gameMenu.get());   // Add Games menu
+                    menuManager.addMenu(friendMenu.get()); // Add Friends menu
+                }
             }},
             {"Exit", [] { closeProgram(); }}
     };
 
+    auto accountMenu = std::make_unique<Menu>("Account", accountMenuItem, stdscr);
 
-    std::unique_ptr<Menu> gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
-    std::unique_ptr<Menu> friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
-    std::unique_ptr<Menu> accountMenu = std::make_unique<Menu>("Account", accountMenuItem, stdscr);
-
-
-
-
-    menuManager.addMenu(gameMenu.get());
-    menuManager.addMenu(friendMenu.get());
+    // Add the Account menu initially
     menuManager.addMenu(accountMenu.get());
 
-
+    // Initialize menus
     menuManager.initializeMenus();
 
+
+
+
     /////////////////
+
 
     //db.addFriend("player1", "player2");
     // création d'une partie : player1 est l'hôte
