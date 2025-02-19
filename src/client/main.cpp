@@ -3,6 +3,7 @@
 #include <locale.h>
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
+#include "accountwindow.hpp"
 
 
 #include "endlessGame.hpp"
@@ -58,6 +59,9 @@ void initNcurses(){
 }
 
 int main(int argc, const char* argv[]) {
+    DatabaseManager db("database.db");
+    AccountManager accountManager(db);
+
 
 
     Logger::reset();
@@ -72,6 +76,7 @@ int main(int argc, const char* argv[]) {
     
     MenuManager menuManager(stdscr);
 
+
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = { {"Endless Game", [&]{wclear(stdscr); wrefresh(stdscr); nodelay(stdscr, TRUE);startingGame<EndlessGame>(colorless);wclear(stdscr); wrefresh(stdscr);}}, 
                                                                                 {"Duel Game (TBA)", []{Logger::add("Starting Duel\n");}}, 
                                                                                 {"Royal Game (TBA)", []{Logger::add("Starting Royal\n");}},
@@ -81,9 +86,14 @@ int main(int argc, const char* argv[]) {
                                                                                  {"Delete friend (TBA)", []{Logger::add("Starting DDelteing Friend\n");}},
                                                                                  {"Exit", []{closeProgram();}}
                                                                                 };
-    std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {{"Create account", []{Logger::add("To do \n");}},
-                                                                                 {"Login account", []{Logger::add("To do\n");}},
-                                                                                 {"Exit", []{closeProgram();}}
+    std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
+            {"Create account", [&accountManager] {
+                accountManager.createAccount(stdscr);
+            }},
+            {"Login account", [&accountManager] {
+                accountManager.handleLogin(stdscr);
+            }},
+            {"Exit", [] { closeProgram(); }}
     };
 
 
@@ -102,29 +112,19 @@ int main(int argc, const char* argv[]) {
     menuManager.initializeMenus();
 
     /////////////////
-    DatabaseManager db("database.db");
 
-    db.createUser("player1", "pass123");
-    db.createUser("player2", "password456");
-    //test connexion
-    if (db.loginUser("player1", "pass123")) {
-        std::cout << "Connexion réussie !" << std::endl;
-    } else {
-        std::cout << "Échec de connexion !" << std::endl;
-    }
-
-    db.addFriend("player1", "player2");
+    //db.addFriend("player1", "player2");
     // création d'une partie : player1 est l'hôte
 
-    int gameId = db.createGame("player1");
-    std::cout << "Partie créée avec ID: " << gameId << std::endl;
+    //int gameId = db.createGame("player1");
+    //std::cout << "Partie créée avec ID: " << gameId << std::endl;
 
     // Envoi d'un message dans le chat par play1
 
-    db.sendMessage("player1", "Salut tout le monde !");
+    //db.sendMessage("player1", "Salut tout le monde !");
     // Mise à jour du classement : par exemple, ply1 obtient 1000 points
 
-    db.updateLeaderboard("player1", 1000);
+    //db.updateLeaderboard("player1", 1000);
 
     /////////////////
     

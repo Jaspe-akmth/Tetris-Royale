@@ -93,6 +93,34 @@ public:
         executeQuery(query);
         return true;
     }
+    bool verifyAccount(const std::string& username, const std::string& password) {
+        const std::string query = "SELECT id FROM users WHERE username = ? AND password = ?;";
+        sqlite3_stmt* stmt;
+
+        // Prepare the SQL query
+        if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+            std::cerr << "Erreur lors de la préparation de la requête pour vérifier le compte : "
+                      << sqlite3_errmsg(db) << std::endl;
+            return false;
+        }
+
+        // Bind the parameters: username and password to the query
+        if (sqlite3_bind_text(stmt, 1, username.c_str(), -1, SQLITE_STATIC) != SQLITE_OK ||
+            sqlite3_bind_text(stmt, 2, password.c_str(), -1, SQLITE_STATIC) != SQLITE_OK) {
+            std::cerr << "Erreur lors de l'association des paramètres : " << sqlite3_errmsg(db) << std::endl;
+            sqlite3_finalize(stmt);
+            return false;
+        }
+
+        // Execute the query to check for a matching account
+        bool accountExists = (sqlite3_step(stmt) == SQLITE_ROW);
+
+        // Finalize the prepared statement
+        sqlite3_finalize(stmt);
+
+        return accountExists;
+    }
+
 
 
     // Vérifie les identifiants pour la connexion
