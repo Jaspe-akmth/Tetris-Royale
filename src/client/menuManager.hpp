@@ -20,4 +20,7 @@ class MenuManager {
 
         const std::vector<Menu*>& getMenus() const;
         // int getCurrentMenuIndex() const;
+
+        void createAccount();
+        void loginAccount();
 };

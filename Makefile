@@ -5,7 +5,7 @@ CXX = g++
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b
 
 # Linker flags
-LDFLAGS = -L./lib -static -lmenuw -lformw -lncursesw -ltinfo
+LDFLAGS = -L./lib -static -lmenuw -lformw -lncursesw -ltinfo -lsqlite3
 
 # Directories
 BUILD_DIR = ./build
