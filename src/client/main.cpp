@@ -17,12 +17,11 @@ void closeProgram(){
 }
 
 template<typename T>
-void startingGame(bool colorless){
-
+void startingGame(bool colorless, DatabaseManager& db, const std::string& username) {
     T game;
-    Displayer displayer(colorless);    
+    Displayer displayer(colorless);
     WINDOW* window = newwin(30, 23, 3, 5);
-    
+
     keypad(window, true);
     nodelay(window, TRUE);
 
@@ -31,8 +30,8 @@ void startingGame(bool colorless){
     wrefresh(window);
 
     int input = ERR;
-    while((input != 'e') && (game.getState() != "Game Over")){
-        switch(input){
+    while ((input != 'e') && (game.getState() != "Game Over")) {
+        switch (input) {
             default:
                 game.userAction(input);
                 break;
@@ -42,11 +41,20 @@ void startingGame(bool colorless){
 
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
-        // displayer.displayScore(window, game.getPlayers());
-        // displayer.displayCombo(window, game.getPlayers());
-        wrefresh(window);   
-        input = wgetch(window); //if Nothing == ERR
+        wrefresh(window);
+        input = wgetch(window); // If nothing, ERR is returned
     }
+
+    // Game has ended, update the score in the database
+    int score = game.getPlayers()[0].getScore(); // Assuming single-player mode for now
+    db.updateLeaderboard(username, score);
+
+    mvwprintw(window, 12, 1, "Game Over! Score: %d", score);
+    wrefresh(window);
+
+    // Pause for a moment before closing
+    wgetch(window);
+    delwin(window);
 }
 
 void initNcurses(){
@@ -60,7 +68,11 @@ void initNcurses(){
 
 int main(int argc, const char* argv[]) {
     DatabaseManager db("database.db");
-    AccountManager accountManager(db);
+    db.updateLeaderboard("player2", 1000);
+    db.updateLeaderboard("pl2", 1000);
+
+
+    AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 
     Logger::reset();
     initNcurses();
@@ -74,6 +86,7 @@ int main(int argc, const char* argv[]) {
     }
 
     MenuManager menuManager(stdscr);
+    std::string loggedInUsername = ""; // Placeholder for the username of the logged-in user
 
     // Helper function to pick number of players and mode
     auto pickGameOptions = [&]() {
@@ -148,17 +161,13 @@ int main(int argc, const char* argv[]) {
 
         Logger::add("Game created with " + std::to_string(numberOfPlayers) + " players in mode: " + mode);
 
-        // Trigger game logic if desired
-        if (selectedMode == 1) {
-            wclear(stdscr);
-            wrefresh(stdscr);
-            startingGame<EndlessGame>(colorless); // Endless Game Example
-        }
-        // You can add logic to start other game modes like Duel or Royal here
+        // Trigger game logic
         wclear(stdscr);
         wrefresh(stdscr);
+        if (mode == "Endless") {
+            startingGame<EndlessGame>(colorless, db, loggedInUsername); // Pass database and username to the game
+        }
     };
-
 
     // Define dynamic menus (Games and Friends)
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
@@ -173,13 +182,12 @@ int main(int argc, const char* argv[]) {
             {"Exit", []() { closeProgram(); }}
     };
 
-    // Declare the menus as unique pointers
     auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-            {"Add friend (TBA)", [] { Logger::add("Adding Friend\n"); }},
-            {"Delete friend (TBA)", [] { Logger::add("Deleting Friend\n"); }},
-            {"Exit", [] { closeProgram(); }}
+            {"Add friend (TBA)", []() { Logger::add("Adding Friend\n"); }},
+            {"Delete friend (TBA)", []() { Logger::add("Deleting Friend\n"); }},
+            {"Exit", []() { closeProgram(); }}
     };
 
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
@@ -189,10 +197,11 @@ int main(int argc, const char* argv[]) {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu]() {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &loggedInUsername]() {
                 if (accountManager.handleLogin(stdscr)) { // If login is successful
                     menuManager.addMenu(gameMenu.get());   // Add Games menu
                     menuManager.addMenu(friendMenu.get()); // Add Friends menu
+                    loggedInUsername = accountManager.getLoggedInUsername();
                 }
             }},
             {"Exit", []() { closeProgram(); }}

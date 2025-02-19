@@ -1,15 +1,17 @@
 #ifndef ACCOUNT_MANAGER_HPP
 #define ACCOUNT_MANAGER_HPP
 
-
 #include "bdd.hpp"
 #include "Logger.hpp"
+#include <string>
 
 class AccountManager {
 private:
-    DatabaseManager& db; // Reference to the database manager
+    DatabaseManager& db;          // Reference to the database manager
+    std::string loggedInUsername; // Store the currently logged-in username
+
 public:
-    explicit AccountManager(DatabaseManager& database) : db(database) {}
+    explicit AccountManager(DatabaseManager& database) : db(database), loggedInUsername("") {}
 
     void createAccount(WINDOW* parentWindow) {
         int height = 10, width = 40, startY = 5, startX = 5;
@@ -49,7 +51,7 @@ public:
         delwin(inputWindow);
     }
 
-    // Other features like login can also go here:
+    // Login handling: includes storing logged-in username
     bool handleLogin(WINDOW* parentWindow) {
         // Create window for login input
         bool answer;
@@ -76,6 +78,7 @@ public:
             std::string successMessage = "Welcome back, " + std::string(username) + "!";
             mvwprintw(inputWindow, 6, 2, successMessage.c_str());
             Logger::add("User " + std::string(username) + " logged in successfully.");
+            loggedInUsername = std::string(username); // Store logged-in username
             answer = true;
         } else {
             mvwprintw(inputWindow, 6, 2, "Invalid username or password.");
@@ -94,7 +97,10 @@ public:
         return answer;
     }
 
-
+    // Getter for the logged-in username
+    const std::string& getLoggedInUsername() const {
+        return loggedInUsername;
+    }
 };
 
 #endif // ACCOUNT_MANAGER_HPP

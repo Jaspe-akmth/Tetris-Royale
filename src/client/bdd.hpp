@@ -165,9 +165,9 @@ public:
     // Mettre à jour le classement d'un utilisateur
     void updateLeaderboard(const std::string& username, int score) {
         std::string query =
-                "INSERT INTO leaderboard (user_id, score) "
-                "SELECT id, " + std::to_string(score) +
-                " FROM users WHERE username = '" + username + "';";
+                "INSERT INTO leaderboard (username, score) "
+                "VALUES ('" + username + "', " + std::to_string(score) + ") "
+                                                                         "ON CONFLICT(username) DO UPDATE SET score = MAX(score, excluded.score);";
         executeQuery(query);
     }
 };
