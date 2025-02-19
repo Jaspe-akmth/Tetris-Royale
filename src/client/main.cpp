@@ -1,5 +1,5 @@
-// #include <string.h>
-// #include "ncurses.h"
+#include <string.h>
+#include "ncurses.h"
 #include <locale.h>
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
@@ -8,6 +8,7 @@
 #include "endlessGame.hpp"
 #include "menuManager.hpp"
 #include "displayer.hpp"
+#include "bdd.hpp"
 
 void closeProgram(){
     endwin();
@@ -57,6 +58,8 @@ void initNcurses(){
 }
 
 int main(int argc, const char* argv[]) {
+
+
     Logger::reset();
     initNcurses();
     bool colorless;
@@ -96,7 +99,34 @@ int main(int argc, const char* argv[]) {
     menuManager.addMenu(accountMenu.get());
 
 
-    menuManager.initializeMenus();    
+    menuManager.initializeMenus();
+
+    /////////////////
+    DatabaseManager db("database.db");
+
+    db.createUser("player1", "pass123");
+    db.createUser("player2", "password456");
+    //test connexion
+    if (db.loginUser("player1", "pass123")) {
+        std::cout << "Connexion réussie !" << std::endl;
+    } else {
+        std::cout << "Échec de connexion !" << std::endl;
+    }
+
+    db.addFriend("player1", "player2");
+    // création d'une partie : player1 est l'hôte
+
+    int gameId = db.createGame("player1");
+    std::cout << "Partie créée avec ID: " << gameId << std::endl;
+
+    // Envoi d'un message dans le chat par play1
+
+    db.sendMessage("player1", "Salut tout le monde !");
+    // Mise à jour du classement : par exemple, ply1 obtient 1000 points
+
+    db.updateLeaderboard("player1", 1000);
+
+    /////////////////
     
     
     int ch = ERR;

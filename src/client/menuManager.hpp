@@ -2,6 +2,8 @@
 
 #include "menu.hpp"
 
+
+
 class MenuManager {
     private:
         std::vector<Menu*> menus;
@@ -17,6 +19,7 @@ class MenuManager {
         void displayMenuNames();
         void switchMenu(int number);
         void handleNavigation(int ch);
+
 
         const std::vector<Menu*>& getMenus() const;
         // int getCurrentMenuIndex() const;
