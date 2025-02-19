@@ -27,10 +27,8 @@ class Grid {
         int getHeight() const;
         std::vector<std::vector<Cell>> getGrid() const;
         
-        void setIsPiece(std::vector<Point> positions, bool isPiece, const std::string& color = "black");
+        void setIsPiece(std::vector<Point> positions, bool isPiece, const std::string& color = "green");
         
         std::vector<Cell>& operator[](size_t index);
         friend std::ostream& operator<<(std::ostream& os, Grid obj);
 };
-
-
