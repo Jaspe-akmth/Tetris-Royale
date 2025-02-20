@@ -4,11 +4,12 @@
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 
-#include "accountwindow.hpp"
+#include "accountWindow.hpp"
 #include "endlessGame.hpp"
 #include "menuManager.hpp"
 #include "displayer.hpp"
 #include "bdd.hpp"
+
 
 void closeProgram(){
     endwin();
@@ -41,15 +42,13 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
         }
 
         game.refreshGrid();
-
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
         wrefresh(window);
-        input = wgetch(window); // If nothing, ERR is returned
+        input = wgetch(window);
     }
 
-    // Game has ended, update the score in the database
-    int score = game.getPlayers()[0].getScore(); // Assuming single-player mode for now
+    int score = game.getPlayers()[0].getScore();
     db.updateLeaderboard(username, score);
     db.updateLeaderboard("test", 87);
 
@@ -57,8 +56,6 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
 
     mvwprintw(window, 12, 1, "Game Over! Score: %d", score);
     wrefresh(window);
-
-    // Pause for a moment before closing
     wgetch(window);
     delwin(window);
 }
@@ -74,10 +71,6 @@ void initNcurses(){
 
 int main(int argc, const char* argv[]) {
     DatabaseManager db("database.db");
-    db.updateLeaderboard("test", 85);
-
-
-
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 
     Logger::reset();
@@ -175,7 +168,6 @@ int main(int argc, const char* argv[]) {
         }
     };
 
-    // Define dynamic menus (Games and Friends)
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
             {"Create Game", [&]() {
                 wclear(stdscr);
@@ -198,15 +190,23 @@ int main(int argc, const char* argv[]) {
 
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
+    std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
+            {"Leaderboard (TBA)", []() { Logger::add("Leaderboard\n"); }},
+            {"Exit", []() { closeProgram(); }}
+    };
+
+    auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
+
     // Define the Account menu
     std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &loggedInUsername]() {
-                if (accountManager.handleLogin(stdscr)) { // If login is successful
-                    menuManager.addMenu(gameMenu.get());   // Add Games menu
-                    menuManager.addMenu(friendMenu.get()); // Add Friends menu
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu,  &leaderboardMenu, &loggedInUsername]() {
+                if (accountManager.handleLogin(stdscr)) {
+                    menuManager.addMenu(gameMenu.get());
+                    menuManager.addMenu(friendMenu.get());
+                    menuManager.addMenu(leaderboardMenu.get());
                     loggedInUsername = accountManager.getLoggedInUsername();
                 }
             }},
@@ -235,8 +235,8 @@ int main(int argc, const char* argv[]) {
     }
 }
 
-/////////////////
 
+/////////////////
 
 //db.addFriend("player1", "player2");
 // création d'une partie : player1 est l'hôte
