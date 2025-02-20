@@ -4,7 +4,7 @@
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 
-#include "accountwindow.hpp"
+#include "accountWindow.hpp"
 #include "endlessGame.hpp"
 #include "menuManager.hpp"
 #include "displayer.hpp"
