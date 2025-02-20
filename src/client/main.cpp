@@ -12,6 +12,7 @@
 
 void closeProgram(){
     endwin();
+
     exit(0);
 }
 
@@ -27,6 +28,9 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
     box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
     wrefresh(window);
+    //creates game with status waiting
+    db.createGame(username);
+
 
     int input = ERR;
     while ((input != 'e') && (game.getState() != "Game Over")) {
@@ -47,6 +51,9 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
     // Game has ended, update the score in the database
     int score = game.getPlayers()[0].getScore(); // Assuming single-player mode for now
     db.updateLeaderboard(username, score);
+    db.updateLeaderboard("test", 87);
+
+    db.completeGame(username); //change game status to complete
 
     mvwprintw(window, 12, 1, "Game Over! Score: %d", score);
     wrefresh(window);
@@ -67,8 +74,8 @@ void initNcurses(){
 
 int main(int argc, const char* argv[]) {
     DatabaseManager db("database.db");
-    db.updateLeaderboard("player2", 1000);
-    db.updateLeaderboard("pl2", 1000);
+    db.updateLeaderboard("test", 85);
+
 
 
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info

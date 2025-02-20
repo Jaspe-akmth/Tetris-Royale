@@ -20,6 +20,7 @@ public:
     bool loginUser(const std::string& username, const std::string& password);
     bool addFriend(const std::string& user1, const std::string& user2);
     int createGame(const std::string& host);
+    bool completeGame(const std::string& hostUsername);
     void sendMessage(const std::string& sender, const std::string& message);
     void updateLeaderboard(const std::string& username, int score);
 };
