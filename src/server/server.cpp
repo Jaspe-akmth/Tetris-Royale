@@ -4,6 +4,18 @@
 #include <thread>
 #include <vector>
 
+void updateGridAndBroadcast(sf::TcpSocket* sender, const std::string& grid, int linesBreak, std::vector<sf::TcpSocket*>& clients) {
+    sf::Packet sendPacket;
+    sendPacket << grid << linesBreak;
+
+    for (auto client : clients) {
+        if (client != sender) {
+            if (client->send(sendPacket) != sf::Socket::Done) {
+                std::cerr << "Error sending packet to client" << std::endl;
+            }
+        }
+    }
+}
 
 
 int main() {

@@ -44,6 +44,7 @@ void startingGame(bool colorless){
             //if (socket.receive(receivedPacket) == sf::Socket::Done){
             // receivedPacket >> messageGrid >> linesBreak;
             // fonction qui permet de traiter les nouvelles informations que tu as reçu du serveur
+            game.updateGridAndBroadcast(messageGrid, linesBreak);
             // }
             timer.restart();
         } 
