@@ -58,15 +58,16 @@ int main() {
                                 }
                             }
                         }
-                        if (client.receive(data, sizeof(data), received) == sf::Socket::Done) {
-                            std::cout << "Received: " << data << std::endl;
-                            client.send(data, received); // Echo back the received data
-                        } else {
-                            selector.remove(client);
-                            delete *it;
-                            clients.erase(it);
-                            break;
-                        }
+
+                        // if (client.receive(data, sizeof(data), received) == sf::Socket::Done) {
+                        //     std::cout << "Received: " << data << std::endl;
+                        //     client.send(data, received); // Echo back the received data
+                        // } else {
+                        //     selector.remove(client);
+                        //     delete *it;
+                        //     clients.erase(it);
+                        //     break;
+                        // }
                     }
                 }
             }
