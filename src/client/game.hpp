@@ -53,5 +53,4 @@ class Game{
 
         void setState(const std::string& newState);
         void setSpeed(float amount);
-
 };

@@ -2,6 +2,7 @@
 // #include "ncurses.h"
 #include <locale.h>
 #include "ncursesw/cursesw.h"
+#include<SFML/Network.hpp>
 
 #include "endlessGame.hpp"
 #include "menuManager.hpp"
@@ -20,28 +21,39 @@ void startingGame(bool colorless){
     WINDOW* window = newwin(30, 23, 3, 5);
     
     keypad(window, true);
-    nodelay(window, TRUE);
+    wtimeout(window, 85); //milliseconds 
+
 
     box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
     wrefresh(window);
 
     int input = ERR;
-    while((input != 'e') && (game.getState() != "Game Over")){
+    sf::Clock timer;
+    while(((input=wgetch(window)) != 'e') &&
+		    (game.getState() != "Game Over")){
         switch(input){
             default:
                 game.userAction(input);
                 break;
         }
-
+        if (timer.getElapsedTime().asMilliseconds > 30){
+            Packet receivedPacket;
+            std::string messageGrid; 
+            int linesBreak;
+            //if (socket.receive(receivedPacket) == sf::Socket::Done){
+            // receivedPacket >> messageGrid >> linesBreak;
+            // fonction qui permet de traiter les nouvelles informations que tu as reçu du serveur
+            // }
+            timer.restart();
+        } 
         game.refreshGrid();
     
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
-        // displayer.displayScore(window, game.getPlayers());
-        // displayer.displayCombo(window, game.getPlayers());
-        wrefresh(window);   
-        input = wgetch(window); //if Nothing == ERR
+        //fonction qui recoit des infos du serveur pour mettre à jour la grille
+	wrefresh(window);   
+	Logger::add("On boucle");
     }
 }
 
