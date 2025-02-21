@@ -1,11 +1,12 @@
 #pragma once
 #include "game.hpp"
-#include "../client src/server.hpp"
+#include "../server/server.hpp"
+#include <SFML/Network.hpp>
 
 class ClassicGame: public Game{
     public:
-        void give(std::vector<std::vector<Cell>> grid, int idPlayer, int countClearLines);
-        void receive(int idClient, std::string )
+        void giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines);
+        void receive(int idClient, std::string );
         void tetriminosLanding() override;
         void computingScore(int numberLinesBreak, int playerIndex);
 

@@ -13,28 +13,51 @@ int main() {
 
     if (listener.listen(5000) != sf::Socket::Done) {
         std::cout << "Error binding to port 5000" << std::endl;
-        return -1;
+        exit(0);
     }
     std::cout << "Server is listening on port 5000" << std::endl;
 
     selector.add(listener);
     while (true) {
         if (selector.wait()) {
-            if (selector.isReady(listener)) {
+            if (selector.isReady(listener)){
                 sf::TcpSocket* client = new sf::TcpSocket;
                 if (listener.accept(*client) == sf::Socket::Done) {
                     std::cout << "New client connected" << std::endl;
                     clients.push_back(client);
                     selector.add(*client);
-                } else {
-                    delete client;
+                    sf::Packet receivePacket;
+                    if (client->receive(receivePacket) == sf::Socket::Done){
+                        std::string pseudo;
+                        receivePacket >> pseudo;
+                        std::cout << pseudo << "is connected" << std::endl; 
+                    }
+                } 
+                else {
+                    std::cout<<"Connection refused. Please Reconnect"<< std::endl;
                 }
-            } else {
+            } 
+            else {
                 for (auto it = clients.begin(); it != clients.end(); ++it) {
                     sf::TcpSocket& client = **it;
+                    sf::TcpSocket* compareClient = *it;
                     if (selector.isReady(client)) {
+                        sf::Packet receivedPacket;
                         char data[100];
                         std::size_t received;
+                        if (client.receive(receivedPacket) == sf::Socket::Done){
+                            std::string grid;
+                            int linesBreak;
+                            receivedPacket >> grid >> linesBreak;
+                            std::cout<<"received grid and linesBreak"<< std::endl; 
+                            sf::Packet sendPacket;
+                            for(auto newIt = clients.begin(); newIt != clients.end(); ++newIt){
+                                sf::TcpSocket* otherCompareClient = *newIt;
+                                if (compareClient != otherCompareClient){
+                                    otherCompareClient -> send(sendPacket);
+                                }
+                            }
+                        }
                         if (client.receive(data, sizeof(data), received) == sf::Socket::Done) {
                             std::cout << "Received: " << data << std::endl;
                             client.send(data, received); // Echo back the received data

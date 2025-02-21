@@ -1,27 +1,23 @@
 #include "classicGame.hpp"
 
 
-void ClassicGame::giveAndReceive(std::vector<std::vector<Cell>> grid, int idPlayer, int countClearLines){
+void ClassicGame::giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines){
     // grid analysis
     //give part 
-    std::string message = "";
-    int count = 0
+    std::string messageGrid;
+    sf::Packet sendPacket;
     for(int i = 0; i < grid.size(); i++){
         for(int j = 0; j < grid[0].size(); j++){
             if (grid[i][j].getIsPiece()){
-                message += "1"
+                messageGrid += "1";
             }
             else{
-                message += "0"
-            }
-            count++;
-            if (count % 10 == 0){
-                //server.send()
-                message = "";
+                messageGrid += "0";
             }
         }
     }
-    // receive part 
+    sendPacket << messageGrid << countClearLines;
+    // socket.send(sendPacket)
 }
 
 //TODO trouver idPlayer
@@ -31,7 +27,7 @@ void ClassicGame::tetriminosLanding(){
     computingScore(countClearLines, 0);
     int index = 8;
     if (countClearLines){
-        giveAndReceive(getGrid().getGrid(), index);
+        giveToServer(getGrid().getGrid(), index);
     }
 }
     //TODO maybe to move in class Game directly
