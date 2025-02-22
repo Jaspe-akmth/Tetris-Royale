@@ -4,7 +4,7 @@ CXX = g++
 # Compiler flags
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b -pg -g
 # Linker flags
-LDFLAGS = -L./lib -static -lmenuw -lformw -lncursesw -ltinfo -pg -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system
+LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -pg -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system
 
 # Directories
 BUILD_DIR = ./build
@@ -14,9 +14,10 @@ SRCS_DIR = ./src/client
 SERV_DIR = ./src/server
 # Source files (wildcard to find all .cpp files in src/)
 SRCS = $(wildcard $(SRCS_DIR)/*.cpp)
+SRCS_SERVER = $(wildcard $(SERV_DIR)/*.cpp)
 # Object files (convert .cpp to .o, placing them in the OBJ_DIR directory)
 OBJSCLIENT = $(SRCS:$(SRCS_DIR)/%.cpp=$(OBJ_DIR)/%.o)
-OBJSSERVER = $(SRCS:$(SERV_DIR)/%.cpp=$(OBJ_DIR)/%.o)
+OBJSSERVER = $(SRCS_SERVER:$(SERV_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 # Executable name client 
 TARGET = $(BIN_DIR)/client
 #Executable name server
@@ -45,7 +46,7 @@ $(OBJ_DIR)/%.o: $(SRCS_DIR)/%.cpp | $(OBJ_DIR)
 $(OBJ_DIR)/%.o: $(SERV_DIR)/%.cpp | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-.PHONY: clean print all $(TARGET) $(TARGET2)
+.PHONY: clean print all 
 
 # Clean up Build directory
 clean:
