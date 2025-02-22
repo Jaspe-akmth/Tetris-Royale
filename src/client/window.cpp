@@ -1,4 +1,4 @@
-#include "accountWindow.hpp"
+#include "window.hpp"
 
 AccountManager::AccountManager(DatabaseManager& database)
         : db(database), loggedInUsername("") {}

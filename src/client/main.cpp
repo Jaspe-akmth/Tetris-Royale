@@ -4,7 +4,7 @@
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 
-#include "accountWindow.hpp"
+#include "window.hpp"
 #include "endlessGame.hpp"
 #include "menuManager.hpp"
 #include "displayer.hpp"
@@ -50,7 +50,6 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
 
     int score = game.getPlayers()[0].getScore();
     db.updateLeaderboard(username, score);
-    db.updateLeaderboard("test", 87);
 
     db.completeGame(username); //change game status to complete
 
@@ -190,6 +189,13 @@ int main(int argc, const char* argv[]) {
 
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
+    std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
+            {"Chat (TBA)", []() { Logger::add("Chat\n"); }},
+            {"Exit", []() { closeProgram(); }}
+    };
+
+    auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
+
     std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
             {"Leaderboard (TBA)", []() { Logger::add("Leaderboard\n"); }},
             {"Exit", []() { closeProgram(); }}
@@ -202,10 +208,11 @@ int main(int argc, const char* argv[]) {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu,  &leaderboardMenu, &loggedInUsername]() {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &loggedInUsername]() {
                 if (accountManager.handleLogin(stdscr)) {
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
+                    menuManager.addMenu(chatMenu.get());
                     menuManager.addMenu(leaderboardMenu.get());
                     loggedInUsername = accountManager.getLoggedInUsername();
                 }
