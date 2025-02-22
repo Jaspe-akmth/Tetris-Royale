@@ -7,7 +7,7 @@
 #include "point.hpp"
 #include "cell.hpp"
 #include "tetriminos.hpp"
-#include "game.hpp"
+//#include "game.hpp"
 
 class Grid {
         int gridWidthSize;
@@ -32,5 +32,3 @@ class Grid {
         std::vector<Cell>& operator[](size_t index);
         friend std::ostream& operator<<(std::ostream& os, Grid obj);
 };
-
-

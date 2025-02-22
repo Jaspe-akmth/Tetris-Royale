@@ -45,7 +45,6 @@ Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
             elem.x += pos.x;
             elem.y += pos.y;
     }
-
 }
 
 void Tetriminos::setPosition(int x, int y){
@@ -76,7 +75,6 @@ Tetriminos Tetriminos::rotate(bool clockwise){
 
             resForm[i].x = newX;
             resForm[i].y = newY;
-
             resForm[i] += resForm[0];
         }
    }
@@ -114,6 +112,7 @@ int Tetriminos::getHeight() const {
     return maxY - minY;
 }
 
+
 void Tetriminos::setInvalid(){
     type = TetriminoType::O;
     form = {{-1, -1}};
@@ -125,7 +124,6 @@ bool Tetriminos::isValid(){
  std::ostream& operator<<(std::ostream& os, Tetriminos obj){
     for(Point elem:obj.form)
         os << elem;
-    
     return os;
  }
  std::string Tetriminos::getColor() const {
