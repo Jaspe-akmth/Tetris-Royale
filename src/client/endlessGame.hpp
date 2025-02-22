@@ -11,4 +11,5 @@ class EndlessGame: public Game{
         void computingScore(int numberLinesBreak, int playerIndex);
         void tetriminosLanding() override;
         void refreshGrid() override;
+        void updateGridAndBroadcast(std::string grid, int linesBreak);
 };

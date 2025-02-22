@@ -4,6 +4,7 @@
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 #include<SFML/Network.hpp>
+#include <typeinfo>
 
 #include "window.hpp"
 #include "endlessGame.hpp"
@@ -11,7 +12,7 @@
 #include "displayer.hpp"
 #include "bdd.hpp"
 
-
+sf::TcpSocket clientSocket;
 void closeProgram(){
     endwin();
 
@@ -44,22 +45,20 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
                 game.userAction(input);
                 break;
         }
-        if (timer.getElapsedTime().asMilliseconds > 30){
-            Packet receivedPacket;
+        if (timer.getElapsedTime().asMilliseconds() > 30){
+            sf::Packet receivedPacket;
             std::string messageGrid; 
             int linesBreak;
-            //if (socket.receive(receivedPacket) == sf::Socket::Done){
-            // receivedPacket >> messageGrid >> linesBreak;
-            // fonction qui permet de traiter les nouvelles informations que tu as reçu du serveur
-            game.updateGridAndBroadcast(messageGrid, linesBreak);
-            // }
+            if (clientSocket.receive(receivedPacket) == sf::Socket::Done && typeid(game) != typeid(EndlessGame)){
+                receivedPacket >> messageGrid >> linesBreak;
+                game.updateGridAndBroadcast(messageGrid, linesBreak);
+            }
             timer.restart();
         } 
         game.refreshGrid();
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
         wrefresh(window);
-        input = wgetch(window);
     }
 
     int score = game.getPlayers()[0].getScore();
@@ -238,7 +237,9 @@ int main(int argc, const char* argv[]) {
 
     // Add the Account menu initially
     menuManager.addMenu(accountMenu.get());
-
+    
+    clientSocket.connect("127.0.0.1", 5000);
+    
     // Initialize menus
     menuManager.initializeMenus();
 

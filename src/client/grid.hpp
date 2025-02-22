@@ -7,7 +7,7 @@
 #include "point.hpp"
 #include "cell.hpp"
 #include "tetriminos.hpp"
-#include "game.hpp"
+//#include "game.hpp"
 
 class Grid {
         int gridWidthSize;
