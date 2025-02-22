@@ -1,0 +1,131 @@
+#include "bdd.hpp"
+
+DatabaseManager::DatabaseManager(const std::string& dbName) {
+    if (sqlite3_open(dbName.c_str(), &db) != SQLITE_OK) {
+        std::cerr << "Erreur lors de l'ouverture de la base de données !" << std::endl;
+    }
+    createTables();
+}
+
+DatabaseManager::~DatabaseManager() {
+    sqlite3_close(db);
+}
+
+bool DatabaseManager::executeQuery(const std::string& query) {
+    char* errMsg = nullptr;
+    if (sqlite3_exec(db, query.c_str(), nullptr, nullptr, &errMsg) != SQLITE_OK) {
+        std::cerr << "SQLite error: " << errMsg << std::endl;
+        sqlite3_free(errMsg);
+        return false;
+    }
+    return true;
+}
+
+void DatabaseManager::createTables() {
+    executeQuery(
+            "CREATE TABLE IF NOT EXISTS users ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "username TEXT UNIQUE, "
+            "password TEXT);");
+
+    // Friends table now uses usernames instead of user IDs
+    executeQuery(
+            "CREATE TABLE IF NOT EXISTS friends ("
+            "user1 TEXT, " // Storing username instead of user ID
+            "user2 TEXT, " // Storing username instead of user ID
+            "FOREIGN KEY(user1) REFERENCES users(username), "
+            "FOREIGN KEY(user2) REFERENCES users(username), "
+            "UNIQUE(user1, user2));");
+
+    // Games table now uses usernames instead of user IDs
+    executeQuery(
+            "CREATE TABLE IF NOT EXISTS games ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "username TEXT, "  // Storing username instead of user ID
+            "status TEXT DEFAULT 'waiting', "
+            "FOREIGN KEY(username) REFERENCES users(username));");
+
+    // Chat table now uses usernames instead of user IDs
+    executeQuery(
+            "CREATE TABLE IF NOT EXISTS chat ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "sender TEXT, "  // Storing username instead of user ID
+            "message TEXT, "
+            "FOREIGN KEY(sender) REFERENCES users(username));");
+
+    executeQuery(
+            "CREATE TABLE IF NOT EXISTS leaderboard ("
+            "username TEXT UNIQUE, " //unique?
+            "score INTEGER, "
+            "FOREIGN KEY(username) REFERENCES users(username));");
+}
+
+
+bool DatabaseManager::createUser(const std::string& username, const std::string& password) {
+    const std::string query =
+            "INSERT INTO users (username, password) VALUES ('" + username + "', '" + password + "');";
+    return executeQuery(query);
+}
+
+
+bool DatabaseManager::verifyAccount(const std::string& username, const std::string& password) {
+    const std::string query = "SELECT id FROM users WHERE username = ? AND password = ?;";
+    sqlite3_stmt* stmt;
+
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Erreur lors de la préparation de la requête pour vérifier le compte : "
+                  << sqlite3_errmsg(db) << std::endl;
+        return false;
+    }
+
+    sqlite3_bind_text(stmt, 1, username.c_str(), -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 2, password.c_str(), -1, SQLITE_STATIC);
+
+    bool accountExists = (sqlite3_step(stmt) == SQLITE_ROW);
+    sqlite3_finalize(stmt);
+    return accountExists;
+
+}
+
+bool DatabaseManager::loginUser(const std::string& username, const std::string& password) {
+    return verifyAccount(username, password);
+}
+
+bool DatabaseManager::addFriend(const std::string& user1, const std::string& user2) {
+    const std::string query =
+            "INSERT INTO friends (user1, user2) VALUES ('" + user1 + "', '" + user2 + "');";
+    return executeQuery(query);
+}
+
+int DatabaseManager::createGame(const std::string& host) {
+    const std::string query = "INSERT INTO games (username) VALUES ('" + host + "');";
+    executeQuery(query);
+    return static_cast<int>(sqlite3_last_insert_rowid(db));
+}
+
+
+bool DatabaseManager::completeGame(const std::string& hostUsername) {
+    const std::string query =
+            "UPDATE games SET status = 'completed' "
+            "WHERE username = '" + hostUsername + "' AND status = 'waiting';";
+    return executeQuery(query);
+}
+
+void DatabaseManager::sendMessage(const std::string& sender, const std::string& message) {
+    const std::string query =
+            "INSERT INTO chat (sender, message) VALUES ('" + sender + "', '" + message + "');";
+    executeQuery(query);
+}
+
+
+void DatabaseManager::updateLeaderboard(const std::string& username, int score) {
+    const std::string query =
+            "INSERT INTO leaderboard (username, score) "
+            "VALUES ('" + username + "', " + std::to_string(score) + ") "
+                                                                     "ON CONFLICT(username) DO UPDATE SET score = MAX(score, excluded.score);";
+    executeQuery(query);
+}
+
+
+
+
