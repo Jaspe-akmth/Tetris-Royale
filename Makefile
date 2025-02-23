@@ -4,7 +4,7 @@ CXX = g++
 # Compiler flags
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b -pg -g
 # Linker flags
-LDFLAGS = -L./lib -static -lmenuw -lformw -lncursesw -ltinfo -pg -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system
+LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -pg -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system
 
 # Directories
 BUILD_DIR = ./build
@@ -46,7 +46,7 @@ $(OBJ_DIR)/%.o: $(CLIENT_DIR)/%.cpp | $(OBJ_DIR)
 $(OBJ_DIR)/%.o: $(SERV_DIR)/%.cpp | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-.PHONY: clean print all $(TARGET_CLIENT) $(TARGET_SERVER)
+.PHONY: clean print all 
 
 # Clean up Build directory
 clean:
