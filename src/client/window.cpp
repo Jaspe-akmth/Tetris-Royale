@@ -1,7 +1,7 @@
 #include "window.hpp"
 
 AccountManager::AccountManager(DatabaseManager& database)
-        : db(database), loggedInUsername("") {}
+        : db(database), currentUser(nullptr) {}
 
 void AccountManager::createAccount(WINDOW* parentWindow) {
     int height = 10, width = 40, startY = 5, startX = 5;
@@ -66,7 +66,7 @@ bool AccountManager::handleLogin(WINDOW* parentWindow) {
         std::string successMessage = "Welcome back, " + std::string(username) + "!";
         mvwprintw(inputWindow, 6, 2, successMessage.c_str());
         Logger::add("User " + std::string(username) + " logged in successfully.");
-        loggedInUsername = std::string(username); // Store logged-in username
+        currentUser = new User(username, password, &db);
         answer = true;
     } else {
         mvwprintw(inputWindow, 6, 2, "Invalid username or password.");
@@ -85,6 +85,8 @@ bool AccountManager::handleLogin(WINDOW* parentWindow) {
     return answer;
 }
 
-const std::string& AccountManager::getLoggedInUsername() const {
-    return loggedInUsername;
+User* AccountManager::getCurrentUser() const {
+    return currentUser;
 }
+
+

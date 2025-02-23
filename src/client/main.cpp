@@ -71,6 +71,7 @@ void initNcurses(){
 int main(int argc, const char* argv[]) {
     DatabaseManager db("database.db");
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
+    User* currentUser = nullptr; // Pointer to store the current user
 
     Logger::reset();
     initNcurses();
@@ -182,9 +183,25 @@ int main(int argc, const char* argv[]) {
     auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-            {"Add friend (TBA)", []() { Logger::add("Adding Friend\n"); }},
-            {"Delete friend (TBA)", []() { Logger::add("Deleting Friend\n"); }},
-            {"Exit", []() { closeProgram(); }}
+        {"Add friend", [&currentUser]() {
+            if (currentUser) { // Check if currentUser is logged in
+                currentUser->addFriend(stdscr); // Call addFriend method with the main window
+            } else {
+                mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
+                wrefresh(stdscr);
+                wgetch(stdscr); // Wait for user input
+            }
+        }},
+        {"Delete friend", [&currentUser]() {
+            if (currentUser) { // Check if currentUser is logged in
+                currentUser->removeFriend(stdscr); // Call removeFriend method with the main window
+            } else {
+                mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
+                wrefresh(stdscr);
+                wgetch(stdscr); // Wait for user input
+            }
+        }},
+        {"Exit", []() { closeProgram(); }}
     };
 
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
@@ -208,13 +225,13 @@ int main(int argc, const char* argv[]) {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &loggedInUsername]() {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &loggedInUsername, &currentUser, &db]() {
                 if (accountManager.handleLogin(stdscr)) {
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());
                     menuManager.addMenu(leaderboardMenu.get());
-                    loggedInUsername = accountManager.getLoggedInUsername();
+                    currentUser = accountManager.getCurrentUser();
                 }
             }},
             {"Exit", []() { closeProgram(); }}
@@ -240,6 +257,7 @@ int main(int argc, const char* argv[]) {
             nodelay(stdscr, FALSE);
         }
     }
+    delete currentUser;
 }
 
 

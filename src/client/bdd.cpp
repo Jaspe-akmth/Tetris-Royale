@@ -91,9 +91,40 @@ bool DatabaseManager::loginUser(const std::string& username, const std::string& 
     return verifyAccount(username, password);
 }
 
+bool DatabaseManager::userExists(const std::string& username) {
+    const std::string query = "SELECT username FROM users WHERE username = ?;";
+    sqlite3_stmt* stmt;
+
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Error preparing the query to check if the user exists: "
+                  << sqlite3_errmsg(db) << std::endl;
+        return false;
+    }
+
+    sqlite3_bind_text(stmt, 1, username.c_str(), -1, SQLITE_STATIC);
+    bool exists = (sqlite3_step(stmt) == SQLITE_ROW);
+    sqlite3_finalize(stmt);
+    return exists;
+}
+
 bool DatabaseManager::addFriend(const std::string& user1, const std::string& user2) {
+    if (!userExists(user1) || !userExists(user2) || user1 == user2) {
+        return false;
+    }
+
     const std::string query =
             "INSERT INTO friends (user1, user2) VALUES ('" + user1 + "', '" + user2 + "');";
+    return executeQuery(query);
+}
+
+bool DatabaseManager::removeFriend(const std::string& user1, const std::string& user2) {
+    if (!userExists(user1) || !userExists(user2) || user1 == user2) {
+        return false;
+    }
+
+    const std::string query =
+        "DELETE FROM friends WHERE (user1 = '" + user1 + "' AND user2 = '" + user2 + "') "
+        "OR (user1 = '" + user2 + "' AND user2 = '" + user1 + "');";
     return executeQuery(query);
 }
 
@@ -125,7 +156,5 @@ void DatabaseManager::updateLeaderboard(const std::string& username, int score) 
                                                                      "ON CONFLICT(username) DO UPDATE SET score = MAX(score, excluded.score);";
     executeQuery(query);
 }
-
-
 
 
