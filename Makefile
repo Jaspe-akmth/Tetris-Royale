@@ -16,8 +16,8 @@ SERV_DIR = ./src/server
 SRCS_CLIENT = $(wildcard $(CLIENT_DIR)/*.cpp)
 SRCS_SERVER = $(wildcard $(SERV_DIR)/*.cpp)
 # Object files (convert .cpp to .o, placing them in the OBJ_DIR directory)
-OBJSCLIENT = $(SRCS_CLIENT:$(CLIENT_DIR)/%.cpp=$(OBJ_DIR)/%.o)
-OBJSSERVER = $(SRCS_SERVER:$(SERV_DIR)/%.cpp=$(OBJ_DIR)/%.o)
+OBJS_CLIENT = $(SRCS_CLIENT:$(CLIENT_DIR)/%.cpp=$(OBJ_DIR)/%.o)
+OBJS_SERVER = $(SRCS_SERVER:$(SERV_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 # Executable name client 
 TARGET_CLIENT = $(BIN_DIR)/client
 #Executable name server
