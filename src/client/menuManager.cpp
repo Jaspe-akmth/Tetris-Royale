@@ -20,7 +20,7 @@ void MenuManager::displayMenuNames() {
     for (size_t i = 0; i < menus.size(); ++i) {
         bool highlight = (i == current_menu_index);
         menus[i]->displayMenuName(x, highlight);
-        
+
         x += 30;
     }
     wrefresh(menuWindow);
@@ -57,7 +57,7 @@ void MenuManager::handleNavigation(int ch) {
         case ERR:
             switchMenu(0);
             break;
-        }
+    }
     wrefresh(menuWindow);
     displayMenuNames();
 }
@@ -65,10 +65,6 @@ void MenuManager::handleNavigation(int ch) {
 const std::vector<Menu*>& MenuManager::getMenus() const {
     return menus;
 }
-
-// int MenuManager::getCurrentMenuIndex() const {
-//     return current_menu_index;
-// }
 
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())

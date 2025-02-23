@@ -16,7 +16,7 @@ void Grid::dropPiece(std::vector<Point>& object){
     for(Point& pos:object){
         grid[pos.y][pos.x].setIsPiece(false);
         colors.push_back(grid[pos.y][pos.x].getColor());
-        grid[pos.y][pos.x].setColor("black");
+        //grid[pos.y][pos.x].setColor("black");
         pos.y++;
     };
 

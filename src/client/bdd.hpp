@@ -1,0 +1,28 @@
+#ifndef BDD_HPP
+#define BDD_HPP
+
+#include <iostream>
+#include <string>
+#include <sqlite3.h>
+
+class DatabaseManager {
+private:
+    sqlite3* db;
+    bool executeQuery(const std::string& query);  // Fonction privée pour exécuter une requête SQL
+
+public:
+    explicit DatabaseManager(const std::string& dbName);
+    ~DatabaseManager();
+
+    void createTables();
+    bool createUser(const std::string& username, const std::string& password);
+    bool verifyAccount(const std::string& username, const std::string& password);
+    bool loginUser(const std::string& username, const std::string& password);
+    bool addFriend(const std::string& user1, const std::string& user2);
+    int createGame(const std::string& host);
+    bool completeGame(const std::string& hostUsername);
+    void sendMessage(const std::string& sender, const std::string& message);
+    void updateLeaderboard(const std::string& username, int score);
+};
+
+#endif // BDD_HPP

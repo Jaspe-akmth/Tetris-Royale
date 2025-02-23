@@ -3,27 +3,28 @@ CXX = g++
 
 # Compiler flags
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b -pg -g
-
 # Linker flags
-LDFLAGS = -L./lib -static -lmenuw -lformw -lncursesw -ltinfo -pg
+LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -pg -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system
 
 # Directories
 BUILD_DIR = ./build
 OBJ_DIR = $(BUILD_DIR)/obj
 BIN_DIR = $(BUILD_DIR)/bin
-SRCS_DIR = ./src/client
-
+CLIENT_DIR = ./src/client
+SERV_DIR = ./src/server
 # Source files (wildcard to find all .cpp files in src/)
-SRCS = $(wildcard $(SRCS_DIR)/*.cpp)
+SRCS_CLIENT = $(wildcard $(CLIENT_DIR)/*.cpp)
+SRCS_SERVER = $(wildcard $(SERV_DIR)/*.cpp)
 # Object files (convert .cpp to .o, placing them in the OBJ_DIR directory)
-OBJS = $(SRCS:$(SRCS_DIR)/%.cpp=$(OBJ_DIR)/%.o)
-
-# Executable name
-TARGET = $(BIN_DIR)/main
-
+OBJS_CLIENT = $(SRCS_CLIENT:$(CLIENT_DIR)/%.cpp=$(OBJ_DIR)/%.o)
+OBJS_SERVER = $(SRCS_SERVER:$(SERV_DIR)/%.cpp=$(OBJ_DIR)/%.o)
+# Executable name client 
+TARGET_CLIENT = $(BIN_DIR)/client
+#Executable name server
+TARGET_SERVER = $(BIN_DIR)/server
 
 # Default target 
-all: $(TARGET)
+all: $(TARGET_CLIENT) $(TARGET_SERVER)
 
 # Create object/exe directory if they doesn't exist (@ == silenced the line)
 $(OBJ_DIR):
@@ -31,15 +32,21 @@ $(OBJ_DIR):
 $(BIN_DIR):
 	@mkdir -p $(BIN_DIR)
 
-# Build the executable from object files
-$(TARGET): $(OBJS) | $(BIN_DIR)
-	$(CXX) $(OBJS) -o $(TARGET) $(LDFLAGS)
+# Build the executable client from object files
+$(TARGET_CLIENT): $(OBJS_CLIENT) | $(BIN_DIR)
+	$(CXX) $(OBJS_CLIENT) -o $(TARGET_CLIENT) $(LDFLAGS) 
+# Build the executable server from object files
+$(TARGET_SERVER): $(OBJS_SERVER) | $(BIN_DIR)
+	$(CXX) $(OBJS_SERVER) -o $(TARGET_SERVER) $(LDFLAGS)
 
 # Rule to compile .cpp files into .o files in the OBJDIR
-$(OBJ_DIR)/%.o: $(SRCS_DIR)/%.cpp | $(OBJ_DIR)
+$(OBJ_DIR)/%.o: $(CLIENT_DIR)/%.cpp | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-.PHONY: clean print all $(TARGET)
+$(OBJ_DIR)/%.o: $(SERV_DIR)/%.cpp | $(OBJ_DIR)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+.PHONY: clean print all 
 
 # Clean up Build directory
 clean:
@@ -47,9 +54,15 @@ clean:
 
 # Debugging info
 print:
-	@echo "Sources:"
-	@for src in $(SRCS); do echo "\t$$src"; done
-	@echo "Objects:"
-	@for obj in $(OBJS); do echo "\t$$obj"; done
-	@echo "Executable:"
-	@echo "\t$(TARGET)"
+	@echo "Client Sources:"
+	@for src in $(SRCS_CLIENT); do echo "\t$$src"; done
+	@echo "Client Sources:"
+	@for src in $(SRCS_SERVER); do echo "\t$$src"; done
+	@echo "Client Objects:"
+	@for obj in $(OBJS_CLIENT); do echo "\t$$obj"; done
+	@echo "Server Objects:"
+	@for obj in $(OBJS_SERVER); do echo "\t$$obj"; done
+	@echo "Client Executable:"
+	@echo "\t$(TARGET_CLIENT)"
+	@echo "Server Executable:"
+	@echo "\t$(TARGET_SERVER)"

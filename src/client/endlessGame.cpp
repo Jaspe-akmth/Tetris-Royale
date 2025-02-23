@@ -48,3 +48,6 @@ void EndlessGame::tetriminosLanding(){
     computingScore(countClearLines, 0);
 }
 
+void EndlessGame::updateGridAndBroadcast(std::string grid, int linesBreak){
+    
+}
