@@ -15,12 +15,12 @@ void Game::checkEndGame(){
     }
 }
 
-Game::Game(): gameId(countId++), tetriminos(Tetriminos()), maxPlayers(1){
+Game::Game(sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(1), clientSocket(clientSocket){
     generateNewTetrimino();
     addPlayer(Player());
 };
 
-Game::Game(Player host, int maxPlayers):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(maxPlayers){
+Game::Game(Player host, int maxPlayers, sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(maxPlayers), clientSocket(clientSocket){
     players.push_back(host);
     state = "matchmaking";
     createGrid();
