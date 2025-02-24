@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 #include <sqlite3.h>
 #include "user.hpp"
 
@@ -27,6 +28,7 @@ public:
     bool completeGame(const std::string& hostUsername);
     void sendMessage(const std::string& sender, const std::string& message);
     void updateLeaderboard(const std::string& username, int score);
+    std::vector<std::pair<std::string, int>> getLeaderboardForEndless();
 };
 
 #endif // BDD_HPP

@@ -182,4 +182,27 @@ void DatabaseManager::updateLeaderboard(const std::string& username, int score) 
     executeQuery(query);
 }
 
+std::vector<std::pair<std::string, int>> DatabaseManager::getLeaderboardForEndless() {
+    const std::string query =
+            "SELECT username, score FROM leaderboard "
+            "ORDER BY score DESC LIMIT 10;";  // Récupère les 10 meilleurs scores
+
+    sqlite3_stmt* stmt;
+    std::vector<std::pair<std::string, int>> leaderboard;
+
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Erreur lors de la préparation de la requête pour récupérer le leaderboard : "
+                  << sqlite3_errmsg(db) << std::endl;
+        return leaderboard;
+    }
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        std::string username = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        int score = sqlite3_column_int(stmt, 1);
+        leaderboard.push_back({username, score});
+    }
+
+    sqlite3_finalize(stmt);
+    return leaderboard;
+}
 
