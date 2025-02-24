@@ -6,6 +6,7 @@
 #include <chrono>
 
 #include "ncursesw/cursesw.h"
+#include <SFML/Network.hpp>
 #include <locale.h>
 
 #include "player.hpp"
@@ -27,10 +28,12 @@ class Game{
     protected:
         unsigned int maxPlayers;
         Grid grid;
+        sf::TcpSocket& clientSocket;
     
     public:
         Game();
-        Game(Player host, int maxPlayers);
+        Game(sf::TcpSocket& clientSocket);
+        Game(Player host, int maxPlayers, sf::TcpSocket& clientSocket);
         ~Game();
 
         void startParty();
@@ -53,5 +56,4 @@ class Game{
 
         void setState(const std::string& newState);
         void setSpeed(float amount);
-
 };
