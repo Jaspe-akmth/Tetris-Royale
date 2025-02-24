@@ -50,7 +50,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
             game.giveToServer(game.getGrid().getGrid(), 0);
             Logger::add("into getElapsedTime");
             sf::Packet receivedPacket;
-            std::string messageGrid;
+            std::string messageGrid; 
             int linesBreak;
             if (clientSocket.receive(receivedPacket) == sf::Socket::Done){
                 receivedPacket >> messageGrid >>  linesBreak;
@@ -58,7 +58,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
                 Logger::add("Voici le message reçu de la part du client: " + messageGrid);
             }
             timer.restart();
-        }
+        } 
         game.refreshGrid();
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
@@ -271,9 +271,8 @@ int main(int argc, const char* argv[]) {
 
     // Add the Account menu initially
     menuManager.addMenu(accountMenu.get());
-
+    
     // Initialize menus
-    menuManager.initializeMenus();
     // Main loop
     int ch = ERR;
     while (true) {
