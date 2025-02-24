@@ -47,21 +47,19 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
         }
         //typeid(game) != typeid(EndlessGame) &&
         if (timer.getElapsedTime().asMilliseconds() > 30){
+            game.giveToServer(game.getGrid().getGrid(), 0);
             Logger::add("into getElapsedTime");
             sf::Packet receivedPacket;
             std::string messageGrid; 
             int linesBreak;
             if (clientSocket.receive(receivedPacket) == sf::Socket::Done){
-                Logger::add("Received packet!");
-                receivedPacket >> messageGrid >> linesBreak;
+                receivedPacket >> messageGrid >>  linesBreak;
                 game.updateGridAndBroadcast(messageGrid, linesBreak);
-                Logger::add("Received packet!" + messageGrid + std::to_string(linesBreak));
-                Logger::add("Voici la taille du message reçu" + std::to_string(messageGrid.size()));
+                Logger::add("Voici le message reçu de la part du client: " + messageGrid);
             }
             timer.restart();
         } 
         game.refreshGrid();
-<<<<<<< HEAD
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
         wrefresh(window);
@@ -103,6 +101,7 @@ int main(int argc, const char* argv[]) {
             colorless = true;
         }
     }
+
 
     MenuManager menuManager(stdscr);
     std::string loggedInUsername = ""; // Placeholder for the username of the logged-in user

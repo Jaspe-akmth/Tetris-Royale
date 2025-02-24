@@ -47,7 +47,6 @@ void EndlessGame::tetriminosLanding(){
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
     computingScore(countClearLines, 0);
-    giveToServer(getGrid().getGrid(), countClearLines);
 }
 
 void EndlessGame::updateGridAndBroadcast(std::string grid, int linesBreak){
@@ -70,6 +69,7 @@ void EndlessGame::giveToServer(std::vector<std::vector<Cell>> grid, int countCle
         }
     }
     Logger::add("Voici la taille du message à envoyer" + std::to_string(messageGrid.size()));
+    Logger::add("Voici le message à envoyer de la part du client:" + messageGrid);
     sendPacket << messageGrid << countClearLines;
     clientSocket.send(sendPacket);
 }

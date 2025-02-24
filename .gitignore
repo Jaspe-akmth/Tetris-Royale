@@ -5,9 +5,8 @@
 *.o
 log.txt
 .vscode/*
-<<<<<<< HEAD
 gmon.out
 analysis.txt
 .idea/
 .DS_Store
-
+database.db
