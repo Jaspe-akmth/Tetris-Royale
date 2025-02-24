@@ -5,6 +5,8 @@
 #include <iostream>
 #include <algorithm> // For std::remove
 #include "bdd.hpp"
+#include "menuManager.hpp"
+
 
 class DatabaseManager;
 
@@ -13,7 +15,6 @@ class User{
         std::string username;
         std::string password;
         std::vector<std::string> friendsList;
-        int id;
         DatabaseManager* dbManager;
 
     public:
@@ -24,4 +25,6 @@ class User{
         std::string getUsername();
         void addFriend(WINDOW*);
         void removeFriend(WINDOW*);
+        void retrieveFriends();
+        void seeFriendsList(WINDOW*);
 };

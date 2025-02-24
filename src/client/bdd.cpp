@@ -128,6 +128,31 @@ bool DatabaseManager::removeFriend(const std::string& user1, const std::string& 
     return executeQuery(query);
 }
 
+std::vector<std::string> DatabaseManager::retrieveFriends(const std::string& username) {
+    std::vector<std::string> friends;
+    const std::string query =
+        "SELECT user2 FROM friends WHERE user1 = ? "
+        "UNION "
+        "SELECT user1 FROM friends WHERE user2 = ?;";
+
+    sqlite3_stmt* stmt;
+
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Error retrieving friends from database: " << sqlite3_errmsg(db) << std::endl;
+        return friends;
+    }
+
+    sqlite3_bind_text(stmt, 1, username.c_str(), -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 2, username.c_str(), -1, SQLITE_STATIC);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        friends.push_back(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0)));
+    }
+
+    sqlite3_finalize(stmt);
+    return friends;
+}
+
 int DatabaseManager::createGame(const std::string& host) {
     const std::string query = "INSERT INTO games (username) VALUES ('" + host + "');";
     executeQuery(query);

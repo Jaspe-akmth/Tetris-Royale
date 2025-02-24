@@ -85,7 +85,6 @@ int main(int argc, const char* argv[]) {
     }
 
     MenuManager menuManager(stdscr);
-    std::string loggedInUsername = ""; // Placeholder for the username of the logged-in user
 
     // Helper function to pick number of players and mode
     auto pickGameOptions = [&]() {
@@ -164,7 +163,7 @@ int main(int argc, const char* argv[]) {
         wclear(stdscr);
         wrefresh(stdscr);
         if (mode == "Endless") {
-            startingGame<EndlessGame>(colorless, db, loggedInUsername); // Pass database and username to the game
+            startingGame<EndlessGame>(colorless, db, currentUser->getUsername()); // Pass database and username to the game
         }
     };
 
@@ -185,20 +184,29 @@ int main(int argc, const char* argv[]) {
     std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
         {"Add friend", [&currentUser]() {
             if (currentUser) { // Check if currentUser is logged in
-                currentUser->addFriend(stdscr); // Call addFriend method with the main window
+                currentUser->addFriend(stdscr);
             } else {
                 mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
                 wrefresh(stdscr);
-                wgetch(stdscr); // Wait for user input
+                wgetch(stdscr);
             }
         }},
         {"Delete friend", [&currentUser]() {
             if (currentUser) { // Check if currentUser is logged in
-                currentUser->removeFriend(stdscr); // Call removeFriend method with the main window
+                currentUser->removeFriend(stdscr);
             } else {
                 mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
                 wrefresh(stdscr);
-                wgetch(stdscr); // Wait for user input
+                wgetch(stdscr);
+            }
+        }},
+        {"Friends list", [&currentUser]() {
+            if (currentUser) { // Check if currentUser is logged in
+                currentUser->seeFriendsList(stdscr);
+            } else {
+                mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
+                wrefresh(stdscr);
+                wgetch(stdscr);
             }
         }},
         {"Exit", []() { closeProgram(); }}
@@ -225,7 +233,7 @@ int main(int argc, const char* argv[]) {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &loggedInUsername, &currentUser, &db]() {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUser]() {
                 if (accountManager.handleLogin(stdscr)) {
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
@@ -257,7 +265,6 @@ int main(int argc, const char* argv[]) {
             nodelay(stdscr, FALSE);
         }
     }
-    delete currentUser;
 }
 
 
