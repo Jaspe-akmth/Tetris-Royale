@@ -39,7 +39,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
     int input = ERR;
     sf::Clock timer;
     while(((input=wgetch(window)) != 'e') &&
-            (game.getState() != "Game Over")){
+		    (game.getState() != "Game Over")){
         switch(input){
             default:
                 game.userAction(input);
