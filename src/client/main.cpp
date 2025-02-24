@@ -3,6 +3,8 @@
 #include <locale.h>
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
+#include<SFML/Network.hpp>
+#include <typeinfo>
 
 #include "window.hpp"
 #include "endlessGame.hpp"
@@ -18,13 +20,13 @@ void closeProgram(){
 }
 
 template<typename T>
-void startingGame(bool colorless, DatabaseManager& db, const std::string& username) {
-    T game;
+void startingGame(bool colorless, DatabaseManager& db, const std::string& username, sf::TcpSocket& clientSocket) {
+    T game(clientSocket);
     Displayer displayer(colorless);
     WINDOW* window = newwin(30, 23, 3, 5);
 
     keypad(window, true);
-    nodelay(window, TRUE);
+    wtimeout(window, 85); //milliseconds
 
     box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
@@ -34,18 +36,33 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
 
 
     int input = ERR;
-    while ((input != 'e') && (game.getState() != "Game Over")) {
-        switch (input) {
+    sf::Clock timer;
+    while(((input=wgetch(window)) != 'e') &&
+            (game.getState() != "Game Over")){
+        switch(input){
             default:
                 game.userAction(input);
                 break;
+        }
+        //typeid(game) != typeid(EndlessGame) &&
+        if (timer.getElapsedTime().asMilliseconds() > 30){
+            game.giveToServer(game.getGrid().getGrid(), 0);
+            Logger::add("into getElapsedTime");
+            sf::Packet receivedPacket;
+            std::string messageGrid;
+            int linesBreak;
+            if (clientSocket.receive(receivedPacket) == sf::Socket::Done){
+                receivedPacket >> messageGrid >>  linesBreak;
+                game.updateGridAndBroadcast(messageGrid, linesBreak);
+                Logger::add("Voici le message reçu de la part du client: " + messageGrid);
+            }
+            timer.restart();
         }
 
         game.refreshGrid();
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
         wrefresh(window);
-        input = wgetch(window);
     }
 
     int score = game.getPlayers()[0].getScore();
@@ -69,6 +86,8 @@ void initNcurses(){
 }
 
 int main(int argc, const char* argv[]) {
+    sf::TcpSocket clientSocket;
+    clientSocket.setBlocking(false);
     DatabaseManager db("database.db");
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
     User* currentUser = nullptr; // Pointer to store the current user
@@ -163,7 +182,8 @@ int main(int argc, const char* argv[]) {
         wclear(stdscr);
         wrefresh(stdscr);
         if (mode == "Endless") {
-            startingGame<EndlessGame>(colorless, db, currentUser->getUsername()); // Pass database and username to the game
+            Logger::add("Starting Endless Game");
+            startingGame<EndlessGame>(colorless, db, currentUser->getUsername(), clientSocket); // Pass database and username to the game
         }
     };
 
@@ -233,13 +253,14 @@ int main(int argc, const char* argv[]) {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUser]() {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUser, &clientSocket]() {
                 if (accountManager.handleLogin(stdscr)) {
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());
                     menuManager.addMenu(leaderboardMenu.get());
                     currentUser = accountManager.getCurrentUser();
+                    clientSocket.connect("127.0.0.1", 5000);
                 }
             }},
             {"Exit", []() { closeProgram(); }}
