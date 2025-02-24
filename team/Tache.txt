@@ -1,6 +1,7 @@
 Menu:
 	Jaspe
 	Yousra
+	Ines
 
 Relais server:
 	Guillaume
