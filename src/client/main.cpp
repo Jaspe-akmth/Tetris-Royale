@@ -26,7 +26,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
     WINDOW* window = newwin(30, 23, 3, 5);
 
     keypad(window, true);
-    wtimeout(window, 85); //milliseconds 
+    wtimeout(window, 85); //milliseconds
 
 
     box(derwin(window, 22, 23, 0, 0), 0, 0);
@@ -101,6 +101,7 @@ int main(int argc, const char* argv[]) {
             colorless = true;
         }
     }
+
 
     MenuManager menuManager(stdscr);
     std::string loggedInUsername = ""; // Placeholder for the username of the logged-in user
