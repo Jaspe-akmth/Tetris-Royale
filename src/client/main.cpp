@@ -26,7 +26,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
     WINDOW* window = newwin(30, 23, 3, 5);
 
     keypad(window, true);
-    wtimeout(window, 85); //milliseconds 
+    wtimeout(window, 85); //milliseconds
 
 
     box(derwin(window, 22, 23, 0, 0), 0, 0);
@@ -61,6 +61,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
             timer.restart();
         } 
         game.refreshGrid();
+<<<<<<< HEAD
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
         wrefresh(window);
