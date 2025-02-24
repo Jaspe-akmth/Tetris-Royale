@@ -88,5 +88,3 @@ bool AccountManager::handleLogin(WINDOW* parentWindow) {
 User* AccountManager::getCurrentUser() const {
     return currentUser;
 }
-
-
