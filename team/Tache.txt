@@ -1,0 +1,12 @@
+Menu:
+	Jaspe
+	Yousra
+
+Relais server:
+	Guillaume
+	Mourad
+
+Mode de jeu:
+	Maourane
+	Safouane
+

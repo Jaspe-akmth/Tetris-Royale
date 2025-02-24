@@ -35,7 +35,7 @@ class Game{
 
         void startParty();
         void createGrid(); // Should return Grid or not ?? TODO
-        void addListPiece();
+        void generateNewTetrimino();
         void addPlayer(Player player);
         void userAction(int input);
         void insertTetriminos();

@@ -32,3 +32,5 @@ class Grid {
         std::vector<Cell>& operator[](size_t index);
         friend std::ostream& operator<<(std::ostream& os, Grid obj);
 };
+
+
