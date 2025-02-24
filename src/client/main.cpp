@@ -273,6 +273,7 @@ int main(int argc, const char* argv[]) {
     menuManager.addMenu(accountMenu.get());
     
     // Initialize menus
+    menuManager.initializeMenus();
     // Main loop
     int ch = ERR;
     while (true) {
