@@ -28,6 +28,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
     keypad(window, true);
     wtimeout(window, 85); //milliseconds
 
+
     box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
     wrefresh(window);
@@ -58,7 +59,6 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
             }
             timer.restart();
         }
-
         game.refreshGrid();
         displayer.displayGrid(window, game.getGrid());
         displayer.displayHUD(window, game.getPlayers());
@@ -102,6 +102,7 @@ int main(int argc, const char* argv[]) {
             colorless = true;
         }
     }
+
 
     MenuManager menuManager(stdscr);
 
@@ -273,7 +274,6 @@ int main(int argc, const char* argv[]) {
 
     // Initialize menus
     menuManager.initializeMenus();
-
     // Main loop
     int ch = ERR;
     while (true) {
