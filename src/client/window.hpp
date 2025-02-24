@@ -2,14 +2,15 @@
 #define ACCOUNT_MANAGER_HPP
 
 #include "bdd.hpp"
-#include "logger.hpp"
+#include "user.hpp"
+#include "Logger.hpp"
 #include <string>
 #include <ncurses.h> // Pour l'utilisation de `WINDOW`
 
 class AccountManager {
 private:
     DatabaseManager& db;          // Reference to the database manager
-    std::string loggedInUsername; // Store the currently logged-in username
+    User* currentUser; // Store the currently logged-in user
 
 public:
     explicit AccountManager(DatabaseManager& database);
@@ -18,7 +19,7 @@ public:
 
     bool handleLogin(WINDOW* parentWindow);
 
-    const std::string& getLoggedInUsername() const;
+    User* getCurrentUser() const;
 };
 
 #endif // ACCOUNT_MANAGER_HPP
