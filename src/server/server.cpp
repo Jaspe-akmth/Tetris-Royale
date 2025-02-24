@@ -60,11 +60,11 @@ int main() {
                             int linesBreak;
                             receivedPacket >> grid >> linesBreak;
                             std::cout << std::to_string(grid.size())<< std::endl;
+                            std::cout <<"message en clair dans le serveur:" + (grid)<< std::endl;
                             std::cout<<"received grid and linesBreak"<< std::endl; 
-                            sf::Packet sendPacket;
                             for(size_t j = 0; j < clients.size(); j++){
                                 if (i != j){
-                                    clients[j] -> send(sendPacket);
+                                    clients[j] -> send(receivedPacket);
                                 }
                             }
                         }

@@ -7,3 +7,4 @@ log.txt
 .vscode/*
 gmon.out
 analysis.txt
+database.db
