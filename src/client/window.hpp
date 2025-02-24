@@ -3,7 +3,7 @@
 
 #include "bdd.hpp"
 #include "user.hpp"
-#include "Logger.hpp"
+#include "logger.hpp"
 #include <string>
 #include <ncurses.h> // Pour l'utilisation de `WINDOW`
 
