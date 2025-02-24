@@ -116,17 +116,10 @@ void Game::userAction(int input){
     grid.setIsPiece(tetriminos.getForm(), false);
     switch(input){
         case 'j':
-        case 'z': {
-            bool clockwise = false; // 'z' tourne dans le sens antihoraire
-            Tetriminos temp = tetriminos.rotate(clockwise);
-            grid.correctXMove(temp.getForm());
-            if(grid.checkYMove(temp.getForm())){
-                tetriminos = temp;
-            }
-            break;
-        }
+        case 'z':
+        case 'k':
         case 'w': {
-            bool clockwise = true; // 'w' tourne dans le sens horaire
+            bool clockwise = (input == 'k' || input == 'w');
             Tetriminos temp = tetriminos.rotate(clockwise);
             grid.correctXMove(temp.getForm());
             if(grid.checkYMove(temp.getForm())){
@@ -136,7 +129,7 @@ void Game::userAction(int input){
         }
         case 'a':
         case 'q':
-        case 'd':{
+        case 'd': {
             int direction = (input == 'd')?1:-1;
             if(grid.checkXMove(tetriminos.getForm(), direction))
                 for(Point& elem:tetriminos.getForm())
