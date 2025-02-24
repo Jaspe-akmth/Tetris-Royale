@@ -12,7 +12,7 @@
 #include "displayer.hpp"
 #include "bdd.hpp"
 
-sf::TcpSocket clientSocket;
+
 void closeProgram(){
     endwin();
 
@@ -20,8 +20,8 @@ void closeProgram(){
 }
 
 template<typename T>
-void startingGame(bool colorless, DatabaseManager& db, const std::string& username) {
-    T game;
+void startingGame(bool colorless, DatabaseManager& db, const std::string& username, sf::TcpSocket& clientSocket) {
+    T game(clientSocket);
     Displayer displayer(colorless);
     WINDOW* window = newwin(30, 23, 3, 5);
 
@@ -45,13 +45,18 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
                 game.userAction(input);
                 break;
         }
+        //typeid(game) != typeid(EndlessGame) &&
         if (timer.getElapsedTime().asMilliseconds() > 30){
+            Logger::add("into getElapsedTime");
             sf::Packet receivedPacket;
             std::string messageGrid; 
             int linesBreak;
-            if (clientSocket.receive(receivedPacket) == sf::Socket::Done && typeid(game) != typeid(EndlessGame)){
+            if (clientSocket.receive(receivedPacket) == sf::Socket::Done){
+                Logger::add("Received packet!");
                 receivedPacket >> messageGrid >> linesBreak;
                 game.updateGridAndBroadcast(messageGrid, linesBreak);
+                Logger::add("Received packet!" + messageGrid + std::to_string(linesBreak));
+                Logger::add("Voici la taille du message reçu" + std::to_string(messageGrid.size()));
             }
             timer.restart();
         } 
@@ -82,6 +87,8 @@ void initNcurses(){
 }
 
 int main(int argc, const char* argv[]) {
+    sf::TcpSocket clientSocket;
+    clientSocket.setBlocking(false);
     DatabaseManager db("database.db");
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 
@@ -176,7 +183,8 @@ int main(int argc, const char* argv[]) {
         wclear(stdscr);
         wrefresh(stdscr);
         if (mode == "Endless") {
-            startingGame<EndlessGame>(colorless, db, loggedInUsername); // Pass database and username to the game
+            Logger::add("Starting Endless Game");
+            startingGame<EndlessGame>(colorless, db, loggedInUsername, clientSocket); // Pass database and username to the game
         }
     };
 
@@ -221,13 +229,14 @@ int main(int argc, const char* argv[]) {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &loggedInUsername]() {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &loggedInUsername, &clientSocket]() {
                 if (accountManager.handleLogin(stdscr)) {
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());
                     menuManager.addMenu(leaderboardMenu.get());
                     loggedInUsername = accountManager.getLoggedInUsername();
+                    clientSocket.connect("127.0.0.1", 5000);
                 }
             }},
             {"Exit", []() { closeProgram(); }}
@@ -238,11 +247,8 @@ int main(int argc, const char* argv[]) {
     // Add the Account menu initially
     menuManager.addMenu(accountMenu.get());
     
-    clientSocket.connect("127.0.0.1", 5000);
-    
     // Initialize menus
     menuManager.initializeMenus();
-
     // Main loop
     int ch = ERR;
     while (true) {

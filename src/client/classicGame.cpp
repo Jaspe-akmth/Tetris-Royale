@@ -6,8 +6,8 @@ void ClassicGame::giveToServer(std::vector<std::vector<Cell>> grid, int countCle
     //give part 
     std::string messageGrid;
     sf::Packet sendPacket;
-    for(int i = 0; i < grid.size(); i++){
-        for(int j = 0; j < grid[0].size(); j++){
+    for(size_t i = 0; i < grid.size(); i++){
+        for(size_t j = 0; j < grid[0].size(); j++){
             if (grid[i][j].getIsPiece()){
                 messageGrid += "1";
             }
@@ -25,10 +25,7 @@ void ClassicGame::tetriminosLanding(){
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
     computingScore(countClearLines, 0);
-    int index = 8;
-    if (countClearLines){
-        giveToServer(getGrid().getGrid(), index);
-    }
+    giveToServer(getGrid().getGrid(), countClearLines);
 }
     //TODO maybe to move in class Game directly
 void ClassicGame::computingScore(int numberLinesBreak, int playerIndex){
