@@ -17,11 +17,11 @@ void Displayer::initColors() {
     init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
     init_pair(6, COLOR_CYAN, COLOR_BLACK);
     //init_pair(8, COLOR_BLACK, COLOR_BLACK);
+    //init_pair(8, COLOR_BLACK, COLOR_BLACK);
     init_pair(9, COLOR_ORANGE, COLOR_BLACK);
 }
 
 int Displayer::getColorPair(const std::string& color) {
-    Logger::add(color);
     static std::unordered_map<std::string, int> colorMap = {
             {"red", 1},
             {"green", 2},
@@ -33,7 +33,6 @@ int Displayer::getColorPair(const std::string& color) {
             //{"black", 8},
             {"orange", 9}
     };
-    Logger::add(colorMap[color]);
     return colorMap[color];
 }
 

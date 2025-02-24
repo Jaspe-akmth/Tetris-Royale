@@ -93,15 +93,23 @@ TetriminoType Tetriminos::getType() const {
 }
 
 int Tetriminos::getWidth() const {
-    auto [minX, maxX] = std::minmax_element(form.begin(), form.end(),
-                                            [](const Point& a, const Point& b) { return a.x < b.x; });
-    return maxX->x - minX->x;
+    int minX = form[0].x > form[1].x? form[1].x: form[0].x;
+    int maxX = form[0].x < form[1].x? form[1].x: form[0].x;
+    for(size_t i = 2; i< form.size(); i++){
+        if(form[i].x < minX) minX = form[i].x;
+        if(form[i].x > maxX) maxX = form[i].x;
+    }
+    return maxX - minX;
 }
 
 int Tetriminos::getHeight() const {
-    auto [minY, maxY] = std::minmax_element(form.begin(), form.end(),
-                                            [](const Point& a, const Point& b) { return a.y < b.y; });
-    return maxY->y - minY->y;
+    int minY = form[0].y > form[1].y? form[1].y: form[0].y;
+    int maxY = form[0].y < form[1].y? form[1].y: form[0].y;
+    for(size_t i = 2; i< form.size(); i++){
+        if(form[i].y < minY) minY = form[i].y;
+        if(form[i].y > maxY) maxY = form[i].y;
+    }
+    return maxY - minY;
 }
 
 

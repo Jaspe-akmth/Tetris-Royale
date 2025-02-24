@@ -1,7 +1,7 @@
 #include "cell.hpp"
 #include "logger.hpp"
 
-Cell::Cell(Point pos,const std::string& color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {Logger::add("Constructeur de Cell");}
+Cell::Cell(Point pos,const std::string& color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {}
 
 std::string Cell::getColor()const {return color;}
 
