@@ -6,4 +6,4 @@
 log.txt
 .vscode/*
 .idea/
-
+.DS_Store
