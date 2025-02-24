@@ -243,8 +243,25 @@ int main(int argc, const char* argv[]) {
     auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
-            {"Leaderboard (TBA)", []() { Logger::add("Leaderboard\n"); }},
-            {"Exit", []() { closeProgram(); }}
+        {"Leaderboard", [&db]() {
+            // Récupérer les meilleurs joueurs du mode Endless
+            auto topPlayers = db.getLeaderboardForEndless();
+
+            // Créer une nouvelle fenêtre pour afficher le leaderboard
+            WINDOW* leaderboardWin = newwin(20, 40, 5, 5);
+            box(leaderboardWin, 0, 0);
+
+            mvwprintw(leaderboardWin, 1, 1, "Top Endless Players:");
+            for (size_t i = 0; i < topPlayers.size(); ++i) {
+                mvwprintw(leaderboardWin, 2 + i, 1, "%zu. %s - %d points", i + 1, topPlayers[i].first.c_str(), topPlayers[i].second);
+            }
+
+            wrefresh(leaderboardWin);
+            wgetch(leaderboardWin);  // Attendre une touche pour fermer
+
+            delwin(leaderboardWin);  // Fermer la fenêtre
+        }},
+        {"Exit", []() { closeProgram(); }}
     };
 
     auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
