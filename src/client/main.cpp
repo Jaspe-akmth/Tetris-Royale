@@ -90,6 +90,7 @@ int main(int argc, const char* argv[]) {
     clientSocket.setBlocking(false);
     DatabaseManager db("database.db");
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
+    User* currentUser = nullptr; // Pointer to store the current user
 
     Logger::reset();
     initNcurses();
@@ -104,7 +105,6 @@ int main(int argc, const char* argv[]) {
 
 
     MenuManager menuManager(stdscr);
-    std::string loggedInUsername = ""; // Placeholder for the username of the logged-in user
 
     // Helper function to pick number of players and mode
     auto pickGameOptions = [&]() {
@@ -184,7 +184,7 @@ int main(int argc, const char* argv[]) {
         wrefresh(stdscr);
         if (mode == "Endless") {
             Logger::add("Starting Endless Game");
-            startingGame<EndlessGame>(colorless, db, loggedInUsername, clientSocket); // Pass database and username to the game
+            startingGame<EndlessGame>(colorless, db, currentUser->getUsername(), clientSocket); // Pass database and username to the game
         }
     };
 
@@ -203,9 +203,34 @@ int main(int argc, const char* argv[]) {
     auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-            {"Add friend (TBA)", []() { Logger::add("Adding Friend\n"); }},
-            {"Delete friend (TBA)", []() { Logger::add("Deleting Friend\n"); }},
-            {"Exit", []() { closeProgram(); }}
+        {"Add friend", [&currentUser]() {
+            if (currentUser) { // Check if currentUser is logged in
+                currentUser->addFriend(stdscr);
+            } else {
+                mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
+                wrefresh(stdscr);
+                wgetch(stdscr);
+            }
+        }},
+        {"Delete friend", [&currentUser]() {
+            if (currentUser) { // Check if currentUser is logged in
+                currentUser->removeFriend(stdscr);
+            } else {
+                mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
+                wrefresh(stdscr);
+                wgetch(stdscr);
+            }
+        }},
+        {"Friends list", [&currentUser]() {
+            if (currentUser) { // Check if currentUser is logged in
+                currentUser->seeFriendsList(stdscr);
+            } else {
+                mvwprintw(stdscr, 5, 2, "No user is currently logged in.");
+                wrefresh(stdscr);
+                wgetch(stdscr);
+            }
+        }},
+        {"Exit", []() { closeProgram(); }}
     };
 
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
@@ -218,8 +243,25 @@ int main(int argc, const char* argv[]) {
     auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
-            {"Leaderboard (TBA)", []() { Logger::add("Leaderboard\n"); }},
-            {"Exit", []() { closeProgram(); }}
+        {"Leaderboard", [&db]() {
+            // Récupérer les meilleurs joueurs du mode Endless
+            auto topPlayers = db.getLeaderboardForEndless();
+
+            // Créer une nouvelle fenêtre pour afficher le leaderboard
+            WINDOW* leaderboardWin = newwin(20, 40, 5, 5);
+            box(leaderboardWin, 0, 0);
+
+            mvwprintw(leaderboardWin, 1, 1, "Top Endless Players:");
+            for (size_t i = 0; i < topPlayers.size(); ++i) {
+                mvwprintw(leaderboardWin, 2 + i, 1, "%zu. %s - %d points", i + 1, topPlayers[i].first.c_str(), topPlayers[i].second);
+            }
+
+            wrefresh(leaderboardWin);
+            wgetch(leaderboardWin);  // Attendre une touche pour fermer
+
+            delwin(leaderboardWin);  // Fermer la fenêtre
+        }},
+        {"Exit", []() { closeProgram(); }}
     };
 
     auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
@@ -229,13 +271,13 @@ int main(int argc, const char* argv[]) {
             {"Create account", [&accountManager]() {
                 accountManager.createAccount(stdscr);
             }},
-            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &loggedInUsername, &clientSocket]() {
+            {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUser, &clientSocket]() {
                 if (accountManager.handleLogin(stdscr)) {
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());
                     menuManager.addMenu(leaderboardMenu.get());
-                    loggedInUsername = accountManager.getLoggedInUsername();
+                    currentUser = accountManager.getCurrentUser();
                     clientSocket.connect("127.0.0.1", 5000);
                 }
             }},

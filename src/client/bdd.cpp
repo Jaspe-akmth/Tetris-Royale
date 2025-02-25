@@ -91,10 +91,66 @@ bool DatabaseManager::loginUser(const std::string& username, const std::string& 
     return verifyAccount(username, password);
 }
 
+bool DatabaseManager::userExists(const std::string& username) {
+    const std::string query = "SELECT username FROM users WHERE username = ?;";
+    sqlite3_stmt* stmt;
+
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Error preparing the query to check if the user exists: "
+                  << sqlite3_errmsg(db) << std::endl;
+        return false;
+    }
+
+    sqlite3_bind_text(stmt, 1, username.c_str(), -1, SQLITE_STATIC);
+    bool exists = (sqlite3_step(stmt) == SQLITE_ROW);
+    sqlite3_finalize(stmt);
+    return exists;
+}
+
 bool DatabaseManager::addFriend(const std::string& user1, const std::string& user2) {
+    if (!userExists(user1) || !userExists(user2) || user1 == user2) {
+        return false;
+    }
+
     const std::string query =
             "INSERT INTO friends (user1, user2) VALUES ('" + user1 + "', '" + user2 + "');";
     return executeQuery(query);
+}
+
+bool DatabaseManager::removeFriend(const std::string& user1, const std::string& user2) {
+    if (!userExists(user1) || !userExists(user2) || user1 == user2) {
+        return false;
+    }
+
+    const std::string query =
+        "DELETE FROM friends WHERE (user1 = '" + user1 + "' AND user2 = '" + user2 + "') "
+        "OR (user1 = '" + user2 + "' AND user2 = '" + user1 + "');";
+    return executeQuery(query);
+}
+
+std::vector<std::string> DatabaseManager::retrieveFriends(const std::string& username) {
+    std::vector<std::string> friends;
+    const std::string query =
+        "SELECT user2 FROM friends WHERE user1 = ? "
+        "UNION "
+        "SELECT user1 FROM friends WHERE user2 = ?;";
+
+    sqlite3_stmt* stmt;
+
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Error retrieving friends from database: " << sqlite3_errmsg(db) << std::endl;
+        return friends;
+    }
+
+    sqlite3_bind_text(stmt, 1, username.c_str(), -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 2, username.c_str(), -1, SQLITE_STATIC);
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        friends.push_back(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0)));
+    }
+
+    sqlite3_finalize(stmt);
+    return friends;
 }
 
 int DatabaseManager::createGame(const std::string& host) {
@@ -126,6 +182,27 @@ void DatabaseManager::updateLeaderboard(const std::string& username, int score) 
     executeQuery(query);
 }
 
+std::vector<std::pair<std::string, int>> DatabaseManager::getLeaderboardForEndless() {
+    const std::string query =
+            "SELECT username, score FROM leaderboard "
+            "ORDER BY score DESC LIMIT 10;";  // Récupère les 10 meilleurs scores
 
+    sqlite3_stmt* stmt;
+    std::vector<std::pair<std::string, int>> leaderboard;
 
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Erreur lors de la préparation de la requête pour récupérer le leaderboard : "
+                  << sqlite3_errmsg(db) << std::endl;
+        return leaderboard;
+    }
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        std::string username = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        int score = sqlite3_column_int(stmt, 1);
+        leaderboard.push_back({username, score});
+    }
+
+    sqlite3_finalize(stmt);
+    return leaderboard;
+}
 
