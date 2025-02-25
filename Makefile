@@ -33,7 +33,7 @@ test: $(BIN_DIR)
 	touch $(BIN_DIR)/test
 	chmod 777 $(BIN_DIR)/test
 	@echo "#!/bin/bash" > $(BIN_DIR)/test
-	@echo 'gnome-terminal --full-screen -- "$(TARGET_SERVER) "'>> $(BIN_DIR)/test
+	@echo 'gnome-terminal --full-screen -- "$(TARGET_SERVER)"'>> $(BIN_DIR)/test
 	@echo 'gnome-terminal -- "$(TARGET_CLIENT)" $$@'>> $(BIN_DIR)/test
 	@echo 'gnome-terminal -- "$(TARGET_CLIENT)" $$@'>> $(BIN_DIR)/test
 
