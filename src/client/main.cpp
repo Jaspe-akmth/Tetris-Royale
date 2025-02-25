@@ -22,16 +22,14 @@ void closeProgram(){
 template<typename T>
 void startingGame(bool colorless, DatabaseManager& db, const std::string& username, sf::TcpSocket& clientSocket) {
     T game(clientSocket);
-    Displayer displayer(colorless);
-    WINDOW* window = newwin(30, 23, 3, 5);
+    Displayer displayer(colorless, 0);
+    WINDOW* window = displayer.getWindow(0); 
 
     keypad(window, true);
     wtimeout(window, 85); //milliseconds
 
 
-    box(derwin(window, 22, 23, 0, 0), 0, 0);
     displayer.displayGrid(window, game.getGrid());
-    wrefresh(window);
     //creates game with status waiting
     db.createGame(username);
 

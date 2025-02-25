@@ -1,8 +1,10 @@
 #include "displayer.hpp"
 #define COLOR_ORANGE 9
 
-Displayer::Displayer(bool colorless): colorless(colorless){
-    initColors();
+Displayer::Displayer(bool colorless, int playerNum): colorless(colorless), playerNum(playerNum){
+    if(!colorless)
+		initColors();
+	initWindow();
 }
 
 void Displayer::initColors() {
@@ -16,9 +18,31 @@ void Displayer::initColors() {
     init_pair(4, COLOR_BLUE, COLOR_BLACK);
     init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
     init_pair(6, COLOR_CYAN, COLOR_BLACK);
-    //init_pair(8, COLOR_BLACK, COLOR_BLACK);
-    //init_pair(8, COLOR_BLACK, COLOR_BLACK);
     init_pair(9, COLOR_ORANGE, COLOR_BLACK);
+}
+
+void Displayer::initWindow(){
+	for(int i = 0; i < 8; ++i){
+		int x = 2+ 22*(i%4)+1;
+		int y = i<4?0:23;
+
+		windows.push_back(newwin(23,22,y,x));
+		if(i != playerNum)
+			box(derwin(windows[i], 22, 22, 0, 0), 0, 0);
+		else
+			box(derwin(windows[i], 22, 22, 0, 0), '*','*');
+	}
+
+	for(WINDOW* window:windows)	
+		wrefresh(window);
+}
+
+std::vector<WINDOW*> Displayer::getWindows(){
+	return windows;
+}
+
+WINDOW* Displayer::getWindow(int i){
+	return windows[i];
 }
 
 int Displayer::getColorPair(const std::string& color) {
@@ -30,12 +54,10 @@ int Displayer::getColorPair(const std::string& color) {
             {"magenta", 5},
             {"cyan", 6},
             {"white", 7},
-            //{"black", 8},
             {"orange", 9}
     };
     return colorMap[color];
 }
-
 
 void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
     int colorPair;
@@ -47,10 +69,10 @@ void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
                     colorPair = getColorPair(color);
                     wattr_on(window, COLOR_PAIR(colorPair), nullptr);
                 }
-                mvwaddwstr(window, y+1, (x+1)*2, L"██");
+                mvwaddwstr(window, y+1, (x+0)*2+1, L"██");
             } //+1 due to the box function who draw a line in 0
             else{
-                mvwaddwstr(window, y+1, (x+1)*2, L"  "); //+1 due to the box function who draw a line in 0
+                mvwaddwstr(window, y+1, (x+0)*2+1, L"  "); //+1 due to the box function who draw a line in 0
             }
         }
     }
@@ -58,10 +80,10 @@ void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
 }
 
 void Displayer::displayHUD(WINDOW* window, const std::vector<Player>& players){
-    int x = 0;
-    int y = 25;
+	int y, x;	
+	getmaxyx(window, y, x); //No Choice to use x, can't use NULL
     for (Player player: players){
         std::string res = "Scores: " + std::to_string(player.getScore()) + " Combo: " + std::to_string(player.getCombo());
-        mvwaddstr(window, y, x, res.c_str());
+        mvwaddstr(window, y-1, 0, res.c_str());
     }
 }
