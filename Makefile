@@ -34,8 +34,8 @@ test: $(BIN_DIR)
 	chmod 777 $(BIN_DIR)/test
 	@echo "#!/bin/bash" > $(BIN_DIR)/test
 	@echo 'gnome-terminal --full-screen -- "$(TARGET_SERVER) "'>> $(BIN_DIR)/test
-	@echo 'gnome-terminal -- "$(TARGET_CLIENT)"'>> $(BIN_DIR)/test
-	@echo 'gnome-terminal -- "$(TARGET_CLIENT)"'>> $(BIN_DIR)/test
+	@echo 'gnome-terminal -- "$(TARGET_CLIENT)" $$@'>> $(BIN_DIR)/test
+	@echo 'gnome-terminal -- "$(TARGET_CLIENT)" $$@'>> $(BIN_DIR)/test
 
 launch: $(BIN_DIR)
 	touch $(BIN_DIR)/launch
