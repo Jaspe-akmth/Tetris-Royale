@@ -33,7 +33,7 @@ test: $(BIN_DIR)
 	touch $(BIN_DIR)/test
 	chmod 777 $(BIN_DIR)/test
 	@echo "#!/bin/bash" > $(BIN_DIR)/test
-	@echo 'gnome-terminal --full-screen -- "$(TARGET_SERVER)"'>> $(BIN_DIR)/test
+	@echo 'gnome-terminal --full-screen -- "$(TARGET_SERVER) "'>> $(BIN_DIR)/test
 	@echo 'gnome-terminal -- "$(TARGET_CLIENT)"'>> $(BIN_DIR)/test
 	@echo 'gnome-terminal -- "$(TARGET_CLIENT)"'>> $(BIN_DIR)/test
 
@@ -41,7 +41,7 @@ launch: $(BIN_DIR)
 	touch $(BIN_DIR)/launch
 	chmod 777 $(BIN_DIR)/launch
 	@echo "#!/bin/bash" > $(BIN_DIR)/launch
-	@echo 'gnome-terminal --full-screen -- "$(TARGET_CLIENT)"' >> $(BIN_DIR)/launch
+	@echo 'gnome-terminal --full-screen -- "$(TARGET_CLIENT)" $$@' >> $(BIN_DIR)/launch
 
 # Create object/exe directory if they doesn't exist (@ == silenced the line)
 $(OBJ_DIR):
