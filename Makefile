@@ -4,7 +4,7 @@ CXX = g++
 # Compiler flags
 CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b #-pg -g
 # Linker flags
-LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system -static
+LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system #-static -pg
 
 # Directories
 BUILD_DIR = ./build
@@ -24,7 +24,25 @@ TARGET_CLIENT = $(BIN_DIR)/client
 TARGET_SERVER = $(BIN_DIR)/server
 
 # Default target 
-all: $(TARGET_CLIENT) $(TARGET_SERVER)
+all: $(TARGET_CLIENT) $(TARGET_SERVER) bash
+
+
+bash: test launch
+
+test: $(BIN_DIR)
+	touch $(BIN_DIR)/test
+	chmod 777 $(BIN_DIR)/test
+	@echo "#!/bin/bash" > $(BIN_DIR)/test
+	@echo 'gnome-terminal --full-screen -- "$(TARGET_SERVER)"'>> $(BIN_DIR)/test
+	@echo 'gnome-terminal -- "$(TARGET_CLIENT)"'>> $(BIN_DIR)/test
+	@echo 'gnome-terminal -- "$(TARGET_CLIENT)"'>> $(BIN_DIR)/test
+
+launch: $(BIN_DIR)
+	touch $(BIN_DIR)/launch
+	chmod 777 $(BIN_DIR)/launch
+	@echo "#!/bin/bash" > $(BIN_DIR)/launch
+	@echo '# Maximize the terminal window (for GNOME Terminal)' >> $(BIN_DIR)/launch
+	@echo 'gnome-terminal --full-screen -- "$(TARGET_CLIENT)"' >> $(BIN_DIR)/launch
 
 # Create object/exe directory if they doesn't exist (@ == silenced the line)
 $(OBJ_DIR):
