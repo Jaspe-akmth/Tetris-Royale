@@ -11,6 +11,7 @@
 #include "menuManager.hpp"
 #include "displayer.hpp"
 #include "bdd.hpp"
+#include "chatManager.hpp"
 
 
 void closeProgram(){
@@ -236,7 +237,16 @@ int main(int argc, const char* argv[]) {
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-            {"Chat (TBA)", []() { Logger::add("Chat\n"); }},
+        {"Chat", [&db, &clientSocket, &currentUser]() {
+            if (currentUser) {
+                ChatManager chatManager(db, clientSocket, currentUser->getUsername());
+                chatManager.startChat();
+            } else {
+                mvwprintw(stdscr, 5, 2, "You need to log in first!");
+                wrefresh(stdscr);
+                wgetch(stdscr);
+            }
+        }},
             {"Exit", []() { closeProgram(); }}
     };
 

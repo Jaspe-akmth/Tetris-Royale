@@ -27,6 +27,7 @@ public:
     int createGame(const std::string& host);
     bool completeGame(const std::string& hostUsername);
     void sendMessage(const std::string& sender, const std::string& message);
+    std::vector<std::pair<std::string, std::string>> getMessages();
     void updateLeaderboard(const std::string& username, int score);
     std::vector<std::pair<std::string, int>> getLeaderboardForEndless();
 };
