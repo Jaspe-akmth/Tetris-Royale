@@ -176,7 +176,7 @@ void DatabaseManager::sendMessage(const std::string& sender, const std::string& 
 
 std::vector<std::pair<std::string, std::string>> DatabaseManager::getMessages() {
     std::vector<std::pair<std::string, std::string>> messages;
-    std::string query = "SELECT sender, message FROM chat ORDER BY timestamp DESC LIMIT 20;";
+    std::string query = "SELECT sender, message FROM chat ORDER BY timestamp ASC LIMIT 20;";
     sqlite3_stmt* stmt;
     sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr);
 
