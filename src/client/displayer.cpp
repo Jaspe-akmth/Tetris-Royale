@@ -79,11 +79,17 @@ void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
     wattr_off(window, COLOR_PAIR(colorPair), nullptr);
 }
 
-void Displayer::displayHUD(WINDOW* window, const std::vector<Player>& players){
+void Displayer::displayHUD(WINDOW* window, const Player& player){
 	int y, x;	
 	getmaxyx(window, y, x); //No Choice to use x, can't use NULL
-    for (Player player: players){
-        std::string res = "Scores: " + std::to_string(player.getScore()) + " Combo: " + std::to_string(player.getCombo());
-        mvwaddstr(window, y-1, 0, res.c_str());
-    }
+    std::string res = "Scores: " + std::to_string(player.getScore()) + " Combo: " + std::to_string(player.getCombo());
+    mvwaddstr(window, y-1, 0, res.c_str());
+}
+
+void Displayer::display(const std::vector<Grid>& grids, const std::vector<Player>& players){
+	for(size_t i = 0; i < grids.size(); ++i){
+		displayGrid(windows[i], grids[i]);
+		displayHUD(windows[i], players[i]);
+		wrefresh(windows[i]);
+	}
 }

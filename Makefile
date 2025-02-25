@@ -41,7 +41,6 @@ launch: $(BIN_DIR)
 	touch $(BIN_DIR)/launch
 	chmod 777 $(BIN_DIR)/launch
 	@echo "#!/bin/bash" > $(BIN_DIR)/launch
-	@echo '# Maximize the terminal window (for GNOME Terminal)' >> $(BIN_DIR)/launch
 	@echo 'gnome-terminal --full-screen -- "$(TARGET_CLIENT)"' >> $(BIN_DIR)/launch
 
 # Create object/exe directory if they doesn't exist (@ == silenced the line)
