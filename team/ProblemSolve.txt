@@ -1,0 +1,5 @@
+Problem : 100%
+Resolve : Added a timeout to getch of 85 milliseconds
+Problem : Blinking piece
+Resolve : Is a feature now
+

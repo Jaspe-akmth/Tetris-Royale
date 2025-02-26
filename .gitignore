@@ -7,6 +7,6 @@ log.txt
 .vscode/*
 gmon.out
 analysis.txt
-database.db
 .idea/
 .DS_Store
+database.db

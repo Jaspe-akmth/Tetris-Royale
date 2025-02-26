@@ -22,25 +22,26 @@ void closeProgram(){
 template<typename T>
 void startingGame(bool colorless, DatabaseManager& db, const std::string& username, sf::TcpSocket& clientSocket) {
     T game(clientSocket);
-    Displayer displayer(colorless);
-    WINDOW* window = newwin(30, 23, 3, 5);
+    Displayer displayer(colorless, 0); //0 should be the num of the player
+    WINDOW* window = displayer.getWindow(0); //idem
 
     keypad(window, true);
     wtimeout(window, 85); //milliseconds
 
-
-    box(derwin(window, 22, 23, 0, 0), 0, 0);
-    displayer.displayGrid(window, game.getGrid());
-    wrefresh(window);
-    //creates game with status waiting
+	//creates game with status waiting
     db.createGame(username);
 
 
     int input = ERR;
     sf::Clock timer;
-    while(((input=wgetch(window)) != 'e') &&
-		    (game.getState() != "Game Over")){
-        switch(input){
+	do{
+
+		std::vector<Grid> grids; // simule MAL les grids
+		grids.push_back(game.getGrid()); //idem
+		
+		displayer.display(grids, game.getPlayers());
+		input = wgetch(window);
+		switch(input){
             default:
                 game.userAction(input);
                 break;
@@ -60,10 +61,7 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
             timer.restart();
         } 
         game.refreshGrid();
-        displayer.displayGrid(window, game.getGrid());
-        displayer.displayHUD(window, game.getPlayers());
-        wrefresh(window);
-    }
+    }while( (input != 'e') && (game.getState() != "Game Over"));
 
     int score = game.getPlayers()[0].getScore();
     db.updateLeaderboard(username, score);
