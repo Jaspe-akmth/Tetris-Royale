@@ -1,5 +1,7 @@
 #include "menuManager.hpp"
 
+#define spaceBetweenNameMenu 12
+
 MenuManager::MenuManager(WINDOW* win) : menuWindow(win) {}
 
 void MenuManager::addMenu(Menu* menu) {
@@ -21,7 +23,7 @@ void MenuManager::displayMenuNames() {
         bool highlight = (i == current_menu_index);
         menus[i]->displayMenuName(x, highlight);
 
-        x += 30;
+        x += spaceBetweenNameMenu;
     }
     wrefresh(menuWindow);
 }
