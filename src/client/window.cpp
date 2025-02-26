@@ -1,4 +1,4 @@
-#include "window.hpp"
+#include "../include/window.hpp"
 
 AccountManager::AccountManager(DatabaseManager& database)
         : db(database), currentUser(nullptr) {}

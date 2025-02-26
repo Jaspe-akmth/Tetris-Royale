@@ -1,4 +1,4 @@
-#include "menu.hpp"
+#include "../include/menu.hpp"
 
 Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std::function<void()>>>& menuItems, WINDOW* win) : name(name), window(win){
     // Create items for the menu

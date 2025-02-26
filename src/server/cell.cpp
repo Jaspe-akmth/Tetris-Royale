@@ -1,5 +1,5 @@
-#include "cell.hpp"
-#include "logger.hpp"
+#include "../include/cell.hpp"
+#include "../include/logger.hpp"
 
 Cell::Cell(Point pos,const std::string& color,bool isPiece,int size) : pos(pos), color(color), isPiece(isPiece), size(size) {}
 

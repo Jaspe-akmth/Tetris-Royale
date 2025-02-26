@@ -6,12 +6,12 @@
 #include<SFML/Network.hpp>
 #include <typeinfo>
 
-#include "window.hpp"
-#include "endlessGame.hpp"
-#include "menuManager.hpp"
-#include "displayer.hpp"
-#include "bdd.hpp"
-#include "chatManager.hpp"
+#include "../include/window.hpp"
+#include "../include/endlessGame.hpp"
+#include "../include/menuManager.hpp"
+#include "../include/displayer.hpp"
+#include "../include/bdd.hpp"
+#include "../include/chatManager.hpp"
 
 
 void closeProgram(){
@@ -100,7 +100,7 @@ void pickGameOptions() {
 	}
 }
 
-int main(int argc, const char* argv[]) {
+int main(){
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
     User* currentUser = nullptr; // Pointer to store the current user
 

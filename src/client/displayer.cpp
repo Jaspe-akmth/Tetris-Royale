@@ -1,4 +1,4 @@
-#include "displayer.hpp"
+#include "../include/displayer.hpp"
 #define COLOR_ORANGE 9
 
 
@@ -29,9 +29,9 @@ void Displayer::initWindow(){
 
 		windows.push_back(newwin(23,22,y,x));
 		if(i != playerNum)
-			box(derwin(windows[i], 22, 22, 0, 0), 0, 0);
+			box(derwin(windows[i], 22, 22, 0, 0), 0, 0); // Why not directly box(window[i], 0, 0)
 		else
-			box(derwin(windows[i], 22, 22, 0, 0), '*','*');
+			box(derwin(windows[i], 22, 22, 0, 0), '*','*'); //idem
 	}
 
 	for(WINDOW* window:windows)	
@@ -80,17 +80,17 @@ void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
     wattr_off(window, COLOR_PAIR(colorPair), nullptr);
 }
 
-void Displayer::displayHUD(WINDOW* window, const Player& player){
+void Displayer::displayHUD(WINDOW* window, int score, int combo){
 	int y, x;	
 	getmaxyx(window, y, x); //No Choice to use x, can't use NULL
-    std::string res = "Scores: " + std::to_string(player.getScore()) + " Combo: " + std::to_string(player.getCombo());
+    std::string res = "Scores: " + std::to_string(score) + " Combo: " + std::to_string(combo);
     mvwaddstr(window, y-1, 0, res.c_str());
 }
 
-void Displayer::display(const std::vector<Grid>& grids, const std::vector<Player>& players){
+void Displayer::display(const std::vector<Grid>& grids, int score, int combo){
 	for(size_t i = 0; i < grids.size(); ++i){
 		displayGrid(windows[i], grids[i]);
-		displayHUD(windows[i], players[i]);
+		displayHUD(windows[i], score, combo);
 		wrefresh(windows[i]);
 	}
 }

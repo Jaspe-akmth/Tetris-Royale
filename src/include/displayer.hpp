@@ -4,7 +4,7 @@
 
 #include "ncursesw/cursesw.h"
 
-#include "game.hpp"
+#include "grid.hpp"
 
 class Displayer{
         bool colorless;
@@ -14,11 +14,11 @@ class Displayer{
         Displayer(bool colorless, int playerNum);
         
         void displayGrid(WINDOW* window, const Grid& grid);
-        void displayHUD(WINDOW* window, const Player& player);
+        void displayHUD(WINDOW* window, int score, int combo);
         void initColors();
 		void initWindow();
 		std::vector<WINDOW*> getWindows();
 		WINDOW* getWindow(int i); 
         int getColorPair(const std::string& color);
-		void display(const std::vector<Grid>& grids, const std::vector<Player>& players);
+		void display(const std::vector<Grid>& grids, int score, int combo);
 };

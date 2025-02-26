@@ -1,4 +1,4 @@
-#include "bdd.hpp"
+#include "../include/bdd.hpp"
 
 DatabaseManager::DatabaseManager(const std::string& dbName) {
     if (sqlite3_open(dbName.c_str(), &db) != SQLITE_OK) {

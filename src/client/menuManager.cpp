@@ -1,4 +1,4 @@
-#include "menuManager.hpp"
+#include "../include/menuManager.hpp"
 
 #define spaceBetweenNameMenu 12
 
