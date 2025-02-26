@@ -1,13 +1,16 @@
-#include <SFML/Network.hpp>
+#include <string>
+#include<SFML/Network.hpp>
 #include <iostream>
-#include <thread>
 #include <vector>
+
+#include "controller.hpp"
+
 
 int main() {
     sf::TcpListener listener;
     std::vector<sf::TcpSocket*> clients;
     sf::SocketSelector selector;
-
+	Controller controller; //TODO
 
     if (listener.listen(5000) != sf::Socket::Done) {
         std::cout << "Error binding to port 5000" << std::endl;
@@ -47,9 +50,11 @@ int main() {
                             std::cout << std::to_string(grid.size())<< std::endl;
                             std::cout <<"message en clair dans le serveur:" + (grid)<< std::endl;
                             std::cout<<"received grid and linesBreak"<< std::endl; 
+							//controller.receivedFromServer(grid);  //TODO
                             for(size_t j = 0; j < clients.size(); j++){
                                 if (i != j){
                                     clients[j] -> send(receivedPacket);
+                                    //clients[j] -> send(controller.getGrids());  //TODO
                                 }
                             }
                         }

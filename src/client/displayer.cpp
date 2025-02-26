@@ -1,6 +1,7 @@
 #include "displayer.hpp"
 #define COLOR_ORANGE 9
 
+
 Displayer::Displayer(bool colorless, int playerNum): colorless(colorless), playerNum(playerNum){
     if(!colorless)
 		initColors();

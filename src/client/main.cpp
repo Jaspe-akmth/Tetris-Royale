@@ -16,8 +16,88 @@
 
 void closeProgram(){
     endwin();
-
     exit(0);
+}
+
+void pickGameOptions() {
+	int numberOfPlayers = 0;
+	int selectedMode = 0; // Store mode selection as an integer
+
+	// Window for picking number of players
+	WINDOW* playersWin = newwin(10, 40, 5, 5);
+	box(playersWin, 0, 0);
+	mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-4): ");
+	wrefresh(playersWin);
+
+	// Input for number of players
+	echo();
+	wscanw(playersWin, "%d", &numberOfPlayers);
+	noecho();
+
+	// Validate number of players
+	if (numberOfPlayers < 1 || numberOfPlayers > 4) {
+		mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
+		numberOfPlayers = 1;
+	}
+   	else {
+		mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
+	}
+
+	wrefresh(playersWin);
+	wgetch(playersWin);
+
+	// Clear the window to reuse it for picking the game mode
+	wclear(playersWin);
+	box(playersWin, 0, 0);
+
+	// Window for picking the game mode
+	mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
+	mvwprintw(playersWin, 2, 3, "1 - Endless");
+	mvwprintw(playersWin, 3, 3, "2 - Duel");
+	mvwprintw(playersWin, 4, 3, "3 - Royal");
+	mvwprintw(playersWin, 6, 1, "Enter your choice: ");
+	wrefresh(playersWin);
+	
+	// Input for game mode
+	echo();
+	wscanw(playersWin, "%d", &selectedMode);
+	noecho();
+
+	// Validate game mode selection
+	std::string mode;
+	switch (selectedMode) {
+		case 1:
+			mode = "Endless";
+			break;
+		case 2:
+			mode = "Duel";
+			break;
+		case 3:
+			mode = "Royal";
+			break;
+		default:
+			mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
+			mode = "Endless";
+			break;
+	}
+
+	mvwprintw(playersWin, 8, 1, "Game Created!");
+	mvwprintw(playersWin, 9, 1, "Number of Players: %d", numberOfPlayers);
+	mvwprintw(playersWin, 10, 1, "Mode: %s", mode.c_str());
+	wrefresh(playersWin);
+	wgetch(playersWin);
+
+	delwin(playersWin);
+
+	Logger::add("Game created with " + std::to_string(numberOfPlayers) + " players in mode: " + mode);
+
+	// Trigger game logic
+	wclear(stdscr);
+	wrefresh(stdscr);
+	if (mode == "Endless") {
+		Logger::add("Starting Endless Game");
+		startingGame<EndlessGame>(colorless, db, currentUser->getUsername(), clientSocket); // Pass database and username to the game
+	}
 }
 
 int main(int argc, const char* argv[]) {
@@ -27,86 +107,6 @@ int main(int argc, const char* argv[]) {
     MenuManager menuManager(stdscr);
 
     // Helper function to pick number of players and mode
-    auto pickGameOptions = [&]() {
-        int numberOfPlayers = 0;
-        int selectedMode = 0; // Store mode selection as an integer
-
-        // Window for picking number of players
-        WINDOW* playersWin = newwin(10, 40, 5, 5);
-        box(playersWin, 0, 0);
-        mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-4): ");
-        wrefresh(playersWin);
-
-        // Input for number of players
-        echo();
-        wscanw(playersWin, "%d", &numberOfPlayers);
-        noecho();
-
-        // Validate number of players
-        if (numberOfPlayers < 1 || numberOfPlayers > 4) {
-            mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
-            numberOfPlayers = 1;
-        } else {
-            mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
-        }
-        wrefresh(playersWin);
-        wgetch(playersWin);
-
-        // Clear the window to reuse it for picking the game mode
-        wclear(playersWin);
-        box(playersWin, 0, 0);
-        wrefresh(playersWin);
-
-        // Window for picking the game mode
-        mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
-        mvwprintw(playersWin, 2, 3, "1 - Endless");
-        mvwprintw(playersWin, 3, 3, "2 - Duel");
-        mvwprintw(playersWin, 4, 3, "3 - Royal");
-        mvwprintw(playersWin, 6, 1, "Enter your choice: ");
-        wrefresh(playersWin);
-
-        // Input for game mode
-        echo();
-        wscanw(playersWin, "%d", &selectedMode);
-        noecho();
-
-        // Validate game mode selection
-        std::string mode;
-        switch (selectedMode) {
-            case 1:
-                mode = "Endless";
-                break;
-            case 2:
-                mode = "Duel";
-                break;
-            case 3:
-                mode = "Royal";
-                break;
-            default:
-                mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
-                mode = "Endless";
-                selectedMode = 1;
-                break;
-        }
-
-        mvwprintw(playersWin, 8, 1, "Game Created!");
-        mvwprintw(playersWin, 9, 1, "Number of Players: %d", numberOfPlayers);
-        mvwprintw(playersWin, 10, 1, "Mode: %s", mode.c_str());
-        wrefresh(playersWin);
-        wgetch(playersWin);
-
-        delwin(playersWin);
-
-        Logger::add("Game created with " + std::to_string(numberOfPlayers) + " players in mode: " + mode);
-
-        // Trigger game logic
-        wclear(stdscr);
-        wrefresh(stdscr);
-        if (mode == "Endless") {
-            Logger::add("Starting Endless Game");
-            startingGame<EndlessGame>(colorless, db, currentUser->getUsername(), clientSocket); // Pass database and username to the game
-        }
-    };
 
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
             {"Create Game", [&]() {

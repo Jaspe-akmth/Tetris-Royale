@@ -54,7 +54,7 @@ void EndlessGame::updateGridAndBroadcast(std::string grid, int linesBreak){
 }
 
 void EndlessGame::giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines){
-    // grid analysis
+    //grid analysis
     //give part 
     std::string messageGrid;
     sf::Packet sendPacket;

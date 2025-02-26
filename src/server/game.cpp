@@ -81,17 +81,16 @@ void Game::insertTetriminos(){
 void Game::refreshGrid(){
     auto currentTime = std::chrono::steady_clock::now(); 
     if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= speed){
-        _refreshGrid();
+        refreshGrid_();
         lastTime = currentTime;
     }
 }
 
-void Game::_refreshGrid(){
+void Game::refreshGrid_(){
     insertTetriminos();
     if(grid.checkYMove(tetriminos.getForm())){
         grid.setIsPiece(tetriminos.getForm(), false);
-        grid.dropPiece(tetriminos.getForm());//TODO 
-        players[0].addScore(1);
+        grid.dropPiece(tetriminos.getForm());
     }
     else{
         tetriminosLanding();
