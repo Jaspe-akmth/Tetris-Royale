@@ -20,88 +20,9 @@ void closeProgram(){
     exit(0);
 }
 
-template<typename T>
-void startingGame(bool colorless, DatabaseManager& db, const std::string& username, sf::TcpSocket& clientSocket) {
-    T game(clientSocket);
-    Displayer displayer(colorless, 0); //0 should be the num of the player
-    WINDOW* window = displayer.getWindow(0); //idem
-
-    keypad(window, true);
-    wtimeout(window, 85); //milliseconds
-
-	//creates game with status waiting
-    db.createGame(username);
-
-
-    int input = ERR;
-    sf::Clock timer;
-	do{
-
-		std::vector<Grid> grids; // simule MAL les grids
-		grids.push_back(game.getGrid()); //idem
-		
-		displayer.display(grids, game.getPlayers());
-		input = wgetch(window);
-		switch(input){
-            default:
-                game.userAction(input);
-                break;
-        }
-        //typeid(game) != typeid(EndlessGame) &&
-        if (timer.getElapsedTime().asMilliseconds() > 30){
-            game.giveToServer(game.getGrid().getGrid(), 0);
-            Logger::add("into getElapsedTime");
-            sf::Packet receivedPacket;
-            std::string messageGrid; 
-            int linesBreak;
-            if (clientSocket.receive(receivedPacket) == sf::Socket::Done){
-                receivedPacket >> messageGrid >>  linesBreak;
-                game.updateGridAndBroadcast(messageGrid, linesBreak);
-                Logger::add("Voici le message reçu de la part du client: " + messageGrid);
-            }
-            timer.restart();
-        } 
-        game.refreshGrid();
-    }while( (input != 'e') && (game.getState() != "Game Over"));
-
-    int score = game.getPlayers()[0].getScore();
-    db.updateLeaderboard(username, score);
-
-    db.completeGame(username); //change game status to complete
-
-    mvwprintw(window, 12, 1, "Game Over! Score: %d", score);
-    wrefresh(window);
-    wgetch(window);
-    delwin(window);
-}
-
-void initNcurses(){
-    setlocale(LC_ALL, "");
-    initscr();
-    noecho();
-    cbreak();
-    keypad(stdscr, true);
-    refresh();
-}
-
 int main(int argc, const char* argv[]) {
-    sf::TcpSocket clientSocket;
-    clientSocket.setBlocking(false);
-    DatabaseManager db("database.db");
     AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
     User* currentUser = nullptr; // Pointer to store the current user
-
-    Logger::reset();
-    initNcurses();
-
-    bool colorless = false;
-    for (int i = 1; i < argc; ++i) {
-        std::string arg = argv[i];
-        if (arg == "--colorless") {
-            colorless = true;
-        }
-    }
-
 
     MenuManager menuManager(stdscr);
 
@@ -280,7 +201,7 @@ int main(int argc, const char* argv[]) {
                 accountManager.createAccount(stdscr);
             }},
             {"Login account", [&accountManager, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUser, &clientSocket]() {
-                if (accountManager.handleLogin(stdscr)) {
+                if (accountManager.handleLogin(stdscr) && currentUser != nullptr) {
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());
@@ -312,21 +233,3 @@ int main(int argc, const char* argv[]) {
         }
     }
 }
-
-
-/////////////////
-
-//db.addFriend("player1", "player2");
-// création d'une partie : player1 est l'hôte
-
-//int gameId = db.createGame("player1");
-//std::cout << "Partie créée avec ID: " << gameId << std::endl;
-
-// Envoi d'un message dans le chat par play1
-
-//db.sendMessage("player1", "Salut tout le monde !");
-// Mise à jour du classement : par exemple, ply1 obtient 1000 points
-
-//db.updateLeaderboard("player1", 1000);
-
-/////////////////

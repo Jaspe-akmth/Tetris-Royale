@@ -1,5 +1,4 @@
-#ifndef ACCOUNT_MANAGER_HPP
-#define ACCOUNT_MANAGER_HPP
+#pragma once
 
 #include "bdd.hpp"
 #include "user.hpp"
@@ -21,5 +20,3 @@ public:
 
     User* getCurrentUser() const;
 };
-
-#endif // ACCOUNT_MANAGER_HPP
