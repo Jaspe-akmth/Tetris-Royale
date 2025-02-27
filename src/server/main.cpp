@@ -36,6 +36,6 @@ void startingGame(bool colorless, DatabaseManager& db, const std::string& userna
 }
 
 
-int main(){
+// int main(){
 
-}
+// }

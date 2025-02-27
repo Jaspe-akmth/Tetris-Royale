@@ -1,4 +1,4 @@
-#include "user.hpp"
+#include "../include/user.hpp"
 
 // Default constructor
 User::User() : password(""), username(""), dbManager(nullptr) {

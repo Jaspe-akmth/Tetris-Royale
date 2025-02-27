@@ -43,7 +43,7 @@ class Game{
         void userAction(int input);
         void insertTetriminos();
         virtual void refreshGrid();
-        void _refreshGrid();
+        void refreshGrid_();
         virtual void tetriminosLanding();
         
         size_t getSizeListPiece();

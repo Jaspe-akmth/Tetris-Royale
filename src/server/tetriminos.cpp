@@ -1,4 +1,4 @@
-#include "tetriminos.hpp"
+#include "../include/tetriminos.hpp"
 
 
 Tetriminos::Tetriminos(): type(TetriminoType::O), form({{-1, -1}}){} // Invalid State

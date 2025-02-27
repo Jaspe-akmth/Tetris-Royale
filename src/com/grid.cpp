@@ -1,4 +1,4 @@
-#include "grid.hpp"
+#include "../include/grid.hpp"
 
 Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {

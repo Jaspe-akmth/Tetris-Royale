@@ -19,16 +19,34 @@ void closeProgram(){
 	exit(0);
 }
 
-void game(){ //TODO Need A better name
-	while(server.receive()){//TODO Need to handle receiveing
-		displayer.display(grid, score, combo);
-		int input;
-		wscanw(playersWin, "%d", &input);
-		server.send(input);
+void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::vector<Grid>& grid, int& score, int& combo) {
+	while(true){//TODO Need to handle receiveing
+		sf::Packet packet;
+        sf::Socket::Status status = server.receive(packet);
+		if (status == sf::Socket::Done) {
+            // recevoir les donné
+            std::string data;
+            packet >> data;
+            // gerer le traitement de donnee
+            displayer.display(grid, score, combo);
+            
+            int input;
+            wscanw(playersWin, "%d", &input);
+            sf::Packet sendPacket;
+            sendPacket << input;
+            server.send(sendPacket);
+        } else if (status == sf::Socket::Disconnected) {
+            // Gérer la déconnexion
+            break;
+        } else {
+            // Gérer les autres erreurs
+            break;
+        }
 	}
 }
 
 int main(){
+	DatabaseManager db("database_name"); //voir 
 	AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 	User* currentUser = nullptr; // Pointer to store the current user
 
@@ -38,11 +56,11 @@ int main(){
 
 	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
 		{"Create Game", [&](){
-			int nbPlayer = menuManager.getNumberPlayer();//TODO
-			std::string typeGame = menuManagergetTypeGame();//TODO
-								 
-			server.send("Create Game, " + std::to_string(nbPlayer) + ", " + typeGame);
-			
+			int nbPlayer = menuManager.getNumberPlayer();
+			std::string typeGame = menuManager.getTypeGame();
+			sf::Packet packet;
+            packet << "Create Game, " << std::to_string(nbPlayer) << ", " << typeGame;
+            server.send(packet);
 			}
 		},
 		{"Join Game (TBA)", [](){ Logger::add("Joining multiplayer game... (TBA)\n"); }},
@@ -51,37 +69,62 @@ int main(){
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-		{"Add friend", [&currentUser](){server.send("New Friend")}}, //TODO
-		{"Delete friend", [&currentUser](){server.send("Del Friend"}}, //TODO
-		{"Friends list", [&currentUser](){server.send("List Friend")}},//TODO
-		{"Exit", [](){closeProgram();}}
+		{"Add friend", [&currentUser, &server](){
+            sf::Packet packet;
+            packet << "New Friend";
+            server.send(packet);
+        }},
+        {"Delete friend", [&currentUser, &server](){
+            sf::Packet packet;
+            packet << "Del Friend";
+            server.send(packet);
+        }},
+        {"Friends list", [&currentUser, &server](){
+            sf::Packet packet;
+            packet << "List Friend";
+            server.send(packet);
+        }},
+        {"Exit", [](){closeProgram();}}
 	};
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-		{"Chat", [&db, &clientSocket, &currentUser](){server.send("Get Chat")}},
-		{"Exit", [](){closeProgram();}}
+		{"Chat", [&db, &currentUser, &server](){
+            sf::Packet packet;
+            packet << "Get Chat";
+            server.send(packet);
+        }},
+        {"Exit", [](){closeProgram();}}
 	};
 	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
-		{"Leaderboard", [&db](){server.send("Get LB")}},
-		{"Exit", [](){closeProgram();}}
+		{"Leaderboard", [&db, &server](){
+            sf::Packet packet;
+            packet << "Get LB";
+            server.send(packet);
+        }},
+        {"Exit", [](){closeProgram();}}
 	};
 	auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
-		{"Create account", [&accountManager](){server.send("New Account"}},
-		{"Login account", [&](){
-			server.connect("127.0.0.1", 5000);
-			server.send("Get Account");
-			menuManager.addMenu(accountMenu.get());
-			menuManager.addMenu(gameMenu.get());
-			menuManager.addMenu(friendMenu.get());
-			menuManager.addMenu(chatMenu.get());
-			menuManager.addMenu(leaderboardMenu.get());
-			}
-		},
+		{"Create account", [&accountManager, &server](){
+            sf::Packet packet;
+            packet << "New Account";
+            server.send(packet);
+        }},
+		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
+            server.connect("127.0.0.1", 5000);
+            sf::Packet packet;
+            packet << "Get Account";
+            server.send(packet);
+            // menuManager.addMenu(accountMenu.get()); TODO
+            menuManager.addMenu(gameMenu.get());
+            menuManager.addMenu(friendMenu.get());
+            menuManager.addMenu(chatMenu.get());
+            menuManager.addMenu(leaderboardMenu.get());
+        }},
 		{"Exit", [](){closeProgram();}}
 	};
 	auto accountMenu = std::make_unique<Menu>("Account", accountMenuItem, stdscr);

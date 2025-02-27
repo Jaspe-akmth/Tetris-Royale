@@ -1,4 +1,4 @@
-#include "classicGame.hpp"
+#include "../include/classicGame.hpp"
 
 
 void ClassicGame::giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines){

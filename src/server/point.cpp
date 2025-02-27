@@ -1,4 +1,4 @@
-#include "point.hpp"
+#include "../include/point.hpp"
 
 Point& Point::operator+=(const Point& other) {
     x += other.x;

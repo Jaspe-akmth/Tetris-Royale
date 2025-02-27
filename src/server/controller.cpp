@@ -1,4 +1,4 @@
-#include "controller.hpp"
+#include "../include/controller.hpp"
 
 void Controller::handleDataFromServer(std::string data){
 	//gère la data
@@ -9,12 +9,12 @@ void Controller::handleDataFromServer(std::string data){
 }
 
 void Controller::giveGameMove(int move, std::shared_ptr<Game> game){
-	game.userAction(move)	
+	game->userAction(move);	
 }
 
 std::vector<Grid> Controller::getGrids() const {
 	std::vector<Grid> grids;
 	for(size_t i=0; i<games.size(); ++i)
-		grids.push_back(games[i].getGrid());
+		grids.push_back(games[i]->getGrid());
 	return grids;
 }

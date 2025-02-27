@@ -1,4 +1,4 @@
-#include "game.hpp"
+#include "../include/game.hpp"
 
 int Game::countId = 0;
 
@@ -137,7 +137,7 @@ void Game::userAction(int input){
         break;
         }
         case 's':
-            _refreshGrid();
+            refreshGrid_();
             lastTime = std::chrono::steady_clock::now();
             return;
         case '\n':

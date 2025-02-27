@@ -1,4 +1,4 @@
-#include "chatManager.hpp"
+#include "../include/chatManager.hpp"
 
 ChatManager::ChatManager(DatabaseManager& db, sf::TcpSocket& clientSocket, const std::string& username)
     : db(db), clientSocket(clientSocket), username(username) {

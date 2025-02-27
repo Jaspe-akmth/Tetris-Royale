@@ -1,6 +1,6 @@
 #pragma once
 #include "game.hpp"
-#include "../server/server.hpp"
+// #include "../server/server.hpp"
 #include <SFML/Network.hpp>
 
 class ClassicGame: public Game{

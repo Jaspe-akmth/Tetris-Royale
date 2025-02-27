@@ -69,6 +69,7 @@ const std::vector<Menu*>& MenuManager::getMenus() const {
 }
 
 int MenuManager::getNumberPlayer(){
+	int numberOfPlayers;
 	// Window for picking number of players
 	WINDOW* playersWin = newwin(10, 40, 5, 5);
 	box(playersWin, 0, 0);
@@ -94,7 +95,8 @@ int MenuManager::getNumberPlayer(){
 	delwin(playersWin);
 	return numberOfPlayers;
 }
-std::string MenuManage::getTypeGame(){
+std::string MenuManager::getTypeGame(){
+	int selectedMode;
 	WINDOW* playersWin = newwin(10, 40, 5, 5);
 	box(playersWin, 0, 0);
 
@@ -127,8 +129,11 @@ std::string MenuManage::getTypeGame(){
 			mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
 			mode = "Endless";
 			break;
+	wrefresh(playersWin);
+	wgetch(playersWin);
 	delwin(playersWin);
 	return mode;
+	}
 }
 
 MenuManager::~MenuManager(){

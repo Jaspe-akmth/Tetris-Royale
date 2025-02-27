@@ -24,5 +24,5 @@ public:
 
     const std::vector<Menu*>& getMenus() const;
 	int getNumberPlayer();
-	std::string getTypeGame(){};
+	std::string getTypeGame();
 };

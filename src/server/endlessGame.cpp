@@ -1,4 +1,4 @@
-#include "endlessGame.hpp"
+#include "../include/endlessGame.hpp"
 
 //TODO
 EndlessGame::EndlessGame(sf::TcpSocket& clientSocket): Game(clientSocket){
