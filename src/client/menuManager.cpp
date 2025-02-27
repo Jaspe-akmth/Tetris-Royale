@@ -68,6 +68,69 @@ const std::vector<Menu*>& MenuManager::getMenus() const {
     return menus;
 }
 
+int MenuManager::getNumberPlayer(){
+	// Window for picking number of players
+	WINDOW* playersWin = newwin(10, 40, 5, 5);
+	box(playersWin, 0, 0);
+	mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-9): ");
+	wrefresh(playersWin);
+
+	// Input for number of players
+	echo();
+	wscanw(playersWin, "%d", &numberOfPlayers);
+	noecho();
+
+	// Validate number of players
+	if (numberOfPlayers < 1 || numberOfPlayers > 9) {
+		mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
+		numberOfPlayers = 1;
+	}
+	else {
+		mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
+	}
+
+	wrefresh(playersWin);
+	wgetch(playersWin);
+	delwin(playersWin);
+	return numberOfPlayers;
+}
+std::string MenuManage::getTypeGame(){
+	WINDOW* playersWin = newwin(10, 40, 5, 5);
+	box(playersWin, 0, 0);
+
+	// Window for picking the game mode
+	mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
+	mvwprintw(playersWin, 2, 3, "1 - Endless");
+	mvwprintw(playersWin, 3, 3, "2 - Duel");
+	mvwprintw(playersWin, 4, 3, "3 - Royal");
+	mvwprintw(playersWin, 6, 1, "Enter your choice: ");
+	wrefresh(playersWin);
+	
+	// Input for game mode
+	echo();
+	wscanw(playersWin, "%d", &selectedMode);
+	noecho();
+
+	// Validate game mode selection
+	std::string mode;
+	switch (selectedMode) {
+		case 1:
+			mode = "Endless";
+			break;
+		case 2:
+			mode = "Duel";
+			break;
+		case 3:
+			mode = "Royal";
+			break;
+		default:
+			mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
+			mode = "Endless";
+			break;
+	delwin(playersWin);
+	return mode;
+}
+
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())
         delete menu;

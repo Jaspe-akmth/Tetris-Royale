@@ -8,8 +8,8 @@ void Controller::handleDataFromServer(std::string data){
 	//	giveGamesMove(moves[i], games[i]);
 }
 
-void Controller::giveGameMove(std::string move, std::shared_ptr<Game> game){
-	
+void Controller::giveGameMove(int move, std::shared_ptr<Game> game){
+	game.userAction(move)	
 }
 
 std::vector<Grid> Controller::getGrids() const {

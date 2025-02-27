@@ -23,4 +23,6 @@ public:
     void removeTemporaryMenu();        // Removes the temporary menu
 
     const std::vector<Menu*>& getMenus() const;
+	int getNumberPlayer();
+	std::string getTypeGame(){};
 };
