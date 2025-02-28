@@ -1,6 +1,4 @@
-#ifndef BDD_HPP
-#define BDD_HPP
-
+#pragma once
 #include <iostream>
 #include <string>
 #include <vector>
@@ -31,5 +29,3 @@ public:
     void updateLeaderboard(const std::string& username, int score);
     std::vector<std::pair<std::string, int>> getLeaderboardForEndless();
 };
-
-#endif // BDD_HPP
