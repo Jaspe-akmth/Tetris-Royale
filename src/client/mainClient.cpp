@@ -53,7 +53,7 @@ int main(){
 	sf::TcpSocket server;
 
 	MenuManager menuManager(stdscr);
-
+	Logger::reset();
 	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
 		{"Create Game", [&](){
 			int nbPlayer = menuManager.getNumberPlayer();

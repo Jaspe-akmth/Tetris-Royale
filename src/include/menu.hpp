@@ -5,6 +5,7 @@
 #include <functional>
 
 #include "menu.h"
+#include "logger.hpp"
 
 class Menu {
     public:

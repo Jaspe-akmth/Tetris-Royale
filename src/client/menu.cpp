@@ -10,7 +10,11 @@ Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std
     items.push_back(nullptr); // Null-terminate item list
 
     // Create the menu
+	Logger::add("L'erreur est ici après");
+	Logger::add(items.data());
+	Logger::add(items.size());
     menu = new_menu(items.data());
+	Logger::add("L'erreur est ici avant");
     set_menu_win(menu, window);
     subwindow = derwin(window, LINES - 4, COLS / 2, 2, 2);
     set_menu_sub(menu, subwindow);
