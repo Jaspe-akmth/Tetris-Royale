@@ -1,25 +1,6 @@
 #include "../include/menu.hpp"
 
 Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std::function<void()>>>& menuItems, WINDOW* win) : name(name), window(win){
-	//TEST
-	std::vector<ITEM*> testItems = { new_item("Test Item", ""), nullptr };
-
-	if (testItems[0] == nullptr) {
-		Logger::add("Error: new_item returned nullptr");
-		return;
-	}
-
-	// Log before calling new_menu to check the data
-	Logger::add("testItems[0] address: " + std::to_string(reinterpret_cast<uintptr_t>(testItems[0])));
-
-	menu = new_menu(testItems.data());
-	Logger::add("Nique");
-	if (menu == nullptr) {
-		Logger::add("Failed to create menu with new_menu.");
-		return;
-	}
-
-	Logger::add("Menu created successfully.");
     // Create items for the menu
     for (const auto& [label, callback] : menuItems) {
         ITEM* item = new_item(label.c_str(), "");
@@ -29,20 +10,8 @@ Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std
     items.push_back(nullptr); // Null-terminate item list
 
     // Create the menu
-	Logger::add("L'erreur est ici après");
-	Logger::add(items.data());
-	Logger::add(items.size());
-	for (size_t i = 0; i < items.size() - 1; ++i) {
-		if (items[i] == nullptr) {
-    		Logger::add("Warning: Null ITEM* at index " + std::to_string(i));
-		} 
-		else {
-			Logger::add("ITEM* at index " + std::to_string(i) + " has address: " + std::to_string(reinterpret_cast<uintptr_t>(items[i])));
-    	}
-	}
 
     menu = new_menu(items.data());
-	Logger::add("L'erreur est ici avant");
     set_menu_win(menu, window);
     subwindow = derwin(window, LINES - 4, COLS / 2, 2, 2);
     set_menu_sub(menu, subwindow);

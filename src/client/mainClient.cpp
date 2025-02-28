@@ -71,8 +71,8 @@ int main(){
             server.send(packet);
 			}
 		},
-		{"Join Game (TBA)", [](){ Logger::add("Joining multiplayer game... (TBA)\n"); }},
-		{"Exit", [](){ closeProgram();}}
+		{"Join Game (TBA)", [](){ Logger::add("Joining multiplayer game... (TBA)\n");}},
+		{"Exit", [](){closeProgram();}}
 	};
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 

@@ -140,53 +140,45 @@ std::string MenuManager::getTypeGame(){
 std::pair<std::string, std::string> MenuManager::accountForm(){
 	std::string username;
 	std::string password;
-	FIELD *fields[5];
-    fields[0] = new_field(1, 20, 4, 18, 0, 0); // Username label
-    fields[1] = new_field(1, 20, 6, 18, 0, 0); // Empty input field
-    fields[2] = new_field(1, 20, 8, 18, 0, 0); // Password label
-    fields[3] = new_field(1, 20, 10, 18, 0, 0); // Empty input field
-    fields[4] = NULL; // End of field array
+	std::vector<FIELD*> fields;
+	for(int i=0; i<2; ++i)
+		fields.push_back(new_field(1, 20, 6+4*i, 18, 0, 0));
+    fields.push_back(NULL); // End of field array
 	// Set initial text for fields
-    set_field_buffer(fields[0], 0, "Username :");  // Static text in the first field
-    set_field_buffer(fields[2], 0, "Password :");  // Static text in the third field
-    set_field_buffer(fields[1], 0, "");            // Empty field for username input
-    set_field_buffer(fields[3], 0, "");            // Empty field for password input
-
-    // Set field options for non-editable label fields
-    field_opts_off(fields[0], O_EDIT);  // Disable editing for the "Username :" field
-    field_opts_off(fields[2], O_EDIT);  // Disable editing for the "Password :" field
 
     // Set field options for editable input fields
-    set_field_back(fields[1], A_UNDERLINE); // Display with an underline for input field
-    field_opts_on(fields[1], O_EDIT);       // Enable editing for the username input field
+    set_field_back(fields[0], A_UNDERLINE); // Display with an underline for input field
+    field_opts_on(fields[0], O_EDIT);       // Enable editing for the username input field
 
-    set_field_back(fields[3], A_UNDERLINE); // Display with an underline for input field
-    field_opts_on(fields[3], O_EDIT);       // Enable editing for the password input field
+    set_field_back(fields[1], A_UNDERLINE); // Display with an underline for input field
+    field_opts_on(fields[1], O_EDIT);       // Enable editing for the password input field
 
 	//validation option
+	set_field_type(fields[0], TYPE_ALNUM);
 	set_field_type(fields[1], TYPE_ALNUM);
-	set_field_type(fields[3], TYPE_ALNUM);
 
     // Create form
-    FORM *form = new_form(fields);
+    FORM *form = new_form(fields.data());
 	// Set windows for form
     set_form_win(form, stdscr); // Use standard screen
-    set_form_sub(form, derwin(stdscr, 14, 50, 4, 4)); // Subwindow for form
+	WINDOW* formSubWind = derwin(stdscr, 14, 50, 4, 4);
+    set_form_sub(form, formSubWind); // Subwindow for form
+	mvwprintw(formSubWind, 20, 4, "Username :");
+	mvwprintw(formSubWind, 20, 8, "PassWord :");
+	wrefresh(formSubWind);
     post_form(form);
     refresh();
 	int ch; 
-    set_current_field(form, fields[1]);
+    set_current_field(form, fields[0]);
 	bool isSubmitted = false;
 
-    while ((ch = getch()) != KEY_F(1) && !isSubmitted) { // Exit on F1
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)) { // Exit on F1
         switch (ch) {
             case KEY_DOWN: // Navigate to the next field
-                form_driver(form, REQ_NEXT_FIELD);
                 form_driver(form, REQ_NEXT_FIELD);
                 form_driver(form, REQ_END_LINE);  // Move cursor to end of line
                 break;
             case KEY_UP: // Navigate to the previous field
-                form_driver(form, REQ_PREV_FIELD);
                 form_driver(form, REQ_PREV_FIELD);
                 form_driver(form, REQ_END_LINE);
                 break;
@@ -203,9 +195,12 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 				form_driver(form, REQ_NEXT_FIELD);
 				form_driver(form, REQ_PREV_FIELD);
                 form_driver(form, REQ_VALIDATION);
-				username = field_buffer(fields[1], 0);
-				password = field_buffer(fields[3], 0);
+				username = field_buffer(fields[0], 0);
+				password = field_buffer(fields[1], 0);
 				Logger::add("Username: " + username + " Password: " + password);
+				Logger::add(username.empty() ? "Username is empty" : "Username is not empty");
+				Logger::add(password.empty() ? "Password is empty" : "Password is not empty");
+
 				if (username.empty() || password.empty()){
 					Logger::add("Username or password is empty");
 				}
@@ -220,13 +215,15 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     }
 
 	// Cleanup
+    wclear(stdscr);
     unpost_form(form);
-    for (int i = 0; fields[i]; ++i) {
-        free_field(fields[i]);
+    for (FIELD* field:fields) {
+        free_field(field);
     }
     free_form(form);
-    wclear(stdscr);
-    wrefresh(stdscr);   
+    wrefresh(stdscr);
+	switchMenu(0);
+	Logger::add("Forms Done");
 	return std::make_pair(username, password);
 }
  
