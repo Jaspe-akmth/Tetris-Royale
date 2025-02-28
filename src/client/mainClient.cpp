@@ -119,7 +119,6 @@ int main(){
 			sf::Packet packet;
             packet << "Get Account";
             server.send(packet);
-            // menuManager.addMenu(accountMenu.get()); TODO
             menuManager.addMenu(gameMenu.get());
             menuManager.addMenu(friendMenu.get());
             menuManager.addMenu(chatMenu.get());
