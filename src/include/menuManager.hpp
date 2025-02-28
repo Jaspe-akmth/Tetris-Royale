@@ -1,7 +1,7 @@
 #pragma once
 
 #include "menu.hpp"
-
+#include <form.h>
 
 class MenuManager {
 private:
@@ -21,6 +21,7 @@ public:
     void handleNavigation(int ch);
     void addTemporaryMenu(Menu* menu);  // Adds a temporary menu
     void removeTemporaryMenu();        // Removes the temporary menu
+    std::pair<std::string, std::string> accountForm();
 
     const std::vector<Menu*>& getMenus() const;
 	int getNumberPlayer();

@@ -56,7 +56,7 @@ void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::
 int main(){
 	//DatabaseManager db("database_name"); //voir 
 	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
-	//User* currentUser = nullptr; // Pointer to store the current user
+	// User* currentUser = nullptr; // Pointer to store the current user
 	initNcurses();
 	sf::TcpSocket server;
 
@@ -117,20 +117,33 @@ int main(){
 	auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
-		{"Create account", [/*&accountManager,*/ &server](){
+		{"Create account", [&menuManager, &server](){
+            std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
             sf::Packet packet;
-            packet << "New Account";
+            server.connect("127.0.0.1", 5000);
+            packet <<"New Account"<< usernameAndPassword.first << usernameAndPassword.second;
             server.send(packet);
         }},
 		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
             server.connect("127.0.0.1", 5000);
-			sf::Packet packet;
-            packet << "Get Account";
+			std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
+            sf::Packet packet;
+
+            packet << "Get Account" << usernameAndPassword.first << usernameAndPassword.second;
             server.send(packet);
-            menuManager.addMenu(gameMenu.get());
-            menuManager.addMenu(friendMenu.get());
-            menuManager.addMenu(chatMenu.get());
-            menuManager.addMenu(leaderboardMenu.get());
+            if(server.receive(packet) == sf::Socket::Done){
+                int statusCode;
+                packet >> statusCode; 
+                if (statusCode == 200){
+                    menuManager.addMenu(gameMenu.get());
+                    menuManager.addMenu(friendMenu.get());
+                    menuManager.addMenu(chatMenu.get());
+                    menuManager.addMenu(leaderboardMenu.get());
+                }
+                else{
+                    return;
+                }
+            }
         }},
 		{"Exit", [](){closeProgram();}}
 	};
