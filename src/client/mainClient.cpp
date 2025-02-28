@@ -18,6 +18,14 @@ void closeProgram(){
 	endwin();
 	exit(0);
 }
+void initNcurses(){
+    setlocale(LC_ALL, "");
+    initscr();
+    noecho();
+    cbreak();
+    keypad(stdscr, true);
+    refresh();
+}
 
 void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::vector<Grid>& grid, int& score, int& combo) {
 	while(true){//TODO Need to handle receiveing
@@ -49,7 +57,7 @@ int main(){
 	//DatabaseManager db("database_name"); //voir 
 	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 	//User* currentUser = nullptr; // Pointer to store the current user
-
+	initNcurses();
 	sf::TcpSocket server;
 
 	MenuManager menuManager(stdscr);
