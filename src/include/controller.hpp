@@ -4,7 +4,7 @@
 #include <memory>
 
 
-#include "Game.hpp"
+#include "game.hpp"
 
 class Controller{
 	std::vector<std::shared_ptr<Game>> games; // Or template or std::variant

@@ -6,7 +6,7 @@
 #include<SFML/Network.hpp>
 #include <typeinfo>
 
-#include "../include/window.hpp"
+#include "../include/accountManager.hpp"
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
@@ -46,9 +46,9 @@ void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::
 }
 
 int main(){
-	DatabaseManager db("database_name"); //voir 
-	AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
-	User* currentUser = nullptr; // Pointer to store the current user
+	//DatabaseManager db("database_name"); //voir 
+	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
+	//User* currentUser = nullptr; // Pointer to store the current user
 
 	sf::TcpSocket server;
 
@@ -69,17 +69,17 @@ int main(){
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-		{"Add friend", [&currentUser, &server](){
+		{"Add friend", [/*&currentUser,*/ &server](){
             sf::Packet packet;
             packet << "New Friend";
             server.send(packet);
         }},
-        {"Delete friend", [&currentUser, &server](){
+        {"Delete friend", [/*&currentUser,*/ &server](){
             sf::Packet packet;
             packet << "Del Friend";
             server.send(packet);
         }},
-        {"Friends list", [&currentUser, &server](){
+        {"Friends list", [/*&currentUser,*/ &server](){
             sf::Packet packet;
             packet << "List Friend";
             server.send(packet);
@@ -89,7 +89,7 @@ int main(){
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-		{"Chat", [&db, &currentUser, &server](){
+		{"Chat", [/*&db,*/ /*&currentUser,*/ &server](){
             sf::Packet packet;
             packet << "Get Chat";
             server.send(packet);
@@ -99,7 +99,7 @@ int main(){
 	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
-		{"Leaderboard", [&db, &server](){
+		{"Leaderboard", [/*&db,*/ &server](){
             sf::Packet packet;
             packet << "Get LB";
             server.send(packet);
@@ -109,14 +109,14 @@ int main(){
 	auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
-		{"Create account", [&accountManager, &server](){
+		{"Create account", [/*&accountManager,*/ &server](){
             sf::Packet packet;
             packet << "New Account";
             server.send(packet);
         }},
 		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
             server.connect("127.0.0.1", 5000);
-            sf::Packet packet;
+			sf::Packet packet;
             packet << "Get Account";
             server.send(packet);
             // menuManager.addMenu(accountMenu.get()); TODO

@@ -56,21 +56,26 @@ $(BIN_DIR):
 	@mkdir -p $(BIN_DIR)
 
 # Build the executable client from object files
-$(TARGET_CLIENT): $(OBJS_CLIENT) $(OBJS_COM) $(OBJS_SERVER) | $(BIN_DIR)
-	$(CXX) $(OBJS_CLIENT) $(OBJS_COM) $(OBJS_SERVER) -o $(TARGET_CLIENT) $(LDFLAGS) 
+$(TARGET_CLIENT): $(OBJS_CLIENT) $(OBJS_COM) | $(BIN_DIR)
+	@echo "Linking $(TARGET_CLIENT)"
+	$(CXX) $(OBJS_CLIENT) $(OBJS_COM) -o $(TARGET_CLIENT) $(LDFLAGS) 
 
 # Build the executable server from object files
 $(TARGET_SERVER): $(OBJS_SERVER) $(OBJS_COM) | $(BIN_DIR)
+	@echo "Linking $(TARGET_SERVER)"
 	$(CXX) $(OBJS_SERVER) $(OBJS_COM) -o $(TARGET_SERVER) $(LDFLAGS)
 
 # Rule to compile .cpp files into .o files in the OBJDIR
 $(OBJ_DIR)/%.o: $(CLIENT_DIR)/%.cpp | $(OBJ_DIR)
+	@echo "Compiling for Client : $@"
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE_DIR) -c $< -o $@
 
 $(OBJ_DIR)/%.o: $(SERV_DIR)/%.cpp | $(OBJ_DIR)
+	@echo "Compiling for Server : $@"
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE_DIR) -c $< -o $@
 
 $(OBJ_DIR)/%.o: $(COM_DIR)/%.cpp | $(OBJ_DIR)
+	@echo "Compiling for Commun : $@"
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE_DIR) -c $< -o $@
 
 .PHONY: clean print all 
