@@ -1,6 +1,7 @@
 #include "../include/menuManager.hpp"
-
+#include <cstring>
 #define spaceBetweenNameMenu 12
+void trim_trailing_whitespace(std::string& str);
 
 MenuManager::MenuManager(WINDOW* win) : menuWindow(win) {}
 
@@ -141,21 +142,18 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 	std::string username;
 	std::string password;
 	std::vector<FIELD*> fields;
-	for(int i=0; i<2; ++i)
+
+	for(int i=0; i<2; ++i){
+		// Set initial text for fields
 		fields.push_back(new_field(1, 32, 6+4*i, 18, 0, 0));
+		set_field_buffer(fields[i], 0, "");
+		// Set field options for editable input fields
+		set_field_back(fields[i], A_UNDERLINE); // Display with an underline for input field
+		field_opts_on(fields[i], O_EDIT);       // Enable editing for the username input field
+		// Validation option
+		set_field_type(fields[i], TYPE_ALNUM);
+	}
     fields.push_back(NULL); // End of field array
-	// Set initial text for fields
-
-    // Set field options for editable input fields
-    set_field_back(fields[0], A_UNDERLINE); // Display with an underline for input field
-    field_opts_on(fields[0], O_EDIT);       // Enable editing for the username input field
-
-    set_field_back(fields[1], A_UNDERLINE); // Display with an underline for input field
-    field_opts_on(fields[1], O_EDIT);       // Enable editing for the password input field
-
-	//validation option
-	set_field_type(fields[0], TYPE_ALNUM);
-	set_field_type(fields[1], TYPE_ALNUM);
 
     // Create form
     FORM *form = new_form(fields.data());
@@ -163,6 +161,8 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     set_form_win(form, stdscr); // Use standard screen
 	WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
     set_form_sub(form, formSubWind); // Subwindow for form
+	
+	// Display Form
     post_form(form);
 	mvwprintw(formSubWind, 4, 18, "Username :");
 	mvwprintw(formSubWind, 8, 18, "PassWord :");
@@ -196,16 +196,18 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
                 form_driver(form, REQ_DEL_PREV);
                 break;
             case '\n':
-				form_driver(form, REQ_NEXT_FIELD);
-				form_driver(form, REQ_PREV_FIELD);
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_PREV_FIELD);
                 form_driver(form, REQ_VALIDATION);
 				username = field_buffer(fields[0], 0);
 				password = field_buffer(fields[1], 0);
+				trim_trailing_whitespace(username);
+				trim_trailing_whitespace(password);
 				Logger::add("Username: " + username + " Password: " + password);
 				Logger::add(username.empty() ? "Username is empty" : "Username is not empty");
 				Logger::add(password.empty() ? "Password is empty" : "Password is not empty");
 
-				if (username.empty() || password.empty()){
+				if (password.empty() || username.empty()){
 					Logger::add("Username or password is empty");
 				}
 				else{
@@ -224,7 +226,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
         free_field(field);
     }
     free_form(form);
-
+	clear();
 	switchMenu(0); //To refresh the menu
 	Logger::add("Forms Done");
 	return std::make_pair(username, password);
@@ -234,4 +236,15 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())
         delete menu;
+}
+void trim_trailing_whitespace(std::string& str) {
+    // Find the last character that is not a whitespace
+    size_t endpos = str.find_last_not_of(" \t\n\r\f\v");
+
+    // If there is any non-whitespace character
+    if (endpos != std::string::npos) {
+        str = str.substr(0, endpos + 1);  // Remove the trailing whitespaces
+    } else {
+        str.clear();  // If the string contains only whitespace, clear it
+    }
 }
