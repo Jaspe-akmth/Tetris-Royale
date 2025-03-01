@@ -2,6 +2,10 @@
 
 int Game::countId = 0;
 
+Game::Game() : clientSocket(*(new sf::TcpSocket())) {
+    // Initialisation par défaut
+}
+
 void Game::checkEndGame(){
     if (tetriminos.isValid()){
         return;
@@ -17,7 +21,7 @@ void Game::checkEndGame(){
 
 Game::Game(sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(1), clientSocket(clientSocket){
     generateNewTetrimino();
-    addPlayer(Player());
+    //addPlayer(Player());
 };
 
 Game::Game(Player host, int maxPlayers, sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(maxPlayers), clientSocket(clientSocket){
@@ -54,18 +58,18 @@ size_t Game::getSizeListPiece(){
     return listPiece.size();
 }
 
-Player& Game::getPlayer(int playerIndex){
-    return players[playerIndex];
-}
+// Player& Game::getPlayer(int playerIndex){
+//     return players[playerIndex];
+// }
 
-std::vector<Player> Game:: getPlayers() const{
-    return players;
-}
+// std::vector<Player> Game:: getPlayers() const{
+//     return players;
+// }
 
-void Game::addPlayer(Player player){
-    if(players.size() < maxPlayers)
-        players.push_back(player);
-}
+// void Game::addPlayer(Player player){
+//     if(players.size() < maxPlayers)
+//         players.push_back(player);
+// }
 
 Grid Game::getGrid() const{
     return grid;
@@ -144,7 +148,7 @@ void Game::userAction(int input){
         case ' ':
             while(grid.checkYMove(tetriminos.getForm())){
                 grid.dropPiece(tetriminos.getForm());
-                players[0].addScore(1);
+                // players[0].addScore(1);
             }
             tetriminosLanding();
             checkEndGame();
@@ -164,4 +168,28 @@ void Game::setSpeed(float amount){
 };
 float Game::getSpeed() const{
     return speed;
+}
+
+void Game::computingScore(int numberLinesBreak){
+    switch (numberLinesBreak){
+        case 1:
+            player.score += 40 * (player.combo + 1);
+            break;
+        case 2:
+            player.score+=1100 * (player.combo + 1);
+            break;
+        case 3:
+            player.score+=1300 * (player.combo + 1);
+            break;
+        case 4:
+            player.score+=11200 * (player.combo + 1);
+            break;
+        default:
+            player.combo = 0;
+            player.score+=1; // For the landing oa Tetriminos 
+            break;
+    }
+    if (numberLinesBreak > 0) {
+        player.combo++;
+    }
 }

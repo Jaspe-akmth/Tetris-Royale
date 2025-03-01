@@ -11,6 +11,10 @@
 
 #include "player.hpp"
 #include "grid.hpp"
+struct Player {
+    int combo;
+    int score;
+};
 
 class Game{
     private:
@@ -24,6 +28,7 @@ class Game{
         std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
         void checkEndGame();
+        Player player;
     
     protected:
         unsigned int maxPlayers;
@@ -45,6 +50,7 @@ class Game{
         virtual void refreshGrid();
         void refreshGrid_();
         virtual void tetriminosLanding();
+        void computingScore(int numberLinesBreak);
         
         size_t getSizeListPiece();
         Player& getPlayer(int playerIndex);
