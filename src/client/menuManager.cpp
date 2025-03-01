@@ -142,7 +142,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 	std::string password;
 	std::vector<FIELD*> fields;
 	for(int i=0; i<2; ++i)
-		fields.push_back(new_field(1, 20, 6+4*i, 18, 0, 0));
+		fields.push_back(new_field(1, 32, 6+4*i, 18, 0, 0));
     fields.push_back(NULL); // End of field array
 	// Set initial text for fields
 
@@ -161,23 +161,27 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     FORM *form = new_form(fields.data());
 	// Set windows for form
     set_form_win(form, stdscr); // Use standard screen
-	WINDOW* formSubWind = derwin(stdscr, 14, 50, 4, 4);
+	WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
     set_form_sub(form, formSubWind); // Subwindow for form
-	mvwprintw(formSubWind, 20, 4, "Username :");
-	mvwprintw(formSubWind, 20, 8, "PassWord :");
-	wrefresh(formSubWind);
     post_form(form);
-    refresh();
+	mvwprintw(formSubWind, 4, 18, "Username :");
+	mvwprintw(formSubWind, 8, 18, "PassWord :");
+	wmove(formSubWind, 6, 18);
+	wrefresh(stdscr);
+	wrefresh(formSubWind);
+
 	int ch; 
     set_current_field(form, fields[0]);
 	bool isSubmitted = false;
 
     while (!isSubmitted && (ch = getch()) != KEY_F(1)) { // Exit on F1
         switch (ch) {
+			case '\t':
             case KEY_DOWN: // Navigate to the next field
                 form_driver(form, REQ_NEXT_FIELD);
                 form_driver(form, REQ_END_LINE);  // Move cursor to end of line
                 break;
+			case KEY_BTAB:
             case KEY_UP: // Navigate to the previous field
                 form_driver(form, REQ_PREV_FIELD);
                 form_driver(form, REQ_END_LINE);
@@ -215,14 +219,13 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     }
 
 	// Cleanup
-    wclear(stdscr);
     unpost_form(form);
     for (FIELD* field:fields) {
         free_field(field);
     }
     free_form(form);
-    wrefresh(stdscr);
-	switchMenu(0);
+
+	switchMenu(0); //To refresh the menu
 	Logger::add("Forms Done");
 	return std::make_pair(username, password);
 }
