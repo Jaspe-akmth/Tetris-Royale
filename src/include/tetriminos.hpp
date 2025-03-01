@@ -6,7 +6,7 @@
 #include "point.hpp"
 
 
-enum class TetriminoType { I, O, T, S, Z, L, J };
+enum class TetriminoType { I, O, T, S, Z, L, J, Single };
 
 class Tetriminos {
     
