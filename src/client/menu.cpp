@@ -1,4 +1,4 @@
-#include "menu.hpp"
+#include "../include/menu.hpp"
 
 Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std::function<void()>>>& menuItems, WINDOW* win) : name(name), window(win){
     // Create items for the menu
@@ -10,6 +10,7 @@ Menu::Menu(const std::string& name, const std::vector<std::pair<std::string, std
     items.push_back(nullptr); // Null-terminate item list
 
     // Create the menu
+
     menu = new_menu(items.data());
     set_menu_win(menu, window);
     subwindow = derwin(window, LINES - 4, COLS / 2, 2, 2);

@@ -1,0 +1,167 @@
+#include <string.h>
+#include "ncurses.h"
+#include <locale.h>
+#include "ncursesw/cursesw.h"
+#include <memory>  // For std::unique_ptr
+#include<SFML/Network.hpp>
+#include <typeinfo>
+
+#include "../include/accountManager.hpp"
+#include "../include/endlessGame.hpp"
+#include "../include/menuManager.hpp"
+#include "../include/displayer.hpp"
+#include "../include/bdd.hpp"
+#include "../include/chatManager.hpp"
+
+
+void closeProgram(){
+	endwin();
+	exit(0);
+}
+void initNcurses(){
+    setlocale(LC_ALL, "");
+    initscr();
+    noecho();
+    cbreak();
+    keypad(stdscr, true);
+    refresh();
+}
+
+void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::vector<Grid>& grid, int& score, int& combo) {
+	while(true){//TODO Need to handle receiveing
+		sf::Packet packet;
+        sf::Socket::Status status = server.receive(packet);
+		if (status == sf::Socket::Done) {
+            // recevoir les donné
+            std::string data;
+            packet >> data;
+            // gerer le traitement de donnee
+            displayer.display(grid, score, combo);
+            
+            int input;
+            wscanw(playersWin, "%d", &input);
+            sf::Packet sendPacket;
+            sendPacket << input;
+            server.send(sendPacket);
+        } else if (status == sf::Socket::Disconnected) {
+            // Gérer la déconnexion
+            break;
+        } else {
+            // Gérer les autres erreurs
+            break;
+        }
+	}
+}
+
+int main(){
+	//DatabaseManager db("database_name"); //voir 
+	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
+	// User* currentUser = nullptr; // Pointer to store the current user
+	initNcurses();
+	sf::TcpSocket server;
+
+	MenuManager menuManager(stdscr);
+	Logger::reset();
+	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
+		{"Create Game", [&](){
+			int nbPlayer = menuManager.getNumberPlayer();
+			std::string typeGame = menuManager.getTypeGame();
+			sf::Packet packet;
+            packet << "Create Game, " << std::to_string(nbPlayer) << ", " << typeGame;
+            server.send(packet);
+			}
+		},
+		{"Join Game (TBA)", [](){ Logger::add("Joining multiplayer game... (TBA)\n");}},
+		{"Exit", [](){closeProgram();}}
+	};
+	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
+
+	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
+		{"Add friend", [/*&currentUser,*/ &server](){
+            sf::Packet packet;
+            packet << "New Friend";
+            server.send(packet);
+        }},
+        {"Delete friend", [/*&currentUser,*/ &server](){
+            sf::Packet packet;
+            packet << "Del Friend";
+            server.send(packet);
+        }},
+        {"Friends list", [/*&currentUser,*/ &server](){
+            sf::Packet packet;
+            packet << "List Friend";
+            server.send(packet);
+        }},
+        {"Exit", [](){closeProgram();}}
+	};
+	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
+
+	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
+		{"Chat", [/*&db,*/ /*&currentUser,*/ &server](){
+            sf::Packet packet;
+            packet << "Get Chat";
+            server.send(packet);
+        }},
+        {"Exit", [](){closeProgram();}}
+	};
+	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
+
+	std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
+		{"Leaderboard", [/*&db,*/ &server](){
+            sf::Packet packet;
+            packet << "Get LB";
+            server.send(packet);
+        }},
+        {"Exit", [](){closeProgram();}}
+	};
+	auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
+
+	std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
+		{"Create account", [&menuManager, &server](){
+            std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
+            sf::Packet packet;
+            server.connect("127.0.0.1", 5000);
+            packet <<"New Account"<< usernameAndPassword.first << usernameAndPassword.second;
+            server.send(packet);
+        }},
+		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
+            server.connect("127.0.0.1", 5000);
+			std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
+            sf::Packet packet;
+
+            packet << "Get Account" << usernameAndPassword.first << usernameAndPassword.second;
+            server.send(packet);
+            if(server.receive(packet) == sf::Socket::Done){
+                int statusCode;
+                packet >> statusCode; 
+                if (statusCode == 200){
+                    menuManager.addMenu(gameMenu.get());
+                    menuManager.addMenu(friendMenu.get());
+                    menuManager.addMenu(chatMenu.get());
+                    menuManager.addMenu(leaderboardMenu.get());
+                }
+                else{
+                    return;
+                }
+            }
+        }},
+		{"Exit", [](){closeProgram();}}
+	};
+	auto accountMenu = std::make_unique<Menu>("Account", accountMenuItem, stdscr);
+
+	// Add the Account menu initially
+	menuManager.addMenu(accountMenu.get());
+	menuManager.initializeMenus();
+	
+	// Main loop
+	int ch = ERR;
+	while (true) {
+		menuManager.displayMenuNames();
+		menuManager.handleNavigation(ch);
+
+		wrefresh(stdscr);
+		if ((ch = wgetch(stdscr)) == ERR) {
+			nodelay(stdscr, FALSE);
+		}
+	}
+}

@@ -23,11 +23,11 @@ The Build directory and his sub directories will be created if they don't exist
 then launch the main executable with:
 
 ```bash
-./build/bin/main
+./build/bin/launch
 ```
 if you have a slow running, add the flag --colorless
 ```bash
-./build/bin/main --colorless
+./build/bin/launch --colorless
 ```
 
 [syntaxe appropriée pour un .md](https://docs.gitlab.com/ee/user/markdown.html).
