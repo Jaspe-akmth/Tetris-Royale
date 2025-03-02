@@ -166,7 +166,6 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     post_form(form);
 	mvwprintw(formSubWind, 4, 18, "Username :");
 	mvwprintw(formSubWind, 8, 18, "PassWord :");
-	wmove(formSubWind, 6, 18);
 	wrefresh(stdscr);
 	wrefresh(formSubWind);
 
@@ -178,14 +177,22 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
         switch (ch) {
 			case '\t':
             case KEY_DOWN: // Navigate to the next field
-                form_driver(form, REQ_NEXT_FIELD);
+                if (form_driver(form, REQ_NEXT_FIELD) == E_INVALID_FIELD){
+					mvprintw(12, 18, "Invalid character in username or password");
+					break;
+				}
+				mvprintw(12, 18, "  															 ");
                 form_driver(form, REQ_END_LINE);  // Move cursor to end of line
                 break;
 			case KEY_BTAB:
             case KEY_UP: // Navigate to the previous field
-                form_driver(form, REQ_PREV_FIELD);
-                form_driver(form, REQ_END_LINE);
-                break;
+                if (form_driver(form, REQ_PREV_FIELD) == E_INVALID_FIELD){
+					mvprintw(12, 18, "Invalid character in username or password");
+					break;
+				}
+				mvprintw(12, 18, "  															 ");
+				form_driver(form, REQ_END_LINE);
+				break;
             case KEY_LEFT: // Move cursor to the left
                 form_driver(form, REQ_PREV_CHAR);
                 break;
@@ -197,7 +204,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
                 break;
             case '\n':
 				if(form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD){
-					Logger::add("Invalid Field");
+					mvprintw(12, 18, "Invalid character in username or password");
 					break;
 				}
 				
@@ -207,7 +214,8 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 				trim_trailing_whitespace(password);
 
 				if (password.empty() || username.empty()){
-					Logger::add("Username or password is empty");
+					mvprintw(12, 18, "Username or password is empty");
+					wrefresh(stdscr);
 				}
 				else{
 					isSubmitted = true;
