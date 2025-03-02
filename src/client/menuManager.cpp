@@ -196,16 +196,15 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
                 form_driver(form, REQ_DEL_PREV);
                 break;
             case '\n':
-                form_driver(form, REQ_NEXT_FIELD);
-                form_driver(form, REQ_PREV_FIELD);
-                form_driver(form, REQ_VALIDATION);
+				if(form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD){
+					Logger::add("Invalid Field");
+					break;
+				}
+				
 				username = field_buffer(fields[0], 0);
 				password = field_buffer(fields[1], 0);
 				trim_trailing_whitespace(username);
 				trim_trailing_whitespace(password);
-				Logger::add("Username: " + username + " Password: " + password);
-				Logger::add(username.empty() ? "Username is empty" : "Username is not empty");
-				Logger::add(password.empty() ? "Password is empty" : "Password is not empty");
 
 				if (password.empty() || username.empty()){
 					Logger::add("Username or password is empty");
@@ -215,7 +214,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 				}
 				break;
 			default:
-                form_driver(form, ch); // Process regular input
+                form_driver(form, ch); // Process regular input (display it)
                 break;
         }
     }
