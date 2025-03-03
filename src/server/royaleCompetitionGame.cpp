@@ -15,8 +15,8 @@ void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
 
 void RoyalCompetitionGame::handleInput( int input) {
     if (blocksToBlockControls > 0) {
-        // Bloquer les commandes
-        //blocksToBlockControls--;
+        userAction('.');
+        blocksToBlockControls--;
         return;
     }
     if (blocksToInvertControls > 0) {
@@ -41,11 +41,12 @@ void RoyalCompetitionGame::handleInput( int input) {
                 input = 'j';
                 break;
         }
-        //blocksToInvertControls--; trouvé a quel moment faut décrementer
+        
     }    
 
     // Call the base class method to handle the input
     userAction(input);
+    blocksToInvertControls--;
 }
 
 // void RoyalCompetitionGame::reduceSpeedTemporarily(float factor, int duration) {
@@ -60,13 +61,13 @@ void RoyalCompetitionGame::handleInput( int input) {
 //     temporarySpeedDuration = duration;
 //     setSpeed(temporarySpeed);
 // }
-void RoyalCompetitionGame::adjustSpeedTemporarily(float factor, int duration) {
+void RoyalCompetitionGame::adjustSpeedTemporarily(float factor, int duration) { // combinaison de increase et decrease
     originalSpeed = getSpeed();
     temporarySpeed = originalSpeed * factor;
     temporarySpeedDuration = duration;
     setSpeed(temporarySpeed);
 }
-void RoyalCompetitionGame::refreshGrid() {
+void RoyalCompetitionGame::refreshGrid() { 
     if (temporarySpeedDuration > 0) {
         temporarySpeedDuration--;
         if (temporarySpeedDuration == 0) {
@@ -76,13 +77,13 @@ void RoyalCompetitionGame::refreshGrid() {
     ClassicGame::refreshGrid();
 }
 //TODO a arrangé 
-// void RoyalCompetitionGame::generateNewTetrimino() {
-//     if (piecesToTransform > 0) {
-//         // Transform the next piece into a 1x1 block
-//         TetriminoType newType = TetriminoType::Single; // Utilisez le nouveau type Single
-//         tetriminos = Tetriminos(newType, Point(grid.getWidth()/2, 2));
-//         piecesToTransform--;
-//     } else {
-//         ClassicGame::generateNewTetrimino();
-//     }
-// }
+void RoyalCompetitionGame::generateNewTetrimino() {
+    if (piecesToTransform > 0) {
+        // Transform the next piece into a 1x1 block
+        TetriminoType newType = TetriminoType::Single; // Utilisez le nouveau type Single
+        setTetriminos(Tetriminos(newType, Point(grid.getWidth()/2, 2)));
+        piecesToTransform--;
+    } else {
+        ClassicGame::generateNewTetrimino();
+    }
+}

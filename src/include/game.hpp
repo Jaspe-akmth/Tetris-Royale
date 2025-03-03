@@ -58,6 +58,7 @@ class Game{
         Grid getGrid() const;
         std::string getState();
         Tetriminos getTetriminos();
+        void setTetriminos(const Tetriminos& newTetriminos);
         float getSpeed() const;
 
         void setState(const std::string& newState);

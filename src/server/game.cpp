@@ -138,7 +138,7 @@ void Game::userAction(int input){
                 for(Point& elem:tetriminos.getForm())
                     elem.x += direction;
             grid.correctXMove(tetriminos.getForm());
-        break;
+            break;
         }
         case 's':
             refreshGrid_();
@@ -154,12 +154,18 @@ void Game::userAction(int input){
             checkEndGame();
             lastTime = std::chrono::steady_clock::now();
             return;
+        case '.':
+            break;
     }
 
     grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}
+
+void Game::setTetriminos(const Tetriminos& newTetriminos) {
+    tetriminos = newTetriminos;
+}
 
 Game::~Game(){};
 
