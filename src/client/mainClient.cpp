@@ -133,7 +133,7 @@ int main(){
             server.send(packet);
             if(server.receive(packet) == sf::Socket::Done){
                 int statusCode;
-                packet >> statusCode; 
+                packet >> statusCode;
                 if (statusCode == 200){
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());

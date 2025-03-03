@@ -12,7 +12,7 @@ OBJ_DIR = $(BUILD_DIR)/obj
 BIN_DIR = $(BUILD_DIR)/bin
 CLIENT_DIR = ./src/client
 SERV_DIR = ./src/server
-COM_DIR = ./src/com
+COM_DIR = ./src/common
 INCLUDE_DIR = ./include
 
 # Source files (wildcard to find all .cpp files in src/)

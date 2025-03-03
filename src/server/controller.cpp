@@ -1,5 +1,7 @@
 #include "../include/controller.hpp"
 
+Controller::Controller(){}
+
 void Controller::handleDataFromServer(std::string data){
 	//gère la data
 
@@ -19,28 +21,50 @@ std::vector<Grid> Controller::getGrids() const {
 	return grids;
 }
 
-template <typename... Args>
-int Controller::choiceServices(std::string choice, Args&&... args) {
-	if (choice == "New Account" && db.createUser(std::forward<Args>(args)...)) {
-		return OKAY;
+int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data){
+	if (choice == "New Account") {
+		std::string username, password;	
+		args >> username >> password;
+		if (db.createUser(username, password))
+			return OKAY;
+		else
+			return NOT_FOUND;
 	} 
-	else if (choice == "Get Account" && db.loginUser(std::forward<Args>(args)...)){
-		return OKAY;
+	else if (choice == "Get Account"){
+		std::string username, password;	
+		args >> username >> password;
+		if (db.loginUser(username, password)) 
+			return OKAY;
+		else
+			return NOT_FOUND;
 	}
-	else if (choice == "New Friend" && db.addFriend(std::forward<Args>(args)...)) {
-		return OKAY;
+	else if (choice == "New Friend") {
+		std::string username1, username2;
+		args >> username1 >> username2;
+		if(db.addFriend(username1, username2))
+			return OKAY;
+		else
+			return NOT_FOUND;
 	} 
-	else if (choice == "Del Friend" && db.removeFriend(std::forward<Args>(args)...)) {
-		return OKAY;
+	else if (choice == "Del Friend") {
+		std::string username1, username2;
+		args >> username1 >> username2;
+		if(db.removeFriend(username1, username2))
+			return OKAY;
+		else
+			return NOT_FOUND;
 	} 
-	else if (choice == "Get Friend"){
-		//db.retrieveFriends(std::forward<Args>(args)...);
+	else if (choice == "Get Friends"){
+		std::string username;
+		args >> username;
+		data = db.retrieveFriends(username); 
+		return OKAY;
 	} 
 	else if (choice == "Get Chat") {
 		//db.getMessages(std::forward<Args>(args)...);
 	} 
 	else if (choice == "Get LB") {
-		db.getLeaderboardForEndless(std::forward<Args>(args)...);
+		db.getLeaderboardForEndless();
 	} 
 	else if (choice == "New Game") {
 		
@@ -69,3 +93,5 @@ void Controller::startGame(){
 	for(size_t i=0; i<games.size(); ++i)
 		games[i]->startParty();
 }
+
+Controller::~Controller(){}

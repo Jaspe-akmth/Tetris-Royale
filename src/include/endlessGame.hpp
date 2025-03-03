@@ -5,7 +5,7 @@
 
 class EndlessGame: public Game{
     public:
-        EndlessGame(sf::TcpSocket& clientSocket);
+        EndlessGame();
         ~EndlessGame();
 
         void addLB(int score);

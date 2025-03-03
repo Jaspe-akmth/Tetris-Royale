@@ -44,19 +44,16 @@ int main() {
                         sf::Packet receivedPacket;
                         std::cout<<"into the server" << std::endl;
                         if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
-                            std::string grid;
-                            int linesBreak;
-                            receivedPacket >> grid >> linesBreak;
-                            std::cout << std::to_string(grid.size())<< std::endl;
-                            std::cout <<"message en clair dans le serveur:" + (grid)<< std::endl;
-                            std::cout<<"received grid and linesBreak"<< std::endl; 
-							//controller.receivedFromServer(grid);  //TODO
-                            for(size_t j = 0; j < clients.size(); j++){
-                                if (i != j){
-                                    clients[j] -> send(receivedPacket);
-                                    //clients[j] -> send(controller.getGrids());  //TODO
-                                }
+                            std::string request;
+                            receivedPacket >> request;
+                            std::vector<std::string> data;
+							int status = controller.choiceServices(request, receivedPacket, data);  //TODO
+                            receivedPacket.clear();
+                            receivedPacket << status; 
+                            for (size_t j = 0; j < data.size(); j++){
+                                receivedPacket << data[j];
                             }
+                            clients[i]->send(receivedPacket);
                         }
 
                         // if (client.receive(data, sizeof(data), received) == sf::Socket::Done) {
