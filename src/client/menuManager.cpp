@@ -137,6 +137,11 @@ std::string MenuManager::getTypeGame(){
 	delwin(playersWin);
 	return mode;
 }
+void MenuManager::matchmaking(std::vector<std::string> usernames){
+	WINDOW* matchmakingScreen = newwin(10, 40, 5, 5);
+	mvwprintw(matchmakingScreen, 1, 18, "Waiting for players...");
+	
+}
 
 std::pair<std::string, std::string> MenuManager::accountForm(){
 	std::string username;
@@ -166,7 +171,6 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     post_form(form);
 	mvwprintw(formSubWind, 4, 18, "Username :");
 	mvwprintw(formSubWind, 8, 18, "PassWord :");
-	wmove(formSubWind, 6, 18);
 	wrefresh(stdscr);
 	wrefresh(formSubWind);
 
@@ -178,14 +182,22 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
         switch (ch) {
 			case '\t':
             case KEY_DOWN: // Navigate to the next field
-                form_driver(form, REQ_NEXT_FIELD);
+                if (form_driver(form, REQ_NEXT_FIELD) == E_INVALID_FIELD){
+					mvprintw(12, 18, "Invalid character in username or password");
+					break;
+				}
+				mvprintw(12, 18, "  															 ");
                 form_driver(form, REQ_END_LINE);  // Move cursor to end of line
                 break;
 			case KEY_BTAB:
             case KEY_UP: // Navigate to the previous field
-                form_driver(form, REQ_PREV_FIELD);
-                form_driver(form, REQ_END_LINE);
-                break;
+                if (form_driver(form, REQ_PREV_FIELD) == E_INVALID_FIELD){
+					mvprintw(12, 18, "Invalid character in username or password");
+					break;
+				}
+				mvprintw(12, 18, "  															 ");
+				form_driver(form, REQ_END_LINE);
+				break;
             case KEY_LEFT: // Move cursor to the left
                 form_driver(form, REQ_PREV_CHAR);
                 break;
@@ -196,26 +208,26 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
                 form_driver(form, REQ_DEL_PREV);
                 break;
             case '\n':
-                form_driver(form, REQ_NEXT_FIELD);
-                form_driver(form, REQ_PREV_FIELD);
-                form_driver(form, REQ_VALIDATION);
+				if(form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD){
+					mvprintw(12, 18, "Invalid character in username or password");
+					break;
+				}
+				
 				username = field_buffer(fields[0], 0);
 				password = field_buffer(fields[1], 0);
 				trim_trailing_whitespace(username);
 				trim_trailing_whitespace(password);
-				Logger::add("Username: " + username + " Password: " + password);
-				Logger::add(username.empty() ? "Username is empty" : "Username is not empty");
-				Logger::add(password.empty() ? "Password is empty" : "Password is not empty");
 
 				if (password.empty() || username.empty()){
-					Logger::add("Username or password is empty");
+					mvprintw(12, 18, "Username or password is empty");
+					wrefresh(stdscr);
 				}
 				else{
 					isSubmitted = true;
 				}
 				break;
 			default:
-                form_driver(form, ch); // Process regular input
+                form_driver(form, ch); // Process regular input (display it)
                 break;
         }
     }

@@ -1,5 +1,4 @@
-#ifndef CHAT_MANAGER_HPP
-#define CHAT_MANAGER_HPP
+#pragma once
 
 #include <string>
 #include <vector>
@@ -23,4 +22,3 @@ private:
     std::string getUserInput();
 };
 
-#endif // CHAT_MANAGER_HPP

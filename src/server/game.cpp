@@ -9,31 +9,18 @@ void Game::checkEndGame(){
     Tetriminos newTetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
     for (Point& elem: newTetriminos.getForm()){
         if (grid[elem.y][elem.x].getIsPiece()){
-            setState("Game Over");
+            setState(GAME_OVER);
             return;
         }
     }
 }
 
-Game::Game(sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(1), clientSocket(clientSocket){
+Game::Game():gameId(countId++), state(MATCHMAKING), tetriminos(Tetriminos()), grid(Grid()){  
     generateNewTetrimino();
-    addPlayer(Player());
-};
-
-Game::Game(Player host, int maxPlayers, sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(maxPlayers), clientSocket(clientSocket){
-    players.push_back(host);
-    state = "matchmaking";
-    createGrid();
-    generateNewTetrimino();
-
 };
 
 void Game::startParty(){
-    state = "ongoing";
-};
-
-void Game::createGrid(){
-    grid = Grid();
+    state = ONGOING;
 };
 
 void Game::generateNewTetrimino(){
@@ -52,19 +39,6 @@ void Game::generateNewTetrimino(){
 
 size_t Game::getSizeListPiece(){
     return listPiece.size();
-}
-
-Player& Game::getPlayer(int playerIndex){
-    return players[playerIndex];
-}
-
-std::vector<Player> Game:: getPlayers() const{
-    return players;
-}
-
-void Game::addPlayer(Player player){
-    if(players.size() < maxPlayers)
-        players.push_back(player);
 }
 
 Grid Game::getGrid() const{
@@ -104,11 +78,11 @@ void Game::tetriminosLanding(){
     tetriminos.setInvalid();
 }
 
-void Game::setState(const std::string& newState){
+void Game::setState(const stateType newState){
     state = newState;
 }
 
-std::string Game::getState(){return state;}
+Game::stateType Game::getState(){return state;}
 
 void Game::userAction(int input){
     insertTetriminos();
@@ -144,7 +118,6 @@ void Game::userAction(int input){
         case ' ':
             while(grid.checkYMove(tetriminos.getForm())){
                 grid.dropPiece(tetriminos.getForm());
-                players[0].addScore(1);
             }
             tetriminosLanding();
             checkEndGame();

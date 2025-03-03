@@ -10,8 +10,8 @@ int main() {
     sf::TcpListener listener;
     std::vector<sf::TcpSocket*> clients;
     sf::SocketSelector selector;
-	Controller controller; //TODO
-
+	Controller controller; 
+    //std::vector<std::string> usernames;
     if (listener.listen(5000) != sf::Socket::Done) {
         std::cout << "Error binding to port 5000" << std::endl;
         exit(0);
@@ -44,19 +44,22 @@ int main() {
                         sf::Packet receivedPacket;
                         std::cout<<"into the server" << std::endl;
                         if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
-                            std::string grid;
-                            int linesBreak;
-                            receivedPacket >> grid >> linesBreak;
-                            std::cout << std::to_string(grid.size())<< std::endl;
-                            std::cout <<"message en clair dans le serveur:" + (grid)<< std::endl;
-                            std::cout<<"received grid and linesBreak"<< std::endl; 
-							//controller.receivedFromServer(grid);  //TODO
-                            for(size_t j = 0; j < clients.size(); j++){
-                                if (i != j){
-                                    clients[j] -> send(receivedPacket);
-                                    //clients[j] -> send(controller.getGrids());  //TODO
-                                }
+                            std::string request;
+                            receivedPacket >> request;
+                            std::vector<std::string> data;
+							int status = controller.choiceServices(request, receivedPacket, data, i);  //TODO
+                            receivedPacket.clear();
+                            receivedPacket << status; 
+                            for (size_t j = 0; j < data.size(); j++){
+                                receivedPacket << data[j];
                             }
+                            clients[i]->send(receivedPacket);
+                        }
+                        else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){
+                            selector.remove(*clients[i]);
+                            delete clients[i];
+                            clients.erase(clients.begin() + i);
+                            std::cout<<"Client disconnected" << std::endl;
                         }
 
                         // if (client.receive(data, sizeof(data), received) == sf::Socket::Done) {
