@@ -67,13 +67,13 @@ int main(){
 			int nbPlayer = menuManager.getNumberPlayer();
 			std::string typeGame = menuManager.getTypeGame();
 			sf::Packet packet;
-            packet << "Create Game, " << std::to_string(nbPlayer) << ", " << typeGame;
+            packet << "Create Game" << std::to_string(nbPlayer) << typeGame;
             server.send(packet);
 			}
 		},
 		{"Join Game (TBA)", [](){ Logger::add("Joining multiplayer game... (TBA)\n");}},
 		{"Exit", [](){closeProgram();}}
-	};
+	}; //TODO add the matchmaking screen
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
