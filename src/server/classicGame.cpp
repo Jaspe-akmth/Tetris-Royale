@@ -42,8 +42,13 @@ void ClassicGame::computingScore(int numberLinesBreak, int playerIndex){
 
 
 void ClassicGame::receiveMalus(int malusNumber) {
-    // A modifié en fonction du reste du code.
-    for (int i=0; i<malusNumber; i++){
+    // Ajoute le nombre de ligne malus
+    int malus;
+    if (malusNumber == 1){malus = 0;}
+    else if (malusNumber == 2){malus = 1;}
+    if (malusNumber == 3){malus = 2;}
+    if (malusNumber == 4){malus = 4;}
+    for (int i=0; i<malus; i++){
         for (int y = 0; y < grid.getHeight(); y++){
             for (int x = 0; x < grid.getWidth(); x++){
                 if (y-1 != -1){ 
