@@ -21,7 +21,7 @@ std::vector<Grid> Controller::getGrids() const {
 	return grids;
 }
 
-int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data){
+int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index){
 	if (choice == "New Account") {
 		std::string username, password;	
 		args >> username >> password;
@@ -33,8 +33,10 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
 	else if (choice == "Get Account"){
 		std::string username, password;	
 		args >> username >> password;
-		if (db.loginUser(username, password)) 
+		if (db.loginUser(username, password)){ 
+			usernames.push_back(username);
 			return OKAY;
+		}
 		else
 			return NOT_FOUND;
 	}
@@ -67,11 +69,20 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
 		db.getLeaderboardForEndless();
 	} 
 	else if (choice == "New Game") {
-		
+		matchmaking.push_back(usernames[index]);
+		data = matchmaking;
+		return OKAY;
 	} 
 	else if (choice == "Join Game") {
-		//db.completeGame(std::forward<Args>(args)...);
+		matchmaking.push_back(usernames[index]);
+		data = matchmaking;
+		return OKAY;
 	} 
+	else if (choice == "Get Matchmaking"){
+		data = matchmaking;
+		return OKAY;
+	}
+
 	else if (choice == "Give input"){
 		
 	} 

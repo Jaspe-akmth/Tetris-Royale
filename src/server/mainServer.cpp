@@ -10,8 +10,8 @@ int main() {
     sf::TcpListener listener;
     std::vector<sf::TcpSocket*> clients;
     sf::SocketSelector selector;
-	Controller controller; //TODO
-
+	Controller controller; 
+    //std::vector<std::string> usernames;
     if (listener.listen(5000) != sf::Socket::Done) {
         std::cout << "Error binding to port 5000" << std::endl;
         exit(0);
@@ -47,13 +47,19 @@ int main() {
                             std::string request;
                             receivedPacket >> request;
                             std::vector<std::string> data;
-							int status = controller.choiceServices(request, receivedPacket, data);  //TODO
+							int status = controller.choiceServices(request, receivedPacket, data, i);  //TODO
                             receivedPacket.clear();
                             receivedPacket << status; 
                             for (size_t j = 0; j < data.size(); j++){
                                 receivedPacket << data[j];
                             }
                             clients[i]->send(receivedPacket);
+                        }
+                        else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){
+                            selector.remove(*clients[i]);
+                            delete clients[i];
+                            clients.erase(clients.begin() + i);
+                            std::cout<<"Client disconnected" << std::endl;
                         }
 
                         // if (client.receive(data, sizeof(data), received) == sf::Socket::Done) {

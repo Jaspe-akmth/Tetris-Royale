@@ -137,6 +137,11 @@ std::string MenuManager::getTypeGame(){
 	delwin(playersWin);
 	return mode;
 }
+void MenuManager::matchmaking(std::vector<std::string> usernames){
+	WINDOW* matchmakingScreen = newwin(10, 40, 5, 5);
+	mvwprintw(matchmakingScreen, 1, 18, "Waiting for players...");
+	
+}
 
 std::pair<std::string, std::string> MenuManager::accountForm(){
 	std::string username;

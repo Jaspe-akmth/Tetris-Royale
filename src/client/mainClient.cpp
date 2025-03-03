@@ -67,11 +67,26 @@ int main(){
 			int nbPlayer = menuManager.getNumberPlayer();
 			std::string typeGame = menuManager.getTypeGame();
 			sf::Packet packet;
-            packet << "Create Game" << std::to_string(nbPlayer) << typeGame;
+            packet << "New Game" << std::to_string(nbPlayer) << typeGame;
             server.send(packet);
+            while(wgetch(stdscr) != '\n'){
+                packet.clear();
+                packet << "Get Matchmaking";
+                server.send(packet);
+                packet.clear();
+                if (server.receive(packet) == sf::Socket::Done){
+                    std::vector<std::string> data;
+                    while(!packet.endOfPacket()){
+                        std::string temp;
+                        packet >> temp;
+                        data.push_back(temp);
+                    }
+                    menuManager.matchmaking(data);   
+                }
+            }
 			}
 		},
-		{"Join Game (TBA)", [](){ Logger::add("Joining multiplayer game... (TBA)\n");}},
+		{"Join Game (TBA)", [](){ }},
 		{"Exit", [](){closeProgram();}}
 	}; //TODO add the matchmaking screen
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
@@ -123,6 +138,7 @@ int main(){
             server.connect("127.0.0.1", 5000);
             packet <<"New Account"<< usernameAndPassword.first << usernameAndPassword.second;
             server.send(packet);
+            server.disconnect();
         }},
 		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
             server.connect("127.0.0.1", 5000);
@@ -141,7 +157,7 @@ int main(){
                     menuManager.addMenu(leaderboardMenu.get());
                 }
                 else{
-                    return;
+                    server.disconnect();
                 }
             }
         }},
