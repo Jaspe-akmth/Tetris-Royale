@@ -9,6 +9,15 @@ Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
         grid.push_back(row);
     }
 }
+Grid::Grid(const std::string& color) : gridWidthSize(10), gridHeightSize(20) {
+    for (int y = 0; y < gridHeightSize; y++) {
+        std::vector<Cell> row;
+        for (int x = 0; x < gridWidthSize; x++) {
+            row.push_back(Cell{Point{x, y}, color, false, 1});
+        }
+        grid.push_back(row);
+    }
+}
 
 void Grid::dropPiece(std::vector<Point>& object){
     // Optimisation : ordering
@@ -134,6 +143,7 @@ int Grid::getHeight() const {
 std::vector<std::vector<Cell>> Grid::getGrid() const {
     return grid;
 }
+
 
 std::vector<Cell>& Grid::operator[](size_t index){
     return grid[index];

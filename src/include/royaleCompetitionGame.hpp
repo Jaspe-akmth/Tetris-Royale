@@ -2,6 +2,7 @@
 #include "game.hpp"
 #include "classicGame.hpp"
 #include <SFML/Network.hpp>
+#include "displayer.hpp"
 
 
 
@@ -24,5 +25,7 @@ class RoyalCompetitionGame: public ClassicGame{
         void handleInput(int input);
         void refreshGrid() override;
         void transformNextPieces(int numberOfPieces = 2); 
-        void generateNewTetrimino() ;
+        void generateNewTetrimino();
+        void strikeLightning(Displayer displayer);
+        void flash(int duration,Displayer displayer);
 };

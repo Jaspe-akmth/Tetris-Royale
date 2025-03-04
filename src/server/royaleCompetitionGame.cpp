@@ -1,4 +1,8 @@
 #include "../include/royaleCompetitionGame.hpp"
+#include "../include/displayer.hpp"
+#include <vector> 
+#include <thread>
+#include <random>
 
 RoyalCompetitionGame::RoyalCompetitionGame() : ClassicGame() {}
 
@@ -79,11 +83,49 @@ void RoyalCompetitionGame::refreshGrid() {
 //TODO a arrangé 
 void RoyalCompetitionGame::generateNewTetrimino() {
     if (piecesToTransform > 0) {
-        // Transform the next piece into a 1x1 block
         TetriminoType newType = TetriminoType::Single; // Utilisez le nouveau type Single
         setTetriminos(Tetriminos(newType, Point(grid.getWidth()/2, 2)));
         piecesToTransform--;
     } else {
         ClassicGame::generateNewTetrimino();
+    }
+}
+
+void RoyalCompetitionGame::strikeLightning(Displayer displayer) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> disX(0, getGrid().getWidth() - 2); // Assurez-vous que la zone 2x2 reste dans les limites
+    std::uniform_int_distribution<> disY(0, getGrid().getHeight() - 2);
+    int x = disX(gen);
+    int y = disY(gen);
+
+    for (int i = 0; i < 2; ++i) {
+        for (int j = 0; j < 2; ++j) {
+            int targetX = x + i;
+            int targetY = y + j;
+            if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {
+                flash(5,displayer);
+                getGrid()[targetY][targetX].setIsPiece(false); 
+                getGrid()[targetY][targetX].setColor("black"); 
+            }
+        }
+    }
+}
+
+void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
+    Grid temporaire = getGrid(); // Obtenir un objet de type Grid
+    Grid white("white"); // Créer un nouvel objet Grid pour la grille blanche
+    
+    // Utilisez Displayer pour afficher la grille blanche
+    for (WINDOW* window : displayer.getWindows()) {
+        displayer.displayGrid(window, white);
+    }
+    
+    // Simulate a delay for the flash effect
+    std::this_thread::sleep_for(std::chrono::milliseconds(duration));
+    
+    // Utilisez Displayer pour réinitialiser la grille à son état d'origine
+    for (WINDOW* window : displayer.getWindows()) {
+        displayer.displayGrid(window, temporaire);
     }
 }
