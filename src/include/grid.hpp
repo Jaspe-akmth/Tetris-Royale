@@ -30,5 +30,6 @@ class Grid {
         void setIsPiece(std::vector<Point> positions, bool isPiece, const std::string& color = "white");
         
         std::vector<Cell>& operator[](size_t index);
+        const std::vector<Cell>& operator[](size_t index) const;
         friend std::ostream& operator<<(std::ostream& os, Grid obj);
 };
