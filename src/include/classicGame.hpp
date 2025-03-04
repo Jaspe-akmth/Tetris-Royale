@@ -5,7 +5,9 @@
 
 class ClassicGame: public Game{
     public:
-        void tetriminosLanding() override; // Verifie si combo
-        void receiveMalus(int malusNumber); // AJout de ligne malus
+        void giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines);
+        void receive(int idClient, std::string);
+        void tetriminosLanding() override;
+        void computingScore(int numberLinesBreak, int playerIndex);
 
 };
