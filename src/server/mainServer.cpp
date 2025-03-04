@@ -10,7 +10,9 @@ int main() {
     sf::TcpListener listener;
     std::vector<sf::TcpSocket*> clients;
     sf::SocketSelector selector;
-	Controller controller; 
+	Controller controller;
+    std::vector<int> idMatchmaking; 
+    std::vector<Grid> gridsOfGames;
     //std::vector<std::string> usernames;
     if (listener.listen(5000) != sf::Socket::Done) {
         std::cout << "Error binding to port 5000" << std::endl;
@@ -27,12 +29,6 @@ int main() {
                     std::cout << "New client connected" << std::endl;
                     clients.push_back(client);
                     selector.add(*client);
-                    // sf::Packet receivePacket;
-                    // if (client->receive(receivePacket) == sf::Socket::Done){
-                    //     std::string pseudo;
-                    //     receivePacket >> pseudo;
-                    //     std::cout << pseudo << "is connected" << std::endl; 
-                    // }
                 } 
                 else {
                     std::cout<<"Connection refused. Please Reconnect"<< std::endl;
@@ -47,13 +43,26 @@ int main() {
                             std::string request;
                             receivedPacket >> request;
                             std::vector<std::string> data;
-							int status = controller.choiceServices(request, receivedPacket, data, i);  //TODO
+							int status = controller.choiceServices(request, receivedPacket, data, i, idMatchmaking, gridsOfGames);  //TODO
                             receivedPacket.clear();
                             receivedPacket << status; 
+                            //For the matcmaking screen 
                             for (size_t j = 0; j < data.size(); j++){
                                 receivedPacket << data[j];
                             }
-                            clients[i]->send(receivedPacket);
+                            //For the distribution of grids
+                            for (size_t j = 0; j < gridsOfGames.size(); j++){
+                                receivedPacket << gridsOfGames[j];
+                            }
+                            //the case of the game is running
+                            if(!idMatchmaking.size() != 1){
+                                for (size_t j = 0; j < idMatchmaking.size(); j++){
+                                    clients[idMatchmaking[j]]-> send(receivedPacket);
+                                }
+                            }
+                            else{
+                                clients[i]->send(receivedPacket);
+                            }
                         }
                         else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){
                             selector.remove(*clients[i]);
@@ -61,25 +70,15 @@ int main() {
                             clients.erase(clients.begin() + i);
                             std::cout<<"Client disconnected" << std::endl;
                         }
-
-                        // if (client.receive(data, sizeof(data), received) == sf::Socket::Done) {
-                        //     std::cout << "Received: " << data << std::endl;
-                        //     client.send(data, received); // Echo back the received data
-                        // } else {
-                        //     selector.remove(client);
-                        //     delete *it;
-                        //     clients.erase(it);
-                        //     break;
-                        // }
                     }
                 }
             }
         }
     }
 
-    for (auto client : clients) {
-        delete client;
-    }
+    // for (auto client : clients) {
+    //     delete client;
+    // }
 
     return 0;
 }

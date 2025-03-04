@@ -2,13 +2,13 @@
 
 Controller::Controller(){}
 
-void Controller::handleDataFromServer(std::string data){
-	//gère la data
+// void Controller::handleDataFromServer(std::string data){
+// 	//gère la data
 
-	//Pseudo Code
-	//for(size_t i=0; i<games.size(); ++i)
-	//	giveGamesMove(moves[i], games[i]);
-}
+// 	//Pseudo Code
+// 	//for(size_t i=0; i<games.size(); ++i)
+// 	//	giveGamesMove(moves[i], games[i]);
+// }
 
 void Controller::giveGameMove(int move, std::shared_ptr<Game> game){
 	game->userAction(move);	
@@ -21,7 +21,7 @@ std::vector<Grid> Controller::getGrids() const {
 	return grids;
 }
 
-int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index){
+int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index, std::vector<int>& newIdMatchmaking, std::vector<Grid>& gridsOfGames){	
 	if (choice == "New Account") {
 		std::string username, password;	
 		args >> username >> password;
@@ -74,18 +74,31 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
 		return OKAY;
 	} 
 	else if (choice == "Join Game") {
+		if (matchmaking.empty()){
+			return NOT_FOUND;
+		}
 		matchmaking.push_back(usernames[index]);
+		idMatchmaking.push_back(index);
 		data = matchmaking;
 		return OKAY;
 	} 
 	else if (choice == "Get Matchmaking"){
 		data = matchmaking;
+		newIdMatchmaking = idMatchmaking; 
 		return OKAY;
 	}
 
 	else if (choice == "Give input"){
 		
 	} 
+
+	else if (choice == "Get Grids"){
+		gridsOfGames = getGrids();
+		return OKAY;
+	}
+	else if (choice == "End Game"){
+		//endGame();
+	}
 	else if (choice == "Exit") {
 		//closeProgram();
 	}
