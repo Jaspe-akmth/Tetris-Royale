@@ -11,6 +11,7 @@ class Menu {
     public:
         MENU* menu;
         std::vector<ITEM*> items;
+        std::vector<ITEM*> itemMatchmaking;
         std::string name;
         WINDOW* window;
         WINDOW* subwindow;

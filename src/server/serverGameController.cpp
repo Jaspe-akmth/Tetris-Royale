@@ -34,6 +34,7 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 	index++; //TEST to get rid of warning
 	if (request == "New Game") {
 		/*Décharger*/
+		//Type dans packet
 		std::thread gameServer([&]{launchGameServer();});
 		gameServer.detach();
 		data.push_back(std::to_string(getPort()));

@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <SFML/Network.hpp>
 
 #include "point.hpp"
 #include "cell.hpp"
@@ -32,4 +33,20 @@ class Grid {
         std::vector<Cell>& operator[](size_t index);
         const std::vector<Cell>& operator[](size_t index) const;
         friend std::ostream& operator<<(std::ostream& os, Grid obj);
+        friend sf::Packet& operator<<(sf::Packet& packet, Grid& obj){
+            for (size_t i = 0; i < obj.grid.size(); i++){
+                for (size_t j=0; j < obj.grid[i].size(); j++){
+                    packet << obj.grid[i][j];
+                }
+            }
+            return packet;
+        }
+        friend sf::Packet& operator>>(sf::Packet& packet, Grid& obj){
+            for (size_t i = 0; i < obj.grid.size(); i++){
+                for (size_t j=0; j < obj.grid[i].size(); j++){
+                    packet >> obj.grid[i][j];
+                }
+            }
+            return packet;
+        }
 };
