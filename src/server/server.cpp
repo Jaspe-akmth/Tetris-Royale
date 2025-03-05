@@ -54,10 +54,14 @@ int Server::main(){
 
 
 bool Server::initListener(){
+	Logger::add("Server" + std::to_string(port), "Trying port: " + std::to_string(port));
+	std::cout << "Trying port " << port << std::endl;
 	if (listener.listen(port) != sf::Socket::Done) {
+		Logger::add("Server" + std::to_string(port), "Failed port: " + std::to_string(port));
 		std::cout << "Error binding to port " << port << std::endl;
 		return false;
 	}
+	Logger::add("Server" + std::to_string(port), "Success port: " + std::to_string(port));
 	std::cout << "Server is listening on port " << port << std::endl;
 
 	selector.add(listener);
@@ -65,7 +69,9 @@ bool Server::initListener(){
 }
 
 
-Server::Server(int port):port(port){}
+Server::Server(int port):port(port){
+	Logger::reset("Server" + std::to_string(port));
+}
 
 Server::~Server(){}
 

@@ -1,6 +1,7 @@
 #pragma once
 #include "serverConst.hpp"
 #include "SFML/Network.hpp"
+#include "logger.hpp"
 #include <iostream>
 #include <string>
 
@@ -17,4 +18,7 @@ class Server{
 	Server(int port);
 	virtual ~Server();
 	virtual int main() final;
+
+	virtual int getServerPort() final{return port;}
+	virtual void setServerPort(int newPort) final{port=newPort;}
 };

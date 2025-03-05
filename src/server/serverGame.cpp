@@ -2,8 +2,9 @@
 
 
 
-ServerGame::ServerGame(int port):Server(port){
-	std::cout << "Was / am Server Game " << std::endl;
+ServerGame::ServerGame(int gamePort):Server(gamePort){
+	Logger::reset("GameServer" + std::to_string(Server::getServerPort()));
+	Logger::add("GameServer" + std::to_string(Server::getServerPort()), "Port = " + std::to_string(Server::getServerPort()));
 }
 
 ServerGame::~ServerGame(){}

@@ -1,8 +1,8 @@
 #pragma once
 
-constexpr int DB_SERVER_PORT = 2000;
-constexpr int GAME_CTRL_PORT = 2001;
-constexpr int MAX_PORT = 5000;
+constexpr int DB_SERVER_PORT = 5000;
+constexpr int GAME_CTRL_PORT = 5001;
+constexpr int MAX_PORT = 8080;
 
 enum class statusInternetCode: int {
 	SUCCESS_OK = 200,

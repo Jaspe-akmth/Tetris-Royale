@@ -1,6 +1,8 @@
 #include "../include/serverDB.hpp"
 
-ServerDB::ServerDB():Server(DB_SERVER_PORT){}
+ServerDB::ServerDB():Server(DB_SERVER_PORT){
+	Logger::reset("ServerDB");
+}
 
 statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet args, std::vector<std::string>& data, int index){
 	index++;// TEST to get rid of warning

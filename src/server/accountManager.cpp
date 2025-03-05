@@ -24,10 +24,10 @@ void AccountManager::createAccount(WINDOW* parentWindow) {
     // Database operation
     bool success = db.createUser(username, password);
     if (success) {
-        Logger::add("Account created successfully!\n");
+        //Logger::add(,"Account created successfully!\n");
         mvwprintw(inputWindow, 6, 2, "Account created successfully!");
     } else {
-        Logger::add("Failed to create account. Username might already exist.\n");
+        //Logger::add(,"Failed to create account. Username might already exist.\n");
         mvwprintw(inputWindow, 6, 2, "Username already exists.");
     }
 
@@ -65,12 +65,12 @@ bool AccountManager::handleLogin(WINDOW* parentWindow) {
     if (loginSuccess) {
         std::string successMessage = "Welcome back, " + std::string(username) + "!";
         mvwprintw(inputWindow, 6, 2, successMessage.c_str());
-        Logger::add("User " + std::string(username) + " logged in successfully.");
+        //Logger::add(,"User " + std::string(username) + " logged in successfully.");
         currentUser = new User(username, password, &db);
         answer = true;
     } else {
         mvwprintw(inputWindow, 6, 2, "Invalid username or password.");
-        Logger::add("Login failed: Invalid credentials for username " + std::string(username));
+        //Logger::add(,"Login failed: Invalid credentials for username " + std::string(username));
         answer = false;
     }
 

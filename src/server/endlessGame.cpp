@@ -40,7 +40,7 @@ EndlessGame::~EndlessGame(){
 }
 
 void EndlessGame::tetriminosLanding(){
-    Logger::add("into tetriminosLanding");
+    //Logger::add(,"into tetriminosLanding");
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
     computingScore(countClearLines, 0);
@@ -65,8 +65,8 @@ void EndlessGame::updateGridAndBroadcast(std::string grid, int linesBreak){
 //             }
 //         }
 //     }
-//     Logger::add("Voici la taille du message à envoyer" + std::to_string(messageGrid.size()));
-//     Logger::add("Voici le message à envoyer de la part du client:" + messageGrid);
+//     //Logger::add(,"Voici la taille du message à envoyer" + std::to_string(messageGrid.size()));
+//     //Logger::add(,"Voici le message à envoyer de la part du client:" + messageGrid);
 //     sendPacket << messageGrid << countClearLines;
 //     clientSocket.send(sendPacket);
 // }

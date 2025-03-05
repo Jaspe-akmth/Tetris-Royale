@@ -31,7 +31,7 @@ TARGET_CLIENT = $(BIN_DIR)/client
 TARGET_SERVER = $(BIN_DIR)/server
 
 # Default target 
-all: $(TARGET_CLIENT) $(TARGET_SERVER) bash
+all: $(TARGET_CLIENT) $(TARGET_SERVER) bash resetLog
 
 bash: test launch
 
@@ -78,7 +78,10 @@ $(OBJ_DIR)/%.o: $(COM_DIR)/%.cpp | $(OBJ_DIR)
 	@echo "Compiling for Commun : $@"
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE_DIR) -c $< -o $@
 
-.PHONY: clean print all 
+.PHONY: clean print all resetLog
+
+resetLog:
+	rm log_*
 
 # Clean up Build directory
 clean:
