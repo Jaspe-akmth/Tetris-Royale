@@ -46,7 +46,13 @@ int main() {
 							int status = controller.choiceServices(request, receivedPacket, data, i, idMatchmaking, gridsOfGames);  //TODO
                             receivedPacket.clear();
                             receivedPacket << status; 
-                            //For the matcmaking screen 
+                            if (!data.empty()){
+                                receivedPacket << "data is not empty"; 
+                            }
+                            if (!gridsOfGames.empty()){
+                                receivedPacket << "gridsOfGames is not empty";
+                            }
+                            //For the matchmaking screen 
                             for (size_t j = 0; j < data.size(); j++){
                                 receivedPacket << data[j];
                             }

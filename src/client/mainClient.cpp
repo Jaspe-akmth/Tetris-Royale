@@ -27,7 +27,7 @@ void initNcurses(){
     refresh();
 }
 
-void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer) {
+void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::vector<Grid> grids, int index) {
 	while(wgetch(stdscr) != 'e'){//TODO Need to handle receiveing
 		sf::Packet packet;
         sf::Socket::Status status = server.receive(packet);
@@ -64,22 +64,16 @@ int main(){
 	Logger::reset();
 	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
 		{"Create Game", [&](){
-			auto matchmackingMenu = std::make_unique<Menu>("Matchmaking", std::vector<std::pair<std::string, std::function<void()>>>(), stdscr);
-            menuManager.addMenu(matchmackingMenu.get());
             std::string typeGame = menuManager.getTypeGame();
-            int nbPlayer;
+            int nbPlayer = 1;
             if (typeGame != "Endless" && typeGame != "Duel"){
                 nbPlayer = menuManager.getNumberPlayer();
             }
-            else if(typeGame == "Endless"){
-                nbPlayer = 1;
-            }
-            else{
+            else if(typeGame == "Duel"){
                 nbPlayer = 2;
             }
 			sf::Packet packet;
-            packet << "New Game" << typeGame;
-            //TODO check the double call of send packet && check if endless or not
+            packet << "New Game";
             server.send(packet);
             packet.clear();
             int statusCode;
@@ -109,11 +103,17 @@ int main(){
             packet.clear();
             packet << "get Grids";
             server.send(packet);
-        if (server.receive(packet) == sf::Socket::Done){
-            std::vector<Grid> grids;
-            //TODO faire une boucle for pour récuperer les données et data une par une 
-            packet >> data >> grids;
-            game(server, stdscr, displayer, grids);
+            packet >> statusCode;
+            std::string request;
+            packet >> request;
+            if (server.receive(packet) == sf::Socket::Done){
+                std::vector<Grid> grids;
+                while (!packet.endOfPacket()){
+                    Grid temp;
+                    packet >> temp;
+                    grids.push_back(temp);   
+                }
+                game(server, stdscr, displayer, grids, 0);
 			}
 		},
 		{"Join Game (TBA)", [&](){ 
@@ -129,13 +129,19 @@ int main(){
                     return;
                 }
             }
-            //server.setBlocking(false);
+            packet.clear();
             while(true){
                 packet.clear();
                 packet << "Get Matchmaking";
                 server.send(packet);
                 packet.clear();
                 if (server.receive(packet) == sf::Socket::Done){
+                    packet >> statusCode;
+                    std::string request;
+                    packet >> request;
+                    if (request == "gridsOfGames is not empty"){
+                        break;
+                    }
                     std::vector<std::string> data;
                     while(!packet.endOfPacket()){
                         std::string temp;
@@ -146,6 +152,15 @@ int main(){
                 }
                 //TODO check if the packet contains more than the data but also grid, in that case retrieves the dataGrid and break the while for start the game 
             }
+            std::vector<Grid> grids;
+            //extract grids
+            while(!packet.endOfPacket()){
+                Grid temp;
+                packet >> temp;
+                grids.push_back(temp);
+            }
+            Displayer displayer(false, 0);
+            game(server, stdscr, displayer, grids, 0);
         }
         },
 		{"Exit", [](){closeProgram();}}
