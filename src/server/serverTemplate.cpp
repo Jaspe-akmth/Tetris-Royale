@@ -1,0 +1,71 @@
+#include "../include/serverTemplate.hpp"
+
+int Server::main(){
+	if(!initListener())
+		return 0;
+	while (true) {
+		if (selector.wait()){
+			if (selector.isReady(listener)){
+				sf::TcpSocket* client = new sf::TcpSocket;
+				if (listener.accept(*client) == sf::Socket::Done) {
+					std::cout << "New client connected" << std::endl;
+					clients.push_back(client);
+					selector.add(*client);
+				} 
+				else {
+					std::cout<<"Connection refused. Please Reconnect"<< std::endl;
+				}
+			} 
+			else {
+				for(size_t i=0 ; i < clients.size(); i++){
+					if (selector.isReady(*clients[i])) {
+						sf::Packet receivedPacket;
+						std::cout<<"into the server" << std::endl;
+						if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
+							std::string request;
+							receivedPacket >> request;
+							std::vector<std::string> data;
+							statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
+							receivedPacket.clear();
+							receivedPacket << static_cast<int>(status); 
+							for (size_t j = 0; j < data.size(); j++){
+								receivedPacket << data[j];
+							}
+							clients[i]->send(receivedPacket);
+						}
+						else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){
+							selector.remove(*clients[i]);
+							delete clients[i];
+							clients.erase(clients.begin() + i);
+							std::cout<<"Client disconnected" << std::endl;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	//for (auto client : clients) {
+	//	delete client;
+	//}
+
+	return 0;
+}
+
+
+bool Server::initListener(){
+	if (listener.listen(port) != sf::Socket::Done) {
+		std::cout << "Error binding to port " << port << std::endl;
+		return false;
+	}
+	std::cout << "Server is listening on port " << port << std::endl;
+
+	selector.add(listener);
+	return true;
+}
+
+
+Server::Server(int port):port(port){}
+
+Server::~Server(){}
+

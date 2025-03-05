@@ -9,10 +9,6 @@
 
 class Controller{
 	private:
-		enum statusCode {
-			OKAY = 200,
-			NOT_FOUND = 404
-		};
 		DatabaseManager db = DatabaseManager("database_name");
 		//ChatManager chatManager(db, );
 		std::vector<std::shared_ptr<Game>> games; // Or template or std::variant
