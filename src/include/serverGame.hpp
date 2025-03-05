@@ -1,7 +1,8 @@
 #pragma once
 
-#include "serverTemplate.hpp"
+#include "server.hpp"
 #include "game.hpp"
+#include <memory>
 
 class ServerGame: public Server{
 	std::vector<std::string> playerName;

@@ -240,7 +240,6 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     free_form(form);
 	clear();
 	switchMenu(0); //To refresh the menu
-	Logger::add("Forms Done");
 	return std::make_pair(username, password);
 }
  

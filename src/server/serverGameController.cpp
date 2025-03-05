@@ -4,11 +4,14 @@ ServerGameController::ServerGameController():Server(GAME_CTRL_PORT){
 	for (int port = GAME_CTRL_PORT + 1; port <= MAX_PORT; ++port) {
 		availablePorts.insert(port);
 	}
+	Logger::reset("ServerGameController");
 }
 
 int ServerGameController::getPort(){
 	int temp = *availablePorts.begin();
 	availablePorts.erase(temp);
+	Logger::add("ServerGameController","Returning port :", ' ');
+	Logger::add("ServerGameController",temp);
 	return temp;
 }
 

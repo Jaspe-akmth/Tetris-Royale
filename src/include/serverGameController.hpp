@@ -9,7 +9,7 @@
 
 #include "chatManager.hpp"
 #include "bdd.hpp"
-#include "serverTemplate.hpp"
+#include "server.hpp"
 #include "serverGame.hpp"
 
 class ServerGameController:public Server{

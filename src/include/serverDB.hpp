@@ -7,7 +7,7 @@
 
 #include "chatManager.hpp"
 #include "bdd.hpp"
-#include "serverTemplate.hpp"
+#include "server.hpp"
 
 class ServerDB:public Server{
 	DatabaseManager db = DatabaseManager("database_name");
