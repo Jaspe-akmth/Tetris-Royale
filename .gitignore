@@ -10,3 +10,4 @@ analysis.txt
 .idea/
 .DS_Store
 database.db
+*.txt
