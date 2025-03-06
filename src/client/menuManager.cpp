@@ -109,7 +109,7 @@ std::string MenuManager::getTypeGame(){
 	mvwprintw(playersWin, 4, 3, "3 - Royal");
 	mvwprintw(playersWin, 6, 1, "Enter your choice: ");
 	wrefresh(playersWin);
-
+	
 	// Input for game mode
 	echo();
 	wscanw(playersWin, "%d", &selectedMode);
@@ -131,7 +131,7 @@ std::string MenuManager::getTypeGame(){
 			mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
 			mode = "Endless";
 			break;
-	}
+	}	
 	wrefresh(playersWin);
 	wgetch(playersWin);
 	delwin(playersWin);
@@ -140,7 +140,7 @@ std::string MenuManager::getTypeGame(){
 void MenuManager::matchmaking(std::vector<std::string> usernames){
 	WINDOW* matchmakingScreen = newwin(10, 40, 5, 5);
 	mvwprintw(matchmakingScreen, 1, 18, "Waiting for players...");
-
+	
 }
 
 std::pair<std::string, std::string> MenuManager::accountForm(){
@@ -166,7 +166,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     set_form_win(form, stdscr); // Use standard screen
 	WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
     set_form_sub(form, formSubWind); // Subwindow for form
-
+	
 	// Display Form
     post_form(form);
 	mvwprintw(formSubWind, 4, 18, "Username :");
@@ -174,7 +174,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 	wrefresh(stdscr);
 	wrefresh(formSubWind);
 
-	int ch;
+	int ch; 
     set_current_field(form, fields[0]);
 	bool isSubmitted = false;
 
@@ -201,7 +201,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
             case KEY_LEFT: // Move cursor to the left
                 form_driver(form, REQ_PREV_CHAR);
                 break;
-            case KEY_RIGHT: // Move cursor to the right
+            case KEY_RIGHT: // Move cursor to the right           
                 form_driver(form, REQ_NEXT_CHAR);
                 break;
             case KEY_BACKSPACE: // Delete character to the left
@@ -212,7 +212,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 					mvprintw(12, 18, "Invalid character in username or password");
 					break;
 				}
-
+				
 				username = field_buffer(fields[0], 0);
 				password = field_buffer(fields[1], 0);
 				trim_trailing_whitespace(username);
@@ -243,7 +243,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 	Logger::add("Forms Done");
 	return std::make_pair(username, password);
 }
-
+ 
 std::string MenuManager::manageFriendsForm()
 {
     std::string username;

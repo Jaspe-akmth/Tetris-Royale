@@ -25,20 +25,6 @@ void initNcurses(){
     refresh();
 }
 
-bool checkUser(sf::TcpSocket& server, const std::string& friendUsername, const std::string& currentUsername)
-{
-	sf::Packet checkPacket;
-	checkPacket << "Check User" << friendUsername << currentUsername; // Include the command!
-	server.send(checkPacket);
-	int statusCode;
-
-	if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
-	{
-		responsePacket >> statusCode;
-	}
-	return statusCode == 200;
-}
-
 void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::vector<Grid>& grid, int& score, int& combo) {
 	while(true){//TODO Need to handle receiveing
 		sf::Packet packet;
@@ -49,7 +35,7 @@ void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::
             packet >> data;
             // gerer le traitement de donnee
             displayer.display(grid, score, combo);
-
+            
             int input;
             wscanw(playersWin, "%d", &input);
             sf::Packet sendPacket;
@@ -65,8 +51,22 @@ void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::
 	}
 }
 
+bool checkUser(sf::TcpSocket& server, const std::string& friendUsername, const std::string& currentUsername)
+{
+	sf::Packet checkPacket;
+	checkPacket << "Check User" << friendUsername << currentUsername; // Include the command!
+	server.send(checkPacket);
+	int statusCode;
+
+	if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
+	{
+		responsePacket >> statusCode;
+	}
+	return statusCode == 200;
+}
+
 int main(){
-	//DatabaseManager db("database_name"); //voir
+	//DatabaseManager db("database_name"); //voir 
 	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 	// User* currentUser = nullptr; // Pointer to store the current user
 	initNcurses();
@@ -94,7 +94,7 @@ int main(){
                         packet >> temp;
                         data.push_back(temp);
                     }
-                    menuManager.matchmaking(data);
+                    menuManager.matchmaking(data);   
                 }
             }
 			}
@@ -107,56 +107,56 @@ int main(){
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
 		{
 			"Add friend", [&currentUsername, &menuManager, &server]()
-			{
-				if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
 				{
-					sf::Packet friendPacket;
-					friendPacket << "New Friend" << currentUsername << friendUsername;
-					server.send(friendPacket);
-				} else
-				{
-					menuManager.displayError("User does not exist!");
-				}
-			}
-		},
-	{
-		"Delete friend", [&currentUsername, &menuManager, &server]()
-			{
-				if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
-				{
-					sf::Packet friendPacket;
-					friendPacket << "Del Friend" << currentUsername << friendUsername;
-					server.send(friendPacket);
-				} else
-				{
-					menuManager.displayError("User does not exist!");
-				}
-			}
-		},
-	{
-		"Friends list", [&currentUsername, &server, &menuManager]()
-			{
-				sf::Packet packet;
-				packet << "Get Friends" << currentUsername;
-				server.send(packet);
-
-				if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
-				{
-					std::vector<std::string> friendsList;
-					std::string friendName;
-					while (responsePacket >> friendName)
+					if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
 					{
-						friendsList.push_back(friendName);
+						sf::Packet friendPacket;
+						friendPacket << "New Friend" << currentUsername << friendUsername;
+						server.send(friendPacket);
+					} else
+					{
+						menuManager.displayError("User does not exist!");
 					}
-
-					menuManager.displayFriendsList(friendsList);
 				}
-				else
+			},
+		{
+			"Delete friend", [&currentUsername, &menuManager, &server]()
 				{
-					menuManager.displayError("Failed to retrieve friends list.");
+					if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
+					{
+						sf::Packet friendPacket;
+						friendPacket << "Del Friend" << currentUsername << friendUsername;
+						server.send(friendPacket);
+					} else
+					{
+						menuManager.displayError("User does not exist!");
+					}
 				}
-			}
-		},
+			},
+		{
+			"Friends list", [&currentUsername, &server, &menuManager]()
+				{
+					sf::Packet packet;
+					packet << "Get Friends" << currentUsername;
+					server.send(packet);
+
+					if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
+					{
+						std::vector<std::string> friendsList;
+						std::string friendName;
+						while (responsePacket >> friendName)
+						{
+							friendsList.push_back(friendName);
+						}
+
+						menuManager.displayFriendsList(friendsList);
+					}
+					else
+					{
+						menuManager.displayError("Failed to retrieve friends list.");
+					}
+				}
+			},
         {"Exit", [](){closeProgram();}}
 	};
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
@@ -219,7 +219,7 @@ int main(){
 	// Add the Account menu initially
 	menuManager.addMenu(accountMenu.get());
 	menuManager.initializeMenus();
-
+	
 	// Main loop
 	int ch = ERR;
 	while (true) {
