@@ -27,7 +27,7 @@ void initNcurses(){
     refresh();
 }
 
-void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::vector<Grid> grids, int index) {
+void game(sf::TcpSocket& serverGame, WINDOW* playersWin, Displayer& displayer, std::vector<Grid> grids, int index) {
 	while(wgetch(stdscr) != 'e'){//TODO Need to handle receiveing
 		sf::Packet packet;
         sf::Socket::Status status = serverGame.receive(packet);
@@ -37,7 +37,7 @@ void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::
 			int combo, score; //TODO Retrieve combo && score in data
             packet >> data >> combo >> score;
             // gerer le traitement de donnee
-            displayer.display(grid, score, combo);
+            displayer.display(grids, score, combo);
             
             int input;
             wscanw(playersWin, "%d", &input);
@@ -59,7 +59,7 @@ int main(){
 	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 	// User* currentUser = nullptr; // Pointer to store the current user
 	initNcurses();
-	sf::TcpSocket serverDB, serverGameControler;
+	sf::TcpSocket serverDB, serverGameController;
 
 	MenuManager menuManager(stdscr);
 	Logger::reset("Client");
@@ -67,41 +67,32 @@ int main(){
 		{"Create Game", [&](){
             std::string typeGame = menuManager.getTypeGame();
             int nbPlayer;
-			switch(typeGame){
-				case "Endless":
-					nbPlayer = 1;
-					break;
-				case "Duel":
-					nbPlayer = 2;
-					break;
-				case "Royal":
-				case "Classic":
-					nb = menuManager.getNumberPlayer();
-				default:
-					break;
-			}
-
+			if(typeGame == "Endless") nbPlayer=1;
+			else if(typeGame == "Duel") nbPlayer=2;
+			else if(typeGame == "Royal" || typeGame == "Classic") nbPlayer = menuManager.getNumberPlayer();
+			else return; //Should return 400
 			sf::Packet packet;
             packet << "New Game" << std::to_string(nbPlayer) << typeGame;
-            serverGameControler.send(packet);
+            serverGameController.send(packet);
             packet.clear();
-            int statusCode, gamePort;
-            if (serverGameControler.receive(packet) == sf::Socket::Done){
+            int statusCode;
+			int gamePort;
+            if (serverGameController.receive(packet) == sf::Socket::Done){
                 packet >> statusCode;
-                if (statusCode == statusInternetCode::NOT_FOUND){
+                if (statusCode == static_cast<int>(statusInternetCode::NOT_FOUND)){
                     std::cout << "No game available" << std::endl;
                     return;
                 }
-				else if(statusCode == statusInternetCode::SUCCESS_OK){
+				else if(statusCode == static_cast<int>(statusInternetCode::SUCCESS_OK)){
 					packet >> gamePort;
 				}
             }
             while(wgetch(stdscr) != '\n'){
                 packet.clear();
                 packet << "Get Matchmaking";
-                serverGameControler.send(packet);
+                serverGameController.send(packet);
                 packet.clear();
-                if (serverGameControler.receive(packet) == sf::Socket::Done){
+                if (serverGameController.receive(packet) == sf::Socket::Done){
                     std::vector<std::string> data;
                     while(!packet.endOfPacket()){
                         std::string temp;
@@ -114,11 +105,11 @@ int main(){
             Displayer displayer = Displayer(false, nbPlayer);
             packet.clear();
             packet << "get Grids";
-            serverGameControler.send(packet);
+            serverGameController.send(packet);
             packet >> statusCode;
             std::string request;
             packet >> request;
-            if (serverGameControler.receive(packet) == sf::Socket::Done){
+            if (serverGameController.receive(packet) == sf::Socket::Done){
                 std::vector<Grid> grids;
                 while (!packet.endOfPacket()){
                     Grid temp;
@@ -129,16 +120,16 @@ int main(){
 				gameServer.connect("127.0.0.1", gamePort);	
                 game(gameServer, stdscr, displayer, grids, 0);
 			}
-		},
+		}},
 		{"Join Game (TBA)", [&](){ 
             sf::Packet packet;
             packet << "Join Game";
-            serverGameControler.send(packet);
+            serverGameController.send(packet);
             packet.clear();
             int statusCode;
-            if (serverGameControler.receive(packet) != sf::Socket::Done){
+            if (serverGameController.receive(packet) != sf::Socket::Done){
                 packet >> statusCode;
-                if (statusCode == 404){
+                if (statusCode == static_cast<int>(statusInternetCode::NOT_FOUND)){
                     std::cout << "No game available" << std::endl;
                     return;
                 }
@@ -147,7 +138,7 @@ int main(){
             while(true){
                 packet.clear();
                 packet << "Get Matchmaking";
-                serverGameControler.send(packet);
+                serverGameController.send(packet);
                 packet.clear();
                 if (serverGameController.receive(packet) == sf::Socket::Done){
                     packet >> statusCode;
@@ -175,10 +166,8 @@ int main(){
             }
             Displayer displayer(false, 0);
             game(serverGameController, stdscr, displayer, grids, 0);
-        }
-        },
+        }},
 		{"Exit", [](){closeProgram();}}
-    }
     }; //TODO add the matchmaking screen
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
@@ -231,7 +220,7 @@ int main(){
             serverDB.send(packet);
             serverDB.disconnect();
         }},
-		{"Login account", [&serverGameControler, &serverDB, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
+		{"Login account", [&serverGameController, &serverDB, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
 			serverDB.connect("127.0.0.1", DB_SERVER_PORT);
 			std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
             sf::Packet packet;
@@ -242,7 +231,7 @@ int main(){
                 int statusCode;
                 packet >> statusCode;
                 if (statusCode == 200){
-					serverGameControler.connect("127.0.0.1", GAME_CTRL_PORT);
+					serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());
