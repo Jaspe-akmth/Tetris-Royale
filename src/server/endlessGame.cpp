@@ -1,11 +1,11 @@
 #include "../include/endlessGame.hpp"
 
 
-void EndlessGame::addLB(int score){
+void EndlessGame::addLB(int /*score*/){
     // push sur le server
 }
 
-void EndlessGame::computingScore(int numberLinesBreak, int playerIndex){
+void EndlessGame::computingScore(int /*numberLinesBreak*/, int /*playerIndex*/){
     // Player& player = getPlayer(playerIndex);
     // player.addCombo();
     // switch (numberLinesBreak){
@@ -46,7 +46,7 @@ void EndlessGame::tetriminosLanding(){
     computingScore(countClearLines, 0);
 }
 
-void EndlessGame::updateGridAndBroadcast(std::string grid, int linesBreak){
+void EndlessGame::updateGridAndBroadcast(std::string /*grid*/, int /*linesBreak*/){
     
 }
 

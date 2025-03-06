@@ -3,7 +3,7 @@
 AccountManager::AccountManager(DatabaseManager& database)
         : db(database), currentUser(nullptr) {}
 
-void AccountManager::createAccount(WINDOW* parentWindow) {
+void AccountManager::createAccount(WINDOW* /*parentWindow*/) {
     int height = 10, width = 40, startY = 5, startX = 5;
     WINDOW* inputWindow = newwin(height, width, startY, startX);
 
@@ -41,7 +41,7 @@ void AccountManager::createAccount(WINDOW* parentWindow) {
     delwin(inputWindow);
 }
 
-bool AccountManager::handleLogin(WINDOW* parentWindow) {
+bool AccountManager::handleLogin(WINDOW* /*parentWindow*/) {
     bool answer;
     int height = 10, width = 40, startY = 5, startX = 5;
     WINDOW* inputWindow = newwin(height, width, startY, startX);
@@ -64,7 +64,7 @@ bool AccountManager::handleLogin(WINDOW* parentWindow) {
     bool loginSuccess = db.verifyAccount(username, password);
     if (loginSuccess) {
         std::string successMessage = "Welcome back, " + std::string(username) + "!";
-        mvwprintw(inputWindow, 6, 2, successMessage.c_str());
+        mvwprintw(inputWindow, 6, 2,"%s", successMessage.c_str());
         //Logger::add(,"User " + std::string(username) + " logged in successfully.");
         currentUser = new User(username, password, &db);
         answer = true;

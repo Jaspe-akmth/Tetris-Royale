@@ -9,12 +9,12 @@ class Logger {
 		Logger(std::string name);
 
         template<typename T>
-        static void add(std::string nameOfFile, const T& data, const char end='\n');
+        static void add(std::string nameOfFile, const T& /*data*/, const char /*end*/='\n');
         static void reset(std::string name);
 };
 
 template <typename T>
-void Logger::add(std::string nameOfFile, const T& data, const char end) {
+void Logger::add(std::string nameOfFile, const T& /*data*/, const char /*end*/) {
 	nameOfFile = "log_" + nameOfFile + ".txt";
 	std::ofstream file(nameOfFile, std::ios::app);
 
@@ -23,5 +23,5 @@ void Logger::add(std::string nameOfFile, const T& data, const char end) {
         return;
     }
 
-    file << data << end; // Write the data to the file using operator<<
+    //file << data << end; // Write the data to the file using operator<<
 }

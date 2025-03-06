@@ -29,7 +29,7 @@ int Server::main(){
 								receivedPacket >> request;
 								addLogs(preLogs + request);
 								sf::Packet data;
-								statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
+								//statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
 								/*receivedPacket << static_cast<int>(status); 
 								for (size_t j = 0; j < data.size(); j++){
 									receivedPacket << data[j];

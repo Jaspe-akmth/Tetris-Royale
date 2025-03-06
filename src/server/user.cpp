@@ -1,7 +1,7 @@
 #include "../include/user.hpp"
 
 // Default constructor
-User::User() : password(""), username(""), dbManager(nullptr) {
+User::User() : username(""), password(""), dbManager(nullptr) {
 }
 
 // Parameterized constructor

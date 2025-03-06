@@ -29,5 +29,6 @@ class Cell{
         } 
         friend sf::Packet& operator>>(sf::Packet& packet, Cell& obj){
             packet >> obj.pos >> obj.color >> obj.isPiece;
+            return packet;
         } 
 };
