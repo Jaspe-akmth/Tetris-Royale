@@ -1,7 +1,6 @@
 #include "../include/serverConst.hpp"
 
 
-
 sf::Packet& operator<<(sf::Packet& packet, statusInternetCode status){
 	packet << static_cast<int>(status);
 	return packet;
@@ -12,3 +11,4 @@ sf::Packet& operator>>(sf::Packet& packet, statusInternetCode& status){
 	status = static_cast<statusInternetCode>(temp);
 	return packet;
 }
+
