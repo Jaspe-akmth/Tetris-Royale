@@ -11,25 +11,31 @@ int Server::main(){
 					std::cout << "New client connected" << std::endl;
 					clients.push_back(client);
 					selector.add(*client);
+					addLogs("New client connected");
 				} 
 				else {
 					std::cout<<"Connection refused. Please Reconnect"<< std::endl;
+					addLogs("Connection refused. Please Reconnect");
 				}
 			} 
 			else {
 				for(size_t i=0 ; i < clients.size(); i++){
+					std::string preLogs = "Client " + std::to_string(i) + " : ";
 					if (selector.isReady(*clients[i])) {
 						sf::Packet receivedPacket;
 						std::cout<<"into the server" << std::endl;
+						addLogs(preLogs + "into the server");
 						if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
 							std::string request;
 							receivedPacket >> request;
+							addLogs(preLogs + request);
 							std::vector<std::string> data;
 							statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
 							receivedPacket.clear();
 							receivedPacket << static_cast<int>(status); 
 							for (size_t j = 0; j < data.size(); j++){
 								receivedPacket << data[j];
+								addLogs(preLogs + data[j]);
 							}
 							clients[i]->send(receivedPacket);
 						}
@@ -38,6 +44,7 @@ int Server::main(){
 							delete clients[i];
 							clients.erase(clients.begin() + i);
 							std::cout<<"Client disconnected" << std::endl;
+							addLogs(preLogs + "Client disconnected!");
 						}
 					}
 				}
@@ -73,5 +80,11 @@ Server::Server(int port):port(port){
 	Logger::reset("Server" + std::to_string(port));
 }
 
-Server::~Server(){}
+template <typename T>
+void Server::addLogs(const T &data, const char end){
+	Logger::add("Server" + std::to_string(port), std::chrono::system_clock::now(), ' ');
+	Logger::add("Server" + std::to_string(port), data, end);
+}
+
+Server::~Server(){listener.close();}
 

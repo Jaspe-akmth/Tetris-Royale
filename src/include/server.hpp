@@ -1,7 +1,8 @@
 #pragma once
 #include "serverConst.hpp"
-#include "SFML/Network.hpp"
+#include <SFML/Network.hpp>
 #include "logger.hpp"
+#include <chrono>
 #include <iostream>
 #include <string>
 
@@ -18,7 +19,8 @@ class Server{
 	Server(int port);
 	virtual ~Server();
 	virtual int main() final;
-
+	template <typename T>
+	void addLogs(const T& data, const char end='\n');
 	virtual int getServerPort() final{return port;}
 	virtual void setServerPort(int newPort) final{port=newPort;}
 };

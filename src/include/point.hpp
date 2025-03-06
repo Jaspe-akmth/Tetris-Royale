@@ -1,5 +1,6 @@
 #pragma once
 
+#include<SFML/Network.hpp>
 #include <iostream>
 
 #include "logger.hpp"

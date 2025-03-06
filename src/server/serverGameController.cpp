@@ -1,7 +1,7 @@
 #include "../include/serverGameController.hpp"
 
 ServerGameController::ServerGameController():Server(GAME_CTRL_PORT){
-	Logger::reset("ServerGameController");
+	Server::addLogs("-----GameController-----");
 	for (int port = GAME_CTRL_PORT + 1; port <= MAX_PORT; ++port) {
 		availablePorts.insert(port);
 	}
@@ -10,8 +10,7 @@ ServerGameController::ServerGameController():Server(GAME_CTRL_PORT){
 int ServerGameController::allocatePort(){
 	int temp = *availablePorts.begin();
 	availablePorts.erase(temp);
-	Logger::add("ServerGameController","Returning port :", ' ');
-	Logger::add("ServerGameController",temp);
+	
 	occupiedPorts.insert(temp);
 	return temp;
 }
