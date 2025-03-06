@@ -21,4 +21,5 @@ class Displayer{
 		WINDOW* getWindow(int i); 
         int getColorPair(const std::string& color);
 		void display(const std::vector<Grid>& grids, int score, int combo);
+        void matchmaking(std::vector<std::string> usernames);
 };

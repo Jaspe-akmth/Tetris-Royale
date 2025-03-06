@@ -94,3 +94,17 @@ void Displayer::display(const std::vector<Grid>& grids, int score, int combo){
 		wrefresh(windows[i]);
 	}
 }
+
+
+void Displayer::matchmaking(std::vector<std::string> usernames){
+	WINDOW* matchmakingScreen = newwin(10, 40, 5, 5);
+	mvwprintw(matchmakingScreen, 1, 18, "Waiting for players...");
+	mvwprintw(matchmakingScreen, 2, 18, "Current players:");
+	for (size_t i = 0; i < usernames.size(); ++i) {
+		mvwprintw(matchmakingScreen, 3 + i, 18, "%s", usernames[i].c_str());
+	}
+	wattron(matchmakingScreen, A_REVERSE);
+	mvwprintw(matchmakingScreen, 12, 18, "[Submit]");
+	wattroff(matchmakingScreen, A_REVERSE);
+	wrefresh(matchmakingScreen);
+}

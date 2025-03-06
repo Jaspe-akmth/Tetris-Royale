@@ -20,7 +20,10 @@ class Server{
 	virtual ~Server();
 	virtual int main() final;
 	template <typename T>
-	void addLogs(const T& data, const char end='\n');
+	void addLogs(const T& data, const char end='\n'){
+		Logger::add("Server" + std::to_string(port), std::chrono::system_clock::now(), ' ');
+		Logger::add("Server" + std::to_string(port), data, end);
+	}
 	virtual int getServerPort() final{return port;}
 	virtual void setServerPort(int newPort) final{port=newPort;}
 };

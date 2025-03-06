@@ -27,8 +27,61 @@ void initNcurses(){
     refresh();
 }
 
+void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer){
+    int statusCode;
+    sf::Packet packet;
+    while(true){
+        packet.clear();
+        packet << "Get Matchmaking";
+        gameServer.send(packet);
+        packet.clear();
+        //connaitre l'écran
+        if (wgetch() == '\n'){
+            packet >> "Launch";
+            gameServer.send(packet);
+        }
+        if (gameServer.receive(packet) == sf::Socket::Done){
+            packet >> statusCode;
+            if (statusCode == static_cast<int>(statusInternetCode::LAUNCH)){
+                break;
+            } 
+            Logger::add("Client", "avant chargement data");
+            std::vector<std::string> data;
+            while(!packet.endOfPacket()){
+                Logger::add("Client", "pendant chargement data");
+                std::string temp;
+                packet >> temp;
+                data.push_back(temp);
+            }
+            Logger::add("Client", "après chargement data");
+            displayer.matchmaking(data);   
+        }
+    }
+    packet.clear();
+    // packet << "get Grids";
+    // gameServer.send(packet);
+    // packet >> statusCode;
+    // std::string request;
+    // packet >> request;
+    // if (gameServer.receive(packet) == sf::Socket::Done){
+    //     Logger::add("Client", "avant chargement grids");
+    //     std::vector<Grid> grids;
+    //     while (!packet.endOfPacket()){
+    //         Grid temp;
+    //         Logger::add("Client", "pendant chargement grids");
+    //         packet >> temp;
+    //         grids.push_back(temp);   
+    //     }
+    //     Logger::add("Client", "après chargement grids");
+    //     game(gameServer, stdscr, displayer, grids, 0);
+    // }
+
+}
+
 void game(sf::TcpSocket& serverGame, WINDOW* playersWin, Displayer& displayer, std::vector<Grid> grids, int index) {
-	while(wgetch(stdscr) != 'e'){//TODO Need to handle receiveing
+	//Displayer displayer();
+    matchmaking(serverGame);
+    while(wgetch(stdscr) != 'e'){//TODO Need to handle receiveing
 		sf::Packet packet;
         sf::Socket::Status status = serverGame.receive(packet);
 		if (status == sf::Socket::Done) {
@@ -37,10 +90,13 @@ void game(sf::TcpSocket& serverGame, WINDOW* playersWin, Displayer& displayer, s
 			int combo, score; //TODO Retrieve combo && score in data
             packet >> data >> combo >> score;
             // gerer le traitement de donnee
+            Logger::add("Client", "avant display Grids");
             displayer.display(grids, score, combo);
-            
+            Logger::add("Client", "après display Grids");
             int input;
+            Logger::add("Client", "avant wscanw");
             wscanw(playersWin, "%d", &input);
+            Logger::add("Client", "après wscanw");
             sf::Packet sendPacket;
             sendPacket << input;
             serverGame.send(sendPacket);
@@ -80,46 +136,15 @@ int main(){
             if (serverGameController.receive(packet) == sf::Socket::Done){
                 packet >> statusCode;
                 if (statusCode == static_cast<int>(statusInternetCode::NOT_FOUND)){
-                    std::cout << "No game available" << std::endl;
+                    Logger::add("Client", "No game Available");
                     return;
                 }
 				else if(statusCode == static_cast<int>(statusInternetCode::SUCCESS_OK)){
 					packet >> gamePort;
 				}
             }
-            while(wgetch(stdscr) != '\n'){
-                packet.clear();
-                packet << "Get Matchmaking";
-                serverGameController.send(packet);
-                packet.clear();
-                if (serverGameController.receive(packet) == sf::Socket::Done){
-                    std::vector<std::string> data;
-                    while(!packet.endOfPacket()){
-                        std::string temp;
-                        packet >> temp;
-                        data.push_back(temp);
-                    }
-                    menuManager.matchmaking(data);   
-                }
-            }
-            Displayer displayer = Displayer(false, nbPlayer);
-            packet.clear();
-            packet << "get Grids";
-            serverGameController.send(packet);
-            packet >> statusCode;
-            std::string request;
-            packet >> request;
-            if (serverGameController.receive(packet) == sf::Socket::Done){
-                std::vector<Grid> grids;
-                while (!packet.endOfPacket()){
-                    Grid temp;
-                    packet >> temp;
-                    grids.push_back(temp);   
-                }
-				sf::TcpSocket gameServer;
-				gameServer.connect("127.0.0.1", gamePort);	
-                game(gameServer, stdscr, displayer, grids, 0);
-			}
+            sf::TcpSocket gameServer;
+            gameServer.connect("127.0.0.1", gamePort);
 		}},
 		{"Join Game (TBA)", [&](){ 
             sf::Packet packet;
@@ -130,7 +155,7 @@ int main(){
             if (serverGameController.receive(packet) != sf::Socket::Done){
                 packet >> statusCode;
                 if (statusCode == static_cast<int>(statusInternetCode::NOT_FOUND)){
-                    std::cout << "No game available" << std::endl;
+                    Logger::add("Client", "No game Available");
                     return;
                 }
             }

@@ -80,11 +80,5 @@ Server::Server(int port):port(port){
 	Logger::reset("Server" + std::to_string(port));
 }
 
-template <typename T>
-void Server::addLogs(const T &data, const char end){
-	Logger::add("Server" + std::to_string(port), std::chrono::system_clock::now(), ' ');
-	Logger::add("Server" + std::to_string(port), data, end);
-}
-
 Server::~Server(){listener.close();}
 

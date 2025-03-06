@@ -20,8 +20,14 @@ statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet arg
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Get MatchMaking"){
-	//
+		
 		return statusInternetCode::NOT_FOUND;
+	}
+
+	else if (request == "Launch"){
+		if (index == 0){
+			return statusInternetCode::LAUNCH;
+		} 
 	}
 	return statusInternetCode::NOT_FOUND;
 }
