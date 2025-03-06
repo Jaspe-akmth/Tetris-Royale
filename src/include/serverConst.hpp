@@ -1,4 +1,5 @@
 #pragma once
+#include "SFML/Network.hpp"
 
 constexpr int DB_SERVER_PORT = 5000;
 constexpr int GAME_CTRL_PORT = 5001;
@@ -12,3 +13,7 @@ enum class statusInternetCode: int {
 	INTERNAL_ERROR = 500,
 	LAUNCH = 202
 };
+
+
+sf::Packet& operator<<(sf::Packet& packet, statusInternetCode status);
+sf::Packet& operator>>(sf::Packet& packet, statusInternetCode& status);

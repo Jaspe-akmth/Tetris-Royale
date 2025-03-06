@@ -31,7 +31,7 @@ TARGET_CLIENT = $(BIN_DIR)/client
 TARGET_SERVER = $(BIN_DIR)/server
 
 # Default target 
-all: $(TARGET_CLIENT) $(TARGET_SERVER) bash resetLog
+all: $(TARGET_CLIENT) $(TARGET_SERVER) bash
 
 bash: test launch
 

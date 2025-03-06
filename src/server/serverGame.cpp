@@ -3,31 +3,31 @@
 
 
 ServerGame::ServerGame(int gamePort):Server(gamePort){
-	Logger::reset("GameServer" + std::to_string(Server::getServerPort()));
-	Logger::add("GameServer" + std::to_string(Server::getServerPort()), "Port = " + std::to_string(Server::getServerPort()));
 }
 
 ServerGame::~ServerGame(){}
 
 
 
-statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet args, std::vector<std::string>& data, int index){
+statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
 	if(request == "Give input"){
 		int input;
 		args >> input;
 		games[index]->userAction(input);
 		// give it to right game
+		data << statusInternetCode::SUCCESS_OK;
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Get MatchMaking"){
-		
-		return statusInternetCode::NOT_FOUND;
+		data << statusInternetCode::SUCCESS_OK;
+		return statusInternetCode::SUCCESS_OK;
 	}
-
 	else if (request == "Launch"){
 		if (index == 0){
+			data << statusInternetCode::LAUNCH;
 			return statusInternetCode::LAUNCH;
 		} 
 	}
+	data << statusInternetCode::NOT_FOUND;
 	return statusInternetCode::NOT_FOUND;
 }

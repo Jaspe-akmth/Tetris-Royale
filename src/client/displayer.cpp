@@ -5,7 +5,6 @@
 Displayer::Displayer(bool colorless, int playerNum): colorless(colorless), playerNum(playerNum){
     if(!colorless)
 		initColors();
-	initWindow();
 }
 
 void Displayer::initColors() {
@@ -22,28 +21,30 @@ void Displayer::initColors() {
     init_pair(9, COLOR_ORANGE, COLOR_BLACK);
 }
 
-void Displayer::initWindow(){
+void Displayer::initWindowGame(){
 	for(int i = 0; i < 8; ++i){
 		int x = 2+ 22*(i%4)+1;
 		int y = i<4?0:23;
 
-		windows.push_back(newwin(23,22,y,x));
+		windowsGame.push_back(newwin(23,22,y,x));
 		if(i != playerNum)
-			box(derwin(windows[i], 22, 22, 0, 0), 0, 0); // Why not directly box(window[i], 0, 0)
+			box(derwin(windowsGame[i], 22, 22, 0, 0), 0, 0); // Why not directly box(window[i], 0, 0)
 		else
-			box(derwin(windows[i], 22, 22, 0, 0), '*','*'); //idem
+			box(derwin(windowsGame[i], 22, 22, 0, 0), '*','*'); //idem
 	}
 
-	for(WINDOW* window:windows)	
+	for(WINDOW* window:windowsGame)	
 		wrefresh(window);
 }
-
+void Displayer::initWindowMatchmaking(){
+	 matchmakingWindow = newwin(10, 40, 5, 5);
+}
 std::vector<WINDOW*> Displayer::getWindows(){
-	return windows;
+	return windowsGame;
 }
 
 WINDOW* Displayer::getWindow(int i){
-	return windows[i];
+	return windowsGame[i];
 }
 
 int Displayer::getColorPair(const std::string& color) {
@@ -89,22 +90,22 @@ void Displayer::displayHUD(WINDOW* window, int score, int combo){
 
 void Displayer::display(const std::vector<Grid>& grids, int score, int combo){
 	for(size_t i = 0; i < grids.size(); ++i){
-		displayGrid(windows[i], grids[i]);
-		displayHUD(windows[i], score, combo);
-		wrefresh(windows[i]);
+		displayGrid(windowsGame[i], grids[i]);
+		displayHUD(windowsGame[i], score, combo);
+		wrefresh(windowsGame[i]);
 	}
 }
 
 
 void Displayer::matchmaking(std::vector<std::string> usernames){
-	WINDOW* matchmakingScreen = newwin(10, 40, 5, 5);
-	mvwprintw(matchmakingScreen, 1, 18, "Waiting for players...");
-	mvwprintw(matchmakingScreen, 2, 18, "Current players:");
+	mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");
+	mvwprintw(matchmakingWindow, 2, 18, "Current players:");
 	for (size_t i = 0; i < usernames.size(); ++i) {
-		mvwprintw(matchmakingScreen, 3 + i, 18, "%s", usernames[i].c_str());
+		mvwprintw(matchmakingWindow, 3 + i, 18, "%s", usernames[i].c_str());
 	}
-	wattron(matchmakingScreen, A_REVERSE);
-	mvwprintw(matchmakingScreen, 12, 18, "[Submit]");
-	wattroff(matchmakingScreen, A_REVERSE);
-	wrefresh(matchmakingScreen);
+	wattron(matchmakingWindow, A_REVERSE);
+	mvwprintw(matchmakingWindow, 12, 18, "[Submit]");
+	wattroff(matchmakingWindow, A_REVERSE);
+	wrefresh(matchmakingWindow);
 }
+WINDOW* Displayer::getMatchmakingWindow(){return matchmakingWindow;}

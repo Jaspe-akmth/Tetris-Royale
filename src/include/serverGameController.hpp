@@ -1,7 +1,6 @@
 #pragma once
 
 #include <string>
-#include<SFML/Network.hpp>
 #include <iostream>
 #include <vector>
 #include <set>
@@ -17,7 +16,7 @@ class ServerGameController:public Server{
 	std::set<int> availablePorts;
 	std::set<int> occupiedPorts;
 
-	statusInternetCode handleRequest(std::string request, sf::Packet, std::vector<std::string>& data, int index) override;
+	statusInternetCode handleRequest(std::string request, sf::Packet, sf::Packet& data, int index) override;
 	void launchGameServer();
 	int getPort();
 	int allocatePort();
