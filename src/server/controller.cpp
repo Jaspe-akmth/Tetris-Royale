@@ -50,6 +50,27 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
         else
             return NOT_FOUND;
     }
+    else if (choice == "Check User")
+    {
+        std::string friendUsername, currentUsername;
+        args >> friendUsername >> currentUsername;
+        sf::Packet responsePacket;
+
+        if (db.userExists(friendUsername) && friendUsername != currentUsername)
+        {
+            responsePacket << OKAY;
+        }
+        else
+        {
+            responsePacket << NOT_FOUND;
+        }
+
+        if (clientSocket->send(responsePacket) != sf::Socket::Done)
+        {
+            std::cerr << "Failed to send user existence status.\n";
+        }
+        return OKAY;
+    }
     else if (choice == "New Friend")
     {
         std::string username1, username2;

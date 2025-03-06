@@ -63,6 +63,20 @@ void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::
     }
 }
 
+bool checkUser(sf::TcpSocket& server, const std::string& friendUsername, const std::string& currentUsername)
+{
+    sf::Packet checkPacket;
+    checkPacket << "Check User" << friendUsername << currentUsername; // Include the command!
+    server.send(checkPacket);
+    int statusCode;
+
+    if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
+    {
+        responsePacket >> statusCode;
+    }
+    return statusCode == 200;
+}
+
 int main()
 {
     //DatabaseManager db("database_name"); //voir
@@ -116,19 +130,29 @@ int main()
         {
             "Add friend", [&currentUsername, &menuManager, &server]()
             {
-                const std::string friendUsername = menuManager.manageFriendsForm();
-                sf::Packet packet;
-                packet << "New Friend" << currentUsername << friendUsername;
-                server.send(packet);
+                if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
+                    {
+                        sf::Packet friendPacket;
+                        friendPacket << "New Friend" << currentUsername << friendUsername;
+                        server.send(friendPacket);
+                    } else
+                    {
+                        menuManager.displayError("User does not exist!");
+                    }
             }
         },
         {
             "Delete friend", [&currentUsername, &menuManager, &server]()
             {
-                const std::string friendUsername = menuManager.manageFriendsForm();
-                sf::Packet packet;
-                packet << "Del Friend" << currentUsername << friendUsername;
-                server.send(packet);
+                if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
+                    {
+                        sf::Packet friendPacket;
+                        friendPacket << "Del Friend" << currentUsername << friendUsername;
+                        server.send(friendPacket);
+                    } else
+                    {
+                        menuManager.displayError("User does not exist!");
+                    }
             }
         },
         {
@@ -137,7 +161,6 @@ int main()
                 sf::Packet packet;
                 packet << "Get Friends" << currentUsername;
                 server.send(packet);
-                packet.clear();
 
                 if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
                 {
