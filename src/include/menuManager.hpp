@@ -22,9 +22,11 @@ public:
     void addTemporaryMenu(Menu* menu);  // Adds a temporary menu
     void removeTemporaryMenu();        // Removes the temporary menu
     std::pair<std::string, std::string> accountForm();
-    std::string friendForm();
+    std::string manageFriendsForm();
+    void displayFriendsList(std::vector<std::string>);
     void matchmaking(std::vector<std::string> usernames);
     const std::vector<Menu*>& getMenus() const;
 	int getNumberPlayer();
 	std::string getTypeGame();
+    void displayError(std::string);
 };

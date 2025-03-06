@@ -271,7 +271,7 @@ std::pair<std::string, std::string> MenuManager::accountForm()
     return std::make_pair(username, password);
 }
 
-std::string MenuManager::friendForm()
+std::string MenuManager::manageFriendsForm()
 {
     std::string username;
     std::vector<FIELD*> fields;
@@ -368,6 +368,74 @@ std::string MenuManager::friendForm()
     return username;
 }
 
+void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
+{
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    // Create a fullscreen window
+    WINDOW* friendsWin = newwin(maxY, maxX, 0, 0);
+    box(friendsWin, 0, 0);
+
+    mvwprintw(friendsWin, 1, (maxX / 2) - 7, "Friends List");
+    wrefresh(friendsWin);
+
+    // Display each friend's username
+    int startY = 3;
+    for (size_t i = 0; i < friendUsernames.size(); ++i)
+    {
+        mvwprintw(friendsWin, startY + i, 5, "%zu. %s", i + 1, friendUsernames[i].c_str());
+    }
+
+    //"Back" button
+    mvwprintw(friendsWin, maxY - 2, (maxX / 2) - 2, "[Back]");
+    wrefresh(friendsWin);
+
+    int ch;
+    bool goBack = false;
+    while (!goBack)
+    {
+        ch = wgetch(friendsWin);
+        switch (ch)
+        {
+        case '\n': // Enter key to go back
+        case 'q':  // 'q' key for quick exit
+            goBack = true;
+            break;
+        default:
+            break;
+        }
+    }
+
+    switchMenu(0);
+}
+
+
+void MenuManager::displayError(std::string errorMessage)
+{
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    int width = errorMessage.size() + 4;
+    int height = 5;
+    int startY = (maxY - height) / 2;
+    int startX = (maxX - width) / 2;
+
+    WINDOW* errorWin = newwin(height, width, startY, startX);
+    box(errorWin, 0, 0);
+
+    // Print the error message in the center of the window
+    mvwprintw(errorWin, 2, 2, "%s", errorMessage.c_str());
+    wrefresh(errorWin);
+
+    napms(2000);
+
+    werase(errorWin);
+    wrefresh(errorWin);
+    delwin(errorWin);
+
+    wrefresh(menuWindow);
+}
 
 MenuManager::~MenuManager()
 {
