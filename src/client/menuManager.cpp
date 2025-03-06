@@ -407,6 +407,9 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
         }
     }
 
+    werase(friendsWin);
+    wrefresh(friendsWin);
+    delwin(friendsWin);
     switchMenu(0);
 }
 

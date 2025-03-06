@@ -9,7 +9,6 @@
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
-#include "../include/bdd.hpp"
 #include "../include/chatManager.hpp"
 
 
@@ -117,7 +116,7 @@ int main()
         {
             "Add friend", [&currentUsername, &menuManager, &server]()
             {
-                std::string friendUsername = menuManager.manageFriendsForm();
+                const std::string friendUsername = menuManager.manageFriendsForm();
                 sf::Packet packet;
                 packet << "New Friend" << currentUsername << friendUsername;
                 server.send(packet);
@@ -126,7 +125,7 @@ int main()
         {
             "Delete friend", [&currentUsername, &menuManager, &server]()
             {
-                std::string friendUsername = menuManager.manageFriendsForm();
+                const std::string friendUsername = menuManager.manageFriendsForm();
                 sf::Packet packet;
                 packet << "Del Friend" << currentUsername << friendUsername;
                 server.send(packet);
@@ -138,9 +137,9 @@ int main()
                 sf::Packet packet;
                 packet << "Get Friends" << currentUsername;
                 server.send(packet);
+                packet.clear();
 
-                sf::Packet responsePacket;
-                if (server.receive(responsePacket) == sf::Socket::Done)
+                if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
                 {
                     std::vector<std::string> friendsList;
                     std::string friendName;
