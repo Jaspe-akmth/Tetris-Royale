@@ -77,12 +77,6 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
 		else
 			return NOT_FOUND;
 	} 
-	else if (choice == "Get Friends"){
-		std::string username;
-		args >> username;
-		data = db.retrieveFriends(username); 
-		return OKAY;
-	} 
 	else if (choice == "Get Friends")
 	{
 		std::string username;
@@ -103,6 +97,9 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
 		}
 
 		return OKAY;
+	}
+	else if (choice == "Get Chat") {
+		//db.getMessages(std::forward<Args>(args)...);
 	}
 	else if (choice == "Get LB") {
 		db.getLeaderboardForEndless();
