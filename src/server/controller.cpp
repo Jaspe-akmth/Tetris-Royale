@@ -22,6 +22,7 @@ std::vector<Grid> Controller::getGrids() const {
 }
 
 int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index){
+
 	if (choice == "New Account") {
 		std::string username, password;	
 		args >> username >> password;

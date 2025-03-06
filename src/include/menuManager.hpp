@@ -22,6 +22,7 @@ public:
     void addTemporaryMenu(Menu* menu);  // Adds a temporary menu
     void removeTemporaryMenu();        // Removes the temporary menu
     std::pair<std::string, std::string> accountForm();
+    std::string friendForm();
     void matchmaking(std::vector<std::string> usernames);
     const std::vector<Menu*>& getMenus() const;
 	int getNumberPlayer();

@@ -16,7 +16,7 @@ class Controller{
 		DatabaseManager db = DatabaseManager("database_name");
 		//ChatManager chatManager(db, );
 		std::vector<std::shared_ptr<Game>> games; // Or template or std::variant
-		std::vector<std::string> usernames;	
+		std::vector<std::string> usernames;
 		std::vector<std::string> matchmaking;							
 		void handleDataFromServer(std::string data);
 		void giveGameMove(int move, std::shared_ptr<Game> game);

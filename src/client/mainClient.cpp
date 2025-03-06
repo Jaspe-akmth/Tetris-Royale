@@ -6,7 +6,6 @@
 #include<SFML/Network.hpp>
 #include <typeinfo>
 
-#include "../include/accountManager.hpp"
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
@@ -59,6 +58,7 @@ int main(){
 	// User* currentUser = nullptr; // Pointer to store the current user
 	initNcurses();
 	sf::TcpSocket server;
+	std::string currentUsername;
 
 	MenuManager menuManager(stdscr);
 	Logger::reset();
@@ -92,14 +92,16 @@ int main(){
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-		{"Add friend", [/*&currentUser,*/ &server](){
+		{"Add friend", [&currentUsername, &menuManager, &server](){
+			std::string friendUsername = menuManager.friendForm();
             sf::Packet packet;
-            packet << "New Friend";
+            packet << "New Friend" << currentUsername << friendUsername;
             server.send(packet);
         }},
-        {"Delete friend", [/*&currentUser,*/ &server](){
+        {"Delete friend", [&currentUsername, &menuManager, &server](){
+        	std::string friendUsername = menuManager.friendForm();
             sf::Packet packet;
-            packet << "Del Friend";
+            packet << "Del Friend" << currentUsername << friendUsername;
             server.send(packet);
         }},
         {"Friends list", [/*&currentUser,*/ &server](){
@@ -140,10 +142,11 @@ int main(){
             server.send(packet);
             server.disconnect();
         }},
-		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
+		{"Login account", [&server, &menuManager, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUsername](){
             server.connect("127.0.0.1", 5000);
 			std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
-            sf::Packet packet;
+			currentUsername = usernameAndPassword.first;
+			sf::Packet packet;
 
             packet << "Get Account" << usernameAndPassword.first << usernameAndPassword.second;
             server.send(packet);
