@@ -5,8 +5,7 @@
 #include <memory>  // For std::unique_ptr
 #include<SFML/Network.hpp>
 #include <typeinfo>
-
-#include "../include/accountManager.hpp"
+#include <chrono>
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
@@ -27,14 +26,20 @@ void initNcurses(){
     refresh();
 }
 
-void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer){
+void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer, std::string username){
 	displayer.initWindowMatchmaking();
 	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
 	
+	
     statusInternetCode statusCode;
     sf::Packet packet;
+	
+	packet.clear();
+	//Should Ask if observer or Player
+	packet << "Be Player" << username;
+	gameServer.send(packet);
 
-	wtimeout(matchmakingWindow,250);
+	wtimeout(matchmakingWindow,1000);
     while(true){
         packet.clear();
 
@@ -44,28 +49,29 @@ void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer){
         }else{
         	packet << "Get Matchmaking";
 		}
-		//Logger::add("Client", "Send request to server");
+		Logger::add("Client", "Send request to server");
 
         gameServer.send(packet);
         packet.clear();
 		sf::Socket::Status status =	gameServer.receive(packet);
-		//Logger::add("Client", status);
+		Logger::add("Client", status);
 
         if (status == sf::Socket::Done){
             packet >> statusCode;
             if (statusCode == statusInternetCode::LAUNCH){
                 break;
             } 
-            //Logger::add("Client", "avant chargement data");
             std::vector<std::string> data;
-
+            Logger::add("Client", "avant chargement data");
 			packet >> data;	
 
-			//Logger::add("Client", "Display Data");
-        	displayer.matchmaking(data);
-            //Logger::add("Client", "après chargement data");
+			Logger::add("Client", "Display Data");
+        	displayer.displayMatchmaking(data);
+            Logger::add("Client", "après chargement data");
         }
     }
+	int idPlayer;
+	packet >> idPlayer;
     packet.clear();
     // packet << "get Grids";
     // gameServer.send(packet);
@@ -84,45 +90,54 @@ void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer){
     //     Logger::add("Client", "après chargement grids");
     //     game(gameServer, stdscr, displayer, grids, 0);
     // }
-
 }
 
-void game(sf::TcpSocket& serverGame,int nbPlayer) {
-	Displayer displayer(true, nbPlayer);
-    matchmaking(serverGame, displayer);
-    /*while(wgetch(stdscr) != 'e'){//TODO Need to handle receiveing
+void game(sf::TcpSocket& serverGame,int idPlayer, std::string username) {
+	Displayer displayer(true, idPlayer);
+    matchmaking(serverGame, displayer, username);
+
+	displayer.initWindowGame();
+	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
+	wtimeout(gameWindow,100);
+
+    while(wgetch(stdscr) != 'e'){
 		sf::Packet packet;
-        sf::Socket::Status status = serverGame.receive(packet);
-		if (status == sf::Socket::Done) {
+		packet << "Get Game";
+		serverGame.send(packet);
+		packet.clear();
+		sf::Socket::Status serverStatus = serverGame.receive(packet);
+		statusInternetCode requestStatus;
+		packet >>requestStatus;
+		if ( serverStatus == sf::Socket::Done && requestStatus == statusInternetCode::SUCCESS_OK) {
             // recevoir les donné
-            std::string data;
+			std::vector<Grid> grids;
 			int combo, score; //TODO Retrieve combo && score in data
-            packet >> data >> combo >> score;
+            packet >> grids >> combo >> score;
             // gerer le traitement de donnee
             Logger::add("Client", "avant display Grids");
-            displayer.display(grids, score, combo);
+            displayer.displayGame(grids, score, combo);
             Logger::add("Client", "après display Grids");
             int input;
             Logger::add("Client", "avant wscanw");
-            //wscanw(playersWin, "%d", &input);
+            wscanw(gameWindow, "%d", &input);
             Logger::add("Client", "après wscanw");
             sf::Packet sendPacket;
-            sendPacket << input;
+            sendPacket << "Give input" << input;
             serverGame.send(sendPacket);
-        } else if (status == sf::Socket::Disconnected) {
+        } else if (serverStatus == sf::Socket::Disconnected) {
             // Gérer la déconnexion
             break;
         } else {
             // Gérer les autres erreurs
             break;
         }
-	}*/
+	}
 }
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
 int main(){
-	//DatabaseManager db("database_name"); //voir //KEEP FOR MERGING
-	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info//KEEP FOR MERGING
-	// User* currentUser = nullptr; // Pointer to store the current user//KEEP FOR MERGING
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;
 	std::string username;
@@ -137,7 +152,7 @@ int main(){
 			else if(typeGame == "Duel") nbPlayer=2;
 			else if(typeGame == "Royal" || typeGame == "Classic") nbPlayer = menuManager.getNumberPlayer();
 			sf::Packet packet;
-            packet << "New Game" << std::to_string(nbPlayer) << typeGame;
+            packet << "New Game" << nbPlayer << typeGame;
             serverGameController.send(packet);
             packet.clear();
             statusInternetCode statusCode;
@@ -148,8 +163,8 @@ int main(){
                     return;
                 }
 				else if(statusCode == statusInternetCode::SUCCESS_OK){
-					int gamePort;
-					packet >> gamePort;
+					int gamePort, idPlayer;
+					packet >> gamePort >> idPlayer;
 
 					Logger::add("Client", "Trying Port :", ' '); 
 					Logger::add("Client", gamePort);
@@ -157,9 +172,10 @@ int main(){
 					Logger::add("Client", "Connecting to gameServer");
 					sf::Socket::Status status;
 					while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done)
+						Logger::add("Client", status);
 					Logger::add("Client", status);
 
-					game(gameServer, nbPlayer);
+					game(gameServer, idPlayer, currentUsername);
 				}
             }
 		}},

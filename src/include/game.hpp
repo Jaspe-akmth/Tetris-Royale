@@ -9,16 +9,21 @@
 #include <SFML/Network.hpp>
 #include <locale.h>
 
-#include "player.hpp"
+//#include "player.hpp"
 #include "grid.hpp"
 
 class Game{
     private:
+		struct Player{
+			int score = 0;
+			int combo = 0;
+		};
         enum stateType{
             ONGOING,
             GAME_OVER,
             MATCHMAKING
         };
+		Player player;
         static int countId;
         int gameId;
         float speed = 1.5;
@@ -47,7 +52,7 @@ class Game{
         stateType getState();
         Tetriminos getTetriminos();
         float getSpeed() const;
-
+		Player getPlayer() const;
         void setState(const stateType newState);
         void setSpeed(float amount);
 };

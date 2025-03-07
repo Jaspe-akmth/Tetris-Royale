@@ -19,10 +19,10 @@ class Displayer{
         void initColors();
 		void initWindowGame();
 		void initWindowMatchmaking();
-		std::vector<WINDOW*> getWindows();
-		WINDOW* getWindow(int i); 
+		std::vector<WINDOW*> getWindowsGame();
+		WINDOW* getWindowMatchmaking(int i); 
         int getColorPair(const std::string& color);
-		void display(const std::vector<Grid>& grids, int score, int combo);
-        void matchmaking(std::vector<std::string> usernames);
+		void displayGame(const std::vector<Grid>& grids, int score, int combo);
+        void displayMatchmaking(std::vector<std::string> usernames);
 		WINDOW* getMatchmakingWindow();
 };

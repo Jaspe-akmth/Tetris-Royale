@@ -15,7 +15,7 @@ void Game::checkEndGame(){
     }
 }
 
-Game::Game():gameId(countId++), state(MATCHMAKING), tetriminos(Tetriminos()), grid(Grid()){  
+Game::Game():player(Player()), gameId(countId++), state(MATCHMAKING), tetriminos(Tetriminos()), grid(Grid()){  
     generateNewTetrimino();
 };
 
@@ -138,3 +138,5 @@ void Game::setSpeed(float amount){
 float Game::getSpeed() const{
     return speed;
 }
+
+Game::Player Game::getPlayer() const{return player;}

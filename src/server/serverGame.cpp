@@ -22,6 +22,9 @@ statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet arg
 	else if (request == "Get Matchmaking"){
 		data << statusInternetCode::SUCCESS_OK;
 		data << playerName;
+		addLogs("Data in playerName :");
+		for(std::string elem:playerName)
+			addLogs("    " + elem);
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Launch"){
@@ -34,6 +37,8 @@ statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet arg
 		std::string name;
 		args >> name;
 		playerName.push_back(name);
+		for(std::string elem:playerName)
+			addLogs("    " + elem);
 		data << statusInternetCode::SUCCESS_OK;
 		return statusInternetCode::SUCCESS_OK;
 	}
@@ -44,6 +49,20 @@ statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet arg
 		data << statusInternetCode::SUCCESS_OK;
 		return statusInternetCode::SUCCESS_OK;
 	}
+	else if(request == "Get Game"){
+		std::vector<Grid> grids;
+		std::vector<int> combos, scores;
+		getGameData(grids, combos, scores);
+		data << grids << combos << scores;
+	}
 	data << statusInternetCode::NOT_FOUND;
 	return statusInternetCode::NOT_FOUND;
+}
+
+void ServerGame::getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores){
+	for(std::shared_ptr<Game> game:games){
+		grids.push_back((*game).getGrid());
+		combos.push_back((*game).getPlayer().combo);
+		scores.push_back((*game).getPlayer().score);
+	}
 }

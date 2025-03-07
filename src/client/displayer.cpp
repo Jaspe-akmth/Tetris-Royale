@@ -22,7 +22,7 @@ void Displayer::initColors() {
 }
 
 void Displayer::initWindowGame(){
-	for(int i = 0; i < 8; ++i){
+	for(int i = 0; i < 8; ++i){ //should take the number of player
 		int x = 2+ 22*(i%4)+1;
 		int y = i<4?0:23;
 
@@ -39,11 +39,11 @@ void Displayer::initWindowGame(){
 void Displayer::initWindowMatchmaking(){
 	 matchmakingWindow = newwin(10, 40, 5, 5);
 }
-std::vector<WINDOW*> Displayer::getWindows(){
+std::vector<WINDOW*> Displayer::getWindowsGame(){
 	return windowsGame;
 }
 
-WINDOW* Displayer::getWindow(int i){
+WINDOW* Displayer::getWindowMatchmaking(int i){
 	return windowsGame[i];
 }
 
@@ -88,7 +88,7 @@ void Displayer::displayHUD(WINDOW* window, int score, int combo){
     mvwaddstr(window, y-1, 0, res.c_str());
 }
 
-void Displayer::display(const std::vector<Grid>& grids, int score, int combo){
+void Displayer::displayGame(const std::vector<Grid>& grids, int score, int combo){
 	for(size_t i = 0; i < grids.size(); ++i){
 		displayGrid(windowsGame[i], grids[i]);
 		displayHUD(windowsGame[i], score, combo);
@@ -97,7 +97,7 @@ void Displayer::display(const std::vector<Grid>& grids, int score, int combo){
 }
 
 
-void Displayer::matchmaking(std::vector<std::string> usernames){
+void Displayer::displayMatchmaking(std::vector<std::string> usernames){
 	mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");
 	mvwprintw(matchmakingWindow, 2, 18, "Current players:");
 	for (size_t i = 0; i < usernames.size(); ++i) {
