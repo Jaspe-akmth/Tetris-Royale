@@ -47,7 +47,7 @@ int main() {
                             std::string request;
                             receivedPacket >> request;
                             std::vector<std::string> data;
-							int status = controller.choiceServices(request, receivedPacket, data, i);  //TODO
+							int status = controller.choiceServices(request, receivedPacket, data, i, clients[i]);  //TODO
                             receivedPacket.clear();
                             receivedPacket << status; 
                             for (size_t j = 0; j < data.size(); j++){

@@ -21,7 +21,7 @@ std::vector<Grid> Controller::getGrids() const {
 	return grids;
 }
 
-int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index){
+int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index, sf::TcpSocket* clientSocket){
 	if (choice == "New Account") {
 		std::string username, password;	
 		args >> username >> password;
@@ -47,7 +47,28 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
 			return OKAY;
 		else
 			return NOT_FOUND;
-	} 
+	}
+	else if (choice == "Check User")
+	{
+		std::string friendUsername, currentUsername;
+		args >> friendUsername >> currentUsername;
+		sf::Packet responsePacket;
+
+		if (db.userExists(friendUsername) && friendUsername != currentUsername)
+		{
+			responsePacket << OKAY;
+		}
+		else
+		{
+			responsePacket << NOT_FOUND;
+		}
+
+		if (clientSocket->send(responsePacket) != sf::Socket::Done)
+		{
+			std::cerr << "Failed to send user existence status.\n";
+		}
+		return OKAY;
+	}
 	else if (choice == "Del Friend") {
 		std::string username1, username2;
 		args >> username1 >> username2;
@@ -56,15 +77,30 @@ int Controller::choiceServices(std::string choice, sf::Packet args, std::vector<
 		else
 			return NOT_FOUND;
 	} 
-	else if (choice == "Get Friends"){
+	else if (choice == "Get Friends")
+	{
 		std::string username;
 		args >> username;
-		data = db.retrieveFriends(username); 
+
+		std::vector<std::string> friendsList = db.retrieveFriends(username); // Retrieve friends
+
+		sf::Packet responsePacket;
+
+		for (const auto& friendName : friendsList)
+		{
+			responsePacket << friendName;
+		}
+
+		if (clientSocket->send(responsePacket) != sf::Socket::Done)
+		{
+			std::cerr << "Failed to send friends list to client.\n";
+		}
+
 		return OKAY;
-	} 
+	}
 	else if (choice == "Get Chat") {
 		//db.getMessages(std::forward<Args>(args)...);
-	} 
+	}
 	else if (choice == "Get LB") {
 		db.getLeaderboardForEndless();
 	} 

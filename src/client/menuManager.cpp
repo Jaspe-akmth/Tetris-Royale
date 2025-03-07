@@ -170,7 +170,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 	// Display Form
     post_form(form);
 	mvwprintw(formSubWind, 4, 18, "Username :");
-	mvwprintw(formSubWind, 8, 18, "PassWord :");
+	mvwprintw(formSubWind, 8, 18, "Password :");
 	wrefresh(stdscr);
 	wrefresh(formSubWind);
 
@@ -244,6 +244,174 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
 	return std::make_pair(username, password);
 }
  
+std::string MenuManager::manageFriendsForm()
+{
+    std::string username;
+    std::vector<FIELD*> fields;
+
+    fields.push_back(new_field(1, 32, 6, 18, 0, 0));
+    set_field_buffer(fields[0], 0, "");
+    set_field_back(fields[0], A_UNDERLINE);
+    field_opts_on(fields[0], O_EDIT);
+    set_field_type(fields[0], TYPE_ALNUM);
+    fields.push_back(NULL);
+
+    FORM* form = new_form(fields.data());
+    set_form_win(form, stdscr);
+    WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
+    set_form_sub(form, formSubWind);
+
+    post_form(form);
+    mvwprintw(formSubWind, 4, 18, "Enter your friend's username :");
+    wrefresh(stdscr);
+    wrefresh(formSubWind);
+
+    int ch;
+    set_current_field(form, fields[0]);
+    bool isSubmitted = false;
+
+    while (!isSubmitted && (ch = getch()) != KEY_F(1))
+    {
+        switch (ch)
+        {
+        case '\t':
+        case KEY_DOWN: // Navigate to the next field
+            if (form_driver(form, REQ_NEXT_FIELD) == E_INVALID_FIELD)
+            {
+                mvprintw(12, 18, "Invalid character in username or password");
+                break;
+            }
+            mvprintw(12, 18, "  															 ");
+            form_driver(form, REQ_END_LINE); // Move cursor to end of line
+            break;
+        case KEY_BTAB:
+        case KEY_UP: // Navigate to the previous field
+            if (form_driver(form, REQ_PREV_FIELD) == E_INVALID_FIELD)
+            {
+                mvprintw(12, 18, "Invalid character in username or password");
+                break;
+            }
+            mvprintw(12, 18, "  															 ");
+            form_driver(form, REQ_END_LINE);
+            break;
+        case KEY_LEFT:
+            form_driver(form, REQ_PREV_CHAR);
+            break;
+        case KEY_RIGHT:
+            form_driver(form, REQ_NEXT_CHAR);
+            break;
+        case KEY_BACKSPACE:
+            form_driver(form, REQ_DEL_PREV);
+            break;
+        case '\n':
+            if (form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD)
+            {
+                mvprintw(12, 18, "Invalid character in username or password");
+                break;
+            }
+
+            username = field_buffer(fields[0], 0);
+            trim_trailing_whitespace(username);
+
+            if (username.empty())
+            {
+                mvprintw(12, 18, "Username is empty");
+                wrefresh(stdscr);
+            }
+            else
+            {
+                isSubmitted = true;
+            }
+            break;
+        default:
+            form_driver(form, ch);
+            break;
+        }
+    }
+
+    unpost_form(form);
+    for (FIELD* field : fields)
+    {
+        free_field(field);
+    }
+    free_form(form);
+    clear();
+    switchMenu(0);
+    Logger::add("Forms Done");
+    return username;
+}
+
+void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
+{
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    // Create a fullscreen window
+    WINDOW* friendsWin = newwin(maxY, maxX, 0, 0);
+    box(friendsWin, 0, 0);
+
+    mvwprintw(friendsWin, 1, (maxX / 2) - 7, "Friends List");
+    wrefresh(friendsWin);
+
+    // Display each friend's username
+    int startY = 3;
+    for (size_t i = 0; i < friendUsernames.size(); ++i)
+    {
+        mvwprintw(friendsWin, startY + i, 5, "%zu. %s", i + 1, friendUsernames[i].c_str());
+    }
+
+    //"Back" button
+    mvwprintw(friendsWin, maxY - 2, (maxX / 2) - 2, "[Back]");
+    wrefresh(friendsWin);
+
+    int ch;
+    bool goBack = false;
+    while (!goBack)
+    {
+        ch = wgetch(friendsWin);
+        switch (ch)
+        {
+        case '\n': // Enter key to go back
+        case 'q':  // 'q' key for quick exit
+            goBack = true;
+            break;
+        default:
+            break;
+        }
+    }
+
+    werase(friendsWin);
+    wrefresh(friendsWin);
+    delwin(friendsWin);
+    switchMenu(0);
+}
+
+
+void MenuManager::displayError(std::string errorMessage)
+{
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    int width = errorMessage.size() + 4;
+    int height = 5;
+    int startY = (maxY - height) / 2;
+    int startX = (maxX - width) / 2;
+
+    WINDOW* errorWin = newwin(height, width, startY, startX);
+    box(errorWin, 0, 0);
+
+    // Print the error message in the center of the window
+    mvwprintw(errorWin, 2, 2, "%s", errorMessage.c_str());
+    wrefresh(errorWin);
+
+    napms(2000);
+
+    werase(errorWin);
+    wrefresh(errorWin);
+    delwin(errorWin);
+
+    wrefresh(menuWindow);
+}
 
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())

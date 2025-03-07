@@ -6,11 +6,9 @@
 #include<SFML/Network.hpp>
 #include <typeinfo>
 
-#include "../include/accountManager.hpp"
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
-#include "../include/bdd.hpp"
 #include "../include/chatManager.hpp"
 
 
@@ -53,12 +51,27 @@ void game(sf::TcpSocket& server, WINDOW* playersWin, Displayer& displayer, std::
 	}
 }
 
+bool checkUser(sf::TcpSocket& server, const std::string& friendUsername, const std::string& currentUsername)
+{
+	sf::Packet checkPacket;
+	checkPacket << "Check User" << friendUsername << currentUsername; // Include the command!
+	server.send(checkPacket);
+	int statusCode;
+
+	if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
+	{
+		responsePacket >> statusCode;
+	}
+	return statusCode == 200;
+}
+
 int main(){
 	//DatabaseManager db("database_name"); //voir 
 	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
 	// User* currentUser = nullptr; // Pointer to store the current user
 	initNcurses();
 	sf::TcpSocket server;
+	std::string currentUsername;
 
 	MenuManager menuManager(stdscr);
 	Logger::reset();
@@ -92,21 +105,58 @@ int main(){
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-		{"Add friend", [/*&currentUser,*/ &server](){
-            sf::Packet packet;
-            packet << "New Friend";
-            server.send(packet);
-        }},
-        {"Delete friend", [/*&currentUser,*/ &server](){
-            sf::Packet packet;
-            packet << "Del Friend";
-            server.send(packet);
-        }},
-        {"Friends list", [/*&currentUser,*/ &server](){
-            sf::Packet packet;
-            packet << "List Friend";
-            server.send(packet);
-        }},
+		{
+			"Add friend", [&currentUsername, &menuManager, &server]()
+				{
+					if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
+					{
+						sf::Packet friendPacket;
+						friendPacket << "New Friend" << currentUsername << friendUsername;
+						server.send(friendPacket);
+					} else
+					{
+						menuManager.displayError("User does not exist!");
+					}
+				}
+			},
+		{
+			"Delete friend", [&currentUsername, &menuManager, &server]()
+				{
+					if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
+					{
+						sf::Packet friendPacket;
+						friendPacket << "Del Friend" << currentUsername << friendUsername;
+						server.send(friendPacket);
+					} else
+					{
+						menuManager.displayError("User does not exist!");
+					}
+				}
+			},
+		{
+			"Friends list", [&currentUsername, &server, &menuManager]()
+				{
+					sf::Packet packet;
+					packet << "Get Friends" << currentUsername;
+					server.send(packet);
+
+					if (sf::Packet responsePacket; server.receive(responsePacket) == sf::Socket::Done)
+					{
+						std::vector<std::string> friendsList;
+						std::string friendName;
+						while (responsePacket >> friendName)
+						{
+							friendsList.push_back(friendName);
+						}
+
+						menuManager.displayFriendsList(friendsList);
+					}
+					else
+					{
+						menuManager.displayError("Failed to retrieve friends list.");
+					}
+				}
+			},
         {"Exit", [](){closeProgram();}}
 	};
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
@@ -140,7 +190,7 @@ int main(){
             server.send(packet);
             server.disconnect();
         }},
-		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
+		{"Login account", [&server, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUsername](){
             server.connect("127.0.0.1", 5000);
 			std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
             sf::Packet packet;
@@ -151,6 +201,7 @@ int main(){
                 int statusCode;
                 packet >> statusCode;
                 if (statusCode == 200){
+                	currentUsername = usernameAndPassword.first;
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());

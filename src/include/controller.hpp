@@ -28,5 +28,5 @@ class Controller{
 		Controller();
 		~Controller();
 		std::vector<Grid> getGrids() const;
-		int choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index);
+		int choiceServices(std::string choice, sf::Packet args, std::vector<std::string>& data, int index, sf::TcpSocket* clientSocket);
 };
