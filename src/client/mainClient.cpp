@@ -29,23 +29,28 @@ void initNcurses(){
 
 void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer){
 	displayer.initWindowMatchmaking();
+	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
 	
     statusInternetCode statusCode;
     sf::Packet packet;
-	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
+
 	wtimeout(matchmakingWindow,250);
     while(true){
         packet.clear();
+
+		//Take the input
         if (wgetch(matchmakingWindow) == '\n'){
             packet << "Launch";
         }else{
         	packet << "Get Matchmaking";
 		}
 		Logger::add("Client", "Send request to server");
+
         gameServer.send(packet);
         packet.clear();
 		sf::Socket::Status status =	gameServer.receive(packet);
 		Logger::add("Client", status);
+
         if (status == sf::Socket::Done){
             packet >> statusCode;
             if (statusCode == statusInternetCode::LAUNCH){
@@ -53,12 +58,14 @@ void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer){
             } 
             Logger::add("Client", "avant chargement data");
             std::vector<std::string> data;
-            while(!packet.endOfPacket()){
-                Logger::add("Client", "pendant chargement data");
-                std::string temp;
-                packet >> temp;
-                data.push_back(temp);
-            }
+            //while(!packet.endOfPacket()){ // should be overload of <</>>
+            //    std::string temp;
+            //    packet >> temp;
+            //    data.push_back(temp);
+            //}
+
+			packet >> data;	
+
 			Logger::add("Client", "Display Data");
         	displayer.matchmaking(data);
             Logger::add("Client", "après chargement data");
