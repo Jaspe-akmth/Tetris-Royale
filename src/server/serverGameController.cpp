@@ -37,19 +37,20 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		std::string typeGame;
 		args >> nbPlayer;
 		args >> typeGame;
-		if(typeGame == "RoyalGame"){
+		addLogs(typeGame);
+		if(typeGame == "Royal"){
 			std::thread gameServer([&]{launchGameServer<RoyalCompetitionGame>(nbPlayer);});
 			gameServer.detach();
 		}
-		else if(typeGame == "ClassicGame"){
+		else if(typeGame == "Classic"){
 			std::thread gameServer([&]{launchGameServer<ClassicGame>(nbPlayer);});
 			gameServer.detach();
 		}
-		else if(typeGame == "DuelGame"){
+		else if(typeGame == "Duel"){
 			std::thread gameServer([&]{launchGameServer<DuelGame>(nbPlayer);});
 			gameServer.detach();
 		}
-		else if(typeGame == "EndlessGame"){
+		else if(typeGame == "Endless"){
 			std::thread gameServer([&]{launchGameServer<EndlessGame>(nbPlayer);});
 			gameServer.detach();
 		}

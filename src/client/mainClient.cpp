@@ -141,9 +141,9 @@ int main(){
 				std::string typeGame = menuManager.getTypeGame();
 				int nbPlayer;
 
-				if(typeGame == "Endless") nbPlayer=1;
-				else if(typeGame == "Duel") nbPlayer=2;
-				else if(typeGame == "Royal" || typeGame == "Classic") nbPlayer = menuManager.getNumberPlayer();
+				if(typeGame == "EndlessGame") nbPlayer=1;
+				else if(typeGame == "DuelGame") nbPlayer=2;
+				else if(typeGame == "RoyalGame" || typeGame == "ClassicGame") nbPlayer = menuManager.getNumberPlayer();
 
 				sf::Packet packet;
 				packet << "New Game" << nbPlayer << typeGame;
