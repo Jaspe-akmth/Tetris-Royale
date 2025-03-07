@@ -102,21 +102,23 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
 		Logger::add("Client", "Receiving packet");
 		sf::Socket::Status serverStatus = gameServer.receive(packet);
 		statusInternetCode requestStatus;
-		packet >>requestStatus;
-		if (serverStatus == sf::Socket::Done && requestStatus == statusInternetCode::SUCCESS_OK) {
+		if (serverStatus == sf::Socket::Done) {
 			// recevoir les donné
-			std::vector<Grid> grids;
-			int combo, score; //TODO Retrieve combo && score in data
-			Logger::add("Client", "Before Unpacking");
-			packet >> grids >> combo >> score;
-			// gerer le traitement de donnee
-			Logger::add("Client", "Before Display");
-			displayer.displayGame(grids, score, combo);
-			int input;
-			wscanw(gameWindow, "%d", &input);
-			sf::Packet sendPacket;
-			sendPacket << "Give input" << input;
-			gameServer.send(sendPacket);
+            packet >>requestStatus;
+			if (requestStatus == statusInternetCode::SUCCESS_OK){
+                std::vector<Grid> grids;
+                int combo, score; //TODO Retrieve combo && score in data
+                Logger::add("Client", "Before Unpacking");
+                packet >> grids >> combo >> score;
+                // gerer le traitement de donnee
+                Logger::add("Client", "Before Display");
+                displayer.displayGame(grids, score, combo);
+                int input;
+                wscanw(gameWindow, "%d", &input);
+                sf::Packet sendPacket;
+                sendPacket << "Give input" << input;
+                gameServer.send(sendPacket);
+            }
 		} else if (serverStatus == sf::Socket::Disconnected) {
 			// Gérer la déconnexion
 			break;

@@ -1,5 +1,6 @@
 #include "../include/endlessGame.hpp"
 
+EndlessGame::EndlessGame(){}
 
 void EndlessGame::addLB(int /*score*/){
     // push sur le server
@@ -70,3 +71,5 @@ void EndlessGame::updateGridAndBroadcast(std::string /*grid*/, int /*linesBreak*
 //     sendPacket << messageGrid << countClearLines;
 //     clientSocket.send(sendPacket);
 // }
+
+EndlessGame::~EndlessGame(){}

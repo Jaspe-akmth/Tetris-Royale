@@ -2,8 +2,22 @@
 
 
 
-ServerGame::ServerGame(int gamePort):Server(gamePort){
+ServerGame::ServerGame(int gamePort, int nbPlayer, std::string typeGame):Server(gamePort){
 	addLogs("### GameServer ###");
+	for (size_t i=0 ; i<nbPlayer; i++){
+		if (typeGame == "Endless"){
+			games.push_back(std::make_shared<Game>(EndlessGame()));
+		}
+		else if (typeGame == "Dual"){
+			games.push_back(std::make_shared<Game>(DuelGame()));
+		}
+		else if (typeGame == "Classic"){
+			games.push_back(std::make_shared<Game>(ClassicGame()));
+		}
+		else{
+			games.push_back(std::make_shared<Game>(RoyalCompetitionGame()));
+		}
+	}
 }
 
 ServerGame::~ServerGame(){}
@@ -53,7 +67,8 @@ statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet arg
 		std::vector<Grid> grids;
 		std::vector<int> combos, scores;
 		getGameData(grids, combos, scores);
-		data << grids << combos << scores;
+		data << statusInternetCode::SUCCESS_OK<< grids << combos << scores;
+		return statusInternetCode::SUCCESS_OK;
 	}
 	data << statusInternetCode::NOT_FOUND;
 	return statusInternetCode::NOT_FOUND;
