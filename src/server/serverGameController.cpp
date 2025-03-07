@@ -1,7 +1,7 @@
 #include "../include/serverGameController.hpp"
 
 ServerGameController::ServerGameController():Server(GAME_CTRL_PORT){
-	addLogs("---ServerGameController--");
+	addLogs("### ServerGameController ##");
 	for (int port = GAME_CTRL_PORT + 1; port <= MAX_PORT; ++port) {
 		availablePorts.insert(port);
 	}

@@ -167,6 +167,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     post_form(form);
 	mvwprintw(formSubWind, 4, 18, "Username :");
 	mvwprintw(formSubWind, 8, 18, "PassWord :");
+	wmove(formSubWind,6, 18); //Place the cursor directly at username field to avoid confusion
 	wrefresh(stdscr);
 	wrefresh(formSubWind);
 

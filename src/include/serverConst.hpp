@@ -1,5 +1,6 @@
 #pragma once
 #include "SFML/Network.hpp"
+#include <fstream>
 
 constexpr int DB_SERVER_PORT = 5000;
 constexpr int GAME_CTRL_PORT = 5001;
@@ -17,3 +18,4 @@ enum class statusInternetCode: int {
 
 sf::Packet& operator<<(sf::Packet& packet, statusInternetCode status);
 sf::Packet& operator>>(sf::Packet& packet, statusInternetCode& status);
+std::ofstream& operator<<(std::ofstream& os, statusInternetCode status);

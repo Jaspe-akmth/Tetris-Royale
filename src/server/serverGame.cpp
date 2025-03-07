@@ -3,6 +3,7 @@
 
 
 ServerGame::ServerGame(int gamePort):Server(gamePort){
+	addLogs("### GameServer ###");
 }
 
 ServerGame::~ServerGame(){}

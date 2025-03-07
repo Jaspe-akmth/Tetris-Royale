@@ -1,6 +1,7 @@
 #include "../include/serverDB.hpp"
 
 ServerDB::ServerDB():Server(DB_SERVER_PORT){
+	addLogs("### ServerDB ###");
 }
 
 statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){

@@ -10,64 +10,56 @@ int Server::main(){
 						std::cout << "New client connected" << std::endl;
 						clients.push_back(client);
 						selector.add(*client);
-						addLogs("New client connected");
+						addLogs("Server: New client connected");//LOGGER
 					} 
 					else {
 						std::cout<<"Connection refused. Please Reconnect"<< std::endl;
-						addLogs("Connection refused. Please Reconnect");
+						addLogs("Server : Connection refused. Please Reconnect");//LOGGER
 					}
 				} 
 				else {
 					for(size_t i=0 ; i < clients.size(); i++){
-						std::string preLogs = "Client " + std::to_string(i) + " : ";
+						std::string preLogs = "Client " + std::to_string(i) + " : "; //LOGGER
 						if (selector.isReady(*clients[i])) {
 							sf::Packet receivedPacket;
-							std::cout<<"into the server" << std::endl;
-							addLogs(preLogs + "into the server");
+							//std::cout<<"into the server" << std::endl;
+							//addLogs(preLogs + "into the server"); //LOGGER
 							if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
 								std::string request;
 								receivedPacket >> request;
-								addLogs(preLogs + request);
+								addLogs(preLogs + request);//LOGGER
 								sf::Packet data;
-								//statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
-								/*receivedPacket << static_cast<int>(status); 
-								for (size_t j = 0; j < data.size(); j++){
-									receivedPacket << data[j];
-									addLogs(preLogs + data[j]);
-								}*/
-								//clients[i]->send(receivedPacket);
+
+								statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
+								addLogs(preLogs, ' ');
+								addLogs(status);
 								clients[i]->send(data);
 							}
 							else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){
 								selector.remove(*clients[i]);
 								delete clients[i];
 								clients.erase(clients.begin() + i);
-								std::cout<<"Client disconnected" << std::endl;
-								addLogs(preLogs + "Client disconnected!");
+								std::cout << preLogs <<"Client disconnected" << std::endl; //LOGGER
+								addLogs(preLogs + "Client disconnected!"); //LOGGER
 							}
 						}
 					}
 				}
 			}
 		}
-
-		//for (auto client : clients) {
-		//	delete client;
-		//}
-
 		return 0;
 }
 
 
 bool Server::initListener(){
-	Logger::add("Server" + std::to_string(port), "Trying port: " + std::to_string(port));
+	addLogs("Trying port: " + std::to_string(port));
 	std::cout << "Trying port " << port << std::endl;
 	if (listener.listen(port) != sf::Socket::Done) {
-		Logger::add("Server" + std::to_string(port), "Failed port: " + std::to_string(port));
+		addLogs("Failed port: " + std::to_string(port));
 		std::cout << "Error binding to port " << port << std::endl;
 		return false;
 	}
-	Logger::add("Server" + std::to_string(port), "Success port: " + std::to_string(port));
+	addLogs("Success port: " + std::to_string(port));
 	std::cout << "Server is listening on port " << port << std::endl;
 
 	selector.add(listener);
@@ -81,6 +73,6 @@ Server::Server(int port):port(port){
 
 Server::~Server(){
 	listener.close();
-	addLogs("Closing Server");
+	addLogs("Closing Server " + std::to_string(port));
 }
 

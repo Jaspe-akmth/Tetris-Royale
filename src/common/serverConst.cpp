@@ -12,3 +12,7 @@ sf::Packet& operator>>(sf::Packet& packet, statusInternetCode& status){
 	return packet;
 }
 
+std::ofstream& operator<<(std::ofstream& os, statusInternetCode status){
+	os << static_cast<int>(status);
+	return os;
+}
