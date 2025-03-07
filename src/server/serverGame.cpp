@@ -65,21 +65,11 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 	return statusInternetCode::NOT_FOUND;
 }
 
-<<<<<<< Updated upstream
 template<typename TypeGame>
 void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores){
 	for(TypeGame game:games){
 		grids.push_back(game.getGrid());
 		combos.push_back(game.getPlayer().combo);
 		scores.push_back(game.getPlayer().score);
-=======
-void ServerGame::getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores){
-	int count = 0;
-	for(std::shared_ptr<Game>& game:games){
-		addLogs(count++);
-		grids.push_back(game->getGrid());
-		combos.push_back(game->getPlayer().combo);
-		scores.push_back(game->getPlayer().score);
->>>>>>> Stashed changes
 	}
 }
