@@ -41,7 +41,7 @@ size_t Game::getSizeListPiece(){
     return listPiece.size();
 }
 
-Grid Game::getGrid() const{
+Grid& Game::getGrid(){
     return grid;
 }
 

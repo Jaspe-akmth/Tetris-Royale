@@ -88,18 +88,15 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
 	displayer.initWindowGame();
 	Logger::add("Client", idPlayer);
 	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
-	wtimeout(gameWindow,100);
+	wtimeout(gameWindow,500);
 	
 	Logger::add("Client", "Before game loop");
 
 	while(wgetch(stdscr) != 'e'){
-		Logger::add("Client", "Sending packet");
 		sf::Packet packet;
 		packet << "Get Game";
 		gameServer.send(packet);
 		packet.clear();
-
-		Logger::add("Client", "Receiving packet");
 		sf::Socket::Status serverStatus = gameServer.receive(packet);
 		statusInternetCode requestStatus;
 		if (serverStatus == sf::Socket::Done) {
@@ -108,10 +105,8 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
 			if (requestStatus == statusInternetCode::SUCCESS_OK){
                 std::vector<Grid> grids;
                 int combo, score; //TODO Retrieve combo && score in data
-                Logger::add("Client", "Before Unpacking");
                 packet >> grids >> combo >> score;
                 // gerer le traitement de donnee
-                Logger::add("Client", "Before Display");
                 displayer.displayGame(grids, score, combo);
                 int input;
                 wscanw(gameWindow, "%d", &input);

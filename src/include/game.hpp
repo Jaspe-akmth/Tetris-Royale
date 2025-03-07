@@ -48,7 +48,7 @@ class Game{
         virtual void tetriminosLanding();
         
         size_t getSizeListPiece();
-        Grid getGrid() const;
+        Grid& getGrid();
         stateType getState();
         Tetriminos getTetriminos();
         float getSpeed() const;
