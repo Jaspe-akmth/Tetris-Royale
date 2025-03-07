@@ -37,6 +37,7 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		gameServer.detach();
 		data << statusInternetCode::SUCCESS_OK;
 		data << getPort();
+		data << index;
 		return statusInternetCode::SUCCESS_OK;
 	} 
 	else if (request == "Join Game") {

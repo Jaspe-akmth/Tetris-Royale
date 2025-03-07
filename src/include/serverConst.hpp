@@ -21,14 +21,41 @@ enum class statusInternetCode: int {
 sf::Packet& operator<<(sf::Packet& packet, statusInternetCode status);
 sf::Packet& operator>>(sf::Packet& packet, statusInternetCode& status);
 
-sf::Packet& operator<<(sf::Packet& packet, std::vector<std::string> data);
-sf::Packet& operator>>(sf::Packet& packet, std::vector<std::string>& data);
+//sf::Packet& operator<<(sf::Packet& packet, std::vector<std::string> data);
+//sf::Packet& operator>>(sf::Packet& packet, std::vector<std::string>& data);
 
-sf::Packet& operator<<(sf::Packet& packet, std::vector<int> data);
-sf::Packet& operator>>(sf::Packet& packet, std::vector<int>& data);
+//sf::Packet& operator<<(sf::Packet& packet, std::vector<int> data);
+//sf::Packet& operator>>(sf::Packet& packet, std::vector<int>& data);
 
-sf::Packet& operator<<(sf::Packet& packet, std::vector<Grid> data);
-sf::Packet& operator>>(sf::Packet& packet, std::vector<Grid>& data);
+//sf::Packet& operator<<(sf::Packet& packet, std::vector<Grid> data);
+//sf::Packet& operator>>(sf::Packet& packet, std::vector<Grid>& data);
+
+template <typename T>
+sf::Packet& operator<<(sf::Packet& packet, std::vector<T> data){
+	int size = static_cast<int>(data.size());//don't like size_t {aka long unsigned int}
+	packet << size;
+	for(T elem:data)
+		packet << elem;
+	return packet;
+}
+
+template <typename T>
+sf::Packet& operator>>(sf::Packet& packet, std::vector<T>& data){
+	int size; //don't like size_t {aka long unsigned int}
+	packet >> size;
+	Logger::add("Operator>>", size);
+	Logger::add("Operator>>", std::chrono::system_clock::now());
+	for(int i = 0; i < size; ++i){
+		T temp;
+		Logger::add("Operator>>", std::chrono::system_clock::now(), ' ');
+		Logger::add("Operator>>", "Start");
+		packet >> temp;
+		Logger::add("Operator>>", std::chrono::system_clock::now(), ' ');
+		Logger::add("Operator>>", "End");
+		data.push_back(temp);
+	}
+	return packet;
+}
 
 std::ofstream& operator<<(std::ofstream& os, statusInternetCode status);
 

@@ -46,6 +46,7 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 	packet << "Be Player" << username;
 	gameServer.send(packet);
 	std::string typeUser = "Player";
+
 	wtimeout(matchmakingWindow,1000);
 	while(true){
 		packet.clear();
@@ -72,6 +73,7 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 			displayer.displayMatchmaking(data);
 		}
 	}
+	Logger::add("Client", "Matchmaking DOne");
 	if(typeUser == "Player"){
 		startPlayerGame(gameServer, displayer, idPlayer);
 	}
@@ -79,26 +81,36 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 		startWatcherGame(gameServer, displayer, -1);
 	}
 }
+
 void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer) {};
+
 void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer) {
 	displayer.initWindowGame();
+	Logger::add("Client", idPlayer);
 	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
 	wtimeout(gameWindow,100);
+	
+	Logger::add("Client", "Before game loop");
 
 	while(wgetch(stdscr) != 'e'){
+		Logger::add("Client", "Sending packet");
 		sf::Packet packet;
 		packet << "Get Game";
 		gameServer.send(packet);
 		packet.clear();
+
+		Logger::add("Client", "Receiving packet");
 		sf::Socket::Status serverStatus = gameServer.receive(packet);
 		statusInternetCode requestStatus;
 		packet >>requestStatus;
-		if ( serverStatus == sf::Socket::Done && requestStatus == statusInternetCode::SUCCESS_OK) {
+		if (serverStatus == sf::Socket::Done && requestStatus == statusInternetCode::SUCCESS_OK) {
 			// recevoir les donné
 			std::vector<Grid> grids;
 			int combo, score; //TODO Retrieve combo && score in data
+			Logger::add("Client", "Before Unpacking");
 			packet >> grids >> combo >> score;
 			// gerer le traitement de donnee
+			Logger::add("Client", "Before Display");
 			displayer.displayGame(grids, score, combo);
 			int input;
 			wscanw(gameWindow, "%d", &input);
@@ -328,6 +340,7 @@ int main(){
 						menuManager.addMenu(chatMenu.get());
 						menuManager.addMenu(leaderboardMenu.get());
 					}
+					//Maybe add something in case server is not running
 					else{
 						serverDB.disconnect();
 					}
