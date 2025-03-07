@@ -118,11 +118,11 @@ void game(sf::TcpSocket& serverGame,int nbPlayer) {
 }
 
 int main(){
-	//DatabaseManager db("database_name"); //voir 
-	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info
-	// User* currentUser = nullptr; // Pointer to store the current user
+	//DatabaseManager db("database_name"); //voir //KEEP FOR MERGING
+	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info//KEEP FOR MERGING
+	// User* currentUser = nullptr; // Pointer to store the current user//KEEP FOR MERGING
 	initNcurses();
-	sf::TcpSocket serverDB, serverGameController;
+	sf::TcpSocket serverDB, serverGameController, gameServer;
 
 	MenuManager menuManager(stdscr);
 	Logger::reset("Client");
@@ -147,13 +147,13 @@ int main(){
 				else if(statusCode == statusInternetCode::SUCCESS_OK){
 					int gamePort;
 					packet >> gamePort;
-					sf::TcpSocket gameServer;
 
 					Logger::add("Client", "Trying Port :", ' '); 
 					Logger::add("Client", gamePort);
 
 					Logger::add("Client", "Connecting to gameServer");
-					sf::Socket::Status status = gameServer.connect("127.0.0.1", gamePort);
+					sf::Socket::Status status;
+					while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done)
 					Logger::add("Client", status);
 
 					game(gameServer, nbPlayer);
