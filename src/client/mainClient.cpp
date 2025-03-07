@@ -44,31 +44,26 @@ void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer){
         }else{
         	packet << "Get Matchmaking";
 		}
-		Logger::add("Client", "Send request to server");
+		//Logger::add("Client", "Send request to server");
 
         gameServer.send(packet);
         packet.clear();
 		sf::Socket::Status status =	gameServer.receive(packet);
-		Logger::add("Client", status);
+		//Logger::add("Client", status);
 
         if (status == sf::Socket::Done){
             packet >> statusCode;
             if (statusCode == statusInternetCode::LAUNCH){
                 break;
             } 
-            Logger::add("Client", "avant chargement data");
+            //Logger::add("Client", "avant chargement data");
             std::vector<std::string> data;
-            //while(!packet.endOfPacket()){ // should be overload of <</>>
-            //    std::string temp;
-            //    packet >> temp;
-            //    data.push_back(temp);
-            //}
 
 			packet >> data;	
 
-			Logger::add("Client", "Display Data");
+			//Logger::add("Client", "Display Data");
         	displayer.matchmaking(data);
-            Logger::add("Client", "après chargement data");
+            //Logger::add("Client", "après chargement data");
         }
     }
     packet.clear();
@@ -130,6 +125,7 @@ int main(){
 	// User* currentUser = nullptr; // Pointer to store the current user//KEEP FOR MERGING
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;
+	std::string username;
 
 	MenuManager menuManager(stdscr);
 	Logger::reset("Client");
