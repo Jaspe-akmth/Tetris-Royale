@@ -381,6 +381,20 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
     switchMenu(0);
 }
 
+void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard)
+{
+    clear();
+    printw("=== Leaderboard ===\n");
+    for (const auto& entry : leaderboard)
+    {
+        printw("%s : %d\n", entry.first.c_str(), entry.second);
+    }
+    printw("\nAppuyez sur une touche pour quitter...");
+    refresh();
+    int ch = wgetch(stdscr);
+    clear();
+}
+
 
 void MenuManager::displayError(std::string errorMessage)
 {

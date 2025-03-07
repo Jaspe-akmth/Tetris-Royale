@@ -68,8 +68,21 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet args,
 		//db.getMessages(std::forward<Args>(args)...); //TOCHECK
 	} 
 	else if (request == "Get LB") {
-		//db.getLeaderboardForEndless(); //TOCHECK
-	} 
+        auto leaderboard = db.getLeaderboardForEndless();
+
+        sf::Packet responsePacket;
+        for (const auto& entry : leaderboard)
+        {
+            responsePacket << entry.first << entry.second;  // username + score
+        }
+
+        if (clientSocket->send(responsePacket) != sf::Socket::Done)
+        {
+            std::cerr << "Failed to send leaderboard to client.\n";
+        }
+        return OKAY;
+
+    }
 	data << statusInternetCode::NOT_FOUND;
 	return statusInternetCode::NOT_FOUND;
 }

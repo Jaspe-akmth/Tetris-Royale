@@ -299,15 +299,41 @@ int main(){
 	};
 	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
-	std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
-		{"Leaderboard", [/*&db,*/ &serverDB](){
-            sf::Packet packet;
-            packet << "Get LB";
-            serverDB.send(packet);
-        }},
-        {"Exit", [](){closeProgram();}}
-	};
-	auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
+    std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
+            {
+                    "Leaderboard", [&serverDB, &menuManager]()
+                                   {
+                                       sf::Packet packet;
+                                       packet << "Get LB";
+                                       if (serverDB.send(packet) != sf::Socket::Done)
+                                       {
+                                           menuManager.displayError("Failed to request leaderboard.");
+                                           return;
+                                       }
+
+                                       sf::Packet responsePacket;
+                                       if (serverDB.receive(responsePacket) != sf::Socket::Done)
+                                       {
+                                           menuManager.displayError("Failed to receive leaderboard.");
+                                           return;
+                                       }
+
+                                       std::vector<std::pair<std::string, int>> leaderboard;
+                                       while (!responsePacket.endOfPacket())
+                                       {
+                                           std::string username;
+                                           int score;
+                                           responsePacket >> username >> score;
+                                           leaderboard.emplace_back(username, score);
+                                       }
+
+                                       menuManager.displayLeaderboard(leaderboard);
+                                   }
+            },
+            {"Exit", []() { closeProgram(); }}
+    };
+
+    auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
 		{"Create account", [&menuManager, &serverDB](){
