@@ -132,9 +132,6 @@ void game(sf::TcpSocket& serverGame,int nbPlayer) {
 //}
 
 int main(){
-	//DatabaseManager db("database_name"); //voir //KEEP FOR MERGING
-	//AccountManager accountManager(db); // Assume AccountManager handles logged-in user info//KEEP FOR MERGING
-	// User* currentUser = nullptr; // Pointer to store the current user//KEEP FOR MERGING
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;
 	std::string currentUsername;

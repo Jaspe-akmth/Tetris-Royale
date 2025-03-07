@@ -9,5 +9,5 @@ gmon.out
 analysis.txt
 .idea/
 .DS_Store
-database.db
+database.sqlite3
 *.txt
