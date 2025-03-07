@@ -23,8 +23,4 @@ class User{
         ~User();
 
         std::string getUsername();
-        void addFriend(WINDOW*);
-        void removeFriend(WINDOW*);
-        void retrieveFriends();
-        void seeFriendsList(WINDOW*);
 };

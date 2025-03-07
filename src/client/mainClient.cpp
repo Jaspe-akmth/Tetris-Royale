@@ -9,7 +9,6 @@
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
-#include "../include/bdd.hpp"
 #include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
 
@@ -200,21 +199,68 @@ int main(){
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
-		{"Add friend", [/*&currentUser,*/ &serverDB](){
-            sf::Packet packet;
-            packet << "New Friend";
-            serverDB.send(packet);
-        }},
-        {"Delete friend", [/*&currentUser,*/ &serverDB](){
-            sf::Packet packet;
-            packet << "Del Friend";
-            serverDB.send(packet);
-        }},
-        {"Friends list", [/*&currentUser,*/ &serverDB](){
-            sf::Packet packet;
-            packet << "List Friend";
-            serverDB.send(packet);
-        }},
+		{
+			"Add friend", [&currentUsername, &menuManager, &serverDB]()
+			{
+				const std::string friendUsername = menuManager.manageFriendsForm();
+				sf::Packet friendPacket;
+				friendPacket << "New Friend" << currentUsername << friendUsername;
+				serverDB.send(friendPacket);
+				friendPacket.clear();
+
+				if(serverDB.receive(friendPacket) == sf::Socket::Done){
+					statusInternetCode status;
+				   	friendPacket >> status;
+					if(status == statusInternetCode::SUCCESS_OK){
+						//Do something
+					}
+					else{
+					menuManager.displayError("User does not exist!");
+					}
+				}
+			}
+		},
+		{
+			"Delete friend", [&currentUsername, &menuManager, &serverDB]()
+			{
+				const std::string friendUsername = menuManager.manageFriendsForm();
+				sf::Packet friendPacket;
+				friendPacket << "Del Friend" << currentUsername << friendUsername;
+				serverDB.send(friendPacket);
+				friendPacket.clear();
+
+				if(serverDB.receive(friendPacket) == sf::Socket::Done){
+					statusInternetCode status;
+					friendPacket >> status;
+					if(status == statusInternetCode::SUCCESS_OK){
+					//Do something
+					}
+					else{
+					menuManager.displayError("User does not exist!");
+					}
+				}
+			}
+		},
+		{
+			"Friends list", [&currentUsername, &serverDB, &menuManager]()
+			{
+				sf::Packet packet;
+				packet << "Get Friends" << currentUsername;
+				serverDB.send(packet);
+				sf::Packet responsePacket;
+				if (serverDB.receive(responsePacket) == sf::Socket::Done)
+				{
+					std::vector<std::string> friendsList;
+					responsePacket >> friendsList;
+
+					menuManager.displayFriendsList(friendsList); //should be in displayer
+				}
+				else
+				{
+					menuManager.displayError("Failed to retrieve friends list.");
+				}
+			}
+		},
         {"Exit", [](){closeProgram();}}
 	};
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
@@ -248,7 +294,7 @@ int main(){
             serverDB.send(packet);
             serverDB.disconnect();
         }},
-		{"Login account", [&serverGameController, &serverDB, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu](){
+		{"Login account", [&serverGameController, &serverDB, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUsername](){
 			serverDB.connect("127.0.0.1", DB_SERVER_PORT);
 			std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
             sf::Packet packet;
@@ -260,6 +306,7 @@ int main(){
                 packet >> statusCode;
                 if (statusCode == statusInternetCode::SUCCESS_OK){
 					serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
+                	currentUsername = usernameAndPassword.first;
                     menuManager.addMenu(gameMenu.get());
                     menuManager.addMenu(friendMenu.get());
                     menuManager.addMenu(chatMenu.get());
