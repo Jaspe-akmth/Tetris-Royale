@@ -28,7 +28,7 @@ void ClassicGame::tetriminosLanding(){
     //giveToServer(getGrid().getGrid(), countClearLines);
 }
     //TODO maybe to move in class Game directly
-void ClassicGame::computingScore(int numberLinesBreak, int playerIndex){
+void ClassicGame::computingScore(int /*numberLinesBreak*/, int /*playerIndex*/){
     // switch (numberLinesBreak){
     //     case 1:
     //         player.addScore(40 * player.getCombo() + 1);

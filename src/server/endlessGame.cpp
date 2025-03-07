@@ -1,11 +1,11 @@
 #include "../include/endlessGame.hpp"
 
 
-void EndlessGame::addLB(int score){
+void EndlessGame::addLB(int /*score*/){
     // push sur le server
 }
 
-void EndlessGame::computingScore(int numberLinesBreak, int playerIndex){
+void EndlessGame::computingScore(int /*numberLinesBreak*/, int /*playerIndex*/){
     // Player& player = getPlayer(playerIndex);
     // player.addCombo();
     // switch (numberLinesBreak){
@@ -40,13 +40,13 @@ EndlessGame::~EndlessGame(){
 }
 
 void EndlessGame::tetriminosLanding(){
-    Logger::add("into tetriminosLanding");
+    //Logger::add(,"into tetriminosLanding");
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
     computingScore(countClearLines, 0);
 }
 
-void EndlessGame::updateGridAndBroadcast(std::string grid, int linesBreak){
+void EndlessGame::updateGridAndBroadcast(std::string /*grid*/, int /*linesBreak*/){
     
 }
 
@@ -65,8 +65,8 @@ void EndlessGame::updateGridAndBroadcast(std::string grid, int linesBreak){
 //             }
 //         }
 //     }
-//     Logger::add("Voici la taille du message à envoyer" + std::to_string(messageGrid.size()));
-//     Logger::add("Voici le message à envoyer de la part du client:" + messageGrid);
+//     //Logger::add(,"Voici la taille du message à envoyer" + std::to_string(messageGrid.size()));
+//     //Logger::add(,"Voici le message à envoyer de la part du client:" + messageGrid);
 //     sendPacket << messageGrid << countClearLines;
 //     clientSocket.send(sendPacket);
 // }

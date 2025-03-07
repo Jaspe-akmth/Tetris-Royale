@@ -22,4 +22,13 @@ class Cell{
         void setPos(Point newPos);
         void setIsPiece(bool newIsPiece);
         void switchIsPiece();
+
+        friend sf::Packet& operator<<(sf::Packet& packet, Cell& obj){
+            packet << obj.pos << obj.color << obj.isPiece;
+            return packet;
+        } 
+        friend sf::Packet& operator>>(sf::Packet& packet, Cell& obj){
+            packet >> obj.pos >> obj.color >> obj.isPiece;
+            return packet;
+        } 
 };

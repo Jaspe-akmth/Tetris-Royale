@@ -138,6 +138,9 @@ std::vector<std::vector<Cell>> Grid::getGrid() const {
 std::vector<Cell>& Grid::operator[](size_t index){
     return grid[index];
 }
+const std::vector<Cell>& Grid::operator[](size_t index)const {
+    return grid[index];
+}
 
 std::ostream& operator<<(std::ostream& os, Grid obj){
     

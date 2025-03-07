@@ -137,11 +137,7 @@ std::string MenuManager::getTypeGame(){
 	delwin(playersWin);
 	return mode;
 }
-void MenuManager::matchmaking(std::vector<std::string> usernames){
-	WINDOW* matchmakingScreen = newwin(10, 40, 5, 5);
-	mvwprintw(matchmakingScreen, 1, 18, "Waiting for players...");
-	
-}
+
 
 std::pair<std::string, std::string> MenuManager::accountForm(){
 	std::string username;
@@ -171,6 +167,7 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     post_form(form);
 	mvwprintw(formSubWind, 4, 18, "Username :");
 	mvwprintw(formSubWind, 8, 18, "Password :");
+	wmove(formSubWind,6, 18); //Place the cursor directly at username field to avoid confusion
 	wrefresh(stdscr);
 	wrefresh(formSubWind);
 
@@ -240,7 +237,6 @@ std::pair<std::string, std::string> MenuManager::accountForm(){
     free_form(form);
 	clear();
 	switchMenu(0); //To refresh the menu
-	Logger::add("Forms Done");
 	return std::make_pair(username, password);
 }
  
