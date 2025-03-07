@@ -227,53 +227,67 @@ int main(){
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
 		{
-			"Add friend", [&currentUsername, &menuManager, &server]()
-				{
-					if (const std::string friendUsername = menuManager.manageFriendsForm(); checkUser(server, friendUsername, currentUsername))
-					{
-						sf::Packet friendPacket;
-						friendPacket << "New Friend" << currentUsername << friendUsername;
-						server.send(friendPacket);
-					} else
-					{
-						menuManager.displayError("User does not exist!");
-					}
-				}
-			},
-		{
-			"Delete friend", [&currentUsername, &menuManager, &server]()
-				{
-					if (const std::string friendUsername = menuManager.manageFriendsForm(); /*checkUser(server, friendUsername, currentUsername)*/)
-					{
-						sf::Packet friendPacket;
-						friendPacket << "Del Friend" << currentUsername << friendUsername;
-						server.send(friendPacket);
-					} else
-					{
-						menuManager.displayError("User does not exist!");
-					}
-				}
-			},
-		{
-			"Friends list", [&currentUsername, &server, &menuManager]()
-				{
-					sf::Packet packet;
-					packet << "Get Friends" << currentUsername;
-					server.send(packet);
-					sf::Packet responsePacket;
-					if (server.receive(responsePacket) == sf::Socket::Done)
-					{
-						std::vector<std::string> friendsList;
-						responsePacket >> friendsList;
+			"Add friend", [&currentUsername, &menuManager, &serverDB]()
+			{
+				const std::string friendUsername = menuManager.manageFriendsForm();
+				sf::Packet friendPacket;
+				friendPacket << "New Friend" << currentUsername << friendUsername;
+				serverDB.send(friendPacket);
+				friendPacket.clear();
 
-						menuManager.displayFriendsList(friendsList); //should be in displayer
+				if(serverDB.receive(friendPacket) == sf::Socket::Done){
+					statusInternetCode status;
+				   	friendPacket >> status;
+					if(status == statusInternetCode::SUCCESS_OK){
+						//Do something
 					}
-					else
-					{
-						menuManager.displayError("Failed to retrieve friends list.");
+					else{
+					menuManager.displayError("User does not exist!");
 					}
 				}
-			},
+			}
+		},
+		{
+			"Delete friend", [&currentUsername, &menuManager, &serverDB]()
+			{
+				const std::string friendUsername = menuManager.manageFriendsForm();
+				sf::Packet friendPacket;
+				friendPacket << "Del Friend" << currentUsername << friendUsername;
+				serverDB.send(friendPacket);
+				friendPacket.clear();
+
+				if(serverDB.receive(friendPacket) == sf::Socket::Done){
+					statusInternetCode status;
+					friendPacket >> status;
+					if(status == statusInternetCode::SUCCESS_OK){
+					//Do something
+					}
+					else{
+					menuManager.displayError("User does not exist!");
+					}
+				}
+			}
+		},
+		{
+			"Friends list", [&currentUsername, &serverDB, &menuManager]()
+			{
+				sf::Packet packet;
+				packet << "Get Friends" << currentUsername;
+				serverDB.send(packet);
+				sf::Packet responsePacket;
+				if (serverDB.receive(responsePacket) == sf::Socket::Done)
+				{
+					std::vector<std::string> friendsList;
+					responsePacket >> friendsList;
+
+					menuManager.displayFriendsList(friendsList); //should be in displayer
+				}
+				else
+				{
+					menuManager.displayError("Failed to retrieve friends list.");
+				}
+			}
+		},
         {"Exit", [](){closeProgram();}}
 	};
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);

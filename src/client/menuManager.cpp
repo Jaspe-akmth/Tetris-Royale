@@ -333,7 +333,6 @@ std::string MenuManager::manageFriendsForm()
     free_form(form);
     clear();
     switchMenu(0);
-    Logger::add("Forms Done");
     return username;
 }
 
