@@ -49,12 +49,10 @@ void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer, std::string us
         }else{
         	packet << "Get Matchmaking";
 		}
-		Logger::add("Client", "Send request to server");
 
         gameServer.send(packet);
         packet.clear();
 		sf::Socket::Status status =	gameServer.receive(packet);
-		Logger::add("Client", status);
 
         if (status == sf::Socket::Done){
             packet >> statusCode;
@@ -62,34 +60,14 @@ void matchmaking(sf::TcpSocket& gameServer, Displayer& displayer, std::string us
                 break;
             } 
             std::vector<std::string> data;
-            Logger::add("Client", "avant chargement data");
 			packet >> data;	
 
-			Logger::add("Client", "Display Data");
         	displayer.displayMatchmaking(data);
-            Logger::add("Client", "après chargement data");
         }
     }
 	int idPlayer;
 	packet >> idPlayer;
     packet.clear();
-    // packet << "get Grids";
-    // gameServer.send(packet);
-    // packet >> statusCode;
-    // std::string request;
-    // packet >> request;
-    // if (gameServer.receive(packet) == sf::Socket::Done){
-    //     Logger::add("Client", "avant chargement grids");
-    //     std::vector<Grid> grids;
-    //     while (!packet.endOfPacket()){
-    //         Grid temp;
-    //         Logger::add("Client", "pendant chargement grids");
-    //         packet >> temp;
-    //         grids.push_back(temp);   
-    //     }
-    //     Logger::add("Client", "après chargement grids");
-    //     game(gameServer, stdscr, displayer, grids, 0);
-    // }
 }
 
 void game(sf::TcpSocket& serverGame,int idPlayer, std::string username) {
@@ -114,13 +92,9 @@ void game(sf::TcpSocket& serverGame,int idPlayer, std::string username) {
 			int combo, score; //TODO Retrieve combo && score in data
             packet >> grids >> combo >> score;
             // gerer le traitement de donnee
-            Logger::add("Client", "avant display Grids");
             displayer.displayGame(grids, score, combo);
-            Logger::add("Client", "après display Grids");
             int input;
-            Logger::add("Client", "avant wscanw");
             wscanw(gameWindow, "%d", &input);
-            Logger::add("Client", "après wscanw");
             sf::Packet sendPacket;
             sendPacket << "Give input" << input;
             serverGame.send(sendPacket);
@@ -133,14 +107,10 @@ void game(sf::TcpSocket& serverGame,int idPlayer, std::string username) {
         }
 	}
 }
-<<<<<<< Updated upstream
-
-=======
->>>>>>> Stashed changes
 int main(){
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;
-	std::string username;
+	std::string currentUsername;
 
 	MenuManager menuManager(stdscr);
 	Logger::reset("Client");
