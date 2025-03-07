@@ -1,34 +1,25 @@
 #include "../include/serverGame.hpp"
 
 
-
-ServerGame::ServerGame(int gamePort, int nbPlayer, std::string typeGame):Server(gamePort){
+template<typename TypeGame>
+ServerGame<TypeGame>::ServerGame(int gamePort, int nbPlayer):Server(gamePort){
 	addLogs("### GameServer ###");
 	for (size_t i=0 ; i<nbPlayer; i++){
-		if (typeGame == "Endless"){
-			games.push_back(std::make_shared<Game>(EndlessGame()));
-		}
-		else if (typeGame == "Dual"){
-			games.push_back(std::make_shared<Game>(DuelGame()));
-		}
-		else if (typeGame == "Classic"){
-			games.push_back(std::make_shared<Game>(ClassicGame()));
-		}
-		else{
-			games.push_back(std::make_shared<Game>(RoyalCompetitionGame()));
-		}
+			games.push_back(TypeGame());
 	}
 }
 
-ServerGame::~ServerGame(){}
+template<typename TypeGame>
+ServerGame<TypeGame>::~ServerGame(){}
 
 
 
-statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
+template<typename TypeGame>
+statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
 	if(request == "Give input"){
 		int input;
 		args >> input;
-		games[index]->userAction(input);
+		games[index].userAction(input);
 		// give it to right game
 		data << statusInternetCode::SUCCESS_OK;
 		return statusInternetCode::SUCCESS_OK;
@@ -74,10 +65,11 @@ statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet arg
 	return statusInternetCode::NOT_FOUND;
 }
 
-void ServerGame::getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores){
-	for(std::shared_ptr<Game> game:games){
-		grids.push_back((*game).getGrid());
-		combos.push_back((*game).getPlayer().combo);
-		scores.push_back((*game).getPlayer().score);
+template<typename TypeGame>
+void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores){
+	for(TypeGame game:games){
+		grids.push_back(game.getGrid());
+		combos.push_back(game.getPlayer().combo);
+		scores.push_back(game.getPlayer().score);
 	}
 }

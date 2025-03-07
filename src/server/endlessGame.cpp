@@ -71,5 +71,3 @@ void EndlessGame::updateGridAndBroadcast(std::string /*grid*/, int /*linesBreak*
 //     sendPacket << messageGrid << countClearLines;
 //     clientSocket.send(sendPacket);
 // }
-
-EndlessGame::~EndlessGame(){}

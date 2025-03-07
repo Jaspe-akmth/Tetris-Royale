@@ -37,8 +37,26 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		std::string typeGame;
 		args >> nbPlayer;
 		args >> typeGame;
-		std::thread gameServer([&]{launchGameServer(nbPlayer, typeGame);});
-		gameServer.detach();
+		if(typeGame == "RoyalGame"){
+			std::thread gameServer([&]{launchGameServer<RoyalCompetitionGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else if(typeGame == "ClassicGame"){
+			std::thread gameServer([&]{launchGameServer<ClassicGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else if(typeGame == "DuelGame"){
+			std::thread gameServer([&]{launchGameServer<DuelGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else if(typeGame == "EndlessGame"){
+			std::thread gameServer([&]{launchGameServer<EndlessGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else{
+			data << statusInternetCode::BAD_REQUEST;
+			return statusInternetCode::BAD_REQUEST;
+		}
 		data << statusInternetCode::SUCCESS_OK;
 		data << getPort();
 		data << index;
@@ -60,10 +78,10 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 	return statusInternetCode::NOT_FOUND;
 }
 
-
-void ServerGameController::launchGameServer(int nbPlayer, std::string typeGame){
+template <typename GameType>
+void ServerGameController::launchGameServer(int nbPlayer){
 	int port = getPort();
-	threads[port] = std::thread([&]{ServerGame(allocatePort(), nbPlayer, typeGame).main();});
+	threads[port] = std::thread([&]{ServerGame<GameType>(allocatePort(), nbPlayer).main();});
 	threads[port].join();
 }
 

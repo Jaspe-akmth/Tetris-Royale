@@ -8,14 +8,20 @@
 #include "game.hpp"
 #include <memory>
 
+template<typename GameType>
 class ServerGame: public Server{
 	std::vector<std::string> playerName;
 	std::vector<std::string> observerName;
-	std::vector<std::shared_ptr<Game>> games;
+	std::vector<GameType> games;
 
 	statusInternetCode handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index) override;
 	void getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores);
 	public:
-	ServerGame(int port, int nbPlayer, std::string typeGame);
+	ServerGame(int port, int nbPlayer);
 	~ServerGame() override;
 };
+
+template class ServerGame<RoyalCompetitionGame>;
+template class ServerGame<ClassicGame>;
+template class ServerGame<DuelGame>;
+template class ServerGame<EndlessGame>;
