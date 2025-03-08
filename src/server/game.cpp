@@ -128,8 +128,8 @@ void Game::userAction(int input){
 		default:
 			refreshGrid();
 	}
-
-	grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+	if(tetriminos.isValid())
+		grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}
