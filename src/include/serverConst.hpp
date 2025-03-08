@@ -50,7 +50,6 @@ template <typename T>
 sf::Packet& operator>>(sf::Packet& packet, std::vector<T>& data){
 	int size; //don't like size_t {aka long unsigned int}
 	packet >> size;
-	Logger::add("Operator>>", size);
 	Logger::add("Operator>>", std::chrono::system_clock::now(), ' ');
 	Logger::add("Operator>>", (typeid(T)).name());
 	for(int i = 0; i < size; ++i){

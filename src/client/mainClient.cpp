@@ -46,7 +46,9 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 	packet << "Be Player" << username;
 	gameServer.send(packet);
 	std::string typeUser = "Player";
-
+	if (gameServer.receive(packet) != sf::Socket::Done){
+		return;
+	}
 	wtimeout(matchmakingWindow,1000);
 	while(true){
 		packet.clear();
@@ -68,8 +70,9 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 				break;
 			} 
 			std::vector<std::string> data;
+			data.clear();
 			packet >> data;	
-
+			Logger::add("Client", data.size());
 			displayer.displayMatchmaking(data);
 		}
 	}
@@ -94,6 +97,7 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
 
 	while(wgetch(stdscr) != 'e'){
 		sf::Packet packet;
+		packet.clear();
 		packet << "Get Game";
 		gameServer.send(packet);
 		packet.clear();
@@ -110,7 +114,9 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
                 displayer.displayGame(grids, score, combo);
                 int input;
                 wscanw(gameWindow, "%d", &input);
+				Logger::add("Client", "it's a input" + std::to_string(input));
                 sf::Packet sendPacket;
+				sendPacket.clear();
                 sendPacket << "Give input" << input;
                 gameServer.send(sendPacket);
             }
@@ -136,11 +142,12 @@ int main(){
 				std::string typeGame = menuManager.getTypeGame();
 				int nbPlayer;
 
-				if(typeGame == "EndlessGame") nbPlayer=1;
-				else if(typeGame == "DuelGame") nbPlayer=2;
-				else if(typeGame == "RoyalGame" || typeGame == "ClassicGame") nbPlayer = menuManager.getNumberPlayer();
+				if(typeGame == "Endless") nbPlayer=1;
+				else if(typeGame == "Duel") nbPlayer=2;
+				else if(typeGame == "Royal" || typeGame == "Classic") nbPlayer = menuManager.getNumberPlayer();
 
 				sf::Packet packet;
+				packet.clear();
 				packet << "New Game" << nbPlayer << typeGame;
 				serverGameController.send(packet);
 				packet.clear();
@@ -326,6 +333,7 @@ int main(){
 
 				packet << "Get Account" << usernameAndPassword.first << usernameAndPassword.second;
 				serverDB.send(packet);
+				packet.clear();
 				if(serverDB.receive(packet) == sf::Socket::Done){
 					statusInternetCode statusCode;
 					packet >> statusCode;

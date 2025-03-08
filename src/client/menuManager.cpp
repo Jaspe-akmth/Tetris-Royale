@@ -106,7 +106,8 @@ std::string MenuManager::getTypeGame(){
 	mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
 	mvwprintw(playersWin, 2, 3, "1 - Endless");
 	mvwprintw(playersWin, 3, 3, "2 - Duel");
-	mvwprintw(playersWin, 4, 3, "3 - Royal");
+    mvwprintw(playersWin, 4, 3, "2 - Classic");
+	mvwprintw(playersWin, 5, 3, "3 - Royal");
 	mvwprintw(playersWin, 6, 1, "Enter your choice: ");
 	wrefresh(playersWin);
 	
@@ -124,7 +125,10 @@ std::string MenuManager::getTypeGame(){
 		case 2:
 			mode = "Duel";
 			break;
-		case 3:
+        case 3:
+            mode = "Classic";
+            break;
+		case 4:
 			mode = "Royal";
 			break;
 		default:

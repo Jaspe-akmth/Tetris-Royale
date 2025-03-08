@@ -22,6 +22,7 @@ int Server::main(){
 						std::string preLogs = "Client " + std::to_string(i) + " : "; //LOGGER
 						if (selector.isReady(*clients[i])) {
 							sf::Packet receivedPacket;
+							receivedPacket.clear();
 							//std::cout<<"into the server" << std::endl;
 							//addLogs(preLogs + "into the server"); //LOGGER
 							if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
@@ -29,7 +30,7 @@ int Server::main(){
 								receivedPacket >> request;
 								addLogs(preLogs + request);//LOGGER
 								sf::Packet data;
-
+								data.clear();
 								statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
 								addLogs(preLogs, ' ');
 								addLogs(status);

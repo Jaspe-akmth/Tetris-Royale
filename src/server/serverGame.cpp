@@ -4,7 +4,8 @@
 template<typename TypeGame>
 ServerGame<TypeGame>::ServerGame(int gamePort, int nbPlayer):Server(gamePort){
 	addLogs("### GameServer ###");
-	for (size_t i=0 ; i<nbPlayer; i++){
+	addLogs(nbPlayer);
+	for (int i =0 ; i<nbPlayer; i++){
 			games.push_back(TypeGame());
 	}
 }
@@ -15,7 +16,7 @@ ServerGame<TypeGame>::~ServerGame(){}
 
 
 template<typename TypeGame>
-statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
+statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, int index){
 	if(request == "Give input"){
 		int input;
 		args >> input;
@@ -67,7 +68,7 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 
 template<typename TypeGame>
 void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores){
-	for(TypeGame game:games){
+	for(TypeGame& game:games){
 		grids.push_back(game.getGrid());
 		combos.push_back(game.getPlayer().combo);
 		scores.push_back(game.getPlayer().score);

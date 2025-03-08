@@ -14,7 +14,7 @@ class Server{
 	int port;
 
 	virtual bool initListener() final;
-	virtual statusInternetCode handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index) = 0;
+	virtual statusInternetCode handleRequest(std::string request, sf::Packet& args, sf::Packet& data, int index) = 0;
 	public:
 	Server(int port);
 	virtual ~Server();

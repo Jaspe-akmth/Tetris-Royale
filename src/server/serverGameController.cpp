@@ -28,7 +28,7 @@ bool ServerGameController::portIsUsed(int port){
 
 int ServerGameController::getPort(){return *availablePorts.begin();}
 
-statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
+statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, int index){
 	index++; //TEST to get rid of warning
 	if (request == "New Game") {
 		/*Décharger*/
@@ -38,6 +38,7 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		args >> nbPlayer;
 		args >> typeGame;
 		addLogs(typeGame);
+		addLogs(nbPlayer);
 		if(typeGame == "Royal"){
 			std::thread gameServer([&, nbPlayer]{launchGameServer<RoyalCompetitionGame>(nbPlayer);});
 			gameServer.detach();
@@ -82,7 +83,8 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 template <typename GameType>
 void ServerGameController::launchGameServer(int nbPlayer){
 	int port = getPort();
-	threads[port] = std::thread([&]{ServerGame<GameType>(allocatePort(), nbPlayer).main();});
+	addLogs(nbPlayer);
+	threads[port] = std::thread([&, nbPlayer]{ServerGame<GameType>(allocatePort(), nbPlayer).main();});
 	threads[port].join();
 }
 
