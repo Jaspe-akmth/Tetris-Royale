@@ -78,7 +78,7 @@ void RoyalCompetitionGame::refreshGrid() {
             setSpeed(originalSpeed);
         }
     }
-    ClassicGame::refreshGrid();
+    Game::refreshGrid();
 }
 //TODO a arrangé 
 void RoyalCompetitionGame::generateNewTetrimino() {
@@ -87,7 +87,7 @@ void RoyalCompetitionGame::generateNewTetrimino() {
         setTetriminos(Tetriminos(newType, Point(grid.getWidth()/2, 2)));
         piecesToTransform--;
     } else {
-        ClassicGame::generateNewTetrimino();
+        Game::generateNewTetrimino();
     }
 }
 
@@ -98,18 +98,18 @@ void RoyalCompetitionGame::strikeLightning(Displayer displayer) {
     std::uniform_int_distribution<> disY(0, getGrid().getHeight() - 2);
     int x = disX(gen);
     int y = disY(gen);
-
+    //TODO touché une zone remplie
+    flash(5,displayer);
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
             int targetX = x + i;
             int targetY = y + j;
-            if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {
-                flash(5,displayer);
+            if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {           
                 getGrid()[targetY][targetX].setIsPiece(false); 
                 getGrid()[targetY][targetX].setColor("black"); 
             }
         }
-    }
+    } 
 }
 
 void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
@@ -117,7 +117,7 @@ void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
     Grid white("white"); // Créer un nouvel objet Grid pour la grille blanche
     
     // Utilisez Displayer pour afficher la grille blanche
-    for (WINDOW* window : displayer.getWindows()) {
+    for (WINDOW* window : displayer.getWindowsGame()) {
         displayer.displayGrid(window, white);
     }
     
@@ -125,7 +125,7 @@ void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
     std::this_thread::sleep_for(std::chrono::milliseconds(duration));
     
     // Utilisez Displayer pour réinitialiser la grille à son état d'origine
-    for (WINDOW* window : displayer.getWindows()) {
+    for (WINDOW* window : displayer.getWindowsGame()) {
         displayer.displayGrid(window, temporaire);
     }
 }
