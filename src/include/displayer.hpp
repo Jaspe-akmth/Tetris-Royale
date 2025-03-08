@@ -17,7 +17,7 @@ class Displayer{
         void displayGrid(WINDOW* window, const Grid& grid);
         void displayHUD(WINDOW* window, int score, int combo);
         void initColors();
-		void initWindowGame();
+		void initWindowGame(int nbPlayer);
 		void initWindowMatchmaking();
 		std::vector<WINDOW*> getWindowsGame();
 		WINDOW* getWindowMatchmaking(int i); 

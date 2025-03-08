@@ -21,7 +21,7 @@ void Displayer::initColors() {
     init_pair(9, COLOR_ORANGE, COLOR_BLACK);
 }
 
-void Displayer::initWindowGame(){
+void Displayer::initWindowGame(int nbPlayer){
 	for(int i = 0; i < 8; ++i){ //should take the number of player
 		int x = 2+ 22*(i%4)+1;
 		int y = i<4?0:23;
