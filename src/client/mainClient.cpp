@@ -91,13 +91,17 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 	}
 	wtimeout(matchmakingWindow,1000);
 	std::vector<std::string> data;
-	while(true){
+	char input = ' ';
+	do{
 		packet.clear();
 
 		//Take the input
-		if (wgetch(matchmakingWindow) == '\n'){
+		if(input == '\n')
+		{
 			packet << "Launch";
-		}else{
+		}
+		else
+		{
 			packet << "Get Matchmaking";
 		}
 
@@ -105,9 +109,11 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 		packet.clear();
 		sf::Socket::Status status =	gameServer.receive(packet);
 
-		if (status == sf::Socket::Done){
+		if (status == sf::Socket::Done)
+		{
 			packet >> statusCode;
-			if (statusCode == statusInternetCode::LAUNCH){
+			if (statusCode == statusInternetCode::LAUNCH)
+			{
 				break;
 			} 
 			data.clear();
@@ -115,8 +121,9 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 			Logger::add("Client", data.size());
 			displayer.displayMatchmaking(data);
 		}
-	}
-	Logger::add("Client", "Matchmaking DOne");
+	}while((input = wgetch(matchmakingWindow)));
+
+	Logger::add("Client", "Matchmaking Done");
 	if(typeUser == "Player"){
 		startPlayerGame(gameServer, displayer, idPlayer, data.size());
 	}
