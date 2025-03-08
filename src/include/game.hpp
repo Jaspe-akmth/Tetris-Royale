@@ -11,6 +11,10 @@
 
 //#include "player.hpp"
 #include "grid.hpp"
+struct Player {
+    int combo;
+    int score;
+};
 
 class Game{
     private:
@@ -32,6 +36,7 @@ class Game{
         std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
         void checkEndGame();
+        Player player;
     
     protected:
         Grid grid;
@@ -46,11 +51,13 @@ class Game{
         virtual void refreshGrid();
         void refreshGrid_();
         virtual void tetriminosLanding();
+        void computingScore(int numberLinesBreak);
         
         size_t getSizeListPiece();
         Grid& getGrid();
         stateType getState();
         Tetriminos getTetriminos();
+        void setTetriminos(const Tetriminos& newTetriminos);
         float getSpeed() const;
 		Player getPlayer() const;
         void setState(const stateType newState);

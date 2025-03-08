@@ -2,6 +2,10 @@
 
 int Game::countId = 0;
 
+Game::Game() : clientSocket(*(new sf::TcpSocket())) {
+    // Initialisation par défaut
+}
+
 void Game::checkEndGame(){
     if (tetriminos.isValid()){
         return;
@@ -15,7 +19,15 @@ void Game::checkEndGame(){
     }
 }
 
-Game::Game():player(Player()), gameId(countId++), state(MATCHMAKING), tetriminos(Tetriminos()), grid(Grid()){  
+Game::Game(sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(1), clientSocket(clientSocket){
+    generateNewTetrimino();
+    //addPlayer(Player());
+};
+
+Game::Game(Player host, int maxPlayers, sf::TcpSocket& clientSocket):gameId(countId++), tetriminos(Tetriminos()), maxPlayers(maxPlayers), clientSocket(clientSocket){
+    players.push_back(host);
+    state = "matchmaking";
+    createGrid();
     generateNewTetrimino();
 };
 
@@ -134,6 +146,10 @@ void Game::userAction(int input){
 
 Tetriminos Game::getTetriminos(){return tetriminos;}
 
+void Game::setTetriminos(const Tetriminos& newTetriminos) {
+    tetriminos = newTetriminos;
+}
+
 Game::~Game(){};
 
 void Game::setSpeed(float amount){
@@ -144,3 +160,29 @@ float Game::getSpeed() const{
 }
 
 Game::Player Game::getPlayer() const{return player;}
+
+Game::Player Game::getPlayer() const{return player;}
+
+void Game::computingScore(int numberLinesBreak){
+    switch (numberLinesBreak){
+        case 1:
+            player.score += 40 * (player.combo + 1);
+            break;
+        case 2:
+            player.score+=1100 * (player.combo + 1);
+            break;
+        case 3:
+            player.score+=1300 * (player.combo + 1);
+            break;
+        case 4:
+            player.score+=11200 * (player.combo + 1);
+            break;
+        default:
+            player.combo = 0;
+            player.score+=1; // For the landing oa Tetriminos 
+            break;
+    }
+    if (numberLinesBreak > 0) {
+        player.combo++;
+    }
+}

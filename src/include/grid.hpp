@@ -17,7 +17,9 @@ class Grid {
 
     public:
         Grid();
-        
+        Grid(const std::string& color) ;
+        //Grid(int height, int width, const Cell& defaultCell);
+
         void dropPiece(std::vector<Point>& object);
         bool checkYMove(std::vector<Point>& actualPos);
         bool checkXMove(std::vector<Point>& actualPos, int direction);

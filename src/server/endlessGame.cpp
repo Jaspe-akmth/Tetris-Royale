@@ -41,7 +41,7 @@ void EndlessGame::tetriminosLanding(){
     //Logger::add(,"into tetriminosLanding");
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
-    computingScore(countClearLines, 0);
+    // computingScore(countClearLines); TODO
 }
 
 void EndlessGame::updateGridAndBroadcast(std::string /*grid*/, int /*linesBreak*/){
