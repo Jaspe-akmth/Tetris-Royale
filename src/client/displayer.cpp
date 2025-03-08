@@ -22,7 +22,7 @@ void Displayer::initColors() {
 }
 
 void Displayer::initWindowGame(int nbPlayer){
-	for(int i = 0; i < 8; ++i){ //should take the number of player
+	for(int i = 0; i < nbPlayer; ++i){ //should take the number of player
 		int x = 2+ 22*(i%4)+1;
 		int y = i<4?0:23;
 

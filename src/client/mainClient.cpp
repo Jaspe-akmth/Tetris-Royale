@@ -13,9 +13,6 @@
 #include "../include/serverConst.hpp"
 
 
-void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer);
-void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer);
-void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username);
 
 
 
@@ -31,60 +28,6 @@ void initNcurses(){
 	keypad(stdscr, true);
 	refresh();
 }
-
-void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
-	Displayer displayer(true, idPlayer);
-	displayer.initWindowMatchmaking();
-	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
-
-
-	statusInternetCode statusCode;
-	sf::Packet packet;
-
-	packet.clear();
-	//Should Ask if observer or Player
-	packet << "Be Player" << username;
-	gameServer.send(packet);
-	std::string typeUser = "Player";
-	if (gameServer.receive(packet) != sf::Socket::Done){
-		return;
-	}
-	wtimeout(matchmakingWindow,1000);
-	while(true){
-		packet.clear();
-
-		//Take the input
-		if (wgetch(matchmakingWindow) == '\n'){
-			packet << "Launch";
-		}else{
-			packet << "Get Matchmaking";
-		}
-
-		gameServer.send(packet);
-		packet.clear();
-		sf::Socket::Status status =	gameServer.receive(packet);
-
-		if (status == sf::Socket::Done){
-			packet >> statusCode;
-			if (statusCode == statusInternetCode::LAUNCH){
-				break;
-			} 
-			std::vector<std::string> data;
-			data.clear();
-			packet >> data;	
-			Logger::add("Client", data.size());
-			displayer.displayMatchmaking(data);
-		}
-	}
-	Logger::add("Client", "Matchmaking DOne");
-	if(typeUser == "Player"){
-		startPlayerGame(gameServer, displayer, idPlayer);
-	}
-	else{
-		startWatcherGame(gameServer, displayer, -1);
-	}
-}
-
 void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {};
 
 void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {
@@ -113,12 +56,14 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
                 // gerer le traitement de donnee
                 displayer.displayGame(grids, score, combo);
                 int input;
-                wscanw(gameWindow, "%d", &input);
-				Logger::add("Client", "it's a input" + std::to_string(input));
-                sf::Packet sendPacket;
-				sendPacket.clear();
-                sendPacket << "Give input" << input;
-                gameServer.send(sendPacket);
+                wscanw(gameWindow, "%lc", &input);
+				Logger::add("Client", input);
+				
+				packet.clear();
+                packet << "Give input" << input;
+                gameServer.send(packet);
+				gameServer.receive(packet);
+				packet.clear();
             }
 		} else if (serverStatus == sf::Socket::Disconnected) {
 			// Gérer la déconnexion
@@ -128,7 +73,62 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
 			break;
 		}
 	}
+	wclear(gameWindow);
 }
+
+void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
+	Displayer displayer(true, idPlayer);
+	displayer.initWindowMatchmaking();
+	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
+
+
+	statusInternetCode statusCode;
+	sf::Packet packet;
+
+	packet.clear();
+	//Should Ask if observer or Player
+	packet << "Be Player" << username;
+	gameServer.send(packet);
+	std::string typeUser = "Player";
+	if (gameServer.receive(packet) != sf::Socket::Done){
+		return;
+	}
+	wtimeout(matchmakingWindow,1000);
+	std::vector<std::string> data;
+	while(true){
+		packet.clear();
+
+		//Take the input
+		if (wgetch(matchmakingWindow) == '\n'){
+			packet << "Launch";
+		}else{
+			packet << "Get Matchmaking";
+		}
+
+		gameServer.send(packet);
+		packet.clear();
+		sf::Socket::Status status =	gameServer.receive(packet);
+
+		if (status == sf::Socket::Done){
+			packet >> statusCode;
+			if (statusCode == statusInternetCode::LAUNCH){
+				break;
+			} 
+			data.clear();
+			packet >> data;	
+			Logger::add("Client", data.size());
+			displayer.displayMatchmaking(data);
+		}
+	}
+	Logger::add("Client", "Matchmaking DOne");
+	if(typeUser == "Player"){
+		startPlayerGame(gameServer, displayer, idPlayer, data.size());
+	}
+	else{
+		startWatcherGame(gameServer, displayer, -1, data.size());
+	}
+}
+
 int main(){
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;

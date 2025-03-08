@@ -85,47 +85,51 @@ void Game::setState(const stateType newState){
 Game::stateType Game::getState(){return state;}
 
 void Game::userAction(int input){
-    insertTetriminos();
-    grid.setIsPiece(tetriminos.getForm(), false);
-    switch(input){
-        case 'j':
-        case 'z':
-        case 'k':
-        case 'w': {
-            bool clockwise = (input == 'k' || input == 'w');
-            Tetriminos temp = tetriminos.rotate(clockwise);
-            grid.correctXMove(temp.getForm());
-            if(grid.checkYMove(temp.getForm())){
-                tetriminos = temp;
-            }
-            break;
-        }
-        case 'a':
-        case 'q':
-        case 'd': {
-            int direction = (input == 'd')?1:-1;
-            if(grid.checkXMove(tetriminos.getForm(), direction))
-                for(Point& elem:tetriminos.getForm())
-                    elem.x += direction;
-            grid.correctXMove(tetriminos.getForm());
-        break;
-        }
-        case 's':
-            refreshGrid_();
-            lastTime = std::chrono::steady_clock::now();
-            return;
-        case '\n':
-        case ' ':
-            while(grid.checkYMove(tetriminos.getForm())){
-                grid.dropPiece(tetriminos.getForm());
-            }
-            tetriminosLanding();
-            checkEndGame();
-            lastTime = std::chrono::steady_clock::now();
-            return;
-    }
+	insertTetriminos();
+	grid.setIsPiece(tetriminos.getForm(), false);
+	switch(input){
+		case 'j':
+		case 'z':
+		case 'k':
+		case 'w': 
+			{
+				bool clockwise = (input == 'k' || input == 'w');
+				Tetriminos temp = tetriminos.rotate(clockwise);
+				grid.correctXMove(temp.getForm());
+				if(grid.checkYMove(temp.getForm())){
+					tetriminos = temp;
+				}
+				break;
+			}
+		case 'a':
+		case 'q':
+		case 'd': 
+			{
+				int direction = (input == 'd')?1:-1;
+				if(grid.checkXMove(tetriminos.getForm(), direction))
+					for(Point& elem:tetriminos.getForm())
+						elem.x += direction;
+				grid.correctXMove(tetriminos.getForm());
+				break;
+			}
+		case 's':
+			refreshGrid_();
+			lastTime = std::chrono::steady_clock::now();
+			return;
+		case '\n':
+		case ' ':
+			while(grid.checkYMove(tetriminos.getForm())){
+				grid.dropPiece(tetriminos.getForm());
+			}
+			tetriminosLanding();
+			checkEndGame();
+			lastTime = std::chrono::steady_clock::now();
+			return;
+		default:
+			refreshGrid();
+	}
 
-    grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+	grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}

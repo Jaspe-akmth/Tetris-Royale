@@ -20,6 +20,7 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 	if(request == "Give input"){
 		int input;
 		args >> input;
+		addLogs("The input : " + std::to_string(input));
 		games[index].userAction(input);
 		// give it to right game
 		data << statusInternetCode::SUCCESS_OK;
