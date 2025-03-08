@@ -34,11 +34,10 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
 	displayer.initWindowGame(nbPlayer);
 	Logger::add("Client", idPlayer);
 	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
-	wtimeout(gameWindow,500);
-	
-	Logger::add("Client", "Before game loop");
-
-	while(wgetch(stdscr) != 'e'){
+	wtimeout(gameWindow,100);
+	curs_set(0);
+	char input = ERR;
+	while((input = wgetch(gameWindow)) != 'e'){
 		sf::Packet packet;
 		packet.clear();
 		packet << "Get Game";
@@ -55,12 +54,8 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
                 packet >> grids >> combo >> score;
                 // gerer le traitement de donnee
                 displayer.displayGame(grids, score, combo);
-                int input;
-                wscanw(gameWindow, "%lc", &input);
-				Logger::add("Client", input);
 				
 				packet.clear();
-                packet << "Give input" << input;
                 gameServer.send(packet);
 				gameServer.receive(packet);
 				packet.clear();
@@ -175,7 +170,7 @@ int main(){
 					}
 				}
 			}},
-		/*{"Join Game (TBA)", [&]()
+		{"Join Game (TBA)", [&]()
 		  { 
 		  sf::Packet packet;
 		  packet << "Join Game";
@@ -221,7 +216,7 @@ int main(){
 		}
 		Displayer displayer(false, 0);
 		game(serverGameController, stdscr, displayer, grids, 0);
-		}},*/
+		}},
 		{"Exit", [](){closeProgram();}}
 	}; //TODO add the matchmaking screen
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);

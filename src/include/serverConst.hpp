@@ -33,14 +33,14 @@ sf::Packet& operator>>(sf::Packet& packet, statusInternetCode& status);
 
 template <typename T>
 sf::Packet& operator<<(sf::Packet& packet, std::vector<T>& data){
-	Logger::add("Operator<<",data.size());
+	//Logger::add("Operator<<",data.size());
 	int size = static_cast<int>(data.size());//don't like size_t {aka long unsigned int}
 	packet << size;
-	Logger::add("Operator<<", size);
-	Logger::add("Operator<<", std::chrono::system_clock::now(), ' ');
-	Logger::add("Operator<<", (typeid(T)).name());
+	//Logger::add("Operator<<", size);
+	//Logger::add("Operator<<", std::chrono::system_clock::now(), ' ');
+	//Logger::add("Operator<<", (typeid(T)).name());
 	for(T& elem:data){
-		Logger::add("Operator<<", elem);
+		//Logger::add("Operator<<", elem);
 		packet << elem;
 	}
 	return packet;
@@ -50,13 +50,13 @@ template <typename T>
 sf::Packet& operator>>(sf::Packet& packet, std::vector<T>& data){
 	int size; //don't like size_t {aka long unsigned int}
 	packet >> size;
-	Logger::add("Operator>>", std::chrono::system_clock::now(), ' ');
-	Logger::add("Operator>>", (typeid(T)).name());
+	//Logger::add("Operator>>", std::chrono::system_clock::now(), ' ');
+	//Logger::add("Operator>>", (typeid(T)).name());
 	for(int i = 0; i < size; ++i){
 		T temp;
 		packet >> temp;
-		Logger::add("Operator>>", std::chrono::system_clock::now(), ' ');
-		Logger::add("Operator>>", temp);
+		//Logger::add("Operator>>", std::chrono::system_clock::now(), ' ');
+		//Logger::add("Operator>>", temp);
 		data.push_back(temp);
 	}
 	return packet;
