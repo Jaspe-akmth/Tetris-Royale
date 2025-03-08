@@ -10,7 +10,7 @@ ServerGame::~ServerGame(){}
 
 
 
-statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
+statusInternetCode ServerGame::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index, sf::TcpSocket* clientSocket){
 	if(request == "Give input"){
 		int input;
 		args >> input;
