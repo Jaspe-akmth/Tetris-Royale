@@ -2,7 +2,7 @@
 #define COLOR_ORANGE 9
 
 
-Displayer::Displayer(bool colorless, int playerNum): colorless(colorless), playerNum(playerNum){
+Displayer::Displayer(bool colorless): colorless(colorless){
     if(!colorless)
 		initColors();
 }
@@ -98,7 +98,7 @@ void Displayer::displayGame(const std::vector<Grid>& grids, int score, int combo
 
 
 void Displayer::displayMatchmaking(std::vector<std::string> usernames){
-	mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");
+    mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");
 	mvwprintw(matchmakingWindow, 2, 18, "Current players:");
 	for (size_t i = 0; i < usernames.size(); ++i) {
 		mvwprintw(matchmakingWindow, 3 + i, 18, "%s", usernames[i].c_str());
@@ -107,5 +107,23 @@ void Displayer::displayMatchmaking(std::vector<std::string> usernames){
 	mvwprintw(matchmakingWindow, 12, 18, "[Submit]");
 	wattroff(matchmakingWindow, A_REVERSE);
 	wrefresh(matchmakingWindow);
+}
+
+void Displayer::displayPageOfRequestPort(int& port){
+    echo();
+    mvwprintw(pageOfRequestPort, 2, 0, "Which server pick you?");
+    wattron(pageOfRequestPort, A_REVERSE);
+	mvwprintw(pageOfRequestPort, 12, 0, "Press enter to send the id that you wish!");
+	wmove(pageOfRequestPort, 11, 0);
+    wattroff(pageOfRequestPort, A_REVERSE);
+    wrefresh(pageOfRequestPort);
+    wscanw(pageOfRequestPort, "%d", &port);
+    noecho();
+    delwin(pageOfRequestPort);
+    refresh();
+}
+
+void Displayer::setPlayerNum(int newPlayerNum){
+    playerNum = newPlayerNum;
 }
 WINDOW* Displayer::getMatchmakingWindow(){return matchmakingWindow;}

@@ -30,7 +30,8 @@ void initNcurses(){
 }
 void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {};
 
-void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {
+void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer) {
+	displayer.setPlayerNum(idPlayer);
 	displayer.initWindowGame(nbPlayer);
 	Logger::add("Client", idPlayer);
 	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
@@ -72,8 +73,7 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlaye
 	wclear(gameWindow);
 }
 
-void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
-	Displayer displayer(true, idPlayer);
+void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& displayer){
 	displayer.initWindowMatchmaking();
 	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
 
@@ -124,6 +124,8 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 	}while((input = wgetch(matchmakingWindow)));
 
 	Logger::add("Client", "Matchmaking Done");
+	int idPlayer;
+	packet >> idPlayer; 
 	if(typeUser == "Player"){
 		startPlayerGame(gameServer, displayer, idPlayer, data.size());
 	}
@@ -136,7 +138,6 @@ int main(){
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;
 	std::string currentUsername;
-
 	MenuManager menuManager(stdscr);
 	Logger::reset("Client");
 	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
@@ -173,58 +174,36 @@ int main(){
 						while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done)
 							Logger::add("Client", status);
 						Logger::add("Client", status);
-
-						matchmaking(gameServer, idPlayer, currentUsername);
+						Displayer displayer(true);
+						matchmaking(gameServer, currentUsername, displayer);
 					}
 				}
 			}},
 		{"Join Game (TBA)", [&]()
 		  { 
-		//   sf::Packet packet;
-		//   packet << "Join Game";
-		//   serverGameController.send(packet);
-		//   packet.clear();
-		//   statusInternetCode statusCode;
-		//   if (serverGameController.receive(packet) != sf::Socket::Done){
-		//   packet >> statusCode;
-		//   if (statusCode == statusInternetCode::NOT_FOUND){
-		//   Logger::add("Client", "No game Available");
-		//   return;
-		//   }
-		//   }
-		//   packet.clear();
-		//   while(true){
-		//   packet.clear();
-		//   packet << "Get Matchmaking";
-		//   serverGameController.send(packet);
-		//   packet.clear();
-		//   if (serverGameController.receive(packet) == sf::Socket::Done){
-		//   packet >> statusCode;
-		//   std::string request;
-		//   packet >> request;
-		//   if (request == "gridsOfGames is not empty"){
-		//   break;
-		//   }
-		//   std::vector<std::string> data;
-		//   while(!packet.endOfPacket()){
-		//   std::string temp;
-		//   packet >> temp;
-		//   data.push_back(temp);
-		//   }
-		//   displayer.displayMatchmaking(data);   
-		// return;  
-		// }
-		// //TODO check if the packet contains more than the data but also grid, in that case retrieves the dataGrid and break the while for start the game 
-		// }
-		// std::vector<Grid> grids;
-		// //extract grids
-		// while(!packet.endOfPacket()){
-		// Grid temp;
-		// packet >> temp;
-		// grids.push_back(temp);
-		// }
-		// Displayer displayer(false, 0);
-		//game(serverGameController, stdscr, displayer, grids, 0);
+			sf::Packet packet;
+			Displayer displayer(true);
+			int port;
+			displayer.displayPageOfRequestPort(port);
+			Logger::add("Client", port);
+			packet << "Join Game";
+			packet << port;
+			serverGameController.send(packet);
+			packet.clear();
+			statusInternetCode statusCode;
+			if (serverGameController.receive(packet) != sf::Socket::Done){
+				packet >> statusCode;
+				if (statusCode == statusInternetCode::NOT_FOUND){
+					Logger::add("Client", "No game Available");
+					return;
+				}
+		  	}
+			packet >> port;
+			sf::Socket::Status status;
+			while((status = gameServer.connect("127.0.0.1", port))!= sf::Socket::Done){
+				Logger::add("Client", status);
+			}
+			matchmaking(gameServer, currentUsername, displayer);
 		}},
 		{"Exit", [](){closeProgram();}}
 	}; //TODO add the matchmaking screen

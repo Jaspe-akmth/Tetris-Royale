@@ -68,8 +68,11 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 	else if (request == "Join Game") {
 		int checkPort;
 		args >> checkPort;
+		addLogs(checkPort);
 		if(threads.count(checkPort)){
+			addLogs(checkPort);
 			data << statusInternetCode::SUCCESS_OK;
+			data << checkPort;
 			return statusInternetCode::SUCCESS_OK;
 		}
 		else{
