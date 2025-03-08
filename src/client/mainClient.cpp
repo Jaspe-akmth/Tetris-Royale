@@ -85,10 +85,10 @@ void matchmaking(sf::TcpSocket& gameServer, int idPlayer, std::string username){
 	}
 }
 
-void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer) {};
+void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {};
 
-void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer) {
-	displayer.initWindowGame();
+void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {
+	displayer.initWindowGame(nbPlayer);
 	Logger::add("Client", idPlayer);
 	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
 	wtimeout(gameWindow,500);
