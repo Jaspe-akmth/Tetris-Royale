@@ -161,7 +161,7 @@ int main(){
 					else if(statusCode == statusInternetCode::SUCCESS_OK){
 						int gamePort, idPlayer;
 						packet >> gamePort >> idPlayer;
-
+						Logger::add("Client", "est ce le bonne id:? " + std::to_string(idPlayer));
 						Logger::add("Client", "Trying Port :", ' '); 
 						Logger::add("Client", gamePort);
 

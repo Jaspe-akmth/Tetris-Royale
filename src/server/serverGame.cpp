@@ -16,7 +16,7 @@ ServerGame<TypeGame>::~ServerGame(){}
 
 
 template<typename TypeGame>
-statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, int index){
+statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index){
 	if(request == "Give input"){
 		int input;
 		args >> input;

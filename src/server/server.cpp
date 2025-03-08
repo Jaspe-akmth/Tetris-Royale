@@ -28,7 +28,7 @@ int Server::main(){
 							if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
 								std::string request;
 								receivedPacket >> request;
-								addLogs(preLogs + request);//LOGGER
+								addLogs("Client " + std::to_string(i) + " : " + request);//LOGGER
 								sf::Packet data;
 								data.clear();
 								statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO

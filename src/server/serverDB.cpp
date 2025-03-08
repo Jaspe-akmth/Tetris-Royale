@@ -4,7 +4,7 @@ ServerDB::ServerDB():Server(DB_SERVER_PORT){
 	addLogs("### ServerDB ###");
 }
 
-statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, int index){
+statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index){
 	index++;// TEST to get rid of warning
 	if (request == "New Account") {
 		std::string username, password;	

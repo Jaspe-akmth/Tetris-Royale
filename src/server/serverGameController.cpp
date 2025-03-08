@@ -28,11 +28,11 @@ bool ServerGameController::portIsUsed(int port){
 
 int ServerGameController::getPort(){return *availablePorts.begin();}
 
-statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, int index){
-	index++; //TEST to get rid of warning
+statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index){
 	if (request == "New Game") {
 		/*Décharger*/
 		//Type dans packet
+		addLogs("in handle request "+  std::to_string(index));
 		int nbPlayer;
 		std::string typeGame;
 		args >> nbPlayer;
@@ -61,7 +61,8 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		}
 		data << statusInternetCode::SUCCESS_OK;
 		data << getPort();
-		data << index;
+		addLogs("in handle request "+  std::to_string(index));
+		data << static_cast<int>(index);
 		return statusInternetCode::SUCCESS_OK;
 	} 
 	else if (request == "Join Game") {
