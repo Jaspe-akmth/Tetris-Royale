@@ -171,53 +171,54 @@ int main(){
 					}
 				}
 			}},
-	//	{"Join Game (TBA)", [&]()
-	//		{ 
-			//	sf::Packet packet;
-			//	packet << "Join Game";
-			//	serverGameController.send(packet);
-			//	packet.clear();
-			//	statusInternetCode statusCode;
-			//	if (serverGameController.receive(packet) != sf::Socket::Done){
-			//		packet >> statusCode;
-			//		if (statusCode == statusInternetCode::NOT_FOUND){
-			//			Logger::add("Client", "No game Available");
-			//			return;
-			//		}
-			//	}
-			//	packet.clear();
-			//	while(true){
-			//		packet.clear();
-			//		packet << "Get Matchmaking";
-			//		serverGameController.send(packet);
-			//		packet.clear();
-			//		if (serverGameController.receive(packet) == sf::Socket::Done){
-			//			packet >> statusCode;
-			//			std::string request;
-			//			packet >> request;
-			//			if (request == "gridsOfGames is not empty"){
-			//				break;
-			//			}
-			//			std::vector<std::string> data;
-			//			while(!packet.endOfPacket()){
-			//				std::string temp;
-			//				packet >> temp;
-			//				data.push_back(temp);
-			//			}
-			//			menuManager.matchmaking(data);   
-			//		}
-			//		//TODO check if the packet contains more than the data but also grid, in that case retrieves the dataGrid and break the while for start the game 
-			//	}
-			//	std::vector<Grid> grids;
-			//	//extract grids
-			//	while(!packet.endOfPacket()){
-			//		Grid temp;
-			//		packet >> temp;
-			//		grids.push_back(temp);
-			//	}
-			//	Displayer displayer(false, 0);
-			//	game(serverGameController, stdscr, displayer, grids, 0);
-			//}},
+		{"Join Game (TBA)", [&]()
+		  { 
+		//   sf::Packet packet;
+		//   packet << "Join Game";
+		//   serverGameController.send(packet);
+		//   packet.clear();
+		//   statusInternetCode statusCode;
+		//   if (serverGameController.receive(packet) != sf::Socket::Done){
+		//   packet >> statusCode;
+		//   if (statusCode == statusInternetCode::NOT_FOUND){
+		//   Logger::add("Client", "No game Available");
+		//   return;
+		//   }
+		//   }
+		//   packet.clear();
+		//   while(true){
+		//   packet.clear();
+		//   packet << "Get Matchmaking";
+		//   serverGameController.send(packet);
+		//   packet.clear();
+		//   if (serverGameController.receive(packet) == sf::Socket::Done){
+		//   packet >> statusCode;
+		//   std::string request;
+		//   packet >> request;
+		//   if (request == "gridsOfGames is not empty"){
+		//   break;
+		//   }
+		//   std::vector<std::string> data;
+		//   while(!packet.endOfPacket()){
+		//   std::string temp;
+		//   packet >> temp;
+		//   data.push_back(temp);
+		//   }
+		//   displayer.displayMatchmaking(data);   
+		// return;  
+		// }
+		// //TODO check if the packet contains more than the data but also grid, in that case retrieves the dataGrid and break the while for start the game 
+		// }
+		// std::vector<Grid> grids;
+		// //extract grids
+		// while(!packet.endOfPacket()){
+		// Grid temp;
+		// packet >> temp;
+		// grids.push_back(temp);
+		// }
+		// Displayer displayer(false, 0);
+		//game(serverGameController, stdscr, displayer, grids, 0);
+		}},
 		{"Exit", [](){closeProgram();}}
 	}; //TODO add the matchmaking screen
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
