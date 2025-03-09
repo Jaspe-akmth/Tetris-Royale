@@ -14,12 +14,12 @@ class Server{
 	int port;
 
 	virtual bool initListener() final;
-	virtual statusInternetCode handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index) = 0;
+	virtual statusInternetCode handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index) = 0;
 	public:
 	Server(int port);
 	virtual ~Server();
 	virtual int main() final;
-
+	virtual void disconnected(size_t index);
 	template <typename T>
 	void addLogs(const T& data, const char end='\n'){
 		Logger::add("Server" + std::to_string(port), std::chrono::system_clock::now(), ' ');

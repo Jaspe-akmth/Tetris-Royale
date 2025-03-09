@@ -28,15 +28,41 @@ bool ServerGameController::portIsUsed(int port){
 
 int ServerGameController::getPort(){return *availablePorts.begin();}
 
-statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
-	index++; //TEST to get rid of warning
+statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index){
 	if (request == "New Game") {
 		/*Décharger*/
 		//Type dans packet
-		std::thread gameServer([&]{launchGameServer();});
-		gameServer.detach();
+		addLogs("in handle request "+  std::to_string(index));
+		int nbPlayer;
+		std::string typeGame;
+		args >> nbPlayer;
+		args >> typeGame;
+		addLogs(typeGame);
+		addLogs(nbPlayer);
+		if(typeGame == "Royal"){
+			std::thread gameServer([&, nbPlayer]{launchGameServer<RoyalCompetitionGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else if(typeGame == "Classic"){
+			std::thread gameServer([&, nbPlayer]{launchGameServer<ClassicGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else if(typeGame == "Duel"){
+			std::thread gameServer([&, nbPlayer]{launchGameServer<DuelGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else if(typeGame == "Endless"){
+			std::thread gameServer([&, nbPlayer]{launchGameServer<EndlessGame>(nbPlayer);});
+			gameServer.detach();
+		}
+		else{
+			data << statusInternetCode::BAD_REQUEST;
+			return statusInternetCode::BAD_REQUEST;
+		}
 		data << statusInternetCode::SUCCESS_OK;
 		data << getPort();
+		addLogs("in handle request "+  std::to_string(index));
+		data << static_cast<int>(index);
 		return statusInternetCode::SUCCESS_OK;
 	} 
 	else if (request == "Join Game") {
@@ -44,6 +70,7 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		args >> checkPort;
 		if(threads.count(checkPort)){
 			data << statusInternetCode::SUCCESS_OK;
+			data << checkPort;
 			return statusInternetCode::SUCCESS_OK;
 		}
 		else{
@@ -55,18 +82,19 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 	return statusInternetCode::NOT_FOUND;
 }
 
-
-void ServerGameController::launchGameServer(){
+template <typename GameType>
+void ServerGameController::launchGameServer(int nbPlayer){
 	int port = getPort();
-	threads[port] = std::thread([&]{ServerGame(allocatePort()).main();});
+	addLogs(nbPlayer);
+	threads[port] = std::thread([&, nbPlayer]{ServerGame<GameType>(allocatePort(), nbPlayer).main();});
 	threads[port].join();
 }
 
 
 ServerGameController::~ServerGameController(){
 	for (auto& pair : threads) {
-        if (pair.second.joinable()) {
-            pair.second.join();
-        }
-    }
+		if (pair.second.joinable()) {
+			pair.second.join();
+		}
+	}
 }

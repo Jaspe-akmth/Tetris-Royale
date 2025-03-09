@@ -10,19 +10,23 @@ class Displayer{
         bool colorless;
 		std::vector<WINDOW*> windowsGame;
 		WINDOW* matchmakingWindow;
+		WINDOW* pageOfRequestPort = newwin(20, 60, 5, 5);
 		int playerNum;
     public:
-        Displayer(bool colorless, int playerNum);
+        Displayer(bool colorless);
         
         void displayGrid(WINDOW* window, const Grid& grid);
         void displayHUD(WINDOW* window, int score, int combo);
         void initColors();
-		void initWindowGame();
+		void initWindowGame(int nbPlayer);
 		void initWindowMatchmaking();
-		std::vector<WINDOW*> getWindows();
-		WINDOW* getWindow(int i); 
+		std::vector<WINDOW*> getWindowsGame();
+		WINDOW* getWindowMatchmaking(int i); 
         int getColorPair(const std::string& color);
-		void display(const std::vector<Grid>& grids, int score, int combo);
-        void matchmaking(std::vector<std::string> usernames);
+		void displayGame(const std::vector<Grid>& grids, int score, int combo);
+        void displayMatchmaking(std::vector<std::string> usernamesPlayers, std::vector<std::string> usernamesObservers);
+		void displayPageOfRequestPort(int& port);
 		WINDOW* getMatchmakingWindow();
+		void setPlayerNum(int newPlayerNum);
+		bool askIsPlayer();
 };
