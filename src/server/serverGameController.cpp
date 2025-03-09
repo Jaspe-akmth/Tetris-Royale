@@ -28,7 +28,7 @@ bool ServerGameController::portIsUsed(int port){
 
 int ServerGameController::getPort(){return *availablePorts.begin();}
 
-statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index, sf::TcpSocket* clientSocket){
+statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
 	index++; //TEST to get rid of warning
 	if (request == "New Game") {
 		/*Décharger*/

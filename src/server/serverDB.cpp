@@ -4,7 +4,7 @@ ServerDB::ServerDB():Server(DB_SERVER_PORT){
 	addLogs("### ServerDB ###");
 }
 
-statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index, sf::TcpSocket* clientSocket){
+statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index){
 	index++;// TEST to get rid of warning
 	if (request == "New Account") {
 		std::string username, password;	
@@ -59,9 +59,7 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet args,
 		std::string username;
 		args >> username;
 		std::vector<std::string> friendsList = db.retrieveFriends(username);
-		data << statusInternetCode::SUCCESS_OK;
-		for(std::string friends:friendsList)	
-			data << friends;
+		data << friendsList;
 		return statusInternetCode::SUCCESS_OK;
 	} 
 	else if (request == "Get Chat") {
@@ -70,16 +68,11 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet args,
 	else if (request == "Get LB") {
         auto leaderboard = db.getLeaderboardForEndless();
 
-        sf::Packet responsePacket;
         for (const auto& entry : leaderboard)
         {
-            responsePacket << entry.first << entry.second;  // username + score
+            data << entry.first << entry.second;  // username + score
         }
 
-        if (clientSocket->send(responsePacket) != sf::Socket::Done)
-        {
-            std::cerr << "Failed to send leaderboard to client.\n";
-        }
 		return statusInternetCode::SUCCESS_OK;
 
     }

@@ -10,7 +10,7 @@
 
 class ServerDB:public Server{
 	DatabaseManager db = DatabaseManager("database.sqlite3");
-	statusInternetCode handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index, sf::TcpSocket* clientSocket) override;
+	statusInternetCode handleRequest(std::string request, sf::Packet args, sf::Packet& data, int index) override;
 	
 	public:
 		ServerDB();

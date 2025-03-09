@@ -30,7 +30,7 @@ int Server::main(){
 								addLogs(preLogs + request);//LOGGER
 								sf::Packet data;
 
-								statusInternetCode status = handleRequest(request, receivedPacket, data, i, clients[i]);  //TODO
+								statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
 								addLogs(preLogs, ' ');
 								addLogs(status);
 								clients[i]->send(data);
