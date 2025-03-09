@@ -34,7 +34,7 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Launch"){
-		if (gameLaunched || index == 0){
+		if (gameLaunched || index == getIndexFirstPlayerConnected()){
 			auto temp = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
 			int idPlayer;
 			if(temp != idOfPlayerTCP.end())
@@ -56,6 +56,9 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 			games.push_back(TypeGame());
 			idOfPlayerTCP.push_back(index);
 			data << "Player";
+			if (getIndexFirstPlayerConnected() == static_cast<size_t>(-1)){
+				setIndexFirstPlayerConnected(index);
+			}
 		}
 		else
 		{
@@ -89,4 +92,19 @@ void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int
 		combos.push_back(game.getPlayer().combo);
 		scores.push_back(game.getPlayer().score);
 	}
+}
+
+template<typename TypeGame>
+void ServerGame<TypeGame>::disconnected(int index){
+	if (idOfPlayerTCP.empty()){
+		return;
+	}
+	auto indexInVectorPlayerTCP = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
+	if (indexInVectorPlayerTCP == idOfPlayerTCP.begin()){
+		setIndexFirstPlayerConnected(idOfPlayerTCP[1]);
+	}
+	else if (indexInVectorPlayerTCP == idOfPlayerTCP.end()){
+		setIndexFirstPlayerConnected(-1);
+	}
+	idOfPlayerTCP.erase(indexInVectorPlayerTCP);
 }

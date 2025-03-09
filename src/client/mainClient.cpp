@@ -199,7 +199,6 @@ int main(){
 				packet >> statusCode;
 				if(statusCode == statusInternetCode::SUCCESS_OK){
 					packet >> port;
-					sf::Socket::Status status;
 					gameServer.connect("127.0.0.1", port);
 					matchmaking(gameServer, currentUsername, displayer);
 				}

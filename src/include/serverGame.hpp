@@ -20,6 +20,7 @@ class ServerGame: public Server{
 
 	statusInternetCode handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index) override;
 	void getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores);
+	void disconnected(int index) override;
 	public:
 	ServerGame(int port, size_t nbPlayer);
 	~ServerGame() override;
