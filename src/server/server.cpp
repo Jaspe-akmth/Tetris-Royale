@@ -37,10 +37,10 @@ int Server::main(){
 							clients[i]->send(data);
 						}
 						else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){
+							disconnected(i);
 							selector.remove(*clients[i]);
 							delete clients[i];
 							clients.erase(clients.begin() + i);
-							disconnected(i);
 							std::cout << preLogs <<"Client disconnected" << std::endl; //LOGGER
 							addLogs(preLogs + "Client disconnected!"); //LOGGER
 						}

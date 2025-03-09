@@ -8,7 +8,6 @@
 #include <variant>
 
 class Server{
-	size_t indexFirstPlayerConnected = -1;
 	sf::TcpListener listener;
 	std::vector<sf::TcpSocket*> clients;
 	sf::SocketSelector selector;
@@ -20,9 +19,7 @@ class Server{
 	Server(int port);
 	virtual ~Server();
 	virtual int main() final;
-	virtual void disconnected(int index){return;};
-	void setIndexFirstPlayerConnected(size_t newIndexFirstPlayerConnected){ indexFirstPlayerConnected = newIndexFirstPlayerConnected;}
-	size_t getIndexFirstPlayerConnected(){return indexFirstPlayerConnected;}
+	virtual void disconnected(size_t index){return;};
 	template <typename T>
 	void addLogs(const T& data, const char end='\n'){
 		Logger::add("Server" + std::to_string(port), std::chrono::system_clock::now(), ' ');

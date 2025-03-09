@@ -17,12 +17,16 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		int input;
 		args >> input;
 		addLogs("The input : " + std::to_string(input));
-		games[index].userAction(input);
+		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
+		games[idPlayer - idOfPlayerTCP.begin()].userAction(input);
 		// give it to right game
 		data << statusInternetCode::SUCCESS_OK;
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Get Matchmaking"){
+		if (gameLaunched){
+			return launch(data, index);
+		}
 		data << statusInternetCode::SUCCESS_OK;
 		data << playerName << observerName;
 		addLogs("Data in playerName :");
@@ -34,17 +38,7 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Launch"){
-		if (gameLaunched || index == getIndexFirstPlayerConnected()){
-			auto temp = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
-			int idPlayer;
-			if(temp != idOfPlayerTCP.end())
-				 idPlayer = temp - idOfPlayerTCP.begin();
-			else 
-				idPlayer = -1;
-			data << statusInternetCode::LAUNCH << idPlayer; //BUG if connection is Player, observer, player
-			gameLaunched = true;
-			return statusInternetCode::LAUNCH;
-		} 
+		return launch(data, index);
 	}
 	else if(request == "Be Player"){
 		std::string name;
@@ -56,9 +50,6 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 			games.push_back(TypeGame());
 			idOfPlayerTCP.push_back(index);
 			data << "Player";
-			if (getIndexFirstPlayerConnected() == static_cast<size_t>(-1)){
-				setIndexFirstPlayerConnected(index);
-			}
 		}
 		else
 		{
@@ -95,16 +86,31 @@ void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int
 }
 
 template<typename TypeGame>
-void ServerGame<TypeGame>::disconnected(int index){
-	if (idOfPlayerTCP.empty()){
-		return;
-	}
+void ServerGame<TypeGame>::disconnected(size_t index){
 	auto indexInVectorPlayerTCP = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
-	if (indexInVectorPlayerTCP == idOfPlayerTCP.begin()){
-		setIndexFirstPlayerConnected(idOfPlayerTCP[1]);
-	}
-	else if (indexInVectorPlayerTCP == idOfPlayerTCP.end()){
-		setIndexFirstPlayerConnected(-1);
+	if (indexInVectorPlayerTCP == idOfPlayerTCP.end()){
+		return; 
 	}
 	idOfPlayerTCP.erase(indexInVectorPlayerTCP);
+	for(size_t newIndex = 0; newIndex < idOfPlayerTCP.size(); newIndex++){
+		if (index < idOfPlayerTCP[newIndex]){
+			idOfPlayerTCP[newIndex] -= 1;
+		}
+	}
+}
+
+template<typename TypeGame>
+statusInternetCode ServerGame<TypeGame>::launch(sf::Packet& data, size_t index){
+	if (gameLaunched || (!idOfPlayerTCP.empty()  && index == idOfPlayerTCP[0])){
+		auto temp = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
+		int idPlayer;
+		if(temp != idOfPlayerTCP.end())
+			 idPlayer = temp - idOfPlayerTCP.begin();
+		else 
+			idPlayer = -1;
+		data << statusInternetCode::LAUNCH << idPlayer; //BUG if connection is Player, observer, player
+		gameLaunched = true;
+		return statusInternetCode::LAUNCH;
+	} 
+	return statusInternetCode::BAD_REQUEST;
 }

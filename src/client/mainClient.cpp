@@ -35,7 +35,13 @@ void initNcurses(){
 void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer) {
 	displayer.setPlayerNum(idPlayer);
 	displayer.initWindowGame(nbPlayer);
-	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
+	WINDOW* gameWindow;
+	if (idPlayer < 0){
+		gameWindow = displayer.getWindowsGame()[0];	
+	}
+	else{
+		gameWindow = displayer.getWindowsGame()[idPlayer];
+	}
 	wtimeout(gameWindow,100);
 	curs_set(0);
 	char input = ERR;
