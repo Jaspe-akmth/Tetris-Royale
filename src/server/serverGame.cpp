@@ -35,7 +35,13 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 	}
 	else if (request == "Launch"){
 		if (gameLaunched || index == 0){
-			data << statusInternetCode::LAUNCH << static_cast<int>(index); //BUG if connection is Player, observer, player
+			auto temp = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
+			int idPlayer;
+			if(temp != idOfPlayerTCP.end())
+				 idPlayer = temp - idOfPlayerTCP.begin();
+			else 
+				idPlayer = -1;
+			data << statusInternetCode::LAUNCH << idPlayer; //BUG if connection is Player, observer, player
 			gameLaunched = true;
 			return statusInternetCode::LAUNCH;
 		} 
@@ -48,6 +54,7 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		{
 			playerName.push_back(name);
 			games.push_back(TypeGame());
+			idOfPlayerTCP.push_back(i);
 			data << "Player";
 		}
 		else

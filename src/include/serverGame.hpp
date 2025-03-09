@@ -7,10 +7,12 @@
 #include "royaleCompetitionGame.hpp"
 #include "game.hpp"
 #include <memory>
+#include <algorithm>
 
 template<typename TypeGame>
 class ServerGame: public Server{
 	std::vector<std::string> playerName;
+	std::vector<size_t> idOfPlayerTCP;
 	std::vector<std::string> observerName;
 	std::vector<TypeGame> games;
 	size_t maxNbPlayer;
