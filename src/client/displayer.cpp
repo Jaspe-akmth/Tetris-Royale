@@ -92,8 +92,9 @@ void Displayer::displayGame(const std::vector<Grid>& grids, int score, int combo
 	for(size_t i = 0; i < grids.size(); ++i){
 		displayGrid(windowsGame[i], grids[i]);
 		displayHUD(windowsGame[i], score, combo);
-		wrefresh(windowsGame[i]);
+		wnoutrefresh(windowsGame[i]);
 	}
+	doupdate();
 }
 
 
