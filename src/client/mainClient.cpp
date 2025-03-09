@@ -131,12 +131,13 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 	}while((input = wgetch(matchmakingWindow)));
 
 	int idPlayer;
-	packet >> idPlayer; 
+	packet >> idPlayer;
+	delwin(matchmakingWindow); 
 	if(typeUser == "Player"){
-		startPlayerGame(gameServer, displayer, idPlayer, players.size());
+		startGame(gameServer, displayer, idPlayer, players.size(), true);
 	}
 	else{
-		startWatcherGame(gameServer, displayer, -1, players.size());
+		startGame(gameServer, displayer, -1, players.size(), false);
 	}
 }
 
