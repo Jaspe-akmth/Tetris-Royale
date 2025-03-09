@@ -28,12 +28,13 @@ void initNcurses(){
 	keypad(stdscr, true);
 	refresh();
 }
-void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {};
 
-void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer) {
+//void getGame(sf::TcpSocket& gameServer, Displayer& displayer, sf::Packet& packet){}
+//void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {}
+
+void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer) {
 	displayer.setPlayerNum(idPlayer);
 	displayer.initWindowGame(nbPlayer);
-	Logger::add("Client", idPlayer);
 	WINDOW* gameWindow = displayer.getWindowsGame()[idPlayer];
 	wtimeout(gameWindow,100);
 	curs_set(0);
@@ -57,18 +58,14 @@ void startPlayerGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlay
 				displayer.displayGame(grids, score, combo);
 
 				packet.clear();
-				packet << "Give input" << input;
-				gameServer.send(packet);
-				gameServer.receive(packet);
-				packet.clear();
 			}
-		} else if (serverStatus == sf::Socket::Disconnected) {
-			// Gérer la déconnexion
-			break;
-		} else {
-			// Gérer les autres erreurs
-			break;
 		}
+		if(isPlayer){
+			packet << "Give input" << input;
+			gameServer.send(packet);
+			gameServer.receive(packet);
+		}
+		packet.clear();
 	}
 	wclear(gameWindow);
 }
@@ -82,15 +79,25 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 	sf::Packet packet;
 
 	packet.clear();
-	//Should Ask if observer or Player
-	packet << "Be Player" << username;
+
+	if(displayer.askIsPlayer())
+		packet << "Be Player";
+	else
+		packet << "Be Observer";
+
+	packet << username;
 	gameServer.send(packet);
-	std::string typeUser = "Player";
+	std::string typeUser;
 	if (gameServer.receive(packet) != sf::Socket::Done){
 		return;
 	}
+	packet >> statusCode;
+	if(statusCode != statusInternetCode::SUCCESS_OK)
+		return;
+	packet >> typeUser;
+
 	wtimeout(matchmakingWindow,1000);
-	std::vector<std::string> data;
+	std::vector<std::string> players, observers;
 	char input = ' ';
 	do{
 		packet.clear();
@@ -115,22 +122,21 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 			if (statusCode == statusInternetCode::LAUNCH)
 			{
 				break;
-			} 
-			data.clear();
-			packet >> data;	
-			Logger::add("Client", data.size());
-			displayer.displayMatchmaking(data);
+			}
+			players.clear();
+			observers.clear();
+			packet >> players >> observers;	
+			displayer.displayMatchmaking(players, observers);
 		}
 	}while((input = wgetch(matchmakingWindow)));
 
-	Logger::add("Client", "Matchmaking Done");
 	int idPlayer;
 	packet >> idPlayer; 
 	if(typeUser == "Player"){
-		startPlayerGame(gameServer, displayer, idPlayer, data.size());
+		startPlayerGame(gameServer, displayer, idPlayer, players.size());
 	}
 	else{
-		startWatcherGame(gameServer, displayer, -1, data.size());
+		startWatcherGame(gameServer, displayer, -1, players.size());
 	}
 }
 
@@ -165,15 +171,9 @@ int main(){
 					else if(statusCode == statusInternetCode::SUCCESS_OK){
 						int gamePort, idPlayer;
 						packet >> gamePort >> idPlayer;
-						Logger::add("Client", "est ce le bonne id:? " + std::to_string(idPlayer));
-						Logger::add("Client", "Trying Port :", ' '); 
-						Logger::add("Client", gamePort);
 
-						Logger::add("Client", "Connecting to gameServer");
 						sf::Socket::Status status;
-						while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done)
-							Logger::add("Client", status);
-						Logger::add("Client", status);
+						while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
 						Displayer displayer(true);
 						matchmaking(gameServer, currentUsername, displayer);
 					}
@@ -185,7 +185,6 @@ int main(){
 				Displayer displayer(true);
 				int port;
 				displayer.displayPageOfRequestPort(port);
-				Logger::add("Client", port);
 				packet << "Join Game" << port;
 				serverGameController.send(packet);
 

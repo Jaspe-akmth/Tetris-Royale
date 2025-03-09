@@ -2,12 +2,8 @@
 
 
 template<typename TypeGame>
-ServerGame<TypeGame>::ServerGame(int gamePort, int nbPlayer):Server(gamePort){
+ServerGame<TypeGame>::ServerGame(int gamePort, size_t nbPlayer):Server(gamePort), maxNbPlayer(nbPlayer){
 	addLogs("### GameServer ###");
-	addLogs(nbPlayer);
-	for (int i =0 ; i<nbPlayer; i++){
-			games.push_back(TypeGame());
-	}
 }
 
 template<typename TypeGame>
@@ -28,25 +24,37 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 	}
 	else if (request == "Get Matchmaking"){
 		data << statusInternetCode::SUCCESS_OK;
-		data << playerName;
+		data << playerName << observerName;
 		addLogs("Data in playerName :");
 		for(std::string elem:playerName)
+			addLogs("    " + elem);
+		addLogs("Data in observerName :");
+		for(std::string elem:observerName)
 			addLogs("    " + elem);
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Launch"){
-		if (index == 0){
-			data << statusInternetCode::LAUNCH;
+		if (gameLaunched || index == 0){
+			data << statusInternetCode::LAUNCH << static_cast<int>(index); //BUG if connection is Player, observer, player
+			gameLaunched = true;
 			return statusInternetCode::LAUNCH;
 		} 
 	}
 	else if(request == "Be Player"){
 		std::string name;
 		args >> name;
-		playerName.push_back(name);
-		for(std::string elem:playerName)
-			addLogs("    " + elem);
 		data << statusInternetCode::SUCCESS_OK;
+		if(playerName.size() + 1 <= maxNbPlayer)
+		{
+			playerName.push_back(name);
+			games.push_back(TypeGame());
+			data << "Player";
+		}
+		else
+		{
+			observerName.push_back(name);
+			data << "Observer";
+		}
 		return statusInternetCode::SUCCESS_OK;
 	}
 	else if(request == "Be Observer"){

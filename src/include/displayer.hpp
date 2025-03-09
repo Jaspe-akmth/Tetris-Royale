@@ -24,8 +24,9 @@ class Displayer{
 		WINDOW* getWindowMatchmaking(int i); 
         int getColorPair(const std::string& color);
 		void displayGame(const std::vector<Grid>& grids, int score, int combo);
-        void displayMatchmaking(std::vector<std::string> usernames);
+        void displayMatchmaking(std::vector<std::string> usernamesPlayers, std::vector<std::string> usernamesObservers);
 		void displayPageOfRequestPort(int& port);
 		WINDOW* getMatchmakingWindow();
 		void setPlayerNum(int newPlayerNum);
+		bool askIsPlayer();
 };

@@ -3,7 +3,7 @@
 
 
 Displayer::Displayer(bool colorless): colorless(colorless){
-    if(!colorless)
+	if(!colorless)
 		initColors();
 }
 
@@ -37,7 +37,7 @@ void Displayer::initWindowGame(int nbPlayer){
 		wrefresh(window);
 }
 void Displayer::initWindowMatchmaking(){
-	 matchmakingWindow = newwin(10, 40, 5, 5);
+	 matchmakingWindow = newwin(30, 80, 5, 5);
 }
 std::vector<WINDOW*> Displayer::getWindowsGame(){
 	return windowsGame;
@@ -97,11 +97,15 @@ void Displayer::displayGame(const std::vector<Grid>& grids, int score, int combo
 }
 
 
-void Displayer::displayMatchmaking(std::vector<std::string> usernames){
+void Displayer::displayMatchmaking(std::vector<std::string> usernamesPlayers, std::vector<std::string> usernamesObservers){
     mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");
 	mvwprintw(matchmakingWindow, 2, 18, "Current players:");
-	for (size_t i = 0; i < usernames.size(); ++i) {
-		mvwprintw(matchmakingWindow, 3 + i, 18, "%s", usernames[i].c_str());
+	for (size_t i = 0; i < usernamesPlayers.size(); ++i) {
+		mvwprintw(matchmakingWindow, 3 + i, 18, "%s", usernamesPlayers[i].c_str());
+	}
+	mvwprintw(matchmakingWindow, 2, 38, "Current observer:");
+	for (size_t i = 0; i < usernamesObservers.size(); ++i) {
+		mvwprintw(matchmakingWindow, 3 + i, 38, "%s", usernamesObservers[i].c_str());
 	}
 	wattron(matchmakingWindow, A_REVERSE);
 	mvwprintw(matchmakingWindow, 12, 18, "[Submit]");
@@ -127,3 +131,22 @@ void Displayer::setPlayerNum(int newPlayerNum){
     playerNum = newPlayerNum;
 }
 WINDOW* Displayer::getMatchmakingWindow(){return matchmakingWindow;}
+
+bool Displayer::askIsPlayer(){
+	clear();
+	WINDOW* window = newwin(40,40,5,5);
+	box(window, 0 ,0);
+	mvwprintw(window, 2, 2, "What do you want to be :");
+	mvwprintw(window, 3, 5, "1. Player");
+	mvwprintw(window, 4, 5, "2. Observer");
+	char input;
+	nodelay(window, false);
+
+	while((input = wgetch(window)))
+	{
+		if(input == '1' || input == '2')
+			return input == '1';
+	}
+	return false;
+}
+
