@@ -12,18 +12,18 @@
 //#include "player.hpp"
 #include "grid.hpp"
 
+struct Player{
+    int score = 0;
+    int combo = 0;
+};
+
 class Game{
     private:
-		struct Player{
-			int score = 0;
-			int combo = 0;
-		};
         enum stateType{
             ONGOING,
             GAME_OVER,
             MATCHMAKING
         };
-		Player player;
         static int countId;
         int gameId;
         float speed = 1.5;
@@ -37,6 +37,7 @@ class Game{
         Grid grid;
     
     public:
+        Player player; //Should be private but problem with a struct
         Game();
         ~Game();
         void startParty();
@@ -52,7 +53,7 @@ class Game{
         stateType getState();
         Tetriminos getTetriminos();
         float getSpeed() const;
-		Player getPlayer() const;
+		Player& getPlayer();
         void setState(const stateType newState);
         void setSpeed(float amount);
 };

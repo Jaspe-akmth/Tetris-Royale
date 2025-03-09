@@ -395,7 +395,7 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     }
     printw("\nAppuyez sur une touche pour quitter...");
     refresh();
-    int ch = wgetch(stdscr);
+    wgetch(stdscr);
     clear();
 }
 
