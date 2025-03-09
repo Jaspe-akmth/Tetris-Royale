@@ -58,10 +58,10 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 			packet >>requestStatus;
 			if (requestStatus == statusInternetCode::SUCCESS_OK){
 				std::vector<Grid> grids;
-				int combo, score; //TODO Retrieve combo && score in data
-				packet >> grids >> combo >> score;
+				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
+				packet >> grids >> combos >> scores;
 				// gerer le traitement de donnee
-				displayer.displayGame(grids, score, combo);
+				displayer.displayGame(grids, scores, combos);
 
 				packet.clear();
 			}

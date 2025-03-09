@@ -36,9 +36,11 @@ void EndlessGame::refreshGrid(){
 }
 
 void EndlessGame::tetriminosLanding(){
-    //Logger::add(,"into tetriminosLanding");
+    Logger::add("Client","into tetriminosLanding");
+    Logger::add("Client", player.score);
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
+    Logger::add("Client", countClearLines);
     computingScore(countClearLines);
 }
 

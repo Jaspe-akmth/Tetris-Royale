@@ -88,10 +88,10 @@ void Displayer::displayHUD(WINDOW* window, int score, int combo){
     mvwaddstr(window, y-1, 0, res.c_str());
 }
 
-void Displayer::displayGame(const std::vector<Grid>& grids, int score, int combo){
+void Displayer::displayGame(const std::vector<Grid>& grids, std::vector<int> scores, std::vector<int> combos){
 	for(size_t i = 0; i < grids.size(); ++i){
 		displayGrid(windowsGame[i], grids[i]);
-		displayHUD(windowsGame[i], score, combo);
+		displayHUD(windowsGame[i], scores[i], combos[i]);
 		wnoutrefresh(windowsGame[i]);
 	}
 	doupdate();

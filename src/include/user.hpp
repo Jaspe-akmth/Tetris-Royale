@@ -1,11 +1,11 @@
-#pragma once
-#include <string>
-#include <vector>
-#include <ncurses.h> // For use of WINDOW
-#include <iostream>
-#include <algorithm> // For std::remove
-#include "bdd.hpp"
-#include "menuManager.hpp"
+// #pragma once
+// #include <string>
+// #include <vector>
+// #include <ncurses.h> // For use of WINDOW
+// #include <iostream>
+// #include <algorithm> // For std::remove
+// #include "bdd.hpp"
+// #include "menuManager.hpp"
 
 
 // class DatabaseManager;
