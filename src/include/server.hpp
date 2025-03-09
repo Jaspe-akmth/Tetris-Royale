@@ -19,7 +19,9 @@ class Server{
 	Server(int port);
 	virtual ~Server();
 	virtual int main() final;
-	virtual void disconnected(size_t index){return;};
+	virtual void disconnected(size_t index);
+	void deleteClients(size_t index){delete(clients[index]); clients.erase(clients.begin() + index);}
+	void deleteSelector(size_t index){selector.remove(*clients[index]);}
 	template <typename T>
 	void addLogs(const T& data, const char end='\n'){
 		Logger::add("Server" + std::to_string(port), std::chrono::system_clock::now(), ' ');

@@ -97,6 +97,8 @@ void ServerGame<TypeGame>::disconnected(size_t index){
 			idOfPlayerTCP[newIndex] -= 1;
 		}
 	}
+	deleteSelector(index);
+	deleteClients(index);
 }
 
 template<typename TypeGame>

@@ -38,9 +38,6 @@ int Server::main(){
 						}
 						else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){
 							disconnected(i);
-							selector.remove(*clients[i]);
-							delete clients[i];
-							clients.erase(clients.begin() + i);
 							std::cout << preLogs <<"Client disconnected" << std::endl; //LOGGER
 							addLogs(preLogs + "Client disconnected!"); //LOGGER
 						}
@@ -71,6 +68,11 @@ bool Server::initListener(){
 // void Server::disconnected(int index){
 // 	return;
 // }
+void Server::disconnected(size_t index){
+	selector.remove(*clients[index]);
+	delete clients[index];
+	clients.erase(clients.begin() + index);
+}
 
 Server::Server(int port):port(port){
 	Logger::reset("Server" + std::to_string(port));
