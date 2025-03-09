@@ -54,7 +54,7 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		{
 			playerName.push_back(name);
 			games.push_back(TypeGame());
-			idOfPlayerTCP.push_back(i);
+			idOfPlayerTCP.push_back(index);
 			data << "Player";
 		}
 		else
