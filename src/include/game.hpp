@@ -11,10 +11,6 @@
 
 //#include "player.hpp"
 #include "grid.hpp"
-struct Player{
-    int score = 0;
-    int combo = 0;
-};
 
 class Game{
     private:
@@ -31,12 +27,15 @@ class Game{
         std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
         void checkEndGame();
-    
     protected:
         Grid grid;
-    
+        struct Player{
+            int score = 0;
+            int combo = 0;
+        };
+        Player player;
     public:
-        Player player; //Should be private but problem with a struct
+         //Should be private but problem with a struct
         Game();
         ~Game();
         void startParty();
@@ -46,15 +45,18 @@ class Game{
         virtual void refreshGrid();
         void refreshGrid_();
         virtual void tetriminosLanding();
-        void computingScore(int numberLinesBreak);
-        
+        //virtual void computingScore(int numberLinesBreak);
+        Player& getPlayer();
         size_t getSizeListPiece();
         Grid& getGrid();
         stateType getState();
         Tetriminos getTetriminos();
         void setTetriminos(const Tetriminos& newTetriminos);
         float getSpeed() const;
-		Player& getPlayer();
         void setState(const stateType newState);
         void setSpeed(float amount);
+        int getCombo(){return player.combo;}
+        void setCombo(int newCombo){player.combo = newCombo;}
+        int getScore(){return player.score;}
+        void setScore(int newScore){player.score = newScore;}
 };

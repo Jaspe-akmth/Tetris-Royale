@@ -150,4 +150,4 @@ float Game::getSpeed() const{
     return speed;
 }
 
-Player& Game::getPlayer() {return player;}
+Game::Player& Game::getPlayer() {return player;}

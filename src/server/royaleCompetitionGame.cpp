@@ -53,6 +53,29 @@ void RoyalCompetitionGame::handleInput( int input) { //TODO shoudl override user
     blocksToInvertControls--;
 }
 
+void RoyalCompetitionGame::computingScore(int numberLinesBreak){
+    switch (numberLinesBreak){
+        case 1:
+            setCombo(getCombo() + 1);
+            setScore(40 * getCombo());
+            break;
+        case 2:
+            setCombo(getCombo() + 2);
+            setScore(getScore() + 100 * getCombo());
+            break;
+        case 3:
+            setCombo(getCombo() + 3); 
+            setScore(getScore() + 300* getCombo());
+            break;
+        case 4:
+            setCombo(getCombo() + 4);
+            setScore(getScore() + 1200 * getCombo());
+            break;
+        default:
+            setCombo(0);
+            break;
+    }
+}
 // void RoyalCompetitionGame::reduceSpeedTemporarily(float factor, int duration) {
 //     originalSpeed = getSpeed();
 //     temporarySpeed = originalSpeed * factor;

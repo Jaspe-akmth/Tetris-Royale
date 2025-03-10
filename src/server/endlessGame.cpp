@@ -5,24 +5,24 @@ EndlessGame::EndlessGame(){}
 void EndlessGame::computingScore(int numberLinesBreak){
     switch (numberLinesBreak){
         case 1:
-            player.combo++;
-            player.score += 40 * player.combo + 1;
+            setCombo(getCombo() + 1);
+            setScore(40 * getCombo() + 1);
             break;
         case 2:
-            player.combo++;
-            player.score += 100 * player.combo + 1;
+            setCombo(getCombo() + 2);
+            setScore(getScore() + 100 * getCombo() + 1);
             break;
         case 3:
-            player.combo++;
-            player.score += 300 * player.combo + 1;
+            setCombo(getCombo() + 3); 
+            setScore(getScore() + 300* getCombo() + 1);
             break;
         case 4:
-            player.combo++;
-            player.score += 1200 * player.combo + 1;
+            setCombo(getCombo() + 4);
+            setScore(getScore() + 1200 * getCombo() + 1);
             break;
         default:
-            player.combo = 0;
-            player.score++; // For the landing of a Tertiminos 
+            setCombo(0);
+            setScore(getScore() + 1); // For the landing of a Tertiminos 
             break;
     }
 
