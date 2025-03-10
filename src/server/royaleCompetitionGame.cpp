@@ -152,3 +152,25 @@ void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
         displayer.displayGrid(window, temporaire);
     }
 }*/
+
+void RoyalCompetitionGame::executeMalus(){
+    int chooseMalus = std::rand() % 6;
+    switch(chooseMalus){
+        case 0:
+            invertControlsForNextBlocks();
+        case 1:
+            blockControlsForNextBlocks();
+        case 2:
+            transformNextPieces();
+        case 3:
+            handleInput();
+        case 4:
+            adjustSpeedTemporarily();
+        case 5:
+            generateNewTetrimino();
+    }
+}
+
+void RoyalCompetitionGame::executeBonus(){
+    
+}

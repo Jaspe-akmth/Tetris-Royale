@@ -1,6 +1,7 @@
 #include <string.h>
-#include "ncurses.h"
+#include <ncurses.h>
 #include <locale.h>
+#include <iostream>
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 #include<SFML/Network.hpp>
@@ -45,6 +46,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 	wtimeout(gameWindow,100);
 	curs_set(0);
 	char input = ERR;
+	bool isT = false;
 	while((input = wgetch(gameWindow)) != 'e'){
 		sf::Packet packet;
 		packet.clear();
@@ -68,6 +70,13 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		}
 		if(isPlayer){
 			packet << "Give input" << input;
+			if (input == 't'){
+				isT = true;
+			}
+			if (isT){
+				try {int newInput = std::stoi(std::to_string(input)); char oldInput; packet.clear(); isT = false; packet << "Give input" << input << newInput;}
+				catch(const std::exception& e){}
+			}
 			gameServer.send(packet);
 			gameServer.receive(packet);
 		}

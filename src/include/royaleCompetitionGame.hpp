@@ -27,6 +27,8 @@ class RoyalCompetitionGame: public ClassicGame{
         void transformNextPieces(int numberOfPieces = 2); 
         void generateNewTetrimino();
         void computingScore(int numberLinesBreak);
+        void executeMalus();
+        void executeBonus();
         //void strikeLightning(Displayer displayer);
         //void flash(int duration,Displayer displayer);
 };

@@ -1,6 +1,5 @@
 #include "../include/serverGame.hpp"
 
-
 template<typename TypeGame>
 ServerGame<TypeGame>::ServerGame(int gamePort, size_t nbPlayer):Server(gamePort), maxNbPlayer(nbPlayer){
 	addLogs("### GameServer ###");
@@ -16,12 +15,37 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 	if(request == "Give input"){
 		int input;
 		args >> input;
-		addLogs("The input : " + std::to_string(input));
 		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
-		games[idPlayer - idOfPlayerTCP.begin()].userAction(input);
-		// give it to right game
-		data << statusInternetCode::SUCCESS_OK;
-		return statusInternetCode::SUCCESS_OK;
+		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
+		if (typeid(*this).name() == "RoyalCompetitionGame"){
+			addLogs("Mon type est RoyalCompetition");
+			if (input == 'b'){
+				games[numPlayer].executeMalus();
+			}
+			else if (input == 'm'){
+				games[numPlayer].executeBonus();
+			}
+			else if (input == 't'){
+				int newTargetedPlayerSpell;
+				args >> newTargetedPlayerSpell;
+				if (newTargetedPlayerSpell < idOfPlayerTCP.data()){
+					games[numPlayer].setTargetedPlayerSpell(newTargetedPlayerSpell);
+				}
+			}
+		}
+		else if (typeid(*this).name() == "ClassicGame" || typeid(*this).name() == "DuelGame"){
+			addLogs("Mon type est duel ou Classic Game");
+			if (input == 'b'){
+				games[numPlayer].executeMalus();
+			}
+		} 
+		if (input != 'b' && input != 'm'){
+			addLogs("The input : " + std::to_string(input));
+			games[numPlayer].userAction(input);
+			// give it to right game
+			data << statusInternetCode::SUCCESS_OK;
+			return statusInternetCode::SUCCESS_OK;
+		}
 	}
 	else if (request == "Get Matchmaking"){
 		if (gameLaunched){

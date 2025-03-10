@@ -8,6 +8,7 @@
 #include "game.hpp"
 #include <memory>
 #include <algorithm>
+#include <typeinfo>
 
 template<typename TypeGame>
 class ServerGame: public Server{

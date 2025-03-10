@@ -47,3 +47,7 @@ void ClassicGame::computingScore(int /*numberLinesBreak*/, int /*playerIndex*/){
     //         break;
     // }
 }
+
+void ClassicGame::executeMalus(){
+    
+}
