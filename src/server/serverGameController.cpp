@@ -70,6 +70,7 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		args >> checkPort;
 		if(threads.count(checkPort)){
 			data << statusInternetCode::SUCCESS_OK;
+			data << checkPort;
 			return statusInternetCode::SUCCESS_OK;
 		}
 		else{
@@ -92,8 +93,8 @@ void ServerGameController::launchGameServer(int nbPlayer){
 
 ServerGameController::~ServerGameController(){
 	for (auto& pair : threads) {
-        if (pair.second.joinable()) {
-            pair.second.join();
-        }
-    }
+		if (pair.second.joinable()) {
+			pair.second.join();
+		}
+	}
 }

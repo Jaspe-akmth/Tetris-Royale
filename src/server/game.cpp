@@ -16,7 +16,7 @@ void Game::checkEndGame(){
     }
 }
 
-Game::Game():player(Player()), gameId(countId++), state(MATCHMAKING), tetriminos(Tetriminos()), grid(Grid()){  
+Game::Game(): gameId(countId++), state(MATCHMAKING), tetriminos(Tetriminos()), grid(Grid()), player(Player()){  
     generateNewTetrimino();
 };
 
@@ -131,8 +131,8 @@ void Game::userAction(int input){
         default:
 			refreshGrid();
 	}
-
-	grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+	if(tetriminos.isValid())
+		grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}
@@ -150,29 +150,4 @@ float Game::getSpeed() const{
     return speed;
 }
 
-Game::Player Game::getPlayer() const{return player;}
-
-
-// void Game::computingScore(int numberLinesBreak){
-//     switch (numberLinesBreak){
-//         case 1:
-//             player.score += 40 * (player.combo + 1);
-//             break;
-//         case 2:
-//             player.score+=1100 * (player.combo + 1);
-//             break;
-//         case 3:
-//             player.score+=1300 * (player.combo + 1);
-//             break;
-//         case 4:
-//             player.score+=11200 * (player.combo + 1);
-//             break;
-//         default:
-//             player.combo = 0;
-//             player.score+=1; // For the landing oa Tetriminos 
-//             break;
-//     }
-//     if (numberLinesBreak > 0) {
-//         player.combo++;
-//     }
-// }
+Player& Game::getPlayer() {return player;}

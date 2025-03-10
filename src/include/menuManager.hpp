@@ -29,4 +29,5 @@ public:
 	int getNumberPlayer();
 	std::string getTypeGame();
     void displayError(std::string);
+    void displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard);
 };

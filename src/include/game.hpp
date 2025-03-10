@@ -11,23 +11,18 @@
 
 //#include "player.hpp"
 #include "grid.hpp"
-struct Player {
-    int combo;
-    int score;
+struct Player{
+    int score = 0;
+    int combo = 0;
 };
 
 class Game{
     private:
-		struct Player{
-			int score = 0;
-			int combo = 0;
-		};
         enum stateType{
             ONGOING,
             GAME_OVER,
             MATCHMAKING
         };
-		Player player;
         static int countId;
         int gameId;
         float speed = 1.5;
@@ -36,12 +31,12 @@ class Game{
         std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
         void checkEndGame();
-        Player player;
     
     protected:
         Grid grid;
     
     public:
+        Player player; //Should be private but problem with a struct
         Game();
         ~Game();
         void startParty();
@@ -59,7 +54,7 @@ class Game{
         Tetriminos getTetriminos();
         void setTetriminos(const Tetriminos& newTetriminos);
         float getSpeed() const;
-		Player getPlayer() const;
+		Player& getPlayer();
         void setState(const stateType newState);
         void setSpeed(float amount);
 };

@@ -7,12 +7,7 @@ class EndlessGame: public Game{
     public:
         EndlessGame();
         ~EndlessGame();
-
-        void addLB(int score);
-        void computingScore(int numberLinesBreak, int playerIndex);
+        void computingScore(int numberLinesBreak);
         void tetriminosLanding() override;
         void refreshGrid() override;
-        //à éliminer lorsque le texte client/serveur sera concluant
-        void updateGridAndBroadcast(std::string grid, int linesBreak);
-        void giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines);
 };

@@ -1,26 +1,26 @@
-#pragma once
-#include <string>
-#include <vector>
-#include <ncurses.h> // For use of WINDOW
-#include <iostream>
-#include <algorithm> // For std::remove
-#include "bdd.hpp"
-#include "menuManager.hpp"
+// #pragma once
+// #include <string>
+// #include <vector>
+// #include <ncurses.h> // For use of WINDOW
+// #include <iostream>
+// #include <algorithm> // For std::remove
+// #include "bdd.hpp"
+// #include "menuManager.hpp"
 
 
-class DatabaseManager;
+// class DatabaseManager;
 
-class User{
-    private:
-        std::string username;
-        std::string password;
-        std::vector<std::string> friendsList;
-        DatabaseManager* dbManager;
+// class User{
+//     private:
+//         std::string username;
+//         std::string password;
+//         std::vector<std::string> friendsList;
+//         DatabaseManager* dbManager;
 
-    public:
-        User();
-        User(std::string pseudo, std::string password, DatabaseManager* dbManager);
-        ~User();
+//     public:
+//         User();
+//         User(std::string pseudo, std::string password, DatabaseManager* dbManager);
+//         ~User();
 
-        std::string getUsername();
-};
+//         std::string getUsername();
+// };

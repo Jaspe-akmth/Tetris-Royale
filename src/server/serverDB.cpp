@@ -59,17 +59,23 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 		std::string username;
 		args >> username;
 		std::vector<std::string> friendsList = db.retrieveFriends(username);
-		data << statusInternetCode::SUCCESS_OK;
-		for(std::string friends:friendsList)	
-			data << friends;
+		data << friendsList;
 		return statusInternetCode::SUCCESS_OK;
 	} 
 	else if (request == "Get Chat") {
 		//db.getMessages(std::forward<Args>(args)...); //TOCHECK
 	} 
 	else if (request == "Get LB") {
-		//db.getLeaderboardForEndless(); //TOCHECK
-	} 
+        auto leaderboard = db.getLeaderboardForEndless();
+
+        for (const auto& entry : leaderboard)
+        {
+            data << entry.first << entry.second;  // username + score
+        }
+
+		return statusInternetCode::SUCCESS_OK;
+
+    }
 	data << statusInternetCode::NOT_FOUND;
 	return statusInternetCode::NOT_FOUND;
 }

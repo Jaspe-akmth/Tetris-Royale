@@ -106,8 +106,8 @@ std::string MenuManager::getTypeGame(){
 	mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
 	mvwprintw(playersWin, 2, 3, "1 - Endless");
 	mvwprintw(playersWin, 3, 3, "2 - Duel");
-    mvwprintw(playersWin, 4, 3, "2 - Classic");
-	mvwprintw(playersWin, 5, 3, "3 - Royal");
+    mvwprintw(playersWin, 4, 3, "3 - Classic");
+	mvwprintw(playersWin, 5, 3, "4 - Royal");
 	mvwprintw(playersWin, 6, 1, "Enter your choice: ");
 	wrefresh(playersWin);
 	
@@ -383,6 +383,20 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
     wrefresh(friendsWin);
     delwin(friendsWin);
     switchMenu(0);
+}
+
+void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard)
+{
+    clear();
+    printw("=== Leaderboard ===\n");
+    for (const auto& entry : leaderboard)
+    {
+        printw("%s : %d\n", entry.first.c_str(), entry.second);
+    }
+    printw("\nAppuyez sur une touche pour quitter...");
+    refresh();
+    wgetch(stdscr);
+    clear();
 }
 
 

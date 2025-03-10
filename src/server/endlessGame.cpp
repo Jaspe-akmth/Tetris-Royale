@@ -2,31 +2,29 @@
 
 EndlessGame::EndlessGame(){}
 
-void EndlessGame::addLB(int /*score*/){
-    // push sur le server
-}
-
-void EndlessGame::computingScore(int /*numberLinesBreak*/, int /*playerIndex*/){
-    // Player& player = getPlayer(playerIndex);
-    // player.addCombo();
-    // switch (numberLinesBreak){
-    //     case 1:
-    //         player.addScore(40 * player.getCombo() + 1);
-    //         break;
-    //     case 2:
-    //         player.addScore(100 * player.getCombo() + 1);
-    //         break;
-    //     case 3:
-    //         player.addScore(300 * player.getCombo() + 1);
-    //         break;
-    //     case 4:
-    //         player.addScore(1200 * player.getCombo() + 1);
-    //         break;
-    //     default:
-    //         player.resetCombo();
-    //         player.addScore(1); // For the landing of a Tertiminos 
-    //         break;
-    // }
+void EndlessGame::computingScore(int numberLinesBreak){
+    switch (numberLinesBreak){
+        case 1:
+            player.combo++;
+            player.score += 40 * player.combo + 1;
+            break;
+        case 2:
+            player.combo++;
+            player.score += 100 * player.combo + 1;
+            break;
+        case 3:
+            player.combo++;
+            player.score += 300 * player.combo + 1;
+            break;
+        case 4:
+            player.combo++;
+            player.score += 1200 * player.combo + 1;
+            break;
+        default:
+            player.combo = 0;
+            player.score++; // For the landing of a Tertiminos 
+            break;
+    }
 
 }
 
@@ -38,34 +36,12 @@ void EndlessGame::refreshGrid(){
 }
 
 void EndlessGame::tetriminosLanding(){
-    //Logger::add(,"into tetriminosLanding");
+    Logger::add("Client","into tetriminosLanding");
+    Logger::add("Client", player.score);
     Game::tetriminosLanding();
     int countClearLines = grid.clearLine();
-    // computingScore(countClearLines); TODO
+    Logger::add("Client", countClearLines);
+    computingScore(countClearLines);
 }
 
-void EndlessGame::updateGridAndBroadcast(std::string /*grid*/, int /*linesBreak*/){
-    
-}
-
-// void EndlessGame::giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines){
-//     //grid analysis
-//     //give part 
-//     std::string messageGrid;
-//     sf::Packet sendPacket;
-//     for(size_t i = 0; i < grid.size(); i++){
-//         for(size_t j = 0; j < grid[0].size(); j++){
-//             if (grid[i][j].getIsPiece()){
-//                 messageGrid += "1";
-//             }
-//             else{
-//                 messageGrid += "0";
-//             }
-//         }
-//     }
-//     //Logger::add(,"Voici la taille du message à envoyer" + std::to_string(messageGrid.size()));
-//     //Logger::add(,"Voici le message à envoyer de la part du client:" + messageGrid);
-//     sendPacket << messageGrid << countClearLines;
-//     clientSocket.send(sendPacket);
-// }
 EndlessGame::~EndlessGame(){}

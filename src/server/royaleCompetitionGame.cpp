@@ -90,7 +90,7 @@ void RoyalCompetitionGame::generateNewTetrimino() {
         Game::generateNewTetrimino();
     }
 }
-
+/*
 void RoyalCompetitionGame::strikeLightning(Displayer displayer) {
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -128,4 +128,4 @@ void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
     for (WINDOW* window : displayer.getWindowsGame()) {
         displayer.displayGrid(window, temporaire);
     }
-}
+}*/
