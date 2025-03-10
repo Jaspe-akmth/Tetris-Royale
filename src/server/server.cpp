@@ -65,9 +65,6 @@ bool Server::initListener(){
 	return true;
 }
 
-// void Server::disconnected(int index){
-// 	return;
-// }
 void Server::disconnected(size_t index){
 	selector.remove(*clients[index]);
 	delete clients[index];
@@ -80,6 +77,8 @@ Server::Server(int port):port(port){
 
 Server::~Server(){
 	listener.close();
+	for(size_t i = 0; i < clients.size(); ++i)
+		disconnected(i);
 	addLogs("Closing Server " + std::to_string(port));
 }
 
