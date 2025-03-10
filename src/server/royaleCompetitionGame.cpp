@@ -17,9 +17,9 @@ void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
     piecesToTransform = numberOfPieces;
 }
 
-void RoyalCompetitionGame::handleInput( int input) {
+void RoyalCompetitionGame::handleInput( int input) { //TODO shoudl override userAction
     if (blocksToBlockControls > 0) {
-        userAction('.');
+        userAction('.'); //TODO Warning when func name'll be change
         blocksToBlockControls--;
         return;
     }
@@ -49,7 +49,7 @@ void RoyalCompetitionGame::handleInput( int input) {
     }    
 
     // Call the base class method to handle the input
-    userAction(input);
+    userAction(input); // TODO Should call Game::userAction
     blocksToInvertControls--;
 }
 
