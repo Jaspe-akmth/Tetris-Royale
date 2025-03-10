@@ -6,6 +6,11 @@
 
 RoyalCompetitionGame::RoyalCompetitionGame() : ClassicGame() {}
 
+void RoyalCompetitionGame::receiveMalus(int malus){
+    typeOfMalus=malus;
+
+} 
+
 void RoyalCompetitionGame::invertControlsForNextBlocks(int numberOfBlocks) {
     blocksToInvertControls = numberOfBlocks;
 }
@@ -17,15 +22,14 @@ void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
     piecesToTransform = numberOfPieces;
 }
 
-void RoyalCompetitionGame::handleInput( int input) { //TODO shoudl override userAction
+void RoyalCompetitionGame::userAction(int input) { 
     if (blocksToBlockControls > 0) {
-        userAction('.'); //TODO Warning when func name'll be change
+        Game::userAction('.'); 
         blocksToBlockControls--;
         return;
     }
     if (blocksToInvertControls > 0) {
         switch (input) {
-
             case 'a':
             case 'q':
                 input = 'd';
@@ -47,9 +51,8 @@ void RoyalCompetitionGame::handleInput( int input) { //TODO shoudl override user
         }
         
     }    
-
-    // Call the base class method to handle the input
-    userAction(input); // TODO Should call Game::userAction
+    
+    Game::userAction(input); 
     blocksToInvertControls--;
 }
 
@@ -80,7 +83,7 @@ void RoyalCompetitionGame::refreshGrid() {
     }
     Game::refreshGrid();
 }
-//TODO a arrangé 
+
 void RoyalCompetitionGame::generateNewTetrimino() {
     if (piecesToTransform > 0) {
         TetriminoType newType = TetriminoType::Single; // Utilisez le nouveau type Single
@@ -90,6 +93,30 @@ void RoyalCompetitionGame::generateNewTetrimino() {
         Game::generateNewTetrimino();
     }
 }
+void RoyalCompetitionGame::applyMalusOrBonus(int type, float factor, int duration, int numberOfBlocks, int numberOfPieces) {
+    switch (type) {
+        case 1: // Malus: Inverser les contrôles
+            invertControlsForNextBlocks(numberOfBlocks);
+            break;
+        case 2: // Malus: Bloquer les contrôles
+            blockControlsForNextBlocks(numberOfBlocks);
+            break;
+        case 3: // Malus: Transformer les pièces
+            transformNextPieces(numberOfPieces);
+            break;
+        case 4: // Bonus: Augmenter la vitesse temporairement
+            adjustSpeedTemporarily(factor, duration);
+            break;
+        case 5: // Malus: Réduire la vitesse temporairement
+            adjustSpeedTemporarily(factor, duration);
+            break;
+        default:
+            break;
+    }
+}
+
+
+
 /*
 void RoyalCompetitionGame::strikeLightning(Displayer displayer) {
     std::random_device rd;

@@ -13,6 +13,7 @@ class RoyalCompetitionGame: public ClassicGame{
         float temporarySpeed;       
         int temporarySpeedDuration; 
         int piecesToTransform;
+        int typeOfMalus;
 
     public:
 
@@ -22,10 +23,13 @@ class RoyalCompetitionGame: public ClassicGame{
         // void increaseSpeedTemporarily(float factor, int duration);
         // void reduceSpeedTemporarily(float factor, int duration); 
         void adjustSpeedTemporarily(float factor, int duration);
-        void handleInput(int input);
+        void userAction(int input) override;
         void refreshGrid() override;
         void transformNextPieces(int numberOfPieces = 2); 
         void generateNewTetrimino();
         //void strikeLightning(Displayer displayer);
         //void flash(int duration,Displayer displayer);
+        void receiveMalus(int malus);
+            
+        
 };

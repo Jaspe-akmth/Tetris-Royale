@@ -127,7 +127,6 @@ void Game::userAction(int input){
 			lastTime = std::chrono::steady_clock::now();
 			return;
 		case '.':
-            break;
         default:
 			refreshGrid();
 	}
