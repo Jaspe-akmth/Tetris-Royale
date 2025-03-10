@@ -151,3 +151,20 @@ bool Displayer::askIsPlayer(){
 	return false;
 }
 
+void Displayer::flash() {
+    Grid temporaire = getGrid(); // Obtenir un objet de type Grid
+    Grid white(temporaire.getWidth(), temporaire.getHeight(), "white"); // Créer un nouvel objet Grid pour la grille blanche
+    
+    // Utilisez Displayer pour afficher la grille blanche
+    for (WINDOW* window : getWindowsGame()) {
+        displayGrid(window, white);
+    }
+    
+    // Simulate a delay for the flash effect
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    
+    // Utilisez Displayer pour réinitialiser la grille à son état d'origine
+    for (WINDOW* window : getWindowsGame()) {
+        displayGrid(window, temporaire);
+    }
+}

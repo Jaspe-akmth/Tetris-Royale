@@ -110,6 +110,12 @@ void RoyalCompetitionGame::applyMalusOrBonus(int type, float factor, int duratio
         case 5: // Malus: Réduire la vitesse temporairement
             adjustSpeedTemporarily(factor, duration);
             break;
+        case 6: // Malus: Frapper la foudre
+            strikeLightning();
+            break;
+        case 7: // Bonus: Flash
+            flash(duration);
+            break;
         default:
             break;
     }
@@ -117,42 +123,27 @@ void RoyalCompetitionGame::applyMalusOrBonus(int type, float factor, int duratio
 
 
 
-/*
-void RoyalCompetitionGame::strikeLightning(Displayer displayer) {
+
+void RoyalCompetitionGame::strikeLightning() {
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_int_distribution<> disX(0, getGrid().getWidth() - 2); // Assurez-vous que la zone 2x2 reste dans les limites
+    std::uniform_int_distribution<> disX(0, getGrid().getWidth() - 2); 
     std::uniform_int_distribution<> disY(0, getGrid().getHeight() - 2);
     int x = disX(gen);
     int y = disY(gen);
-    //TODO touché une zone remplie
-    flash(5,displayer);
+    flash();
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
             int targetX = x + i;
             int targetY = y + j;
-            if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {           
-                getGrid()[targetY][targetX].setIsPiece(false); 
-                getGrid()[targetY][targetX].setColor("black"); 
+            if (getGrid()[targetY][targetX].hasPiece()) {
+                if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {           
+                    getGrid()[targetY][targetX].setIsPiece(false); 
+                    getGrid()[targetY][targetX].setColor("black"); 
+                }
             }
         }
     } 
 }
 
-void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
-    Grid temporaire = getGrid(); // Obtenir un objet de type Grid
-    Grid white("white"); // Créer un nouvel objet Grid pour la grille blanche
-    
-    // Utilisez Displayer pour afficher la grille blanche
-    for (WINDOW* window : displayer.getWindowsGame()) {
-        displayer.displayGrid(window, white);
-    }
-    
-    // Simulate a delay for the flash effect
-    std::this_thread::sleep_for(std::chrono::milliseconds(duration));
-    
-    // Utilisez Displayer pour réinitialiser la grille à son état d'origine
-    for (WINDOW* window : displayer.getWindowsGame()) {
-        displayer.displayGrid(window, temporaire);
-    }
-}*/
+
