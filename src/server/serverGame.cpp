@@ -20,27 +20,26 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		if (typeid(*this).name() == "RoyalCompetitionGame"){
 			addLogs("Mon type est RoyalCompetition");
 			if (input == 'b'){
-				games[numPlayer].executeMalus();
+				games[numPlayer].executeMalus(games[numPlayer].getGrid());
 			}
 			else if (input == 'm'){
-				games[numPlayer].executeBonus();
+				games[numPlayer].executeBonus(games[games.getTargetedPlayerSpell().getGrid()]);
 			}
 			else if (input == 't'){
 				int newTargetedPlayerSpell;
 				args >> newTargetedPlayerSpell;
-				if (newTargetedPlayerSpell < idOfPlayerTCP.data()){
+				if (newTargetedPlayerSpell < idOfPlayerTCP.data() && newTargetedPlayerSpell != numPlayer){
 					games[numPlayer].setTargetedPlayerSpell(newTargetedPlayerSpell);
 				}
 			}
 		}
-		else if (typeid(*this).name() == "ClassicGame" || typeid(*this).name() == "DuelGame"){
-			addLogs("Mon type est duel ou Classic Game");
-			if (input == 'b'){
-				games[numPlayer].executeMalus();
-			}
-		} 
 		if (input != 'b' && input != 'm'){
 			addLogs("The input : " + std::to_string(input));
+			if (typeid(*this).name() == "DuelGame" || typeid(*this).name() == "ClassicGame"){
+				games[numPlayer].userAction(input);
+				games[numPlayer].executeMalus(games[games.getTargetedPlayerSpell()].getGrid(), games[numPlayer].getMalusNumber());
+				games[numPlayer].setMalusNumber(0);
+			}
 			games[numPlayer].userAction(input);
 			// give it to right game
 			data << statusInternetCode::SUCCESS_OK;
@@ -72,6 +71,9 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		{
 			playerName.push_back(name);
 			games.push_back(TypeGame());
+			if (games.data() != 1){
+				games.back().setTargetedPlayerSpell(std::rand() % games.data()-1)
+			}
 			idOfPlayerTCP.push_back(index);
 			data << "Player";
 		}

@@ -47,6 +47,7 @@ class Game{
         void refreshGrid_();
         virtual void tetriminosLanding();
         void setTargetedPlayerSpell(int newTargetedPlayerSpell){targetedPlayerSpell = newTargetedPlayerSpell;}
+        int getTargetedPlayerSpell(){return targetedPlayerSpell;}
         //virtual void computingScore(int numberLinesBreak);
         Player& getPlayer();
         size_t getSizeListPiece();

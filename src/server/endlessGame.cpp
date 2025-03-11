@@ -31,7 +31,7 @@ void EndlessGame::computingScore(int numberLinesBreak){
 void EndlessGame::refreshGrid(){
     if (getSizeListPiece() % 10 == 0 && !getTetriminos().isValid()){
             setSpeed(getSpeed() * 0.95);
-        }
+    }
     Game::refreshGrid();
 }
 

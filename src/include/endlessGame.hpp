@@ -8,6 +8,6 @@ class EndlessGame: public Game{
         EndlessGame();
         ~EndlessGame();
         void computingScore(int numberLinesBreak);
-        void tetriminosLanding() override;
+        void tetriminosLanding();
         void refreshGrid() override;
 };

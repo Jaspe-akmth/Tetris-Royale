@@ -17,7 +17,7 @@ void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
     piecesToTransform = numberOfPieces;
 }
 
-void RoyalCompetitionGame::handleInput( int input) { //TODO shoudl override userAction
+void RoyalCompetitionGame::handleInput(int input) { //TODO shoudl override userAction
     if (blocksToBlockControls > 0) {
         userAction('.'); //TODO Warning when func name'll be change
         blocksToBlockControls--;
@@ -153,8 +153,11 @@ void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
     }
 }*/
 
-void RoyalCompetitionGame::executeMalus(){
+void RoyalCompetitionGame::executeMalus(Grid& gridTargetedPlayerSpell){
     int chooseMalus = std::rand() % 6;
+    if (getScore() < 200){
+        return;
+    }
     switch(chooseMalus){
         case 0:
             invertControlsForNextBlocks();
@@ -169,8 +172,15 @@ void RoyalCompetitionGame::executeMalus(){
         case 5:
             generateNewTetrimino();
     }
+    setScore(getScore() - 200);
 }
 
-void RoyalCompetitionGame::executeBonus(){
-    
+void RoyalCompetitionGame::executeBonus(Grid& gridTargetedPlayerSpell){
+    int chooseBonus = std::rand() % 6;
+    switch(chooseBonus){
+        case 0:
+            adjustSpeedTemporarily();
+        case 1:
+            generateNewTetrimino();
+    }
 }
