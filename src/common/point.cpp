@@ -32,15 +32,15 @@ bool Point::operator!=(const Point& toCompare) const {
     return !(*this == toCompare);
 }
 
-int Point::operator<=>(const Point &toCompare) const{
-    if(y > toCompare.y) {return 1;}
-    else if(y < toCompare.y) {return -1;}
-    else { // y == toCompare.y
-        if(x > toCompare.x) {return 1;}
-        else if(x < toCompare.x) {return -1;}
-        else {return 0;} // x == toCompare.x
-    }
-}
+// int Point::operator<=>(const Point &toCompare) const{
+//     if(y > toCompare.y) {return 1;}
+//     else if(y < toCompare.y) {return -1;}
+//     else { // y == toCompare.y
+//         if(x > toCompare.x) {return 1;}
+//         else if(x < toCompare.x) {return -1;}
+//         else {return 0;} // x == toCompare.x
+//     }
+// }
 std::ostream& operator<<(std::ostream& os, const Point& obj){
     os << "y: " << obj.y << " x: " << obj.x << std::endl;
     return os;

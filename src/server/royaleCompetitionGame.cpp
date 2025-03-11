@@ -6,18 +6,18 @@
 
 RoyalCompetitionGame::RoyalCompetitionGame() : ClassicGame() {}
 
-void RoyalCompetitionGame::invertControlsForNextBlocks(int numberOfBlocks) {
-    blocksToInvertControls = numberOfBlocks;
+void RoyalCompetitionGame::invertControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell, int numberOfBlocks) {
+    gameTargetedPlayerSpell.setBlocksToInvertControls(numberOfBlocks);
 }
 
-void RoyalCompetitionGame::blockControlsForNextBlocks( int numberOfBlocks) {
-    blocksToBlockControls = numberOfBlocks;
+void RoyalCompetitionGame::blockControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell, int numberOfBlocks) {
+    gameTargetedPlayerSpell.setBlocksToBlockControls(numberOfBlocks);
 }
 void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
     piecesToTransform = numberOfPieces;
 }
 
-void RoyalCompetitionGame::handleInput(int input) { //TODO shoudl override userAction
+void RoyalCompetitionGame::userAction(int input) { //TODO shoudl override userAction
     if (blocksToBlockControls > 0) {
         userAction('.'); //TODO Warning when func name'll be change
         blocksToBlockControls--;
@@ -49,31 +49,19 @@ void RoyalCompetitionGame::handleInput(int input) { //TODO shoudl override userA
     }    
 
     // Call the base class method to handle the input
-    userAction(input); // TODO Should call Game::userAction
+    Game::userAction(input); // TODO Should call Game::userAction
     blocksToInvertControls--;
 }
 
 void RoyalCompetitionGame::computingScore(int numberLinesBreak){
-    switch (numberLinesBreak){
-        case 1:
-            setCombo(getCombo() + 1);
-            setScore(40 * getCombo());
-            break;
-        case 2:
-            setCombo(getCombo() + 2);
-            setScore(getScore() + 100 * getCombo());
-            break;
-        case 3:
-            setCombo(getCombo() + 3); 
-            setScore(getScore() + 300* getCombo());
-            break;
-        case 4:
-            setCombo(getCombo() + 4);
-            setScore(getScore() + 1200 * getCombo());
-            break;
-        default:
-            setCombo(0);
-            break;
+    if (getScore() == MAXENERGY){
+        return;
+    }
+    else{
+        ClassicGame::computingScore(numberLinesBreak);
+        if (getScore() > MAXENERGY){
+            setScore(MAXENERGY);
+        }
     }
 }
 // void RoyalCompetitionGame::reduceSpeedTemporarily(float factor, int duration) {
@@ -88,12 +76,13 @@ void RoyalCompetitionGame::computingScore(int numberLinesBreak){
 //     temporarySpeedDuration = duration;
 //     setSpeed(temporarySpeed);
 // }
-void RoyalCompetitionGame::adjustSpeedTemporarily(float factor, int duration) { // combinaison de increase et decrease
-    originalSpeed = getSpeed();
-    temporarySpeed = originalSpeed * factor;
-    temporarySpeedDuration = duration;
-    setSpeed(temporarySpeed);
+void RoyalCompetitionGame::adjustSpeedTemporarily(RoyalCompetitionGame& game, float factor, int duration) { // combinaison de increase et decrease
+    game.setOriginalSpeed(game.getSpeed());
+    game.setTemporarySpeed(game.getOriginalSpeed() * factor);
+    game.setTemporarySpeedDuration(duration);
+    game.setSpeed(temporarySpeed);
 }
+
 void RoyalCompetitionGame::refreshGrid() { 
     if (temporarySpeedDuration > 0) {
         temporarySpeedDuration--;
@@ -153,34 +142,37 @@ void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
     }
 }*/
 
-void RoyalCompetitionGame::executeMalus(Grid& gridTargetedPlayerSpell){
-    int chooseMalus = std::rand() % 6;
-    if (getScore() < 200){
+void RoyalCompetitionGame::executeMalus(RoyalCompetitionGame& gameTargetedPlayerSpell){
+    int chooseMalus = std::rand() % NUMBERMALUS;
+    if (getScore() < ENERGYFORMALUSBONUS){
         return;
     }
     switch(chooseMalus){
         case 0:
-            invertControlsForNextBlocks();
+            invertControlsForNextBlocks(gameTargetedPlayerSpell);
+            break;
         case 1:
-            blockControlsForNextBlocks();
+            blockControlsForNextBlocks(gameTargetedPlayerSpell);
+            break;
         case 2:
-            transformNextPieces();
-        case 3:
-            handleInput();
-        case 4:
-            adjustSpeedTemporarily();
-        case 5:
-            generateNewTetrimino();
+            adjustSpeedTemporarily(gameTargetedPlayerSpell, 1.5, 50);
+            break;
     }
-    setScore(getScore() - 200);
+    setScore(getScore() - ENERGYFORMALUSBONUS);
 }
 
-void RoyalCompetitionGame::executeBonus(Grid& gridTargetedPlayerSpell){
-    int chooseBonus = std::rand() % 6;
+void RoyalCompetitionGame::executeBonus(RoyalCompetitionGame& ourGame){
+    int chooseBonus = std::rand() % NUMBERBONUS;
+    if (getScore() < ENERGYFORMALUSBONUS){
+        return;
+    }
     switch(chooseBonus){
         case 0:
-            adjustSpeedTemporarily();
+            adjustSpeedTemporarily(ourGame, 0.5, 50);
+            break;
         case 1:
-            generateNewTetrimino();
+            transformNextPieces();
+            break;
     }
+    setScore(getScore() - ENERGYFORMALUSBONUS);
 }

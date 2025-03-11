@@ -20,6 +20,7 @@ class Game{
             MATCHMAKING
         };
         int targetedPlayerSpell;
+        int malusNumber;
         static int countId;
         int gameId;
         float speed = 1.5;
@@ -46,9 +47,16 @@ class Game{
         virtual void refreshGrid();
         void refreshGrid_();
         virtual void tetriminosLanding();
+        virtual int getMalusNumber(){return malusNumber;}
+        virtual void setMalusNumber(int newMalusNumber){return;}
         void setTargetedPlayerSpell(int newTargetedPlayerSpell){targetedPlayerSpell = newTargetedPlayerSpell;}
         int getTargetedPlayerSpell(){return targetedPlayerSpell;}
         //virtual void computingScore(int numberLinesBreak);
+        virtual void executeBonus(){return;}
+        virtual void executeBonus(Game& game){return;}
+        virtual void executeMalus(){return;}
+        virtual void executeMalus(Game& game){return;}
+        virtual void executeMalus(Grid& grid, int malusNumber){return;}
         Player& getPlayer();
         size_t getSizeListPiece();
         Grid& getGrid();

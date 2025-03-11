@@ -17,30 +17,32 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		args >> input;
 		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
 		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
+		Game& ourGame = games[numPlayer]; 
+		addLogs(typeid(*this).name());
 		if (typeid(*this).name() == "RoyalCompetitionGame"){
 			addLogs("Mon type est RoyalCompetition");
 			if (input == 'b'){
-				games[numPlayer].executeMalus(games[numPlayer].getGrid());
+				ourGame.executeBonus(ourGame);
 			}
 			else if (input == 'm'){
-				games[numPlayer].executeBonus(games[games.getTargetedPlayerSpell().getGrid()]);
+				ourGame.executeMalus(games[ourGame.getTargetedPlayerSpell()]);
 			}
 			else if (input == 't'){
 				int newTargetedPlayerSpell;
 				args >> newTargetedPlayerSpell;
-				if (newTargetedPlayerSpell < idOfPlayerTCP.data() && newTargetedPlayerSpell != numPlayer){
-					games[numPlayer].setTargetedPlayerSpell(newTargetedPlayerSpell);
+				if (static_cast<size_t>(newTargetedPlayerSpell) < idOfPlayerTCP.size() && newTargetedPlayerSpell != numPlayer){
+					ourGame.setTargetedPlayerSpell(newTargetedPlayerSpell);
 				}
 			}
 		}
 		if (input != 'b' && input != 'm'){
 			addLogs("The input : " + std::to_string(input));
-			if (typeid(*this).name() == "DuelGame" || typeid(*this).name() == "ClassicGame"){
-				games[numPlayer].userAction(input);
-				games[numPlayer].executeMalus(games[games.getTargetedPlayerSpell()].getGrid(), games[numPlayer].getMalusNumber());
-				games[numPlayer].setMalusNumber(0);
+			if (typeid(*this).name() == "DuelGame" || typeid(*this).name() == "ClassicGame"){ 
+				ourGame.userAction(input);
+				ourGame.executeMalus(games[ourGame.getTargetedPlayerSpell()].getGrid(), ourGame.getMalusNumber());
+				ourGame.setMalusNumber(0);
 			}
-			games[numPlayer].userAction(input);
+			ourGame.userAction(input);
 			// give it to right game
 			data << statusInternetCode::SUCCESS_OK;
 			return statusInternetCode::SUCCESS_OK;
@@ -71,8 +73,8 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		{
 			playerName.push_back(name);
 			games.push_back(TypeGame());
-			if (games.data() != 1){
-				games.back().setTargetedPlayerSpell(std::rand() % games.data()-1)
+			if (games.size() != 1){
+				games.back().setTargetedPlayerSpell(std::rand() % (games.size() -1));
 			}
 			idOfPlayerTCP.push_back(index);
 			data << "Player";

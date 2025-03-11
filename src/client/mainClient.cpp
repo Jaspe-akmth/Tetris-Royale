@@ -74,7 +74,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 				isT = true;
 			}
 			if (isT){
-				try {int newInput = std::stoi(std::to_string(input)); char oldInput; packet.clear(); isT = false; packet << "Give input" << input << newInput;}
+				try {int newInput = std::stoi(std::to_string(input));packet.clear(); isT = false; packet << "Give input" << input << newInput;}
 				catch(const std::exception& e){}
 			}
 			gameServer.send(packet);

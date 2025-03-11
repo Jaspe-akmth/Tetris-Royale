@@ -13,22 +13,36 @@ class RoyalCompetitionGame: public ClassicGame{
         float temporarySpeed;       
         int temporarySpeedDuration; 
         int piecesToTransform;
+        const int ENERGYFORMALUSBONUS = 100;
+        const int NUMBERMALUS = 3;
+        const int NUMBERBONUS = 2;
+        const int MAXENERGY = 400;
 
     public:
 
         RoyalCompetitionGame();
-        void invertControlsForNextBlocks(int numberOfBlocks = 3);
-        void blockControlsForNextBlocks(int numberOfBlocks = 1);
+        void invertControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell , int numberOfBlocks = 3);
+        void blockControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell, int numberOfBlocks = 1);
         // void increaseSpeedTemporarily(float factor, int duration);
         // void reduceSpeedTemporarily(float factor, int duration); 
-        void adjustSpeedTemporarily(float factor, int duration);
-        void handleInput(int input);
+        void adjustSpeedTemporarily(RoyalCompetitionGame& game, float factor, int duration);
+        void userAction(int input);
         void refreshGrid() override;
         void transformNextPieces(int numberOfPieces = 2); 
         void generateNewTetrimino();
         void computingScore(int numberLinesBreak);
-        void executeMalus(Grid& gridTargetedPlayerSpell);
-        void executeBonus(Grid& gridTargetedPlayerSpell);
+        void executeMalus(RoyalCompetitionGame& gameTargetedPlayerSpell);
+        void executeBonus(RoyalCompetitionGame& ourGame);
+        int getBlocksToInvertControls(){return blocksToInvertControls;}
+        void setBlocksToInvertControls(int newBlocksToInvertControls){blocksToInvertControls = newBlocksToInvertControls;}
+        int getBlocksToBlockControls(){return blocksToBlockControls;}
+        void setBlocksToBlockControls(int newBlocksToBlockControls){blocksToBlockControls = newBlocksToBlockControls;}
+        float getOriginalSpeed(){return originalSpeed;}
+        void setOriginalSpeed(float newOriginalSpeed){originalSpeed = newOriginalSpeed;}
+        float getTemporarySpeed(){return temporarySpeed;}
+        void setTemporarySpeed(float newTemporarySpeed){temporarySpeed = newTemporarySpeed;}
+        float getTemporarySpeedDuration(){return temporarySpeedDuration;}
+        void setTemporarySpeedDuration(float newTemporarySpeedDuration){temporarySpeedDuration = newTemporarySpeedDuration;}
         //void strikeLightning(Displayer displayer);
         //void flash(int duration,Displayer displayer);
 };

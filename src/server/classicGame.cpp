@@ -11,24 +11,23 @@ void ClassicGame::tetriminosLanding(){
 void ClassicGame::computingScore(int numberLinesBreak){
     switch (numberLinesBreak){
         case 1:
-            setCombo(getCombo() + 1);
-            setScore(40 * getCombo() + 1);
+            setCombo(getCombo());
+            setScore(40 * getCombo());
             break;
         case 2:
             setCombo(getCombo() + 2);
-            setScore(getScore() + 100 * getCombo() + 1);
+            setScore(getScore() + 100 * getCombo());
             break;
         case 3:
             setCombo(getCombo() + 3); 
-            setScore(getScore() + 300* getCombo() + 1);
+            setScore(getScore() + 300* getCombo());
             break;
         case 4:
             setCombo(getCombo() + 4);
-            setScore(getScore() + 1200 * getCombo() + 1);
+            setScore(getScore() + 1200 * getCombo());
             break;
         default:
             setCombo(0);
-            setScore(getScore() + 1); // For the landing of a Tertiminos 
             break;
     }
 }
