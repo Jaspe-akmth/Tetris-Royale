@@ -9,8 +9,8 @@
 #include <SFML/Network.hpp>
 #include <locale.h>
 
-//#include "player.hpp"
 #include "grid.hpp"
+
 struct Player{
     int score = 0;
     int combo = 0;
