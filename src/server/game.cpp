@@ -6,7 +6,7 @@ int Game::countId = 0;
 void Game::checkEndGame(){
     if (tetriminos.isValid()){
         return;
-    } 
+    }
     Tetriminos newTetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
     for (Point& elem: newTetriminos.getForm()){
         if (grid[elem.y][elem.x].getIsPiece()){

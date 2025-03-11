@@ -64,8 +64,18 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 	} 
 	else if (request == "Get Chat") {
 		//db.getMessages(std::forward<Args>(args)...); //TOCHECK
-	} 
-	else if (request == "Get LB") {
+	}
+    else if (request == "Update score for LB") {
+        std::string username;
+        int score;
+        args >> username >> score;
+
+        db.updateLeaderboard(username, score);
+
+        data << statusInternetCode::SUCCESS_OK;
+        return statusInternetCode::SUCCESS_OK;
+    }
+    else if (request == "Get LB") {
         auto leaderboard = db.getLeaderboardForEndless();
 
         for (const auto& entry : leaderboard)
