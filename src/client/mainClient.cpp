@@ -72,10 +72,12 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		packet.clear();
 	}
 
-    // Une fois la partie terminée, envoyer le score du joueur au serveur pour mettre à jour le leaderboard
-    sf::Packet updatePacket;
-    updatePacket << "Update score for LB" << username << score;
-    serverDB.send(updatePacket);
+    if (nbPlayer == 1){
+        // Une fois la partie terminée, envoyer le score du joueur au serveur pour mettre à jour le leaderboard
+        sf::Packet updatePacket;
+        updatePacket << "Update score for LB" << username << score;
+        serverDB.send(updatePacket);
+    }
 
 	wclear(gameWindow);
 }
