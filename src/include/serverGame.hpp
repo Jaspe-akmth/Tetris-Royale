@@ -9,9 +9,11 @@
 #include <memory>
 #include <algorithm>
 #include <typeinfo>
+#include <string>
 
 template<typename TypeGame>
 class ServerGame: public Server{
+	std::string typeGame;
 	std::vector<std::string> playerName;
 	std::vector<size_t> idOfPlayerTCP;
 	std::vector<std::string> observerName;
@@ -26,8 +28,11 @@ class ServerGame: public Server{
 	void setIndexFirstPlayerConnected(size_t newIndexFirstPlayerConnected){ indexFirstPlayerConnected = newIndexFirstPlayerConnected;}
 	size_t getIndexFirstPlayerConnected(){return indexFirstPlayerConnected;}
 	statusInternetCode launch(sf::Packet& data, size_t index);
+	void setTypeGame(std::string newTypeGame){typeGame = newTypeGame;} 
+	std::string getTypeGame(){return typeGame;}
+
 	public:
-	ServerGame(int port, size_t nbPlayer);
+	ServerGame(int port, size_t nbPlayer, std::string typeGame);
 	~ServerGame() override;
 };
 

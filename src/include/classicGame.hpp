@@ -2,6 +2,7 @@
 #include "game.hpp"
 // #include "../server/server.hpp"
 #include <SFML/Network.hpp>
+#include <typeinfo>
 
 class ClassicGame: public Game{
     int malusNumber = 0;

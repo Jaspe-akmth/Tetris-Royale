@@ -1,7 +1,7 @@
 #include "../include/serverGame.hpp"
 
 template<typename TypeGame>
-ServerGame<TypeGame>::ServerGame(int gamePort, size_t nbPlayer):Server(gamePort), maxNbPlayer(nbPlayer){
+ServerGame<TypeGame>::ServerGame(int gamePort, size_t nbPlayer, std::string typeGame): Server(gamePort), typeGame(typeGame), maxNbPlayer(nbPlayer){
 	addLogs("### GameServer ###");
 }
 
@@ -18,8 +18,9 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
 		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
 		Game& ourGame = games[numPlayer]; 
+		addLogs("avant le typeid");
 		addLogs(typeid(*this).name());
-		if (typeid(*this).name() == "RoyalCompetitionGame"){
+		if (getTypeGame() ==  "Royal"){
 			addLogs("Mon type est RoyalCompetition");
 			if (input == 'b'){
 				ourGame.executeBonus(ourGame);
@@ -27,25 +28,36 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 			else if (input == 'm'){
 				ourGame.executeMalus(games[ourGame.getTargetedPlayerSpell()]);
 			}
-			else if (input == 't'){
-				int newTargetedPlayerSpell;
-				args >> newTargetedPlayerSpell;
-				if (static_cast<size_t>(newTargetedPlayerSpell) < idOfPlayerTCP.size() && newTargetedPlayerSpell != numPlayer){
-					ourGame.setTargetedPlayerSpell(newTargetedPlayerSpell);
-				}
+		}
+		if (input == 't'){
+			int newTargetedPlayerSpell;
+			args >> newTargetedPlayerSpell;
+			if (static_cast<size_t>(newTargetedPlayerSpell) < idOfPlayerTCP.size() && newTargetedPlayerSpell != numPlayer){
+				ourGame.setTargetedPlayerSpell(newTargetedPlayerSpell);
 			}
 		}
-		if (input != 'b' && input != 'm'){
+		if (input != 'b' && input != 'm' && input != 't'){
 			addLogs("The input : " + std::to_string(input));
-			if (typeid(*this).name() == "DuelGame" || typeid(*this).name() == "ClassicGame"){ 
+			if (getTypeGame() == "Duel" || getTypeGame() == "Classic"){ 
+				addLogs("Mon type est classic ou duel");
 				ourGame.userAction(input);
+				addLogs("après userAction");
+				addLogs(ourGame.getMalusNumber());
+				addLogs(ourGame.getTargetedPlayerSpell());
 				ourGame.executeMalus(games[ourGame.getTargetedPlayerSpell()].getGrid(), ourGame.getMalusNumber());
+				addLogs("après ExecuteMalus");
 				ourGame.setMalusNumber(0);
+				addLogs("après SetMalus");
 			}
-			ourGame.userAction(input);
+			else{
+				ourGame.userAction(input);
+			}
 			// give it to right game
 			data << statusInternetCode::SUCCESS_OK;
 			return statusInternetCode::SUCCESS_OK;
+		}
+		if (ourGame.getState() == 1){
+			//must return an other statusInternetCode (END_OF_GAME)
 		}
 	}
 	else if (request == "Get Matchmaking"){
@@ -74,7 +86,12 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 			playerName.push_back(name);
 			games.push_back(TypeGame());
 			if (games.size() != 1){
+				addLogs("avant que le joueur n'attribue son enemi favoris");
+				addLogs(std::rand() % (games.size() -1));
 				games.back().setTargetedPlayerSpell(std::rand() % (games.size() -1));
+				if (games.size() == 2){
+					games[0].setTargetedPlayerSpell(1);
+				}
 			}
 			idOfPlayerTCP.push_back(index);
 			data << "Player";

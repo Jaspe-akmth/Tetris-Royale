@@ -10,7 +10,7 @@ void Game::checkEndGame(){
     Tetriminos newTetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
     for (Point& elem: newTetriminos.getForm()){
         if (grid[elem.y][elem.x].getIsPiece()){
-            setState(GAME_OVER);
+            setState(1);
             return;
         }
     }
@@ -79,8 +79,16 @@ void Game::tetriminosLanding(){
     tetriminos.setInvalid();
 }
 
-void Game::setState(const stateType newState){
-    state = newState;
+void Game::setState(int newState){
+    if (newState == 0){
+        state = stateType::ONGOING;
+    }
+    else if (newState == 1){
+        state = stateType::GAME_OVER;
+    }
+    else{
+        state = stateType::MATCHMAKING;
+    }
 }
 
 Game::stateType Game::getState(){return state;}

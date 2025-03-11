@@ -40,19 +40,19 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		addLogs(typeGame);
 		addLogs(nbPlayer);
 		if(typeGame == "Royal"){
-			std::thread gameServer([&, nbPlayer]{launchGameServer<RoyalCompetitionGame>(nbPlayer);});
+			std::thread gameServer([&, nbPlayer, typeGame]{launchGameServer<RoyalCompetitionGame>(nbPlayer, typeGame);});
 			gameServer.detach();
 		}
 		else if(typeGame == "Classic"){
-			std::thread gameServer([&, nbPlayer]{launchGameServer<ClassicGame>(nbPlayer);});
+			std::thread gameServer([&, nbPlayer, typeGame]{launchGameServer<ClassicGame>(nbPlayer, typeGame );});
 			gameServer.detach();
 		}
 		else if(typeGame == "Duel"){
-			std::thread gameServer([&, nbPlayer]{launchGameServer<DuelGame>(nbPlayer);});
+			std::thread gameServer([&, nbPlayer, typeGame]{launchGameServer<DuelGame>(nbPlayer, typeGame);});
 			gameServer.detach();
 		}
 		else if(typeGame == "Endless"){
-			std::thread gameServer([&, nbPlayer]{launchGameServer<EndlessGame>(nbPlayer);});
+			std::thread gameServer([&, nbPlayer, typeGame]{launchGameServer<EndlessGame>(nbPlayer, typeGame);});
 			gameServer.detach();
 		}
 		else{
@@ -83,10 +83,11 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 }
 
 template <typename GameType>
-void ServerGameController::launchGameServer(int nbPlayer){
+void ServerGameController::launchGameServer(int nbPlayer, std::string typeGame){
 	int port = getPort();
 	addLogs(nbPlayer);
-	threads[port] = std::thread([&, nbPlayer]{ServerGame<GameType>(allocatePort(), nbPlayer).main();});
+	addLogs(typeGame);
+	threads[port] = std::thread([&, nbPlayer, typeGame]{ServerGame<GameType>(allocatePort(), nbPlayer, typeGame).main();});
 	threads[port].join();
 }
 

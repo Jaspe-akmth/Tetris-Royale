@@ -23,12 +23,13 @@ class Game{
         int malusNumber;
         static int countId;
         int gameId;
+        stateType state;
         float speed = 1.5;
         std::chrono::time_point<std::chrono::steady_clock> lastTime = std::chrono::steady_clock::now();
-        stateType state; 
         std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
         void checkEndGame();
+
     protected:
         Grid grid;
         struct Player{
@@ -64,7 +65,7 @@ class Game{
         Tetriminos getTetriminos();
         void setTetriminos(const Tetriminos& newTetriminos);
         float getSpeed() const;
-        void setState(const stateType newState);
+        void setState(int newState);
         void setSpeed(float amount);
         int getCombo(){return player.combo;}
         void setCombo(int newCombo){player.combo = newCombo;}
