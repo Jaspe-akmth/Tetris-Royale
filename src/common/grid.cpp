@@ -140,7 +140,7 @@ int Grid::getHeight() const {
     return gridHeightSize;
 }
 
-std::vector<std::vector<Cell>> Grid::getGrid() const {
+std::vector<std::vector<Cell>> Grid::getGrid() {
     return grid;
 }
 

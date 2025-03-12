@@ -61,7 +61,7 @@ int Displayer::getColorPair(const std::string& color) {
     return colorMap[color];
 }
 
-void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
+void Displayer::displayGrid(WINDOW* window, Grid& grid) {
     int colorPair;
     for(int y=0; y< grid.getHeight(); y++){
         for(int x=0; x < grid.getWidth(); x++){
@@ -88,7 +88,7 @@ void Displayer::displayHUD(WINDOW* window, int score, int combo){
     mvwaddstr(window, y-1, 0, res.c_str());
 }
 
-void Displayer::displayGame(const std::vector<Grid>& grids, std::vector<int> scores, std::vector<int> combos){
+void Displayer::displayGame(std::vector<Grid>& grids, std::vector<int> scores, std::vector<int> combos){
 	for(size_t i = 0; i < grids.size(); ++i){
 		displayGrid(windowsGame[i], grids[i]);
 		displayHUD(windowsGame[i], scores[i], combos[i]);

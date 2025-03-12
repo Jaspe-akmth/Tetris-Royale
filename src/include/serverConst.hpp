@@ -16,7 +16,8 @@ enum class statusInternetCode: int {
 	NOT_FOUND = 404,
 	INTERNAL_ERROR = 500,
 	LAUNCH = 202,
-	END_OF_GAME= 1000
+	END_OF_GAME= 1000,
+	IS_MALUS = 600
 };
 
 

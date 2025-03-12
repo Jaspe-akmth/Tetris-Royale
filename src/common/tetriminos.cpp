@@ -52,10 +52,10 @@ Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
     }
 }
 
-void Tetriminos::setPosition(int x, int y){
-    form[0].x = x;
-    form[0].y = y;
-}
+// void Tetriminos::setPosition(int x, int y){
+//     form[0].x = x;
+//     form[0].y = y;
+// }
 
 Tetriminos Tetriminos::rotate(bool clockwise){
    Tetriminos res = Tetriminos(*this);

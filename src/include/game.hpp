@@ -57,7 +57,7 @@ class Game{
         virtual void executeBonus(Game& game){return;}
         virtual void executeMalus(){return;}
         virtual void executeMalus(Game& game){return;}
-        virtual void executeMalus(Grid& grid, int malusNumber){return;}
+        virtual void executeMalus(int malusNumber){return;}
         Player& getPlayer();
         size_t getSizeListPiece();
         Grid& getGrid();

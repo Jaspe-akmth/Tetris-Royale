@@ -44,9 +44,15 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 				addLogs("après userAction");
 				addLogs(ourGame.getMalusNumber());
 				addLogs(ourGame.getTargetedPlayerSpell());
-				ourGame.executeMalus(games[ourGame.getTargetedPlayerSpell()].getGrid(), ourGame.getMalusNumber());
-				addLogs("après ExecuteMalus");
-				ourGame.setMalusNumber(0);
+				if (ourGame.getMalusNumber() > 0){
+					data << static_cast<int>(ourGame.getTargetedPlayerSpell());
+					data << statusInternetCode::IS_MALUS;
+					data << "Execute Malus";
+					data << ourGame.getMalusNumber();
+					addLogs("après ExecuteMalus");
+					ourGame.setMalusNumber(0);
+					return statusInternetCode::IS_MALUS;
+				}
 				addLogs("après SetMalus");
 			}
 			else{
@@ -59,6 +65,16 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		if (ourGame.getState() == 1){
 			//must return an other statusInternetCode (END_OF_GAME)
 		}
+	}
+	else if (request == "Execute Malus"){
+		int malusNumber;
+		args >> malusNumber;
+		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
+		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
+		Game& ourGame = games[numPlayer];
+		ourGame.executeMalus(malusNumber);
+		data << statusInternetCode::SUCCESS_OK;
+		return statusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Get Matchmaking"){
 		if (gameLaunched){
@@ -90,6 +106,7 @@ statusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 				addLogs(std::rand() % (games.size() -1));
 				games.back().setTargetedPlayerSpell(std::rand() % (games.size() -1));
 				if (games.size() == 2){
+					addLogs("client 0 attribue client 1 comme son enemi favoris");
 					games[0].setTargetedPlayerSpell(1);
 				}
 			}

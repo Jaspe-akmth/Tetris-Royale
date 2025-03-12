@@ -28,7 +28,7 @@ class Grid {
         
         int getWidth() const;
         int getHeight() const;
-        std::vector<std::vector<Cell>> getGrid() const;
+        std::vector<std::vector<Cell>> getGrid() ;
         
         void setIsPiece(std::vector<Point> positions, bool isPiece, const std::string& color = "white");
         

@@ -28,7 +28,7 @@ public:
     int getHeight() const;
     std::string getColor() const; // Utiliser std::string pour la couleur
         
-    void setPosition(int x, int y);
+    //void setPosition(int x, int y);
     void setInvalid();
 
     friend std::ostream& operator<<(std::ostream& os, Tetriminos obj);

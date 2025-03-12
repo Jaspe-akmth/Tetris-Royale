@@ -7,7 +7,7 @@
 class ClassicGame: public Game{
     int malusNumber = 0;
     public:
-        void executeMalus(Grid& gridTargetedPlayerSpell, int malusNumber);
+        void executeMalus(int malusNumber);
         void tetriminosLanding() override;
         void computingScore(int numberLinesBreak);
         int getMalusNumber(){return malusNumber;}

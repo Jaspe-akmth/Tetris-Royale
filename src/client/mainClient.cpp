@@ -53,21 +53,33 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		packet << "Get Game";
 		gameServer.send(packet);
 		packet.clear();
-		sf::Socket::Status serverStatus = gameServer.receive(packet);
 		statusInternetCode requestStatus;
-		if (serverStatus == sf::Socket::Done) {
+		bool succesOk = false;
+		bool isMalusAlreadyTreated = false;
+		while(!succesOk){ //maybe use std::dequeue for to stock multiple packets?
 			// recevoir les donné
-			packet >>requestStatus;
-			if (requestStatus == statusInternetCode::SUCCESS_OK){
-				std::vector<Grid> grids;
-				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
-				packet >> grids >> combos >> scores;
-				// gerer le traitement de donnee
-				displayer.displayGame(grids, scores, combos);
-
-				packet.clear();
+			if (gameServer.receive(packet) == sf::Socket::Done){
+				packet >>requestStatus;
+				if (requestStatus == statusInternetCode::SUCCESS_OK){
+					succesOk = true;
+					std::vector<Grid> grids;
+					std::vector<int> combos, scores; //TODO Retrieve combo && score in data
+					packet >> grids >> combos >> scores;
+					// gerer le traitement de donnee
+					displayer.displayGame(grids, scores, combos);
+					packet.clear();
+				}
+				else if (requestStatus == statusInternetCode::IS_MALUS){
+					gameServer.send(packet);
+					packet.clear();
+					if (gameServer.receive(packet) == sf::Socket::Done){
+						packet.clear();
+					}
+					Logger::add("Client","dans le premier while");
+				}
 			}
 		}
+		succesOk = false;
 		if(isPlayer){
 			packet << "Give input" << input;
 			if (input == 't'){
@@ -77,8 +89,24 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 				try {int newInput = std::stoi(std::to_string(input));packet.clear(); isT = false; packet << "Give input" << input << newInput;}
 				catch(const std::exception& e){}
 			}
-			gameServer.send(packet);
-			gameServer.receive(packet);
+			gameServer.send(packet); 
+			while(!succesOk){
+				if (gameServer.receive(packet) == sf::Socket::Done){
+					packet >> requestStatus;
+					if(requestStatus == statusInternetCode::SUCCESS_OK){
+						succesOk = true; 
+					} 
+					else if (requestStatus == statusInternetCode::IS_MALUS){
+						gameServer.send(packet);
+						packet.clear();
+						if (gameServer.receive(packet) == sf::Socket::Done){ //TODO maybe a while in the future when a lot of players send the malus
+							isMalusAlreadyTreated = true;
+							packet.clear();
+						}
+						Logger::add("Client","dans le deuxième while ");
+					}
+				}
+			}
 		}
 		packet.clear();
 	}
