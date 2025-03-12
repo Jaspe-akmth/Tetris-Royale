@@ -22,7 +22,7 @@ void EndlessGame::computingScore(int numberLinesBreak){
             break;
         default:
             player.combo = 0;
-            player.score++; // For the landing of a Tertiminos 
+            //player.score++; // For the landing of a Tertiminos
             break;
     }
 
