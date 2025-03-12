@@ -13,9 +13,6 @@
 #include "../include/serverConst.hpp"
 
 
-
-
-
 void closeProgram(){
 	endwin();
 	exit(0);
@@ -32,7 +29,8 @@ void initNcurses(){
 //void getGame(sf::TcpSocket& gameServer, Displayer& displayer, sf::Packet& packet){}
 //void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {}
 
-void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer) {
+void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer, std::string username, sf::TcpSocket& serverDB) {
+    int score = 0;
 	displayer.setPlayerNum(idPlayer);
 	displayer.initWindowGame(nbPlayer);
 	WINDOW* gameWindow;
@@ -60,6 +58,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 				std::vector<Grid> grids;
 				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
 				packet >> grids >> combos >> scores;
+                score = scores[0];
 				// gerer le traitement de donnee
 				displayer.displayGame(grids, scores, combos);
 
@@ -73,10 +72,18 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		}
 		packet.clear();
 	}
+
+    if (nbPlayer == 1){
+        // Une fois la partie terminée, envoyer le score du joueur au serveur pour mettre à jour le leaderboard
+        sf::Packet updatePacket;
+        updatePacket << "Update score for LB" << username << score;
+        serverDB.send(updatePacket);
+    }
+
 	wclear(gameWindow);
 }
 
-void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& displayer){
+void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& displayer, sf::TcpSocket& serverDB){
 	displayer.initWindowMatchmaking();
 	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
 
@@ -140,10 +147,10 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 	packet >> idPlayer;
 	delwin(matchmakingWindow); 
 	if(typeUser == "Player"){
-		startGame(gameServer, displayer, idPlayer, players.size(), true);
+		startGame(gameServer, displayer, idPlayer, players.size(), true,  username, serverDB);
 	}
 	else{
-		startGame(gameServer, displayer, -1, players.size(), false);
+		startGame(gameServer, displayer, -1, players.size(), false, username, serverDB);
 	}
 }
 
@@ -182,7 +189,7 @@ int main(){
 						sf::Socket::Status status;
 						while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
 						Displayer displayer(true);
-						matchmaking(gameServer, currentUsername, displayer);
+						matchmaking(gameServer, currentUsername, displayer, serverDB);
 					}
 				}
 			}},
@@ -206,7 +213,7 @@ int main(){
 				if(statusCode == statusInternetCode::SUCCESS_OK){
 					packet >> port;
 					gameServer.connect("127.0.0.1", port);
-					matchmaking(gameServer, currentUsername, displayer);
+					matchmaking(gameServer, currentUsername, displayer, serverDB);
 				}
 			}},
 		{"Exit", [](){closeProgram();}}
