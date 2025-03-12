@@ -17,6 +17,7 @@ class RoyalCompetitionGame: public ClassicGame{
         const int NUMBERMALUS = 3;
         const int NUMBERBONUS = 2;
         const int MAXENERGY = 400;
+        int typeOfMalus;
 
     public:
 
@@ -25,11 +26,7 @@ class RoyalCompetitionGame: public ClassicGame{
         void blockControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell, int numberOfBlocks = 1);
         // void increaseSpeedTemporarily(float factor, int duration);
         // void reduceSpeedTemporarily(float factor, int duration); 
-        void adjustSpeedTemporarily(RoyalCompetitionGame& game, float factor, int duration);
-        void userAction(int input);
-        void refreshGrid() override;
-        void transformNextPieces(int numberOfPieces = 2); 
-        void generateNewTetrimino();
+        void adjustSpeedTemporarily(RoyalCompetitionGame& game, float factor, int duration); //Should choose the right one
         void computingScore(int numberLinesBreak);
         void executeMalus(RoyalCompetitionGame& gameTargetedPlayerSpell);
         void executeBonus(RoyalCompetitionGame& ourGame);
@@ -45,4 +42,12 @@ class RoyalCompetitionGame: public ClassicGame{
         void setTemporarySpeedDuration(float newTemporarySpeedDuration){temporarySpeedDuration = newTemporarySpeedDuration;}
         //void strikeLightning(Displayer displayer);
         //void flash(int duration,Displayer displayer);
+        void adjustSpeedTemporarily(float factor, int duration);//Should choose the right one
+        void userAction(int input) override;
+        void refreshGrid() override;
+        void transformNextPieces(int numberOfPieces = 2); 
+        void generateNewTetrimino();
+        //void strikeLightning();
+        void receiveMalus(int malus);
+        void applyMalusOrBonus(int type, float factor, int duration, int numberOfBlocks, int numberOfPieces); 
 };
