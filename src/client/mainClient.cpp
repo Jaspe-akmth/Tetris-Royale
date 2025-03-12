@@ -78,7 +78,9 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
         sf::Packet updatePacket;
         updatePacket << "Update score for LB" << username << score;
         serverDB.send(updatePacket);
-    }
+		usleep(100 * 1000); // Pause de 100ms pour laisser le serveur répondre
+
+	}
 
 	wclear(gameWindow);
 }
@@ -304,29 +306,29 @@ int main(){
                                    {
                                        sf::Packet packet;
                                        packet << "Get LB";
-                                       if (serverDB.send(packet) != sf::Socket::Done)
+									   if (serverDB.send(packet) != sf::Socket::Done)
                                        {
                                            menuManager.displayError("Failed to request leaderboard.");
                                            return;
                                        }
 
                                        sf::Packet responsePacket;
-                                       if (serverDB.receive(responsePacket) != sf::Socket::Done)
-                                       {
-                                           menuManager.displayError("Failed to receive leaderboard.");
-                                           return;
-                                       }
-
+									   int attempts = 3;
+									   while (attempts-- > 0) {
+										   if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+											   break;
+										   }
+									   }
                                        std::vector<std::pair<std::string, int>> leaderboard;
-                                       while (!responsePacket.endOfPacket())
+
+									   while (!responsePacket.endOfPacket())
                                        {
                                            std::string username;
                                            int score;
                                            responsePacket >> username >> score;
                                            leaderboard.emplace_back(username, score);
-                                       }
-
-                                       menuManager.displayLeaderboard(leaderboard);
+									   }
+									   menuManager.displayLeaderboard(leaderboard);
                                    }
             },
             {"Exit", []() { closeProgram(); }}
