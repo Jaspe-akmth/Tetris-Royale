@@ -56,7 +56,7 @@ void DatabaseManager::createTables() {
 
     executeQuery(
             "CREATE TABLE IF NOT EXISTS leaderboard ("
-            "username TEXT UNIQUE, " //unique?
+            "username TEXT UNIQUE, "
             "score INTEGER, "
             "FOREIGN KEY(username) REFERENCES users(username));");
 }
@@ -88,9 +88,7 @@ bool DatabaseManager::verifyAccount(const std::string& username, const std::stri
 
 }
 
-bool DatabaseManager::loginUser(const std::string& username, const std::string& password) {
-    return verifyAccount(username, password);
-}
+
 
 bool DatabaseManager::userExists(const std::string& username) {
     const std::string query = "SELECT username FROM users WHERE username = ?;";
@@ -187,7 +185,7 @@ void DatabaseManager::updateLeaderboard(const std::string& username, int score) 
 std::vector<std::pair<std::string, int>> DatabaseManager::getLeaderboardForEndless() {
     const std::string query =
             "SELECT username, score FROM leaderboard "
-            "ORDER BY score DESC LIMIT 10;";  // Récupère les 10 meilleurs scores
+            "ORDER BY score DESC LIMIT 10;";
 
     sqlite3_stmt* stmt;
     std::vector<std::pair<std::string, int>> leaderboard;

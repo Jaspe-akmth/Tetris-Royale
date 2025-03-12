@@ -21,7 +21,7 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 	else if (request == "Get Account"){
 		std::string username, password;	
 		args >> username >> password;
-		if (db.loginUser(username, password)){ 
+		if (db.verifyAccount(username, password)){
 			//usernames.push_back(username);
 			data << statusInternetCode::SUCCESS_OK;
 			return statusInternetCode::SUCCESS_OK;
