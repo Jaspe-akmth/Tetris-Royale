@@ -145,7 +145,7 @@ std::string MenuManager::getTypeGame(){
 
 std::pair<std::string, std::string> MenuManager::accountForm() {
     std::string username, password;
-    FIELD* fields[3];  // Deux champs + NULL
+    FIELD* fields[3];
     FORM* form;
 
     // Création des champs
@@ -155,15 +155,13 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
         set_field_back(fields[i], A_UNDERLINE);
         field_opts_on(fields[i], O_EDIT);
     }
-    fields[2] = NULL; // Marque la fin des champs
+    fields[2] = NULL;
 
-    // Création du formulaire
     form = new_form(fields);
     WINDOW* formWin = derwin(stdscr, 14, 50, 0, 0);
     set_form_win(form, stdscr);
     set_form_sub(form, formWin);
 
-    // Affichage du formulaire
     post_form(form);
     mvwprintw(formWin, 4, 18, "Username :");
     mvwprintw(formWin, 8, 18, "Password :");
@@ -172,9 +170,9 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
 
     int ch;
     bool isSubmitted = false;
-    set_current_field(form, fields[0]);  // Commence sur le champ username
+    set_current_field(form, fields[0]);
 
-    while (!isSubmitted && (ch = getch()) != KEY_F(1)) { // Quitter avec F1
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)) {
         switch (ch) {
             case KEY_DOWN:
                 if (strlen(field_buffer(current_field(form), 0)) > 1) {
@@ -182,7 +180,7 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
                     form_driver(form, REQ_END_LINE);
                 }
                 break;
-            case '\t':  // Passer au champ suivant
+            case '\t':
                 form_driver(form, REQ_NEXT_FIELD);
                 form_driver(form, REQ_END_LINE);
                 break;
@@ -192,7 +190,7 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
                     form_driver(form, REQ_END_LINE);
                 }
                 break;
-            case KEY_BTAB:  // Revenir au champ précédent
+            case KEY_BTAB:
                 form_driver(form, REQ_PREV_FIELD);
                 form_driver(form, REQ_END_LINE);
                 break;
@@ -206,8 +204,8 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
                 form_driver(form, REQ_DEL_PREV);
                 break;
 
-            case '\n':  // Soumettre le formulaire
-                form_driver(form, REQ_NEXT_FIELD); // Vérification
+            case '\n':
+                form_driver(form, REQ_NEXT_FIELD);
                 form_driver(form, REQ_PREV_FIELD);
 
                 username = field_buffer(fields[0], 0);
@@ -228,27 +226,14 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
         }
     }
 
-    // Nettoyage
     unpost_form(form);
     free_form(form);
     for (int i = 0; i < 2; i++) free_field(fields[i]);
     clear();
-    switchMenu(0);  // Rafraîchir le menu
+    switchMenu(0);
 
     return {username, password};
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -261,8 +246,8 @@ std::string MenuManager::manageFriendsForm()
     set_field_buffer(fields[0], 0, "");
     set_field_back(fields[0], A_UNDERLINE);
     field_opts_on(fields[0], O_EDIT);
-    set_field_type(fields[0], TYPE_ALNUM);
     fields.push_back(NULL);
+
 
     FORM* form = new_form(fields.data());
     set_form_win(form, stdscr);
@@ -284,23 +269,21 @@ std::string MenuManager::manageFriendsForm()
         {
         case '\t':
         case KEY_DOWN: // Navigate to the next field
-            if (form_driver(form, REQ_NEXT_FIELD) == E_INVALID_FIELD)
-            {
-                mvprintw(12, 18, "Invalid character in username or password");
-                break;
+            if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_END_LINE);
             }
-            mvprintw(12, 18, "  															 ");
-            form_driver(form, REQ_END_LINE); // Move cursor to end of line
-            break;
+                break;
         case KEY_BTAB:
-        case KEY_UP: // Navigate to the previous field
-            if (form_driver(form, REQ_PREV_FIELD) == E_INVALID_FIELD)
-            {
-                mvprintw(12, 18, "Invalid character in username or password");
-                break;
-            }
-            mvprintw(12, 18, "  															 ");
+            form_driver(form, REQ_PREV_FIELD);
             form_driver(form, REQ_END_LINE);
+            break;
+        case KEY_UP: // Navigate to the previous field
+            if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                form_driver(form, REQ_PREV_FIELD);
+                form_driver(form, REQ_END_LINE);
+            }
+                break;
             break;
         case KEY_LEFT:
             form_driver(form, REQ_PREV_CHAR);
@@ -312,22 +295,19 @@ std::string MenuManager::manageFriendsForm()
             form_driver(form, REQ_DEL_PREV);
             break;
         case '\n':
-            if (form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD)
-            {
-                mvprintw(12, 18, "Invalid character in username or password");
-                break;
-            }
+
+            form_driver(form, REQ_NEXT_FIELD);
+            form_driver(form, REQ_PREV_FIELD);
 
             username = field_buffer(fields[0], 0);
             trim_trailing_whitespace(username);
 
             if (username.empty())
             {
-                mvprintw(12, 18, "Username is empty");
-                wrefresh(stdscr);
+                mvwprintw(formSubWind, 12, 18, "Username is empty");
+                wrefresh(formSubWind);
             }
-            else
-            {
+            else {
                 isSubmitted = true;
             }
             break;
@@ -338,11 +318,8 @@ std::string MenuManager::manageFriendsForm()
     }
 
     unpost_form(form);
-    for (FIELD* field : fields)
-    {
-        free_field(field);
-    }
     free_form(form);
+    for (int i = 0; i < 2; i++) free_field(fields[i]);
     clear();
     switchMenu(0);
     return username;
@@ -401,7 +378,7 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     {
         printw("%s : %d\n", entry.first.c_str(), entry.second);
     }
-    printw("\nAppuyez sur une touche pour quitter...");
+    printw("\npress any key to leave...");
     refresh();
     wgetch(stdscr);
     clear();
