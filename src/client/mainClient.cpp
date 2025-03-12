@@ -359,6 +359,9 @@ int main(){
 					}
 					//Maybe add something in case server is not running
 					else{
+                        // Affiche un message d'erreur si l'authentification échoue
+                        mvprintw(12, 18, "Login failed. Please check your username and password.");
+                        wrefresh(stdscr);
 						serverDB.disconnect();
 					}
 				}

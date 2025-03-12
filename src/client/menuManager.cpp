@@ -143,107 +143,115 @@ std::string MenuManager::getTypeGame(){
 }
 
 
-std::pair<std::string, std::string> MenuManager::accountForm(){
-	std::string username;
-	std::string password;
-	std::vector<FIELD*> fields;
+std::pair<std::string, std::string> MenuManager::accountForm() {
+    std::string username, password;
+    FIELD* fields[3];  // Deux champs + NULL
+    FORM* form;
 
-	for(int i=0; i<2; ++i){
-		// Set initial text for fields
-		fields.push_back(new_field(1, 32, 6+4*i, 18, 0, 0));
-		set_field_buffer(fields[i], 0, "");
-		// Set field options for editable input fields
-		set_field_back(fields[i], A_UNDERLINE); // Display with an underline for input field
-		field_opts_on(fields[i], O_EDIT);       // Enable editing for the username input field
-		// Validation option
-		set_field_type(fields[i], TYPE_ALNUM);
-	}
-    fields.push_back(NULL); // End of field array
+    // Création des champs
+    for (int i = 0; i < 2; ++i) {
+        fields[i] = new_field(1, 32, 6 + 4 * i, 18, 0, 0);
+        set_field_buffer(fields[i], 0, "");
+        set_field_back(fields[i], A_UNDERLINE);
+        field_opts_on(fields[i], O_EDIT);
+    }
+    fields[2] = NULL; // Marque la fin des champs
 
-    // Create form
-    FORM *form = new_form(fields.data());
-	// Set windows for form
-    set_form_win(form, stdscr); // Use standard screen
-	WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
-    set_form_sub(form, formSubWind); // Subwindow for form
-	
-	// Display Form
+    // Création du formulaire
+    form = new_form(fields);
+    WINDOW* formWin = derwin(stdscr, 14, 50, 0, 0);
+    set_form_win(form, stdscr);
+    set_form_sub(form, formWin);
+
+    // Affichage du formulaire
     post_form(form);
-	mvwprintw(formSubWind, 4, 18, "Username :");
-	mvwprintw(formSubWind, 8, 18, "Password :");
-	wmove(formSubWind,6, 18); //Place the cursor directly at username field to avoid confusion
-	wrefresh(stdscr);
-	wrefresh(formSubWind);
+    mvwprintw(formWin, 4, 18, "Username :");
+    mvwprintw(formWin, 8, 18, "Password :");
+    wmove(formWin, 6, 18);
+    wrefresh(formWin);
 
-	int ch; 
-    set_current_field(form, fields[0]);
-	bool isSubmitted = false;
+    int ch;
+    bool isSubmitted = false;
+    set_current_field(form, fields[0]);  // Commence sur le champ username
 
-    while (!isSubmitted && (ch = getch()) != KEY_F(1)) { // Exit on F1
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)) { // Quitter avec F1
         switch (ch) {
-			case '\t':
-            case KEY_DOWN: // Navigate to the next field
-                if (form_driver(form, REQ_NEXT_FIELD) == E_INVALID_FIELD){
-					mvprintw(12, 18, "Invalid character in username or password");
-					break;
-				}
-				mvprintw(12, 18, "  															 ");
-                form_driver(form, REQ_END_LINE);  // Move cursor to end of line
+            case KEY_DOWN:
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_NEXT_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
                 break;
-			case KEY_BTAB:
-            case KEY_UP: // Navigate to the previous field
-                if (form_driver(form, REQ_PREV_FIELD) == E_INVALID_FIELD){
-					mvprintw(12, 18, "Invalid character in username or password");
-					break;
-				}
-				mvprintw(12, 18, "  															 ");
-				form_driver(form, REQ_END_LINE);
-				break;
-            case KEY_LEFT: // Move cursor to the left
+            case '\t':  // Passer au champ suivant
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_END_LINE);
+                break;
+            case KEY_UP:
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_PREV_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
+                break;
+            case KEY_BTAB:  // Revenir au champ précédent
+                form_driver(form, REQ_PREV_FIELD);
+                form_driver(form, REQ_END_LINE);
+                break;
+            case KEY_LEFT:
                 form_driver(form, REQ_PREV_CHAR);
                 break;
-            case KEY_RIGHT: // Move cursor to the right           
+            case KEY_RIGHT:
                 form_driver(form, REQ_NEXT_CHAR);
                 break;
-            case KEY_BACKSPACE: // Delete character to the left
+            case KEY_BACKSPACE:
                 form_driver(form, REQ_DEL_PREV);
                 break;
-            case '\n':
-				if(form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD){
-					mvprintw(12, 18, "Invalid character in username or password");
-					break;
-				}
-				
-				username = field_buffer(fields[0], 0);
-				password = field_buffer(fields[1], 0);
-				trim_trailing_whitespace(username);
-				trim_trailing_whitespace(password);
 
-				if (password.empty() || username.empty()){
-					mvprintw(12, 18, "Username or password is empty");
-					wrefresh(stdscr);
-				}
-				else{
-					isSubmitted = true;
-				}
-				break;
-			default:
-                form_driver(form, ch); // Process regular input (display it)
+            case '\n':  // Soumettre le formulaire
+                form_driver(form, REQ_NEXT_FIELD); // Vérification
+                form_driver(form, REQ_PREV_FIELD);
+
+                username = field_buffer(fields[0], 0);
+                password = field_buffer(fields[1], 0);
+                trim_trailing_whitespace(username);
+                trim_trailing_whitespace(password);
+
+                if (username.empty() || password.empty()) {
+                    mvwprintw(formWin, 12, 18, "Fields cannot be empty!");
+                    wrefresh(formWin);
+                } else {
+                    isSubmitted = true;
+                }
+                break;
+            default:
+                form_driver(form, ch);
                 break;
         }
     }
 
-	// Cleanup
+    // Nettoyage
     unpost_form(form);
-    for (FIELD* field:fields) {
-        free_field(field);
-    }
     free_form(form);
-	clear();
-	switchMenu(0); //To refresh the menu
-	return std::make_pair(username, password);
+    for (int i = 0; i < 2; i++) free_field(fields[i]);
+    clear();
+    switchMenu(0);  // Rafraîchir le menu
+
+    return {username, password};
 }
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 std::string MenuManager::manageFriendsForm()
 {
     std::string username;
