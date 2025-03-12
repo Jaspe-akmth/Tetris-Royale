@@ -72,7 +72,6 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 
         db.updateLeaderboard(username, score);
 
-        data << statusInternetCode::SUCCESS_OK;
         return statusInternetCode::SUCCESS_OK;
     }
     else if (request == "Get LB") {
