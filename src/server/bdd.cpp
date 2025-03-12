@@ -154,20 +154,6 @@ std::vector<std::string> DatabaseManager::retrieveFriends(const std::string& use
     return friends;
 }
 
-int DatabaseManager::createGame(const std::string& host) {
-    const std::string query = "INSERT INTO games (username) VALUES ('" + host + "');";
-    executeQuery(query);
-    return static_cast<int>(sqlite3_last_insert_rowid(db));
-}
-
-
-bool DatabaseManager::completeGame(const std::string& hostUsername) {
-    const std::string query =
-            "UPDATE games SET status = 'completed' "
-            "WHERE username = '" + hostUsername + "' AND status = 'waiting';";
-    return executeQuery(query);
-}
-
 void DatabaseManager::sendMessage(const std::string& sender, const std::string& message) {
     const std::string query =
         "INSERT INTO chat (sender, message, timestamp) VALUES ('" + sender + "', '" + message + "', CURRENT_TIMESTAMP);";
@@ -221,5 +207,3 @@ std::vector<std::pair<std::string, int>> DatabaseManager::getLeaderboardForEndle
     sqlite3_finalize(stmt);
     return leaderboard;
 }
-
-
