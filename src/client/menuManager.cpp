@@ -295,19 +295,16 @@ std::string MenuManager::manageFriendsForm()
             form_driver(form, REQ_DEL_PREV);
             break;
         case '\n':
-
             form_driver(form, REQ_NEXT_FIELD);
             form_driver(form, REQ_PREV_FIELD);
 
             username = field_buffer(fields[0], 0);
             trim_trailing_whitespace(username);
 
-            if (username.empty())
-            {
+            if (username.empty()){
                 mvwprintw(formSubWind, 12, 18, "Username is empty");
                 wrefresh(formSubWind);
-            }
-            else {
+            } else {
                 isSubmitted = true;
             }
             break;
@@ -339,8 +336,7 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
 
     // Display each friend's username
     int startY = 3;
-    for (size_t i = 0; i < friendUsernames.size(); ++i)
-    {
+    for (size_t i = 0; i < friendUsernames.size(); ++i) {
         mvwprintw(friendsWin, startY + i, 5, "%zu. %s", i + 1, friendUsernames[i].c_str());
     }
 
@@ -385,7 +381,7 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
 }
 
 
-void MenuManager::displayError(std::string errorMessage)
+void MenuManager::displayMessage(std::string errorMessage)
 {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);

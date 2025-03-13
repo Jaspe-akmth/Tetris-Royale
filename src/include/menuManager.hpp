@@ -28,6 +28,6 @@ public:
     const std::vector<Menu*>& getMenus() const;
 	int getNumberPlayer();
 	std::string getTypeGame();
-    void displayError(std::string);
+    void displayMessage(std::string);
     void displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard);
 };

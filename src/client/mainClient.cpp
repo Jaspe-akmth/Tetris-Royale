@@ -231,11 +231,11 @@ int main(){
 					statusInternetCode status;
 					friendPacket >> status;
 					if(status == statusInternetCode::SUCCESS_OK){
-						//Do something
-					}
-					else{
-						menuManager.displayError("User does not exist!");
-					}
+                        menuManager.displayMessage("Successfully added " + friendUsername + "!");
+
+                    } else {
+                        menuManager.displayMessage("Username does not exist!");
+                    }
 				}
 			}
 		},
@@ -252,11 +252,10 @@ int main(){
 					statusInternetCode status;
 					friendPacket >> status;
 					if(status == statusInternetCode::SUCCESS_OK){
-						//Do something
-					}
-					else{
-						menuManager.displayError("User does not exist!");
-					}
+                        menuManager.displayMessage("Successfully deleted " + friendUsername + "!");
+					} else {
+                        menuManager.displayMessage("Username does not exist!");
+                    }
 				}
 			}
 		},
@@ -271,12 +270,13 @@ int main(){
                 int attempts = 3;
                 while (attempts-- > 0) {
                     if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0){
+                        std::vector<std::string> friendsList;
+                        responsePacket >> friendsList;
+                        menuManager.displayFriendsList(friendsList); //should be in displayer
                         break;
                     }
                 }
-                std::vector<std::string> friendsList;
-                responsePacket >> friendsList;
-                menuManager.displayFriendsList(friendsList); //should be in displayer
+
 			}
 		},
 		{"Exit", [](){closeProgram();}}
@@ -302,7 +302,7 @@ int main(){
                                        packet << "Get LB";
 									   if (serverDB.send(packet) != sf::Socket::Done)
                                        {
-                                           menuManager.displayError("Failed to request leaderboard.");
+                                           menuManager.displayMessage("Failed to request leaderboard.");
                                            return;
                                        }
 
