@@ -388,7 +388,7 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
 }
 
 
-void MenuManager::displayError(std::string errorMessage){
+void MenuManager::displayMessage(std::string errorMessage){
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
