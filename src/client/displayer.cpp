@@ -1,5 +1,6 @@
 #include "../include/displayer.hpp"
 #define COLOR_ORANGE 9
+#define COLOR_GREY 10
 
 
 Displayer::Displayer(bool colorless): colorless(colorless){
@@ -11,6 +12,7 @@ void Displayer::initColors() {
     start_color();
 
     init_color(COLOR_ORANGE, 1000, 647, 0);
+	init_color(COLOR_GREY, 500, 500, 500);
 
     init_pair(1, COLOR_RED, COLOR_BLACK);
     init_pair(2, COLOR_GREEN, COLOR_BLACK);
@@ -19,6 +21,7 @@ void Displayer::initColors() {
     init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
     init_pair(6, COLOR_CYAN, COLOR_BLACK);
     init_pair(9, COLOR_ORANGE, COLOR_BLACK);
+	init_pair(10, COLOR_GREY, COLOR_BLACK);
 }
 
 void Displayer::initWindowGame(int nbPlayer){
@@ -56,7 +59,8 @@ int Displayer::getColorPair(const std::string& color) {
             {"magenta", 5},
             {"cyan", 6},
             {"white", 7},
-            {"orange", 9}
+            {"orange", 9},
+			{"grey", 10}
     };
     return colorMap[color];
 }
@@ -96,7 +100,6 @@ void Displayer::displayGame(const std::vector<Grid>& grids, std::vector<int> sco
 	}
 	doupdate();
 }
-
 
 void Displayer::displayMatchmaking(std::vector<std::string> usernamesPlayers, std::vector<std::string> usernamesObservers){
     mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");

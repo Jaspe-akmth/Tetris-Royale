@@ -74,7 +74,6 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
         sf::Packet updatePacket;
         updatePacket << "Update score for LB" << username << score;
         serverDB.send(updatePacket);
-
 	}
 
 	wclear(gameWindow);
@@ -83,7 +82,6 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& displayer, sf::TcpSocket& serverDB){
 	displayer.initWindowMatchmaking();
 	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
-
 
 	statusInternetCode statusCode;
 	sf::Packet packet;

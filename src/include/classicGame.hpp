@@ -9,5 +9,5 @@ class ClassicGame: public Game{
         void receive(int idClient, std::string);
         void tetriminosLanding() override;
         void computingScore(int numberLinesBreak, int playerIndex);
-
+        void receiveMalus(int malusNumber);
 };

@@ -90,7 +90,6 @@ void ServerGameController::launchGameServer(int nbPlayer){
 	threads[port].join();
 }
 
-
 ServerGameController::~ServerGameController(){
 	for (auto& pair : threads) {
 		if (pair.second.joinable()) {
