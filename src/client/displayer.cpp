@@ -59,7 +59,7 @@ int Displayer::getColorPair(const std::string& color) {
             {"magenta", 5},
             {"cyan", 6},
             {"white", 7},
-            {"orange", 9}?
+            {"orange", 9},
 			{"grey", 10}
     };
     return colorMap[color];
