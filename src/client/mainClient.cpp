@@ -234,7 +234,11 @@ int main(){
                         menuManager.displayMessage("Successfully added " + friendUsername + "!");
 
                     } else {
+                        if (status == statusInternetCode::BAD_REQUEST){
+                            menuManager.displayMessage("Username already added in friends list !");
+                        } else {
                         menuManager.displayMessage("Username does not exist!");
+                        }
                     }
 				}
 			}
@@ -254,7 +258,11 @@ int main(){
 					if(status == statusInternetCode::SUCCESS_OK){
                         menuManager.displayMessage("Successfully deleted " + friendUsername + "!");
 					} else {
-                        menuManager.displayMessage("Username does not exist!");
+                        if (status == statusInternetCode::BAD_REQUEST){
+                            menuManager.displayMessage("Username not found in friends list !");
+                        } else {
+                            menuManager.displayMessage("Username does not exist!");
+                        }
                     }
 				}
 			}

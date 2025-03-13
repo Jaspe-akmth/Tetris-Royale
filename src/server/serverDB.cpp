@@ -31,31 +31,49 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 			return statusInternetCode::NOT_FOUND;
 		}
 	}
-	else if (request == "New Friend") {
-		std::string username1, username2;
-		args >> username1 >> username2;
-		if(db.addFriend(username1, username2)){
-			data << statusInternetCode::SUCCESS_OK;
-			return statusInternetCode::SUCCESS_OK;
-		}
-		else{
-			data << statusInternetCode::NOT_FOUND;
-			return statusInternetCode::NOT_FOUND;
-		}
-	} 
-	else if (request == "Del Friend") {
-		std::string username1, username2;
-		args >> username1 >> username2;
-		if(db.removeFriend(username1, username2)){
-			data << statusInternetCode::SUCCESS_OK;
-			return statusInternetCode::SUCCESS_OK;
-		}
-		else{
-			data << statusInternetCode::NOT_FOUND;
-			return statusInternetCode::NOT_FOUND;
-		}
-	} 
-	else if (request == "Get Friends"){
+    else if (request == "New Friend") {
+        std::string username1, username2;
+        args >> username1 >> username2;
+
+        if (db.addFriend(username1, username2)) {
+            data << statusInternetCode::SUCCESS_OK;
+            return statusInternetCode::SUCCESS_OK;
+        }
+
+        auto friendsList = db.retrieveFriends(username2);
+        if (!friendsList.empty()) { // Vérifie si username2 a des amis
+            data << statusInternetCode::BAD_REQUEST;
+            return statusInternetCode::BAD_REQUEST;
+        }
+
+        data << statusInternetCode::NOT_FOUND;
+        return statusInternetCode::NOT_FOUND;
+    }
+    else if (request == "Del Friend") {
+        std::string username1, username2;
+        args >> username1 >> username2;
+
+        // Vérifie si username2 est bien dans la liste des amis de username1
+        auto friendsList = db.retrieveFriends(username1);
+        bool isFriend = std::find(friendsList.begin(), friendsList.end(), username2) != friendsList.end();
+
+        if (!isFriend) {
+            data << statusInternetCode::BAD_REQUEST;  // username2 n'est pas un ami de username1
+            return statusInternetCode::BAD_REQUEST;
+        }
+
+        // Maintenant qu'on est sûr que c'est bien un ami, on tente de le supprimer
+        if (db.removeFriend(username1, username2)) {
+            data << statusInternetCode::SUCCESS_OK;
+            return statusInternetCode::SUCCESS_OK;
+        }
+
+        data << statusInternetCode::NOT_FOUND; // Juste au cas où l'utilisateur disparaît entre-temps
+        return statusInternetCode::NOT_FOUND;
+    }
+
+
+    else if (request == "Get Friends"){
 		std::string username;
 		args >> username;
 		std::vector<std::string> friendsList = db.retrieveFriends(username);

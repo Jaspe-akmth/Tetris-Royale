@@ -29,7 +29,7 @@ void MenuManager::displayMenuNames() {
     wrefresh(menuWindow);
 }
 
-void MenuManager::switchMenu(int number){
+void MenuManager::switchMenu(int number) {
     unpost_menu(menus[current_menu_index]->menu);
     wclear(menus[current_menu_index]->subwindow);
     wrefresh(menus[current_menu_index]->subwindow);
@@ -237,8 +237,7 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
 
 
 
-std::string MenuManager::manageFriendsForm()
-{
+std::string MenuManager::manageFriendsForm() {
     std::string username;
     std::vector<FIELD*> fields;
 
@@ -322,8 +321,7 @@ std::string MenuManager::manageFriendsForm()
     return username;
 }
 
-void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
-{
+void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
@@ -366,8 +364,7 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
     switchMenu(0);
 }
 
-void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard)
-{
+void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard) {
     clear();
     printw("=== Leaderboard ===\n");
     for (const auto& entry : leaderboard)
@@ -381,8 +378,7 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
 }
 
 
-void MenuManager::displayMessage(std::string errorMessage)
-{
+void MenuManager::displayMessage(std::string errorMessage) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
