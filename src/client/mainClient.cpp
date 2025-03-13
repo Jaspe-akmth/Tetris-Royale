@@ -52,16 +52,13 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		sf::Socket::Status serverStatus = gameServer.receive(packet);
 		statusInternetCode requestStatus;
 		if (serverStatus == sf::Socket::Done) {
-			// recevoir les donné
 			packet >>requestStatus;
 			if (requestStatus == statusInternetCode::SUCCESS_OK){
 				std::vector<Grid> grids;
 				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
 				packet >> grids >> combos >> scores;
                 score = scores[0];
-				// gerer le traitement de donnee
 				displayer.displayGame(grids, scores, combos);
-
 				packet.clear();
 			}
 		}
@@ -74,7 +71,6 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 	}
 
     if (nbPlayer == 1){
-        // Une fois la partie terminée, envoyer le score du joueur au serveur pour mettre à jour le leaderboard
         sf::Packet updatePacket;
         updatePacket << "Update score for LB" << username << score;
         serverDB.send(updatePacket);
@@ -269,17 +265,16 @@ int main(){
 				packet << "Get Friends" << currentUsername;
 				serverDB.send(packet);
 				sf::Packet responsePacket;
-				if (serverDB.receive(responsePacket) == sf::Socket::Done)
-				{
-					std::vector<std::string> friendsList;
-					responsePacket >> friendsList;
 
-					menuManager.displayFriendsList(friendsList); //should be in displayer
-				}
-				else
-				{
-					menuManager.displayError("Failed to retrieve friends list.");
-				}
+                int attempts = 3;
+                while (attempts-- > 0) {
+                    if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0){
+                        break;
+                    }
+                }
+                std::vector<std::string> friendsList;
+                responsePacket >> friendsList;
+                menuManager.displayFriendsList(friendsList); //should be in displayer
 			}
 		},
 		{"Exit", [](){closeProgram();}}
@@ -365,7 +360,7 @@ int main(){
 					}
 					//Maybe add something in case server is not running
 					else{
-                        // Affiche un message d'erreur si l'authentification échoue
+
                         mvprintw(12, 18, "Login failed. Please check your username and password.");
                         wrefresh(stdscr);
 						serverDB.disconnect();

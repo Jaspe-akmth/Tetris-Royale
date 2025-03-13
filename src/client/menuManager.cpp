@@ -158,7 +158,7 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
     FIELD* fields[3];
     FORM* form;
 
-    // Création des champs
+
     for (int i = 0; i < 2; ++i) {
         fields[i] = new_field(1, 32, 6 + 4 * i, 18, 0, 0);
         set_field_buffer(fields[i], 0, "");
