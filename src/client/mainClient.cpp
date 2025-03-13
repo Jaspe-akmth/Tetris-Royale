@@ -267,17 +267,16 @@ int main(){
 				packet << "Get Friends" << currentUsername;
 				serverDB.send(packet);
 				sf::Packet responsePacket;
-				if (serverDB.receive(responsePacket) == sf::Socket::Done)
-				{
-					std::vector<std::string> friendsList;
-					responsePacket >> friendsList;
 
-					menuManager.displayFriendsList(friendsList); //should be in displayer
-				}
-				else
-				{
-					menuManager.displayError("Failed to retrieve friends list.");
-				}
+                int attempts = 3;
+                while (attempts-- > 0) {
+                    if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0){
+                        break;
+                    }
+                }
+                std::vector<std::string> friendsList;
+                responsePacket >> friendsList;
+                menuManager.displayFriendsList(friendsList); //should be in displayer
 			}
 		},
 		{"Exit", [](){closeProgram();}}
