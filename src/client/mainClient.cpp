@@ -62,10 +62,10 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		gameServer.send(packet);
 		packet.clear();
 		// Réception Données
+		StatusInternetCode requestStatus;
 		if (gameServer.receive(packet) == sf::Socket::Done)
 		{
 			addLogs("A reçu les donnée");
-			StatusInternetCode requestStatus;
 			packet >>requestStatus;
 			if (requestStatus == StatusInternetCode::SUCCESS_OK)
 			{
@@ -95,7 +95,13 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 			}*/
 			//addLogs("Envoie Give Input");
 			gameServer.send(packet); 
-			gameServer.receive(packet);
+			if (gameServer.receive(packet) == sf::Socket::Done){
+				packet >> requestStatus;
+				if (requestStatus == StatusInternetCode::END_OF_GAME){
+					gameServer.disconnect();
+					return;
+				}
+			}
 			addLogs("a envoyé alors qu'il ne pouvait pas");
 		}
 		packet.clear();

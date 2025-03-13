@@ -19,7 +19,12 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		int numPlayer = idPlayer - idOfPlayerTCP.begin(); //If error compil switch int -> auto
 		games[numPlayer].userAction(input);
 		// give it to right game
-		data << StatusInternetCode::SUCCESS_OK;
+		if (games[numPlayer].getState() == 1){
+			data << StatusInternetCode::END_OF_GAME;
+		}
+		else{
+			data << StatusInternetCode::SUCCESS_OK;
+		} 
 		addLogs("quitte Give input");
 		return StatusInternetCode::SUCCESS_OK;
 	}
