@@ -54,7 +54,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 	bool isT = false;
 	while((input = wgetch(gameWindow)) != 'e')
 	{
-		addLogs("Début de loop");
+		//addLogs("Début de loop");
 		sf::Packet packet;
 		packet.clear();
 		packet << "Get Game";
@@ -82,7 +82,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		//Envoi Données
 		if(isPlayer)
 		{
-			addLogs("Envoi les donnée");
+			//addLogs("Envoi les donnée");
 			packet << "Give input" << input;
 			/*if (input == 't')
 			{
@@ -93,9 +93,10 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 				try {int newInput = std::stoi(std::to_string(input));packet.clear(); isT = false; packet << "Give input" << input << newInput;}
 				catch(const std::exception& e){}
 			}*/
-			addLogs("Envoie Give Input");
+			//addLogs("Envoie Give Input");
 			gameServer.send(packet); 
 			gameServer.receive(packet);
+			addLogs("a envoyé alors qu'il ne pouvait pas");
 		}
 		packet.clear();
 	}

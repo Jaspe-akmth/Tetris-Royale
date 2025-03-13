@@ -20,6 +20,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		games[numPlayer].userAction(input);
 		// give it to right game
 		data << StatusInternetCode::SUCCESS_OK;
+		addLogs("quitte Give input");
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Execute Power"){
@@ -91,6 +92,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		addLogs(combos.size());
 		addLogs("Taille Scores :", ' ');
 		addLogs(scores.size());
+		addLogs("est ce là que tu foire?");
 		data << StatusInternetCode::SUCCESS_OK << grids << combos << scores;
 		return StatusInternetCode::SUCCESS_OK;
 	}
@@ -104,8 +106,8 @@ void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int
 	for(TypeGame& game:games){
 		addLogs(i++);
 		grids.push_back(game.getGrid());
-		combos.push_back(game.getPlayer().combo);
-		scores.push_back(game.getPlayer().score);
+		combos.push_back(game.getPlayer().combo); //tocheck the necessity of getPlayer
+		scores.push_back(game.getPlayer().score); 
 	}
 }
 

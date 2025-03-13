@@ -41,6 +41,8 @@ int Server::main(){
 								std::cout << targetedPlayerSpell << std::endl;
 								clients[targetedPlayerSpell] -> send(data); 
 							}
+							//addLogs("envoie les données");
+							addLogs("a envoyé au client côté serveur alors qu'il ne pouvait pas!");
 							clients[i]->send(data);
 						}
 						else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){

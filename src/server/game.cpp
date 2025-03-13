@@ -7,14 +7,19 @@ bool Game::checkEndGame(){
     if (tetriminos.isValid()){
         return false;
     }
+    Logger::add("Client", "Youhou je suis ici");
 	generateNewTetrimino();
-
-    for (Point& elem: getTetriminos().getForm()){
+    Logger::add("Client", "Youhou je viens de passer generateNewTetrimino");
+    for (Point& elem: tetriminos.getForm()){
+        Logger::add("Client", elem.y);
+        Logger::add("Client", elem.x);
         if (grid[elem.y][elem.x].getIsPiece()){
+            Logger::add("Client", "Game over");
             setState(1); //Should be GAME_OVER
             return true;
         }
     }
+    Logger::add("Client", "J'ai passé checkEndGame()");
 	return false;
 }
 
@@ -32,7 +37,8 @@ void Game::generateNewTetrimino(){
     
     int min = static_cast<int>(TetriminoType::I);
     int max = static_cast<int>(TetriminoType::J);
-
+    Logger::add("Client", max);
+    Logger::add("Client", min);
     int randomValue = min + (rand() % (max - min + 1));
     TetriminoType newType = static_cast<TetriminoType>(randomValue);
     setTetriminos(Tetriminos(newType, Point(grid.getWidth()/2, 2)));
@@ -45,13 +51,20 @@ Grid& Game::getGrid(){
 
 
 void Game::insertTetriminos(){
+    Logger::add("Client", "dans insertTetriminos");
+    if (!tetriminos.isValid()){
+        generateNewTetrimino();
+        Logger::add("Client", "a généré un nouveau tetrimino");
+        speedCounter++;
+    }
     grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
-	speedCounter++;
 }
 
 void Game::refreshGrid(){
     auto currentTime = std::chrono::steady_clock::now(); 
+    Logger::add("Client", "est avant le if");
     if(std::chrono::duration_cast<std::chrono::seconds>(currentTime - lastTime).count() >= speed){
+        Logger::add("Client", "est dans le if");
         refreshGrid_();
         lastTime = currentTime;
     }
@@ -69,14 +82,19 @@ void Game::refreshGrid_(){
         grid.dropPiece(tetriminos.getForm());
     }
     else{
+        Logger::add("Client", "avant tetriminosLanding");
         tetriminosLanding();
     }
 }
 
 void Game::tetriminosLanding(){
+    Logger::add("Client", "avant setIsPiece");    
     grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+    Logger::add("Client", "avant setInvalid");
     tetriminos.setInvalid();
-    int countClearLines = getGrid().clearLine();
+    Logger::add("Client", "avant clearLine");
+    int countClearLines = grid.clearLine();
+    Logger::add("Client", "avant computingScore");
     computingScore(countClearLines);
 }
 
@@ -95,7 +113,7 @@ void Game::setState(int newState){
 Game::stateType Game::getState(){return state;}
 
 void Game::userAction(int input){
-	insertTetriminos();
+    insertTetriminos();
 	grid.setIsPiece(tetriminos.getForm(), false);
 	switch(input){
 		case 'j':
@@ -138,9 +156,13 @@ void Game::userAction(int input){
 		case '.':
         default:
 			refreshGrid();
+            break;
 	}
-	if(tetriminos.isValid())
+    Logger::add("Client", "avant le truc isValid");
+	if(tetriminos.isValid()){
+        Logger::add("Client", "rentre dans isValid");
 		grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+    }
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}
@@ -179,8 +201,10 @@ void Game::computingScore(int numberLinesBreak){
             setScore(getScore() + 1200 * getCombo() + 1);
             break;
         default:
+            Logger::add("Client", "début default");
             setCombo(0);
             setScore(getScore() + 1); // For the landing of a Tertiminos 
+            Logger::add("Client", "fin default");
             break;
     }
 
