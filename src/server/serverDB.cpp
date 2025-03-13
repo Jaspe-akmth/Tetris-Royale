@@ -69,8 +69,6 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         data << statusInternetCode::NOT_FOUND;
         return statusInternetCode::NOT_FOUND;
     }
-
-
     else if (request == "Get Friends"){
 		std::string username;
 		args >> username;
@@ -85,22 +83,16 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         std::string username;
         int score;
         args >> username >> score;
-
         db.updateLeaderboard(username, score);
-
         data << statusInternetCode::SUCCESS_OK;
         return statusInternetCode::SUCCESS_OK;
     }
     else if (request == "Get LB") {
         auto leaderboard = db.getLeaderboardForEndless();
-
-        for (const auto& entry : leaderboard)
-        {
+        for (const auto& entry : leaderboard) {
             data << entry.first << entry.second;  // username + score
         }
-
 		return statusInternetCode::SUCCESS_OK;
-
     }
 	data << statusInternetCode::NOT_FOUND;
 	return statusInternetCode::NOT_FOUND;

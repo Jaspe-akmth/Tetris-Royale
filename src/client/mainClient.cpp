@@ -1,6 +1,7 @@
 #include <string.h>
 #include "ncurses.h"
 #include <locale.h>
+#include <unistd.h>
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 #include<SFML/Network.hpp>
@@ -74,7 +75,9 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
         sf::Packet updatePacket;
         updatePacket << "Update score for LB" << username << score;
         serverDB.send(updatePacket);
+        usleep(100 * 1000);
 	}
+
 
 	wclear(gameWindow);
 }
@@ -276,12 +279,12 @@ int main(){
                 int attempts = 3;
                 while (attempts-- > 0) {
                     if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0){
-                        std::vector<std::string> friendsList;
-                        responsePacket >> friendsList;
-                        menuManager.displayFriendsList(friendsList); //should be in displayer
                         break;
                     }
                 }
+                std::vector<std::string> friendsList;
+                responsePacket >> friendsList;
+                menuManager.displayFriendsList(friendsList); //should be in displayer
 
 			}
 		},
@@ -306,8 +309,7 @@ int main(){
                                    {
                                        sf::Packet packet;
                                        packet << "Get LB";
-									   if (serverDB.send(packet) != sf::Socket::Done)
-                                       {
+									   if (serverDB.send(packet) != sf::Socket::Done) {
                                            menuManager.displayMessage("Failed to request leaderboard.");
                                            return;
                                        }
@@ -321,8 +323,7 @@ int main(){
 									   }
                                        std::vector<std::pair<std::string, int>> leaderboard;
 
-									   while (!responsePacket.endOfPacket())
-                                       {
+									   while (!responsePacket.endOfPacket()) {
                                            std::string username;
                                            int score;
                                            responsePacket >> username >> score;
