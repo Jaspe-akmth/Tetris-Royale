@@ -6,7 +6,7 @@ int Game::countId = 0;
 bool Game::checkEndGame(){
     if (tetriminos.isValid()){
         return false;
-    } 
+    }
 	generateNewTetrimino();
 
     for (Point& elem: getTetriminos().getForm()){
@@ -15,6 +15,7 @@ bool Game::checkEndGame(){
             return true;
         }
     }
+	return false;
 }
 
 Game::Game(): gameId(countId++), state(ONGOING), tetriminos(Tetriminos()), grid(Grid()), player(Player()){  
@@ -135,7 +136,6 @@ void Game::userAction(int input){
 			lastTime = std::chrono::steady_clock::now();
 			return;
 		case '.':
-			[[fallthrough]]
         default:
 			refreshGrid();
 	}

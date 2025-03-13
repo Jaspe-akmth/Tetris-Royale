@@ -35,8 +35,10 @@ sf::Packet& operator>>(sf::Packet& packet, Power& status);
 template <typename T>
 sf::Packet& operator<<(sf::Packet& packet, std::vector<T>& data){
 	int size = static_cast<int>(data.size());//don't like size_t {aka long unsigned int}
+	Logger::add("Operator<<", size);
 	packet << size;
 	for(T& elem:data){
+		Logger::add("Operator<<", elem);
 		packet << elem;
 	}
 	return packet;
@@ -46,9 +48,11 @@ template <typename T>
 sf::Packet& operator>>(sf::Packet& packet, std::vector<T>& data){
 	int size; //don't like size_t {aka long unsigned int}
 	packet >> size;
+	Logger::add("Operator>>", size);
 	for(int i = 0; i < size; ++i){
 		T temp;
 		packet >> temp;
+		Logger::add("Operator>>", temp);
 		data.push_back(temp);
 	}
 	return packet;

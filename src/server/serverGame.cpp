@@ -85,7 +85,13 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		std::vector<Grid> grids;
 		std::vector<int> combos, scores;
 		getGameData(grids, combos, scores);
-		data << StatusInternetCode::SUCCESS_OK<< grids << combos << scores;
+		addLogs("Taille Grids :", ' ');
+		addLogs(grids.size());
+		addLogs("Taille Combos :", ' ');
+		addLogs(combos.size());
+		addLogs("Taille Scores :", ' ');
+		addLogs(scores.size());
+		data << StatusInternetCode::SUCCESS_OK << grids << combos << scores;
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	data << StatusInternetCode::NOT_FOUND;

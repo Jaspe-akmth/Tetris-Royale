@@ -95,6 +95,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 			}*/
 			addLogs("Envoie Give Input");
 			gameServer.send(packet); 
+			gameServer.receive(packet);
 		}
 		packet.clear();
 	}
