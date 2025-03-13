@@ -328,11 +328,9 @@ std::string MenuManager::manageFriendsForm() {
     return username;
 }
 
-<<<<<<< HEAD
-void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames) {
-=======
+
 void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
->>>>>>> origin/main
+
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
@@ -345,11 +343,8 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
 
     // Display each friend's username
     int startY = 3;
-<<<<<<< HEAD
-    for (size_t i = 0; i < friendUsernames.size(); ++i) {
-=======
+
     for (size_t i = 0; i < friendUsernames.size(); ++i){
->>>>>>> origin/main
         mvwprintw(friendsWin, startY + i, 5, "%zu. %s", i + 1, friendUsernames[i].c_str());
     }
 
@@ -377,11 +372,9 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
     switchMenu(0);
 }
 
-<<<<<<< HEAD
-void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard) {
-=======
+
 void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard){
->>>>>>> origin/main
+
     clear();
     printw("=== Leaderboard ===\n");
     for (const auto& entry : leaderboard)
@@ -394,12 +387,8 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     clear();
 }
 
-<<<<<<< HEAD
 
-void MenuManager::displayMessage(std::string errorMessage) {
-=======
 void MenuManager::displayError(std::string errorMessage){
->>>>>>> origin/main
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
