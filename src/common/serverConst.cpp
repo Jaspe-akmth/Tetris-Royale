@@ -1,22 +1,39 @@
 #include "../include/serverConst.hpp"
 //###sf::Packet##
 
-//statusInternetCode
-sf::Packet& operator<<(sf::Packet& packet, statusInternetCode status){
+//StatusInternetCode
+sf::Packet& operator<<(sf::Packet& packet, StatusInternetCode status){
 	packet << static_cast<int>(status);
 	return packet;
 }
 
-sf::Packet& operator>>(sf::Packet& packet, statusInternetCode& status){
+sf::Packet& operator>>(sf::Packet& packet, StatusInternetCode& status){
 	int temp;
 	packet >> temp;
-	status = static_cast<statusInternetCode>(temp);
+	status = static_cast<StatusInternetCode>(temp);
+	return packet;
+}
+
+//Power
+sf::Packet& operator<<(sf::Packet& packet, Power power){
+	packet << static_cast<int>(power);
+	return packet;
+}
+
+sf::Packet& operator>>(sf::Packet& packet, Power& power){
+	int temp;
+	packet >> temp;
+	power = static_cast<Power>(temp);
 	return packet;
 }
 //###Ofstream###
 
-//statusInternetCode
-std::ofstream& operator<<(std::ofstream& os, statusInternetCode status){
+//StatusInternetCode
+std::ofstream& operator<<(std::ofstream& os, StatusInternetCode status){
 	os << static_cast<int>(status);
 	return os;
 }
+
+
+
+

@@ -1,28 +1,18 @@
 #include "../include/royaleCompetitionGame.hpp"
-#include "../include/displayer.hpp"
-#include <vector> 
-#include <thread>
-#include <random>
 
 RoyalCompetitionGame::RoyalCompetitionGame() : ClassicGame() {}
 
-void RoyalCompetitionGame::invertControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell, int numberOfBlocks) {
-    gameTargetedPlayerSpell.setBlocksToInvertControls(numberOfBlocks);
-}
-void RoyalCompetitionGame::receiveMalus(int malus){
-    typeOfMalus=malus;
+RoyalCompetitionGame::~RoyalCompetitionGame(){}
 
-} 
-
-void RoyalCompetitionGame::invertControlsForNextBlocks(int numberOfBlocks) {
-    blocksToInvertControls = numberOfBlocks;
+void RoyalCompetitionGame::invertControlsForNextBlocks(int numberOfPieces) {
+    setBlocksToInvertControls(numberOfPieces); 
 }
 
-void RoyalCompetitionGame::blockControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell, int numberOfBlocks) {
-    gameTargetedPlayerSpell.setBlocksToBlockControls(numberOfBlocks);
+void RoyalCompetitionGame::blockControlsForNextBlocks(int numberOfPieces) {
+    setBlocksToBlockControls(numberOfPieces);
 }
 void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
-    piecesToTransform = numberOfPieces;
+    setBlocksToTransform(numberOfPieces);
 }
 
 void RoyalCompetitionGame::userAction(int input) { 
@@ -84,11 +74,11 @@ void RoyalCompetitionGame::computingScore(int numberLinesBreak){
 //     temporarySpeedDuration = duration;
 //     setSpeed(temporarySpeed);
 // }
-void RoyalCompetitionGame::adjustSpeedTemporarily(RoyalCompetitionGame& game, float factor, int duration) { // combinaison de increase et decrease
-    game.setOriginalSpeed(game.getSpeed());
-    game.setTemporarySpeed(game.getOriginalSpeed() * factor);
-    game.setTemporarySpeedDuration(duration);
-    game.setSpeed(temporarySpeed);
+void RoyalCompetitionGame::adjustSpeedTemporarily(float factor, int duration) { // combinaison de increase et decrease
+    setOriginalSpeed(getSpeed());
+    setTemporarySpeed(getOriginalSpeed() * factor);
+    setTemporarySpeedDuration(duration);
+    setSpeed(temporarySpeed);
 }
 
 void RoyalCompetitionGame::refreshGrid() { 
@@ -102,36 +92,39 @@ void RoyalCompetitionGame::refreshGrid() {
 }
 
 void RoyalCompetitionGame::generateNewTetrimino() {
-    if (piecesToTransform > 0) {
+    if (blocksToTransform > 0) {
         TetriminoType newType = TetriminoType::Single; // Utilisez le nouveau type Single
-        setTetriminos(Tetriminos(newType, Point(grid.getWidth()/2, 2)));
-        piecesToTransform--;
+        setTetriminos(Tetriminos(newType, Point(getGrid().getWidth()/2, 2)));
+        blocksToTransform--;
     } else {
         Game::generateNewTetrimino();
     }
 }
-void RoyalCompetitionGame::applyMalusOrBonus(int type, float factor, int duration, int numberOfBlocks, int numberOfPieces) {
+
+void RoyalCompetitionGame::executePower(Power type) {
+	//Should handle energy level
+	//Should use setter
     switch (type) {
-        case 1: // Malus: Inverser les contrôles
-            invertControlsForNextBlocks(numberOfBlocks);
+		case Power::INVERT_CTRL: // Malus: Inverser les contrôles
+            invertControlsForNextBlocks(); //should directly use setter
             break;
-        case 2: // Malus: Bloquer les contrôles
-            blockControlsForNextBlocks(numberOfBlocks);
+		case Power::BLOCK_CTRL: // Malus: Bloquer les contrôles
+            blockControlsForNextBlocks();//should directly use setter
             break;
-        case 3: // Malus: Transformer les pièces
-            transformNextPieces(numberOfPieces);
+		case Power::TRANSFORM_PIECES: // Malus: Transformer les pièces
+            transformNextPieces();//should directly use setter
             break;
-        case 4: // Bonus: Augmenter la vitesse temporairement
-            adjustSpeedTemporarily(factor, duration);
+		case Power::INCR_SPEED: // Bonus: Augmenter la vitesse temporairement
+            adjustSpeedTemporarily(0.85, 50); // 50 == Move 
             break;
-        case 5: // Malus: Réduire la vitesse temporairement
-            adjustSpeedTemporarily(factor, duration);
+		case Power::DECR_SPEED: // Malus: Réduire la vitesse temporairement
+            adjustSpeedTemporarily(1.2, 50); // == Move
             break;
-        case 6: // Malus: Frapper la foudre
+		case Power::LIGHTNING: // Malus: Frapper la foudre
             strikeLightning();
             break;
-        case 7: // Bonus: Flash
-            flash(duration);
+		case Power::FLASH: // Bonus: Flash
+			// On doit trouver un truc
             break;
         default:
             break;
@@ -146,14 +139,15 @@ void RoyalCompetitionGame::strikeLightning() {
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> disX(0, getGrid().getWidth() - 2); 
     std::uniform_int_distribution<> disY(0, getGrid().getHeight() - 2);
+
     int x = disX(gen);
     int y = disY(gen);
-    flash();
-    for (int i = 0; i < 2; ++i) {
+    
+	for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
             int targetX = x + i;
             int targetY = y + j;
-            if (getGrid()[targetY][targetX].hasPiece()) {
+            if (getGrid()[targetY][targetX].getIsPiece()) {
                 if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {           
                     getGrid()[targetY][targetX].setIsPiece(false); 
                     getGrid()[targetY][targetX].setColor("black"); 
@@ -161,57 +155,4 @@ void RoyalCompetitionGame::strikeLightning() {
             }
         }
     } 
-}
-/*
-void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
-    Grid temporaire = getGrid(); // Obtenir un objet de type Grid
-    Grid white("white"); // Créer un nouvel objet Grid pour la grille blanche
-    
-    // Utilisez Displayer pour afficher la grille blanche
-    for (WINDOW* window : displayer.getWindowsGame()) {
-        displayer.displayGrid(window, white);
-    }
-    
-    // Simulate a delay for the flash effect
-    std::this_thread::sleep_for(std::chrono::milliseconds(duration));
-    
-    // Utilisez Displayer pour réinitialiser la grille à son état d'origine
-    for (WINDOW* window : displayer.getWindowsGame()) {
-        displayer.displayGrid(window, temporaire);
-    }
-}*/
-
-void RoyalCompetitionGame::executeMalus(RoyalCompetitionGame& gameTargetedPlayerSpell){
-    int chooseMalus = std::rand() % NUMBERMALUS;
-    if (getScore() < ENERGYFORMALUSBONUS){
-        return;
-    }
-    switch(chooseMalus){
-        case 0:
-            invertControlsForNextBlocks(gameTargetedPlayerSpell);
-            break;
-        case 1:
-            blockControlsForNextBlocks(gameTargetedPlayerSpell);
-            break;
-        case 2:
-            adjustSpeedTemporarily(gameTargetedPlayerSpell, 1.5, 50);
-            break;
-    }
-    setScore(getScore() - ENERGYFORMALUSBONUS);
-}
-
-void RoyalCompetitionGame::executeBonus(RoyalCompetitionGame& ourGame){
-    int chooseBonus = std::rand() % NUMBERBONUS;
-    if (getScore() < ENERGYFORMALUSBONUS){
-        return;
-    }
-    switch(chooseBonus){
-        case 0:
-            adjustSpeedTemporarily(ourGame, 0.5, 50);
-            break;
-        case 1:
-            transformNextPieces();
-            break;
-    }
-    setScore(getScore() - ENERGYFORMALUSBONUS);
 }

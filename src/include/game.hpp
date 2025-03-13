@@ -9,8 +9,9 @@
 #include <SFML/Network.hpp>
 #include <locale.h>
 
-//#include "player.hpp"
 #include "grid.hpp"
+
+#include "gameConst.hpp"
 
 class Game{
     private:
@@ -19,56 +20,49 @@ class Game{
             GAME_OVER,
             MATCHMAKING
         };
-        int targetedPlayerSpell;
-        int malusNumber;
         static int countId;
         int gameId;
         stateType state;
         float speed = 1.5;
         std::chrono::time_point<std::chrono::steady_clock> lastTime = std::chrono::steady_clock::now();
-        std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
-        void checkEndGame();
+        bool checkEndGame();
+        Grid grid;
+		int speedCounter = 0;
 
     protected:
-        Grid grid;
         struct Player{
             int score = 0;
             int combo = 0;
         };
+        //Should be private but problem with a struct
         Player player;
     public:
-         //Should be private but problem with a struct
         Game();
         ~Game();
         void startParty();
-        void generateNewTetrimino();
-        void userAction(int input);
+        virtual void userAction(int input);
         void insertTetriminos();
+        virtual void generateNewTetrimino();
+        virtual void tetriminosLanding();
+        virtual void computingScore(int numberLinesBreak);
+		virtual void executePower(Power type){} //Shouldn't be there -> sol: std::declval<Power>() (see Chatgpt) need more info
         virtual void refreshGrid();
         void refreshGrid_();
-        virtual void tetriminosLanding();
-        virtual int getMalusNumber(){return malusNumber;}
-        virtual void setMalusNumber(int newMalusNumber){return;}
-        void setTargetedPlayerSpell(int newTargetedPlayerSpell){targetedPlayerSpell = newTargetedPlayerSpell;}
-        int getTargetedPlayerSpell(){return targetedPlayerSpell;}
-        //virtual void computingScore(int numberLinesBreak);
-        virtual void executeBonus(){return;}
-        virtual void executeBonus(Game& game){return;}
-        virtual void executeMalus(){return;}
-        virtual void executeMalus(Game& game){return;}
-        virtual void executeMalus(int malusNumber){return;}
+
+		//Getter
         Player& getPlayer();
-        size_t getSizeListPiece();
         Grid& getGrid();
         stateType getState();
         Tetriminos getTetriminos();
-        void setTetriminos(const Tetriminos& newTetriminos);
         float getSpeed() const;
-        void setState(int newState);
-        void setSpeed(float amount);
         int getCombo(){return player.combo;}
-        void setCombo(int newCombo){player.combo = newCombo;}
         int getScore(){return player.score;}
+        
+		//Setter
+        void setState(int newState);
+		void setTetriminos(const Tetriminos& newTetriminos);
+        void setSpeed(float amount);
+        void setCombo(int newCombo){player.combo = newCombo;}
         void setScore(int newScore){player.score = newScore;}
 };

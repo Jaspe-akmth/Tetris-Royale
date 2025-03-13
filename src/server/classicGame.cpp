@@ -2,9 +2,8 @@
 
 //TODO trouver idPlayer
 void ClassicGame::tetriminosLanding(){
-    Logger::add("Client", "Nouveau commentaire fait pour voir si rentre dans tetriminosLanding de ClassicGame");
     Game::tetriminosLanding();
-    int countClearLines = grid.clearLine();
+    int countClearLines = getGrid().clearLine();
     setMalusNumber(countClearLines);
     computingScore(countClearLines);
 }
@@ -34,7 +33,7 @@ void ClassicGame::computingScore(int numberLinesBreak){
     }
 }
 
-void ClassicGame::executeMalus(int malusNumber){
+void ClassicGame::executePower(Power type){
         // Ajoute le nombre de ligne malus
     //TODO checker le cas où 2 lignes viennent s'ajouter alors que un tetrimino n'est plus qu'a une ligne de l'atterissage 
     int malus;
@@ -76,7 +75,7 @@ void ClassicGame::executeMalus(int malusNumber){
                 ourGrid[y][x] = Cell{Point{x, y}, "grey", true, 1};
             }   
         }
-        if (tetriminosToCheck.isValid() && !gameGrid.checkYMove(pointsTetriminosToCheck));{
+        if (tetriminosToCheck.isValid() && !gameGrid.checkYMove(pointsTetriminosToCheck)){
             tetriminosToCheck.setInvalid();
         }
     }

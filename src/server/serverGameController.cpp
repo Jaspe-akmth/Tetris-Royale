@@ -28,7 +28,7 @@ bool ServerGameController::portIsUsed(int port){
 
 int ServerGameController::getPort(){return *availablePorts.begin();}
 
-statusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index){
+StatusInternetCode ServerGameController::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index){
 	if (request == "New Game") {
 		/*Décharger*/
 		//Type dans packet
@@ -56,30 +56,30 @@ statusInternetCode ServerGameController::handleRequest(std::string request, sf::
 			gameServer.detach();
 		}
 		else{
-			data << statusInternetCode::BAD_REQUEST;
-			return statusInternetCode::BAD_REQUEST;
+			data << StatusInternetCode::BAD_REQUEST;
+			return StatusInternetCode::BAD_REQUEST;
 		}
-		data << statusInternetCode::SUCCESS_OK;
+		data << StatusInternetCode::SUCCESS_OK;
 		data << getPort();
 		addLogs("in handle request "+  std::to_string(index));
 		data << static_cast<int>(index);
-		return statusInternetCode::SUCCESS_OK;
+		return StatusInternetCode::SUCCESS_OK;
 	} 
 	else if (request == "Join Game") {
 		int checkPort;
 		args >> checkPort;
 		if(threads.count(checkPort)){
-			data << statusInternetCode::SUCCESS_OK;
+			data << StatusInternetCode::SUCCESS_OK;
 			data << checkPort;
-			return statusInternetCode::SUCCESS_OK;
+			return StatusInternetCode::SUCCESS_OK;
 		}
 		else{
-			data << statusInternetCode::BAD_REQUEST;
-			return statusInternetCode::BAD_REQUEST;
+			data << StatusInternetCode::BAD_REQUEST;
+			return StatusInternetCode::BAD_REQUEST;
 		}
 	}
-	data << statusInternetCode::NOT_FOUND;
-	return statusInternetCode::NOT_FOUND;
+	data << StatusInternetCode::NOT_FOUND;
+	return StatusInternetCode::NOT_FOUND;
 }
 
 template <typename GameType>

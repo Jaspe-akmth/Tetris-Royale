@@ -13,7 +13,11 @@
 #include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
 
-
+template <typename T>
+void addLogs(const T& data, const char end='\n'){
+	Logger::add("Client", std::chrono::system_clock::now(), ' ');
+	Logger::add("Client", data, end);
+}
 
 
 
@@ -30,83 +34,67 @@ void initNcurses(){
 	refresh();
 }
 
-//void getGame(sf::TcpSocket& gameServer, Displayer& displayer, sf::Packet& packet){}
-//void startWatcherGame(sf::TcpSocket& gameServer, Displayer& displayer,int idPlayer, int nbPlayer) {}
 
 void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer) {
 	displayer.setPlayerNum(idPlayer);
 	displayer.initWindowGame(nbPlayer);
 	WINDOW* gameWindow;
-	if (idPlayer < 0){
+
+	if (idPlayer < 0)
+	{
 		gameWindow = displayer.getWindowsGame()[0];	
 	}
-	else{
+	else
+	{
 		gameWindow = displayer.getWindowsGame()[idPlayer];
 	}
-	wtimeout(gameWindow,100);
+	wtimeout(gameWindow,50);
 	curs_set(0);
 	char input = ERR;
 	bool isT = false;
-	while((input = wgetch(gameWindow)) != 'e'){
+	while((input = wgetch(gameWindow)) != 'e')
+	{
+		addLogs("Début de loop");
 		sf::Packet packet;
 		packet.clear();
 		packet << "Get Game";
+		addLogs("Envoie Get Game");
 		gameServer.send(packet);
 		packet.clear();
-		statusInternetCode requestStatus;
-		bool succesOk = false;
-		bool isMalusAlreadyTreated = false;
-		while(!succesOk){ //maybe use std::dequeue for to stock multiple packets?
-			// recevoir les donné
-			if (gameServer.receive(packet) == sf::Socket::Done){
-				packet >>requestStatus;
-				if (requestStatus == statusInternetCode::SUCCESS_OK){
-					succesOk = true;
-					std::vector<Grid> grids;
-					std::vector<int> combos, scores; //TODO Retrieve combo && score in data
-					packet >> grids >> combos >> scores;
-					// gerer le traitement de donnee
-					displayer.displayGame(grids, scores, combos);
-					packet.clear();
-				}
-				else if (requestStatus == statusInternetCode::IS_MALUS){
-					gameServer.send(packet);
-					packet.clear();
-					if (gameServer.receive(packet) == sf::Socket::Done){
-						packet.clear();
-					}
-					Logger::add("Client","dans le premier while");
-				}
+		// Réception Données
+		if (gameServer.receive(packet) == sf::Socket::Done)
+		{
+			addLogs("A reçu les donnée");
+			StatusInternetCode requestStatus;
+			packet >>requestStatus;
+			if (requestStatus == StatusInternetCode::SUCCESS_OK)
+			{
+				addLogs("Internet Status OK");
+				std::vector<Grid> grids;
+				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
+				packet >> grids >> combos >> scores;
+				addLogs("Fin de décharge grid, combo, score");
+				// gerer le traitement de donnee
+				displayer.displayGame(grids, scores, combos);
+				packet.clear();
 			}
 		}
-		succesOk = false;
-		if(isPlayer){
+		//Envoi Données
+		if(isPlayer)
+		{
+			addLogs("Envoi les donnée");
 			packet << "Give input" << input;
-			if (input == 't'){
+			/*if (input == 't')
+			{
 				isT = true;
 			}
-			if (isT){
+			if (isT)
+			{
 				try {int newInput = std::stoi(std::to_string(input));packet.clear(); isT = false; packet << "Give input" << input << newInput;}
 				catch(const std::exception& e){}
-			}
+			}*/
+			addLogs("Envoie Give Input");
 			gameServer.send(packet); 
-			while(!succesOk){
-				if (gameServer.receive(packet) == sf::Socket::Done){
-					packet >> requestStatus;
-					if(requestStatus == statusInternetCode::SUCCESS_OK){
-						succesOk = true; 
-					} 
-					else if (requestStatus == statusInternetCode::IS_MALUS){
-						gameServer.send(packet);
-						packet.clear();
-						if (gameServer.receive(packet) == sf::Socket::Done){ //TODO maybe a while in the future when a lot of players send the malus
-							isMalusAlreadyTreated = true;
-							packet.clear();
-						}
-						Logger::add("Client","dans le deuxième while ");
-					}
-				}
-			}
 		}
 		packet.clear();
 	}
@@ -118,7 +106,7 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
 
 
-	statusInternetCode statusCode;
+	StatusInternetCode statusCode;
 	sf::Packet packet;
 
 	packet.clear();
@@ -135,7 +123,7 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 		return;
 	}
 	packet >> statusCode;
-	if(statusCode != statusInternetCode::SUCCESS_OK)
+	if(statusCode != StatusInternetCode::SUCCESS_OK)
 		return;
 	packet >> typeUser;
 
@@ -162,7 +150,7 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 		if (status == sf::Socket::Done)
 		{
 			packet >> statusCode;
-			if (statusCode == statusInternetCode::LAUNCH)
+			if (statusCode == StatusInternetCode::LAUNCH)
 			{
 				break;
 			}
@@ -206,13 +194,13 @@ int main(){
 				serverGameController.send(packet);
 				packet.clear();
 				if (serverGameController.receive(packet) == sf::Socket::Done){
-					statusInternetCode statusCode;
+					StatusInternetCode statusCode;
 					packet >> statusCode;
-					if (statusCode == statusInternetCode::NOT_FOUND){
-						Logger::add("Client", "No game Available");
+					if (statusCode == StatusInternetCode::NOT_FOUND){
+						addLogs("No game Available");
 						return;
 					}
-					else if(statusCode == statusInternetCode::SUCCESS_OK){
+					else if(statusCode == StatusInternetCode::SUCCESS_OK){
 						int gamePort, idPlayer;
 						packet >> gamePort >> idPlayer;
 
@@ -234,13 +222,13 @@ int main(){
 
 				packet.clear();
 
-				statusInternetCode statusCode;
+				StatusInternetCode statusCode;
 				if (serverGameController.receive(packet) != sf::Socket::Done){
-					Logger::add("Client", "Server Game Controler Not Running");
+					addLogs("Server Game Controler Not Running");
 					return;
 				}
 				packet >> statusCode;
-				if(statusCode == statusInternetCode::SUCCESS_OK){
+				if(statusCode == StatusInternetCode::SUCCESS_OK){
 					packet >> port;
 					gameServer.connect("127.0.0.1", port);
 					matchmaking(gameServer, currentUsername, displayer);
@@ -261,9 +249,9 @@ int main(){
 				friendPacket.clear();
 
 				if(serverDB.receive(friendPacket) == sf::Socket::Done){
-					statusInternetCode status;
+					StatusInternetCode status;
 					friendPacket >> status;
-					if(status == statusInternetCode::SUCCESS_OK){
+					if(status == StatusInternetCode::SUCCESS_OK){
 						//Do something
 					}
 					else{
@@ -282,9 +270,9 @@ int main(){
 				friendPacket.clear();
 
 				if(serverDB.receive(friendPacket) == sf::Socket::Done){
-					statusInternetCode status;
+					StatusInternetCode status;
 					friendPacket >> status;
-					if(status == statusInternetCode::SUCCESS_OK){
+					if(status == StatusInternetCode::SUCCESS_OK){
 						//Do something
 					}
 					else{
@@ -384,9 +372,9 @@ int main(){
 				serverDB.send(packet);
 				packet.clear();
 				if(serverDB.receive(packet) == sf::Socket::Done){
-					statusInternetCode statusCode;
+					StatusInternetCode statusCode;
 					packet >> statusCode;
-					if (statusCode == statusInternetCode::SUCCESS_OK){
+					if (statusCode == StatusInternetCode::SUCCESS_OK){
 						serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
 						currentUsername = usernameAndPassword.first;
 						menuManager.addMenu(gameMenu.get());

@@ -22,12 +22,12 @@ class ServerGame: public Server{
 	bool gameLaunched = false;
 	size_t indexFirstPlayerConnected = -1;
 
-	statusInternetCode handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index) override;
+	StatusInternetCode handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index) override;
 	void getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores);
 	void disconnected(size_t index) override;
 	void setIndexFirstPlayerConnected(size_t newIndexFirstPlayerConnected){ indexFirstPlayerConnected = newIndexFirstPlayerConnected;}
 	size_t getIndexFirstPlayerConnected(){return indexFirstPlayerConnected;}
-	statusInternetCode launch(sf::Packet& data, size_t index);
+	StatusInternetCode launch(sf::Packet& data, size_t index);
 	void setTypeGame(std::string newTypeGame){typeGame = newTypeGame;} 
 	std::string getTypeGame(){return typeGame;}
 

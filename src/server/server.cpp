@@ -31,10 +31,10 @@ int Server::main(){
 							addLogs("Client " + std::to_string(i) + " : " + request);//LOGGER
 							sf::Packet data;
 							data.clear();
-							statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
+							StatusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
 							addLogs(preLogs, ' ');
 							addLogs(status);
-							if (status == statusInternetCode::IS_MALUS){
+							if (status == StatusInternetCode::IS_MALUS){
 								std::cout << "rentrer dans isMalus" << std::endl;
 								int targetedPlayerSpell;
 								data >> targetedPlayerSpell;

@@ -151,7 +151,7 @@ bool Displayer::askIsPlayer(){
 	return false;
 }
 
-void Displayer::flash() {
+/*void Displayer::flash() {
     Grid temporaire = getGrid(); // Obtenir un objet de type Grid
     Grid white(temporaire.getWidth(), temporaire.getHeight(), "white"); // Créer un nouvel objet Grid pour la grille blanche
     
@@ -167,4 +167,4 @@ void Displayer::flash() {
     for (WINDOW* window : getWindowsGame()) {
         displayGrid(window, temporaire);
     }
-}
+}*/

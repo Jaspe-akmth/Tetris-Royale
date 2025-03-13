@@ -2,52 +2,53 @@
 #include "game.hpp"
 #include "classicGame.hpp"
 #include <SFML/Network.hpp>
-#include "displayer.hpp"
+#include <vector> 
+#include <thread>
+#include <random>
 
 
 
 class RoyalCompetitionGame: public ClassicGame{
-        int blocksToInvertControls;
-        int blocksToBlockControls;
-        float originalSpeed;        
-        float temporarySpeed;       
-        int temporarySpeedDuration; 
-        int piecesToTransform;
-        const int ENERGYFORMALUSBONUS = 100;
-        const int NUMBERMALUS = 3;
-        const int NUMBERBONUS = 2;
-        const int MAXENERGY = 400;
-        int typeOfMalus;
+	
+	int blocksToInvertControls;
+	int blocksToBlockControls;
+	float originalSpeed;        
+	float temporarySpeed;       
+	int temporarySpeedDuration; 
+	int blocksToTransform;
+	const int ENERGYFORPower = 100; //Should vary between power
+	const int MAXENERGY = 500;
 
-    public:
+	public:
 
-        RoyalCompetitionGame();
-        void invertControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell , int numberOfBlocks = 3);
-        void blockControlsForNextBlocks(RoyalCompetitionGame& gameTargetedPlayerSpell, int numberOfBlocks = 1);
-        // void increaseSpeedTemporarily(float factor, int duration);
-        // void reduceSpeedTemporarily(float factor, int duration); 
-        void adjustSpeedTemporarily(RoyalCompetitionGame& game, float factor, int duration); //Should choose the right one
-        void computingScore(int numberLinesBreak);
-        void executeMalus(RoyalCompetitionGame& gameTargetedPlayerSpell);
-        void executeBonus(RoyalCompetitionGame& ourGame);
-        int getBlocksToInvertControls(){return blocksToInvertControls;}
-        void setBlocksToInvertControls(int newBlocksToInvertControls){blocksToInvertControls = newBlocksToInvertControls;}
-        int getBlocksToBlockControls(){return blocksToBlockControls;}
-        void setBlocksToBlockControls(int newBlocksToBlockControls){blocksToBlockControls = newBlocksToBlockControls;}
-        float getOriginalSpeed(){return originalSpeed;}
-        void setOriginalSpeed(float newOriginalSpeed){originalSpeed = newOriginalSpeed;}
-        float getTemporarySpeed(){return temporarySpeed;}
-        void setTemporarySpeed(float newTemporarySpeed){temporarySpeed = newTemporarySpeed;}
-        float getTemporarySpeedDuration(){return temporarySpeedDuration;}
-        void setTemporarySpeedDuration(float newTemporarySpeedDuration){temporarySpeedDuration = newTemporarySpeedDuration;}
-        //void strikeLightning(Displayer displayer);
-        //void flash(int duration,Displayer displayer);
-        void adjustSpeedTemporarily(float factor, int duration);//Should choose the right one
-        void userAction(int input) override;
-        void refreshGrid() override;
-        void transformNextPieces(int numberOfPieces = 2); 
-        void generateNewTetrimino();
-        //void strikeLightning();
-        void receiveMalus(int malus);
-        void applyMalusOrBonus(int type, float factor, int duration, int numberOfBlocks, int numberOfPieces); 
+	RoyalCompetitionGame();
+	~RoyalCompetitionGame();
+	void generateNewTetrimino() override;
+	void computingScore(int numberLinesBreak) override;
+	void userAction(int input) override;
+	void refreshGrid() override;
+
+	void strikeLightning(); // is a malus
+	void executePower(Power type) override;
+	void transformNextPieces(int numberOfPieces = 2); 
+	void invertControlsForNextBlocks(int numberOfPieces = 3);
+	void blockControlsForNextBlocks(int numberOfPieces = 1);
+	void adjustSpeedTemporarily(float factor, int duration); //Should choose what's the unit of measure for duration (seconds? block landed? etc..) TODO
+
+	//Getter
+	int getBlocksToTransform() {return blocksToTransform;}
+	int getBlocksToInvertControls() {return blocksToInvertControls;}
+	int getBlocksToBlockControls() {return blocksToBlockControls;}
+	float getOriginalSpeed() {return originalSpeed;}
+	float getTemporarySpeed() {return temporarySpeed;}
+	float getTemporarySpeedDuration() {return temporarySpeedDuration;}
+
+	//Setter
+	void setBlocksToTransform(int newBlocksToTransform) {blocksToTransform = newBlocksToTransform;}
+	void setBlocksToInvertControls(int newBlocksToInvertControls) {blocksToInvertControls = newBlocksToInvertControls;}
+	void setBlocksToBlockControls(int newBlocksToBlockControls) {blocksToBlockControls = newBlocksToBlockControls;}
+	void setOriginalSpeed(float newOriginalSpeed) {originalSpeed = newOriginalSpeed;}
+	void setTemporarySpeed(float newTemporarySpeed) {temporarySpeed = newTemporarySpeed;}
+	void setTemporarySpeedDuration(float newTemporarySpeedDuration) {temporarySpeedDuration = newTemporarySpeedDuration;}
+
 };
