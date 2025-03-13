@@ -97,7 +97,6 @@ void Displayer::displayGame(const std::vector<Grid>& grids, std::vector<int> sco
 	doupdate();
 }
 
-
 void Displayer::displayMatchmaking(std::vector<std::string> usernamesPlayers, std::vector<std::string> usernamesObservers){
     mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");
 	mvwprintw(matchmakingWindow, 2, 18, "Current players:");

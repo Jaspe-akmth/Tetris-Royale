@@ -1,7 +1,18 @@
 #include "../include/menuManager.hpp"
 #include <cstring>
 #define spaceBetweenNameMenu 12
-void trim_trailing_whitespace(std::string& str);
+
+void trim_trailing_whitespace(std::string& str) {
+    // Find the last character that is not a whitespace
+    size_t endpos = str.find_last_not_of(" \t\n\r\f\v");
+
+    // If there is any non-whitespace character
+    if (endpos != std::string::npos) {
+        str = str.substr(0, endpos + 1);  // Remove the trailing whitespaces
+    } else {
+        str.clear();  // If the string contains only whitespace, clear it
+    }
+}
 
 MenuManager::MenuManager(WINDOW* win) : menuWindow(win) {}
 
@@ -142,7 +153,6 @@ std::string MenuManager::getTypeGame(){
 	return mode;
 }
 
-
 std::pair<std::string, std::string> MenuManager::accountForm() {
     std::string username, password;
     FIELD* fields[3];
@@ -235,8 +245,6 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
     return {username, password};
 }
 
-
-
 std::string MenuManager::manageFriendsForm()
 {
     std::string username;
@@ -247,7 +255,6 @@ std::string MenuManager::manageFriendsForm()
     set_field_back(fields[0], A_UNDERLINE);
     field_opts_on(fields[0], O_EDIT);
     fields.push_back(NULL);
-
 
     FORM* form = new_form(fields.data());
     set_form_win(form, stdscr);
@@ -263,10 +270,8 @@ std::string MenuManager::manageFriendsForm()
     set_current_field(form, fields[0]);
     bool isSubmitted = false;
 
-    while (!isSubmitted && (ch = getch()) != KEY_F(1))
-    {
-        switch (ch)
-        {
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)){
+        switch (ch){
         case '\t':
         case KEY_DOWN: // Navigate to the next field
             if (strlen(field_buffer(current_field(form), 0)) > 1) {
@@ -302,8 +307,7 @@ std::string MenuManager::manageFriendsForm()
             username = field_buffer(fields[0], 0);
             trim_trailing_whitespace(username);
 
-            if (username.empty())
-            {
+            if (username.empty()){
                 mvwprintw(formSubWind, 12, 18, "Username is empty");
                 wrefresh(formSubWind);
             }
@@ -325,8 +329,7 @@ std::string MenuManager::manageFriendsForm()
     return username;
 }
 
-void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
-{
+void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
@@ -339,8 +342,7 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
 
     // Display each friend's username
     int startY = 3;
-    for (size_t i = 0; i < friendUsernames.size(); ++i)
-    {
+    for (size_t i = 0; i < friendUsernames.size(); ++i){
         mvwprintw(friendsWin, startY + i, 5, "%zu. %s", i + 1, friendUsernames[i].c_str());
     }
 
@@ -350,11 +352,9 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
 
     int ch;
     bool goBack = false;
-    while (!goBack)
-    {
+    while (!goBack){
         ch = wgetch(friendsWin);
-        switch (ch)
-        {
+        switch (ch){
         case '\n': // Enter key to go back
         case 'q':  // 'q' key for quick exit
             goBack = true;
@@ -370,23 +370,20 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
     switchMenu(0);
 }
 
-void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard)
-{
+void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard){
     clear();
     printw("=== Leaderboard ===\n");
     for (const auto& entry : leaderboard)
     {
         printw("%s : %d\n", entry.first.c_str(), entry.second);
     }
-    printw("\npress any key to leave...");
+    printw("\nPress any key to leave...");
     refresh();
     wgetch(stdscr);
     clear();
 }
 
-
-void MenuManager::displayError(std::string errorMessage)
-{
+void MenuManager::displayError(std::string errorMessage){
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
@@ -414,15 +411,4 @@ void MenuManager::displayError(std::string errorMessage)
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())
         delete menu;
-}
-void trim_trailing_whitespace(std::string& str) {
-    // Find the last character that is not a whitespace
-    size_t endpos = str.find_last_not_of(" \t\n\r\f\v");
-
-    // If there is any non-whitespace character
-    if (endpos != std::string::npos) {
-        str = str.substr(0, endpos + 1);  // Remove the trailing whitespaces
-    } else {
-        str.clear();  // If the string contains only whitespace, clear it
-    }
 }

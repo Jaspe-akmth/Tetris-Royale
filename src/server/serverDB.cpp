@@ -21,8 +21,7 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 	else if (request == "Get Account"){
 		std::string username, password;	
 		args >> username >> password;
-		if (db.loginUser(username, password)){ 
-			//usernames.push_back(username);
+		if (db.loginUser(username, password)){
 			data << statusInternetCode::SUCCESS_OK;
 			return statusInternetCode::SUCCESS_OK;
 		}
@@ -72,6 +71,7 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 
         db.updateLeaderboard(username, score);
 
+        data << statusInternetCode::SUCCESS_OK;
         return statusInternetCode::SUCCESS_OK;
     }
     else if (request == "Get LB") {

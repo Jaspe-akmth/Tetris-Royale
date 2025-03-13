@@ -61,13 +61,11 @@ void DatabaseManager::createTables() {
             "FOREIGN KEY(username) REFERENCES users(username));");
 }
 
-
 bool DatabaseManager::createUser(const std::string& username, const std::string& password) {
     const std::string query =
             "INSERT INTO users (username, password) VALUES ('" + username + "', '" + password + "');";
     return executeQuery(query);
 }
-
 
 bool DatabaseManager::verifyAccount(const std::string& username, const std::string& password) {
     const std::string query = "SELECT id FROM users WHERE username = ? AND password = ?;";
@@ -85,7 +83,6 @@ bool DatabaseManager::verifyAccount(const std::string& username, const std::stri
     bool accountExists = (sqlite3_step(stmt) == SQLITE_ROW);
     sqlite3_finalize(stmt);
     return accountExists;
-
 }
 
 bool DatabaseManager::loginUser(const std::string& username, const std::string& password) {
@@ -174,7 +171,6 @@ std::vector<std::pair<std::string, std::string>> DatabaseManager::getMessages() 
     sqlite3_finalize(stmt);
     return messages;
 }
-
 
 void DatabaseManager::updateLeaderboard(const std::string& username, int score) {
     const std::string query =
