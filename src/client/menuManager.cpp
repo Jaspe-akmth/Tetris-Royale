@@ -1,3 +1,4 @@
+//coorect
 #include "../include/menuManager.hpp"
 #include <cstring>
 #define spaceBetweenNameMenu 12
@@ -81,76 +82,76 @@ const std::vector<Menu*>& MenuManager::getMenus() const {
 }
 
 int MenuManager::getNumberPlayer(){
-	int numberOfPlayers;
-	// Window for picking number of players
-	WINDOW* playersWin = newwin(10, 40, 5, 5);
-	box(playersWin, 0, 0);
-	mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-9): ");
-	wrefresh(playersWin);
+    int numberOfPlayers;
+    // Window for picking number of players
+    WINDOW* playersWin = newwin(10, 40, 5, 5);
+    box(playersWin, 0, 0);
+    mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-9): ");
+    wrefresh(playersWin);
 
-	// Input for number of players
-	echo();
-	wscanw(playersWin, "%d", &numberOfPlayers);
-	noecho();
+    // Input for number of players
+    echo();
+    wscanw(playersWin, "%d", &numberOfPlayers);
+    noecho();
 
-	// Validate number of players
-	if (numberOfPlayers < 1 || numberOfPlayers > 9) {
-		mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
-		numberOfPlayers = 1;
-	}
-	else {
-		mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
-	}
+    // Validate number of players
+    if (numberOfPlayers < 1 || numberOfPlayers > 9) {
+        mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
+        numberOfPlayers = 1;
+    }
+    else {
+        mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
+    }
 
-	wrefresh(playersWin);
-	wgetch(playersWin);
-	delwin(playersWin);
-	return numberOfPlayers;
+    wrefresh(playersWin);
+    wgetch(playersWin);
+    delwin(playersWin);
+    return numberOfPlayers;
 }
 
 std::string MenuManager::getTypeGame(){
-	int selectedMode;
-	WINDOW* playersWin = newwin(10, 40, 5, 5);
-	box(playersWin, 0, 0);
+    int selectedMode;
+    WINDOW* playersWin = newwin(10, 40, 5, 5);
+    box(playersWin, 0, 0);
 
-	// Window for picking the game mode
-	mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
-	mvwprintw(playersWin, 2, 3, "1 - Endless");
-	mvwprintw(playersWin, 3, 3, "2 - Duel");
+    // Window for picking the game mode
+    mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
+    mvwprintw(playersWin, 2, 3, "1 - Endless");
+    mvwprintw(playersWin, 3, 3, "2 - Duel");
     mvwprintw(playersWin, 4, 3, "3 - Classic");
-	mvwprintw(playersWin, 5, 3, "4 - Royal");
-	mvwprintw(playersWin, 6, 1, "Enter your choice: ");
-	wrefresh(playersWin);
-	
-	// Input for game mode
-	echo();
-	wscanw(playersWin, "%d", &selectedMode);
-	noecho();
+    mvwprintw(playersWin, 5, 3, "4 - Royal");
+    mvwprintw(playersWin, 6, 1, "Enter your choice: ");
+    wrefresh(playersWin);
 
-	// Validate game mode selection
-	std::string mode;
-	switch (selectedMode) {
-		case 1:
-			mode = "Endless";
-			break;
-		case 2:
-			mode = "Duel";
-			break;
+    // Input for game mode
+    echo();
+    wscanw(playersWin, "%d", &selectedMode);
+    noecho();
+
+    // Validate game mode selection
+    std::string mode;
+    switch (selectedMode) {
+        case 1:
+            mode = "Endless";
+            break;
+        case 2:
+            mode = "Duel";
+            break;
         case 3:
             mode = "Classic";
             break;
-		case 4:
-			mode = "Royal";
-			break;
-		default:
-			mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
-			mode = "Endless";
-			break;
-	}	
-	wrefresh(playersWin);
-	wgetch(playersWin);
-	delwin(playersWin);
-	return mode;
+        case 4:
+            mode = "Royal";
+            break;
+        default:
+            mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
+            mode = "Endless";
+            break;
+    }
+    wrefresh(playersWin);
+    wgetch(playersWin);
+    delwin(playersWin);
+    return mode;
 }
 
 std::pair<std::string, std::string> MenuManager::accountForm() {
@@ -273,50 +274,50 @@ std::string MenuManager::manageFriendsForm() {
 
     while (!isSubmitted && (ch = getch()) != KEY_F(1)){
         switch (ch){
-        case '\t':
-        case KEY_DOWN: // Navigate to the next field
-            if (strlen(field_buffer(current_field(form), 0)) > 1) {
-                form_driver(form, REQ_NEXT_FIELD);
-                form_driver(form, REQ_END_LINE);
-            }
+            case '\t':
+            case KEY_DOWN: // Navigate to the next field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_NEXT_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
                 break;
-        case KEY_BTAB:
-            form_driver(form, REQ_PREV_FIELD);
-            form_driver(form, REQ_END_LINE);
-            break;
-        case KEY_UP: // Navigate to the previous field
-            if (strlen(field_buffer(current_field(form), 0)) > 1) {
+            case KEY_BTAB:
                 form_driver(form, REQ_PREV_FIELD);
                 form_driver(form, REQ_END_LINE);
-            }
                 break;
-            break;
-        case KEY_LEFT:
-            form_driver(form, REQ_PREV_CHAR);
-            break;
-        case KEY_RIGHT:
-            form_driver(form, REQ_NEXT_CHAR);
-            break;
-        case KEY_BACKSPACE:
-            form_driver(form, REQ_DEL_PREV);
-            break;
-        case '\n':
-            form_driver(form, REQ_NEXT_FIELD);
-            form_driver(form, REQ_PREV_FIELD);
+            case KEY_UP: // Navigate to the previous field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_PREV_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
+                break;
+                break;
+            case KEY_LEFT:
+                form_driver(form, REQ_PREV_CHAR);
+                break;
+            case KEY_RIGHT:
+                form_driver(form, REQ_NEXT_CHAR);
+                break;
+            case KEY_BACKSPACE:
+                form_driver(form, REQ_DEL_PREV);
+                break;
+            case '\n':
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_PREV_FIELD);
 
-            username = field_buffer(fields[0], 0);
-            trim_trailing_whitespace(username);
+                username = field_buffer(fields[0], 0);
+                trim_trailing_whitespace(username);
 
-            if (username.empty()){
-                mvwprintw(formSubWind, 12, 18, "Username is empty");
-                wrefresh(formSubWind);
-            } else {
-                isSubmitted = true;
-            }
-            break;
-        default:
-            form_driver(form, ch);
-            break;
+                if (username.empty()){
+                    mvwprintw(formSubWind, 12, 18, "Username is empty");
+                    wrefresh(formSubWind);
+                } else {
+                    isSubmitted = true;
+                }
+                break;
+            default:
+                form_driver(form, ch);
+                break;
         }
     }
 
@@ -357,12 +358,12 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
     while (!goBack){
         ch = wgetch(friendsWin);
         switch (ch){
-        case '\n': // Enter key to go back
-        case 'q':  // 'q' key for quick exit
-            goBack = true;
-            break;
-        default:
-            break;
+            case '\n': // Enter key to go back
+            case 'q':  // 'q' key for quick exit
+                goBack = true;
+                break;
+            default:
+                break;
         }
     }
 

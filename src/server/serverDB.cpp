@@ -1,36 +1,36 @@
 #include "../include/serverDB.hpp"
 
 ServerDB::ServerDB():Server(DB_SERVER_PORT){
-	addLogs("### ServerDB ###");
+    addLogs("### ServerDB ###");
 }
 
 statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index){
-	index++;// TEST to get rid of warning
-	if (request == "New Account") {
-		std::string username, password;	
-		args >> username >> password;
-		if (db.createUser(username, password)){
-			data << statusInternetCode::SUCCESS_OK;
-			return statusInternetCode::SUCCESS_OK;
-		}
-		else{
-			data << statusInternetCode::NOT_FOUND;
-			return statusInternetCode::NOT_FOUND;
-		}
-	} 
-	else if (request == "Get Account"){
-		std::string username, password;	
-		args >> username >> password;
-		if (db.verifyAccount(username, password)){
-			//usernames.push_back(username);
-			data << statusInternetCode::SUCCESS_OK;
-			return statusInternetCode::SUCCESS_OK;
-		}
-		else{
-			data << statusInternetCode::NOT_FOUND;
-			return statusInternetCode::NOT_FOUND;
-		}
-	}
+    index++;// TEST to get rid of warning
+    if (request == "New Account") {
+        std::string username, password;
+        args >> username >> password;
+        if (db.createUser(username, password)){
+            data << statusInternetCode::SUCCESS_OK;
+            return statusInternetCode::SUCCESS_OK;
+        }
+        else{
+            data << statusInternetCode::NOT_FOUND;
+            return statusInternetCode::NOT_FOUND;
+        }
+    }
+    else if (request == "Get Account"){
+        std::string username, password;
+        args >> username >> password;
+        if (db.verifyAccount(username, password)){
+            //usernames.push_back(username);
+            data << statusInternetCode::SUCCESS_OK;
+            return statusInternetCode::SUCCESS_OK;
+        }
+        else{
+            data << statusInternetCode::NOT_FOUND;
+            return statusInternetCode::NOT_FOUND;
+        }
+    }
     else if (request == "New Friend") {
         std::string username1, username2;
         args >> username1 >> username2;
@@ -70,21 +70,20 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         return statusInternetCode::NOT_FOUND;
     }
     else if (request == "Get Friends"){
-		std::string username;
-		args >> username;
-		std::vector<std::string> friendsList = db.retrieveFriends(username);
-		data << friendsList;
-		return statusInternetCode::SUCCESS_OK;
-	} 
-	else if (request == "Get Chat") {
-		//db.getMessages(std::forward<Args>(args)...); //TOCHECK
-	}
+        std::string username;
+        args >> username;
+        std::vector<std::string> friendsList = db.retrieveFriends(username);
+        data << friendsList;
+        return statusInternetCode::SUCCESS_OK;
+    }
+    else if (request == "Get Chat") {
+        //db.getMessages(std::forward<Args>(args)...); //TOCHECK
+    }
     else if (request == "Update score for LB") {
         std::string username;
         int score;
         args >> username >> score;
         db.updateLeaderboard(username, score);
-        data << statusInternetCode::SUCCESS_OK;
         return statusInternetCode::SUCCESS_OK;
     }
     else if (request == "Get LB") {
@@ -92,10 +91,10 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         for (const auto& entry : leaderboard) {
             data << entry.first << entry.second;  // username + score
         }
-		return statusInternetCode::SUCCESS_OK;
+        return statusInternetCode::SUCCESS_OK;
     }
-	data << statusInternetCode::NOT_FOUND;
-	return statusInternetCode::NOT_FOUND;
+    data << statusInternetCode::NOT_FOUND;
+    return statusInternetCode::NOT_FOUND;
 }
 
 ServerDB::~ServerDB(){}
