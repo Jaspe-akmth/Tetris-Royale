@@ -41,7 +41,7 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         }
 
         auto friendsList = db.retrieveFriends(username2);
-        if (!friendsList.empty()) { // Vérifie si username2 a des amis
+        if (!friendsList.empty()) {
             data << statusInternetCode::BAD_REQUEST;
             return statusInternetCode::BAD_REQUEST;
         }
@@ -53,22 +53,20 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         std::string username1, username2;
         args >> username1 >> username2;
 
-        // Vérifie si username2 est bien dans la liste des amis de username1
         auto friendsList = db.retrieveFriends(username1);
         bool isFriend = std::find(friendsList.begin(), friendsList.end(), username2) != friendsList.end();
 
         if (!isFriend) {
-            data << statusInternetCode::BAD_REQUEST;  // username2 n'est pas un ami de username1
+            data << statusInternetCode::BAD_REQUEST;
             return statusInternetCode::BAD_REQUEST;
         }
 
-        // Maintenant qu'on est sûr que c'est bien un ami, on tente de le supprimer
         if (db.removeFriend(username1, username2)) {
             data << statusInternetCode::SUCCESS_OK;
             return statusInternetCode::SUCCESS_OK;
         }
 
-        data << statusInternetCode::NOT_FOUND; // Juste au cas où l'utilisateur disparaît entre-temps
+        data << statusInternetCode::NOT_FOUND;
         return statusInternetCode::NOT_FOUND;
     }
 
