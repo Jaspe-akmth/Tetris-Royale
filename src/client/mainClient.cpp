@@ -350,11 +350,10 @@ int main(){
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-            {"Chat", [&menuManager, &serverDB, &currentUsername]() {
-            std::vector<std::pair<std::string, std::string>> chatHistory;
+        {"Chat", [&menuManager, &serverDB, &currentUsername]() {
             std::atomic<bool> running(true);
 
-            // Thread for continuously fetching messages
+            // Thread for continuously fetching messages (no UI update needed)
             std::thread fetchMessages([&]() {
                 while (running) {
                     sf::Packet getPacket;
@@ -366,19 +365,14 @@ int main(){
                         sf::Uint32 messageCount;
                         responsePacket >> messageCount;
 
-                        std::vector<std::pair<std::string, std::string>> newHistory;
+                        // No need to update chat history or UI anymore
                         for (sf::Uint32 i = 0; i < messageCount; ++i) {
                             std::string username, message;
                             if (!(responsePacket >> username >> message)) {
                                 break;
                             }
-                            newHistory.emplace_back(username, message);
-                        }
-
-                        // Update chat history only if there are new messages
-                        if (newHistory != chatHistory) {
-                            chatHistory = newHistory;
-                            menuManager.updateChat(chatHistory);
+                            // Just send the message, no UI update
+                            // The server processes and handles the new chat messages
                         }
                     }
 
@@ -394,9 +388,9 @@ int main(){
                 if (!message.empty()) {
                     sf::Packet sendPacket;
                     sendPacket << "Send Chat" << message << currentUsername;
-                    serverDB.send(sendPacket);
+                    serverDB.send(sendPacket);  // Send the message to the server
                 } else {
-                    running = false;
+                    running = false;  // Stop the chat loop if no message is entered
                 }
             }
 

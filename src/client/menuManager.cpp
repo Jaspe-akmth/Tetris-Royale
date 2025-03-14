@@ -374,85 +374,84 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
 }
 
 std::string MenuManager::manageChat() {
-	int maxY, maxX;
-	getmaxyx(stdscr, maxY, maxX);
+    std::string message;
+    std::vector<FIELD*> fields;
 
-	WINDOW* inputWin = newwin(3, maxX, maxY - 3, 0);  // Input window always at the bottom
-	box(inputWin, 0, 0);
-	wrefresh(inputWin);
+    fields.push_back(new_field(1, 32, 6, 18, 0, 0));
+    set_field_buffer(fields[0], 0, "");
+    set_field_back(fields[0], A_UNDERLINE);
+    field_opts_on(fields[0], O_EDIT);
+    fields.push_back(NULL);
 
-	std::string message;
-	std::string input;
-	MEVENT event;
+    FORM* form = new_form(fields.data());
+    set_form_win(form, stdscr);
+    WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
+    set_form_sub(form, formSubWind);
 
-	while (true) {
-		int ch = wgetch(inputWin);
+    post_form(form);
+    mvwprintw(formSubWind, 4, 18, "Type your message :");
+    wrefresh(stdscr);
+    wrefresh(formSubWind);
 
-		if (ch == KEY_F(1)) {  // Check if F1 key is pressed
-			clear();  // Clear the whole screen
-			refresh();
-			switchMenu(0);// Refresh to apply changes
-			continue;  // Skip the rest of the loop and start again
-		}
+    int ch;
+    set_current_field(form, fields[0]);
+    bool isSubmitted = false;
 
-		if (ch == '\n') {  // Enter message
-			if (!input.empty()) {
-				message = input;
-				break;
-			}
-		} else if (ch == KEY_BACKSPACE || ch == 127 || ch == '\b') {  // Handle backspace
-			if (!input.empty()) {
-				input.pop_back();
-			}
-		} else if (isprint(ch) && input.length() < (maxX - 4)) {  // Printable characters
-			input += ch;
-		}
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)){
+        switch (ch){
+            case '\t':
+            case KEY_DOWN: // Navigate to the next field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_NEXT_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
+                break;
+            case KEY_BTAB:
+                form_driver(form, REQ_PREV_FIELD);
+                form_driver(form, REQ_END_LINE);
+                break;
+            case KEY_UP: // Navigate to the previous field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_PREV_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
+                break;
+                break;
+            case KEY_LEFT:
+                form_driver(form, REQ_PREV_CHAR);
+                break;
+            case KEY_RIGHT:
+                form_driver(form, REQ_NEXT_CHAR);
+                break;
+            case KEY_BACKSPACE:
+                form_driver(form, REQ_DEL_PREV);
+                break;
+            case '\n':
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_PREV_FIELD);
 
-		werase(inputWin);
-		box(inputWin, 0, 0);
-		mvwprintw(inputWin, 1, 2, "%s", input.c_str());
-		wrefresh(inputWin);
-	}
+                message = field_buffer(fields[0], 0);
+                trim_trailing_whitespace(message);
 
-	delwin(inputWin);
-	return message;
-}
+                if (message.empty()){
+                    mvwprintw(formSubWind, 12, 18, "Message is empty");
+                    wrefresh(formSubWind);
+                } else {
+                    isSubmitted = true;
+                }
+                break;
+            default:
+                form_driver(form, ch);
+                break;
+        }
+    }
 
-void MenuManager::updateChat(const std::vector<std::pair<std::string, std::string>>& chatHistory) {
-	int maxY, maxX;
-	getmaxyx(stdscr, maxY, maxX);
-
-	static WINDOW* chatWin = nullptr;
-	int visibleLines = maxY - 5;
-	int totalLines = chatHistory.size();
-
-	// Initialize scrollOffset if it’s not a class member
-	static int scrollOffset = 0;
-
-	// Always scroll to the latest message
-	scrollOffset = std::max(0, totalLines - visibleLines);
-
-	if (!chatWin) {
-		chatWin = newwin(maxY - 3, maxX, 0, 0);
-		scrollok(chatWin, TRUE);
-		box(chatWin, 0, 0);
-	}
-
-	auto redrawChat = [&]() {
-		werase(chatWin);
-		box(chatWin, 0, 0);
-
-		int y = 1;
-		for (int i = scrollOffset; i < std::min(scrollOffset + visibleLines, totalLines); ++i) {
-			std::string formatted = std::get<0>(chatHistory[i]) + ": " + std::get<1>(chatHistory[i]);
-			mvwprintw(chatWin, y++, 2, "%s", formatted.c_str());
-		}
-
-		wrefresh(chatWin);
-	};
-
-	std::this_thread::sleep_for(std::chrono::milliseconds(500));
-	redrawChat();
+    unpost_form(form);
+    free_form(form);
+    for (int i = 0; i < 2; i++) free_field(fields[i]);
+    clear();
+    switchMenu(0);
+    return message;
 }
 
 void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard){

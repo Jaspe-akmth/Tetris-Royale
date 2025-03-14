@@ -165,9 +165,26 @@ std::vector<std::pair<std::string, std::string>> DatabaseManager::getMessages() 
 }
 
 bool DatabaseManager::sendMessage(const std::string& message, const std::string& sender) {
-    const std::string query =
-        "INSERT INTO chat (sender, message, timestamp) VALUES ('" + sender + "', '" + message + "', CURRENT_TIMESTAMP);";
-    return executeQuery(query);
+    const std::string query = "INSERT INTO chat (sender, message, timestamp) VALUES (?, ?, CURRENT_TIMESTAMP);";
+    sqlite3_stmt* stmt;
+
+    if (sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cerr << "Failed to prepare statement: " << sqlite3_errmsg(db) << std::endl;
+        return false;
+    }
+
+    sqlite3_bind_text(stmt, 1, sender.c_str(), -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 2, message.c_str(), -1, SQLITE_STATIC);
+
+    int result = sqlite3_step(stmt);
+    if (result != SQLITE_DONE) {
+        std::cerr << "Execution failed: " << sqlite3_errmsg(db) << std::endl;
+        sqlite3_finalize(stmt);
+        return false;
+    }
+
+    sqlite3_finalize(stmt);
+    return true;
 }
 
 void DatabaseManager::updateLeaderboard(const std::string& username, int score) {
