@@ -327,13 +327,13 @@ int main(int argc, const char* argv[]){
 				friendPacket.clear();
 
 				if(serverDB.receive(friendPacket) == sf::Socket::Done){
-					statusInternetCode status;
+					StatusInternetCode status;
 					friendPacket >> status;
-					if(status == statusInternetCode::SUCCESS_OK){
+					if(status == StatusInternetCode::SUCCESS_OK){
 						menuManager.displayMessage("Successfully added " + friendUsername + "!");
 
 					} else {
-						if (status == statusInternetCode::BAD_REQUEST){
+						if (status == StatusInternetCode::BAD_REQUEST){
 							menuManager.displayMessage("Username already added in friends list !");
 						} else {
 							menuManager.displayMessage("Username does not exist!");
@@ -352,12 +352,12 @@ int main(int argc, const char* argv[]){
 				friendPacket.clear();
 
 				if(serverDB.receive(friendPacket) == sf::Socket::Done){
-					statusInternetCode status;
+					StatusInternetCode status;
 					friendPacket >> status;
-					if(status == statusInternetCode::SUCCESS_OK){
+					if(status == StatusInternetCode::SUCCESS_OK){
 						menuManager.displayMessage("Successfully deleted " + friendUsername + "!");
 					} else {
-						if (status == statusInternetCode::BAD_REQUEST){
+						if (status == StatusInternetCode::BAD_REQUEST){
 							menuManager.displayMessage("Username not found in friends list !");
 						} else {
 							menuManager.displayMessage("Username does not exist!");
@@ -392,29 +392,30 @@ int main(int argc, const char* argv[]){
 
 	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
 
-		{"Send Message", [&currentUsername, &serverDB, &menuManager] () {
-																			std::string sender = currentUsername;
-																			std::string message = menuManager.displayChatInput();
-																			if (message.empty()) return; // Ne rien envoyer si l'utilisateur a annulé ou n'a rien tapé
+		{"Send Message", [&currentUsername, &serverDB, &menuManager] () 
+			{
+				std::string sender = currentUsername;
+				std::string message = menuManager.displayChatInput();
+				if (message.empty()) return; // Ne rien envoyer si l'utilisateur a annulé ou n'a rien tapé
 
 
-																			sf::Packet sendPacket;
-																			sendPacket << "Send Message" << sender << message;
+				sf::Packet sendPacket;
+				sendPacket << "Send Message" << sender << message;
 
-																			serverDB.send(sendPacket);
+				serverDB.send(sendPacket);
 
-																			// Vérification de la réponse du serveur
-																			sf::Packet responsePacket;
-																			int attempts = 3;
-																			while (attempts-- > 0) {
-																				if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-																					break;
-																				}
-																			}
+				// Vérification de la réponse du serveur
+				sf::Packet responsePacket;
+				int attempts = 3;
+				while (attempts-- > 0) {
+					if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+						break;
+					}
+				}
 
-																			menuManager.displayMessage("Message sent!");
+				menuManager.displayMessage("Message sent!");
 
-																		}}, {"Exit", []() { closeProgram(); }}
+			}}, {"Exit", []() { closeProgram(); }}
 	};
 
 	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
@@ -473,9 +474,9 @@ int main(int argc, const char* argv[]){
 				serverDB.send(packet);
 				packet.clear();
 				if(serverDB.receive(packet) == sf::Socket::Done){
-					statusInternetCode statusCode;
+					StatusInternetCode statusCode;
 					packet >> statusCode;
-					if (statusCode == statusInternetCode::SUCCESS_OK){
+					if (statusCode == StatusInternetCode::SUCCESS_OK){
 						serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
 						currentUsername = usernameAndPassword.first;
 						menuManager.addMenu(gameMenu.get());
