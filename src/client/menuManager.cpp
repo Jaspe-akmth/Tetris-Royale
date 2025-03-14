@@ -489,6 +489,7 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
 
         while (attempts-- > 0) {
             if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                break;
             }
         }
 
