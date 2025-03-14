@@ -304,7 +304,6 @@ int main(){
                 int attempts = 3;
                 while (attempts-- > 0) {
                     if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-                        //std::cout << "[Client] Data received. Packet size: " << responsePacket.getDataSize() << std::endl;
                         break;
                     }
                 }
@@ -314,17 +313,12 @@ int main(){
 
                 while (responsePacket >> sender >> message) {
                     chatMessages.push_back({sender, message}); // Ajoute chaque message à la liste
-                    //std::cout << "[Client] Received message: " << sender << ": " << message << std::endl;
-
                 }
-
-                //std::cout << "std::cout << \"[Client] Total messages received: \" << chatMessages.size() << std::endl; Messages received: " << chatMessages.size() << std::endl;
-
 
                 std::string chatDisplay;
                 if (!chatMessages.empty()) {
                     for (const auto& msg : chatMessages) {
-                        chatDisplay += msg.first + ": " + msg.second + "\n";  // Formater les messages
+                        chatDisplay += msg.first + ": " + msg.second  + "\n";  // Formater les messages
                     }
                 } else {
                     chatDisplay = "No new messages.";

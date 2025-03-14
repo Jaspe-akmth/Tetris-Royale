@@ -1,6 +1,8 @@
 //coorect
 #include "../include/menuManager.hpp"
 #include <cstring>
+#include <sstream>
+
 #define spaceBetweenNameMenu 12
 
 void trim_trailing_whitespace(std::string& str) {
@@ -455,35 +457,58 @@ void MenuManager::clearPersistentMessage() {
 
 
 
+#include <sstream> // Assurez-vous d'avoir cet en-tête
+
 void MenuManager::displayMessage(std::string message) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-    // Définir la largeur maximale de la fenêtre
-    int width = std::min(50, maxX - 2);  // Limiter la largeur de la fenêtre
-    int height = 5;  // Limiter la hauteur de la fenêtre
+    // Définir la largeur et la hauteur maximales de la fenêtre
+    int width = std::min(40, maxX - 4);  // Largeur maximale de la fenêtre
+    int height = std::min(10, maxY - 2); // Hauteur maximale de la fenêtre
 
-    int startY = 1;
-    int startX = maxX - width - 1;
+    int startY = 2;
+    int startX = maxX - width - 2;  // Fenêtre bien à droite
 
     // Créer la fenêtre pour afficher le message
     WINDOW* messageWin = newwin(height, width, startY, startX);
     box(messageWin, 0, 0);
+    wattron(messageWin, A_BOLD); // Texte en gras
 
-    // Affichage initial du message
+    // Nombre d'espaces pour décaler TOUTES les lignes vers la droite
+    int paddingSize = 6;
+
+    // Décalage uniforme à droite
+    int textStartX = 4 + paddingSize;  // Le texte commence plus loin
+
+    // Diviser le message par le caractère '\n'
+    std::istringstream stream(message);
     std::string line;
-    size_t lineStart = 0;
-    while (lineStart < message.size()) {
-        line = message.substr(lineStart, width - 4);
-        mvwprintw(messageWin, 2, 2, "%s", line.c_str());
+
+    int currentY = 2;  // La ligne actuelle pour l'affichage
+
+    // Affichage des lignes séparées par '\n'
+    while (std::getline(stream, line)) {
+        // Si la ligne dépasse la largeur de la fenêtre, la couper
+        while (line.length() > width - textStartX - 2) {
+            std::string part = line.substr(0, width - textStartX - 2);
+            mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
+            wrefresh(messageWin);
+            napms(1000);  // Attente entre les lignes
+
+            currentY++;  // Passer à la ligne suivante
+            line = line.substr(part.length());  // Retirer la partie déjà affichée
+        }
+
+        // Afficher la ligne restante (ou complète si elle est plus courte)
+        mvwprintw(messageWin, currentY, textStartX, "%s", line.c_str());
         wrefresh(messageWin);
+        napms(1000);  // Attente entre les lignes
 
-        napms(1000);  // Attendre 1 seconde entre les messages
-
-        lineStart += width - 4;  // Passer à la ligne suivante
+        currentY++;  // Passer à la ligne suivante
     }
 
-    napms(3000);  // Attendre un peu après le dernier message
+    napms(3000);  // Attente générale après l'affichage
 
     // Effacer la fenêtre après l'affichage
     werase(messageWin);
@@ -492,6 +517,9 @@ void MenuManager::displayMessage(std::string message) {
 
     wrefresh(menuWindow);  // Rafraîchir la fenêtre principale
 }
+
+
+
 
 
 MenuManager::~MenuManager(){
