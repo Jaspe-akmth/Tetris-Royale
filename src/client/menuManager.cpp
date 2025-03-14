@@ -471,55 +471,61 @@ void MenuManager::clearPersistentMessage() {
 
 void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuManager) {
     chatThread = std::thread([this, &serverDB, &menuManager]() {
-        if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
-            menuManager.displayMessage("[Erreur] Impossible de se reconnecter au serveur !");
-            return;
-        }
+        while (true) {  // Boucle infinie pour récupérer les messages en continu
+            // Vérifier si la connexion est active, sinon essayer de se reconnecter
 
-        sf::Packet packet;
-        packet << "Get Chat";  // Envoi de la requête pour récupérer les messages
-        if (serverDB.send(packet) != sf::Socket::Done) {
-            menuManager.displayMessage("[Erreur] Échec de l'envoi du paquet.");
-            serverDB.disconnect();
-            return;
-        }
-
-        sf::Packet responsePacket;
-        int attempts = 3;
-
-        while (attempts-- > 0) {
-            if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-               break;
+            if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+                menuManager.displayMessage("[Erreur] Impossible de se reconnecter au serveur !");
+                std::this_thread::sleep_for(std::chrono::seconds(5));  // Attendre avant de réessayer
+                continue;  // Reprendre la boucle
             }
-        }
-
-        std::vector<std::pair<std::string, std::string>> chatMessages;
 
 
-        std::string sender, message;
+            // Envoyer une requête pour récupérer les nouveaux messages
+            sf::Packet packet;
+            packet << "Get Chat";
+            if (serverDB.send(packet) != sf::Socket::Done) {
+                menuManager.displayMessage("[Erreur] Échec de l'envoi du paquet.");
+                serverDB.disconnect();
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                continue;
+            }
 
-        while (responsePacket >> sender >> message) {
+            // Attendre la réponse
+            sf::Packet responsePacket;
+            int attempts = 3;
+            while (attempts-- > 0) {
+                if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                    break;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(500)); // Pause entre chaque tentative
+            }
+
+            std::vector<std::pair<std::string, std::string>> chatMessages;
+            std::string sender, message;
+
+            while (responsePacket >> sender >> message) {
                 std::lock_guard<std::mutex> lock(chatMutex);
                 chatMessages.push_back({sender, message});
+            }
+
+            std::string chatDisplay;
+            if (!chatMessages.empty()) {
+                for (const auto& msg : chatMessages) {
+                    chatDisplay += msg.first + ": " + msg.second + "\n";
+                }
+            } else {
+                chatDisplay = "No new messages.";
+            }
+
+            // Afficher les messages
+            menuManager.displayMessage(chatDisplay);
+
+            std::this_thread::sleep_for(std::chrono::seconds(2));
         }
-
-        std::string chatDisplay;
-        if (!chatMessages.empty()) {
-             for (const auto& msg : chatMessages) {
-                 chatDisplay += msg.first + ": " + msg.second  + "\n";  // Formater les messages
-             }
-         } else {
-             chatDisplay = "No new messages.";
-         }
-
-        menuManager.displayMessage(chatDisplay);
-        std::this_thread::sleep_for(std::chrono::seconds(2));
-        serverDB.disconnect();  // Déconnexion après avoir récupéré les messages
-        //relancer
-
-
     });
 }
+
 
 void MenuManager::refreshChatWindow() {
     // Rafraîchir la fenêtre avec les nouveaux messages
@@ -597,25 +603,20 @@ void MenuManager::displayMessage(std::string message) {
     displayMessages();
 
     // Rafraîchissement continu de la fenêtre avec de nouveaux messages
-    while (true) {
-        refreshChatWindow();
-
-        //RELANCER DISPLAY
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    refreshChatWindow();
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
 
-        // Attendre avant de rafraîchir la fenêtre pour un nouveau cycle
-        napms(5000);  // Attente de 5 secondes avant de réactualiser la fenêtre
+    // Attendre avant de rafraîchir la fenêtre pour un nouveau cycle
+    napms(5000);  // Attente de 5 secondes avant de réactualiser la fenêtre
 
-        // Mettre à jour les messages, ou récupérer de nouveaux messages
-        // par exemple, récupérer de nouveaux messages de la base de données ou du serveur
+    // Mettre à jour les messages, ou récupérer de nouveaux messages
+    // par exemple, récupérer de nouveaux messages de la base de données ou du serveur
 
-        // Pour l'instant, on garde le même message, mais tu peux ici rajouter de la logique
-        // pour actualiser le contenu du message (comme récupérer des messages du serveur)
-        displayMessages();  // Réafficher les messages dans la fenêtre
-    }
+    // Pour l'instant, on garde le même message, mais tu peux ici rajouter de la logique
+    // pour actualiser le contenu du message (comme récupérer des messages du serveur)
+    //displayMessages();
 
-    // Effacer la fenêtre après l'affichage et la rendre permanente
     delwin(messageWin);  // Supprimer la fenêtre si nécessaire (facultatif)
     wrefresh(menuWindow);  // Rafraîchir la fenêtre principale
 }
