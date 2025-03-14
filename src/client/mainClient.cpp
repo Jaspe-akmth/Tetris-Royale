@@ -12,6 +12,7 @@
 #include "../include/displayer.hpp"
 #include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
+#include "../include/gameConst.hpp"
 
 template <typename T>
 void addLogs(const T& data, const char end='\n'){
@@ -34,11 +35,12 @@ void initNcurses(){
 	refresh();
 }
 
-
-void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer) {
+void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer, TypeGameId typeGame){
 	displayer.setPlayerNum(idPlayer);
 	displayer.initWindowGame(nbPlayer);
 	WINDOW* gameWindow;
+
+	int targetId = 0; //shouldn't exists but ...
 
 	if (idPlayer < 0)
 	{
@@ -51,49 +53,33 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 	wtimeout(gameWindow,50);
 	curs_set(0);
 	char input = ERR;
-	bool isT = false;
 	while((input = wgetch(gameWindow)) != 'e')
 	{
-		//addLogs("Début de loop");
 		sf::Packet packet;
 		packet.clear();
 		packet << "Get Game";
-		addLogs("Envoie Get Game");
 		gameServer.send(packet);
 		packet.clear();
 		// Réception Données
 		StatusInternetCode requestStatus;
 		if (gameServer.receive(packet) == sf::Socket::Done)
 		{
-			addLogs("A reçu les donnée");
 			packet >>requestStatus;
 			if (requestStatus == StatusInternetCode::SUCCESS_OK)
 			{
-				addLogs("Internet Status OK");
 				std::vector<Grid> grids;
 				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
 				packet >> grids >> combos >> scores;
-				addLogs("Fin de décharge grid, combo, score");
 				// gerer le traitement de donnee
-				displayer.displayGame(grids, scores, combos);
+				displayer.displayGame(grids, scores, combos, targetId);
 				packet.clear();
 			}
 		}
 		//Envoi Données
 		if(isPlayer)
 		{
-			//addLogs("Envoi les donnée");
+			packet.clear();
 			packet << "Give input" << input;
-			/*if (input == 't')
-			{
-				isT = true;
-			}
-			if (isT)
-			{
-				try {int newInput = std::stoi(std::to_string(input));packet.clear(); isT = false; packet << "Give input" << input << newInput;}
-				catch(const std::exception& e){}
-			}*/
-			//addLogs("Envoie Give Input");
 			gameServer.send(packet); 
 			if (gameServer.receive(packet) == sf::Socket::Done){
 				packet >> requestStatus;
@@ -102,11 +88,68 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 					return;
 				}
 			}
-			addLogs("a envoyé alors qu'il ne pouvait pas");
-		}
-		packet.clear();
+			packet.clear();
+			if(typeGame == TypeGameId::Royal){
+				addLogs("Detect tha RoyalGame");
+				if(input == 'n'){
+					addLogs("Switch Target:");
+					addLogs("Prec target:", ' ');
+
+					addLogs(targetId);
+					targetId++;
+					targetId %= nbPlayer;
+
+					addLogs("New target:", ' ');
+					addLogs(targetId);
+				}
+				if(input == 'p'){
+					addLogs("Switch Target:");
+					addLogs("Prec target:", ' ');
+
+					addLogs(targetId);
+					targetId--;
+					targetId %= nbPlayer;
+
+					addLogs("New target:", ' ');
+					addLogs(targetId);
+				}
+				if(input == '1'){
+					addLogs("Envoi Power INVERT_CTRL");
+					packet << "Execute Power" << targetId << Power::INVERT_CTRL;
+				}
+				if(input == '2'){
+					addLogs("Envoi Power BLOCK_CTRL");
+					packet << "Execute Power" << targetId << Power::BLOCK_CTRL;
+				}
+				if(input == '3'){
+					addLogs("Envoi Power INCR_SPEED");
+					packet << "Execute Power" << targetId << Power::INCR_SPEED;
+				}
+				if(input == '4'){
+					addLogs("Envoi Power LIGHTNING");
+					packet << "Execute Power" << targetId << Power::LIGHTNING;
+				}
+				if(input == '5'){
+					addLogs("Envoi Power FLASH");
+					packet << "Execute Power" << targetId << Power::FLASH;
+				}
+				//BONUS
+				if(input == '6'){
+					addLogs("Envoi Power TRANSFORM_PIECES");
+					packet << "Execute Power" << idPlayer << Power::TRANSFORM_PIECES;
+				}
+				if(input == '7'){
+					addLogs("Envoi Power DECR_SPEED");
+					packet << "Execute Power" << idPlayer << Power::DECR_SPEED;
+				}
+				gameServer.send(packet);
+				packet.clear();
+				gameServer.receive(packet);
+			}
 	}
-	wclear(gameWindow);
+	packet.clear();
+}
+wclear(gameWindow);
 }
 
 void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& displayer){
@@ -127,13 +170,14 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 	packet << username;
 	gameServer.send(packet);
 	std::string typeUser;
+	TypeGameId typeGame;
 	if (gameServer.receive(packet) != sf::Socket::Done){
 		return;
 	}
 	packet >> statusCode;
 	if(statusCode != StatusInternetCode::SUCCESS_OK)
 		return;
-	packet >> typeUser;
+	packet >> typeUser >> typeGame;
 
 	wtimeout(matchmakingWindow,1000);
 	std::vector<std::string> players, observers;
@@ -171,21 +215,33 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 
 	int idPlayer;
 	packet >> idPlayer;
-	delwin(matchmakingWindow); 
+	delwin(matchmakingWindow);
+   		
 	if(typeUser == "Player"){
-		startGame(gameServer, displayer, idPlayer, players.size(), true);
+		startGame(gameServer, displayer, idPlayer, players.size(), true, typeGame);
 	}
 	else{
-		startGame(gameServer, displayer, -1, players.size(), false);
+		startGame(gameServer, displayer, -1, players.size(), false, typeGame);
 	}
 }
 
-int main(){
+int main(int argc, const char* argv[]){
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;
 	std::string currentUsername;
 	MenuManager menuManager(stdscr);
 	Logger::reset("Client");
+	bool colorless;
+	for (int i = 1; i < argc; ++i) { // Start at 1 since argv[0] is the program name
+		std::string arg = argv[i];
+		if (arg == "--colorless") {
+			colorless = true;
+		}
+	}
+
+
+	Displayer displayer(colorless);
+
 	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
 		{"Create Game", [&]()
 			{
@@ -214,7 +270,6 @@ int main(){
 
 						sf::Socket::Status status;
 						while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
-						Displayer displayer(true);
 						matchmaking(gameServer, currentUsername, displayer);
 						curs_set(1);
 					}
@@ -238,7 +293,7 @@ int main(){
 				}
 				packet >> statusCode;
 				if(statusCode == StatusInternetCode::SUCCESS_OK){
-					packet >> port;
+					packet >> port; 
 					gameServer.connect("127.0.0.1", port);
 					matchmaking(gameServer, currentUsername, displayer);
 				}

@@ -10,12 +10,12 @@
 
 class RoyalCompetitionGame: public ClassicGame{
 	
-	int blocksToInvertControls;
-	int blocksToBlockControls;
+	int blocksToInvertControls = 0;
+	int blocksToBlockControls = 0;
+	int blocksToTransform = 0;
 	float originalSpeed;        
-	float temporarySpeed;       
+	float temporarySpeed;        
 	int temporarySpeedDuration; 
-	int blocksToTransform;
 	const int ENERGYFORPower = 100; //Should vary between power
 	const int MAXENERGY = 500;
 
@@ -28,11 +28,11 @@ class RoyalCompetitionGame: public ClassicGame{
 	void userAction(int input) override;
 	void refreshGrid() override;
 
+	void executePower(Power type) override;
 	void strikeLightning(); // is a malus
-	void executePower(Power type, int malusNumber) override;
-	void transformNextPieces(int numberOfPieces = 2); 
-	void invertControlsForNextBlocks(int numberOfPieces = 3);
-	void blockControlsForNextBlocks(int numberOfPieces = 1);
+	void transformNextPieces(int numberOfPieces = 3); 
+	void invertControlsForNextBlocks(int numberOfPieces = 10);
+	void blockControlsForNextBlocks(int numberOfPieces = 10);
 	void adjustSpeedTemporarily(float factor, int duration); //Should choose what's the unit of measure for duration (seconds? block landed? etc..) TODO
 
 	//Getter
@@ -40,7 +40,7 @@ class RoyalCompetitionGame: public ClassicGame{
 	int getBlocksToInvertControls() {return blocksToInvertControls;}
 	int getBlocksToBlockControls() {return blocksToBlockControls;}
 	float getOriginalSpeed() {return originalSpeed;}
-	float getTemporarySpeed() {return temporarySpeed;}
+	float getTemporarySpeed() {return originalSpeed;}
 	float getTemporarySpeedDuration() {return temporarySpeedDuration;}
 
 	//Setter

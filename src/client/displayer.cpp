@@ -88,10 +88,14 @@ void Displayer::displayHUD(WINDOW* window, int score, int combo){
     mvwaddstr(window, y-1, 0, res.c_str());
 }
 
-void Displayer::displayGame(std::vector<Grid>& grids, std::vector<int> scores, std::vector<int> combos){
+void Displayer::displayGame(std::vector<Grid>& grids, std::vector<int> scores, std::vector<int> combos, int targetId){
 	for(size_t i = 0; i < grids.size(); ++i){
 		displayGrid(windowsGame[i], grids[i]);
 		displayHUD(windowsGame[i], scores[i], combos[i]);
+		if (static_cast<int>(i) == targetId){
+				std::string res = "JE SUIS TA CIBLE";
+				mvwaddstr(windowsGame[i], 12, 0, res.c_str());
+		}
 		wnoutrefresh(windowsGame[i]);
 	}
 	doupdate();

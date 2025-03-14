@@ -26,6 +26,18 @@ sf::Packet& operator>>(sf::Packet& packet, Power& power){
 	power = static_cast<Power>(temp);
 	return packet;
 }
+
+sf::Packet& operator<<(sf::Packet& packet, TypeGameId typeGameId){
+	packet << static_cast<int>(typeGameId);
+	return packet;
+}
+
+sf::Packet& operator>>(sf::Packet& packet, TypeGameId& typeGameId){
+	int temp;
+	packet >> temp;
+	typeGameId = static_cast<TypeGameId>(temp);
+	return packet;
+}
 //###Ofstream###
 
 //StatusInternetCode

@@ -20,24 +20,32 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		games[numPlayer].userAction(input);
 		// give it to right game
 		Power power;
-		addLogs("Client 1 visé par" + std::to_string(games[numPlayer].getMalusNumber()));
-		games[games[numPlayer].getTargetedPlayerSpell()].executePower(power, games[numPlayer].getMalusNumber());
-		games[numPlayer].setMalusNumber(0);
 		if (games[numPlayer].getState() == 1){
 			data << StatusInternetCode::END_OF_GAME;
 		}
 		else{
 			data << StatusInternetCode::SUCCESS_OK;
 		} 
-		addLogs("quitte Give input");
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Execute Power"){
+
 		Power power;
-		args >> power;
-		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
+		int targetedPlayer;
+		args >> targetedPlayer >> power;
+		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), targetedPlayer);
 		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
-		games[numPlayer].executePower(power, 0);//Should check signature TODO
+		addLogs("Player Num ==", ' ');
+		addLogs(numPlayer);
+		/*
+		addLogs("Client 1 visé par" + std::to_string(games[numPlayer].getMalusNumber()));
+		games[games[numPlayer].getTargetedPlayerSpell()].executePower(power, games[numPlayer].getMalusNumber());
+		games[numPlayer].setMalusNumber(0);
+		*/
+		if(power == Power::INVERT_CTRL)
+			addLogs("Detec th right Malus");
+
+		games[numPlayer].executePower(power);//Should check signature TODO
 		data << StatusInternetCode::SUCCESS_OK;
 		return StatusInternetCode::SUCCESS_OK;
 	}
@@ -47,12 +55,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		}
 		data << StatusInternetCode::SUCCESS_OK;
 		data << playerName << observerName;
-		addLogs("Data in playerName :");
-		for(std::string elem:playerName)
-			addLogs("    " + elem);
-		addLogs("Data in observerName :");
-		for(std::string elem:observerName)
-			addLogs("    " + elem);
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Launch"){
@@ -75,12 +77,28 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 			}
 			idOfPlayerTCP.push_back(index);
 			data << "Player";
+		
 		}
 		else
 		{
 			observerName.push_back(name);
 			data << "Observer";
 		}
+
+		TypeGameId typeGameId;
+		if(typeid(TypeGame) == typeid(EndlessGame)){
+			typeGameId = TypeGameId::Endless;
+		}
+		else if(typeid(TypeGame) == typeid(RoyalCompetitionGame)){
+			typeGameId = TypeGameId::Royal;
+		}
+		else if(typeid(TypeGame) == typeid(DuelGame)){
+			typeGameId = TypeGameId::Duel;
+		}
+		else if(typeid(TypeGame) == typeid(ClassicGame)){
+			typeGameId = TypeGameId::Classic;
+		}
+		data << typeGameId;
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	else if(request == "Be Observer"){
@@ -94,13 +112,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		std::vector<Grid> grids;
 		std::vector<int> combos, scores;
 		getGameData(grids, combos, scores);
-		addLogs("Taille Grids :", ' ');
-		addLogs(grids.size());
-		addLogs("Taille Combos :", ' ');
-		addLogs(combos.size());
-		addLogs("Taille Scores :", ' ');
-		addLogs(scores.size());
-		addLogs("est ce là que tu foire?");
 		data << StatusInternetCode::SUCCESS_OK << grids << combos << scores;
 		return StatusInternetCode::SUCCESS_OK;
 	}
@@ -110,9 +121,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 
 template<typename TypeGame>
 void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int>& combos, std::vector<int>& scores){
-	int i = 0;
 	for(TypeGame& game:games){
-		addLogs(i++);
 		grids.push_back(game.getGrid());
 		combos.push_back(game.getPlayer().combo); //tocheck the necessity of getPlayer
 		scores.push_back(game.getPlayer().score); 

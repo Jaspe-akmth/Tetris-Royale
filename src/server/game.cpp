@@ -76,7 +76,7 @@ void Game::tetriminosLanding(){
     tetriminos.setInvalid();
     int countClearLines = grid.clearLine();
     computingScore(countClearLines);
-    setMalusNumber(countClearLines);
+    setClearedLines(countClearLines);
 }
 
 void Game::setState(int newState){

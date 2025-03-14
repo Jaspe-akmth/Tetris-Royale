@@ -29,9 +29,9 @@ class Game{
         bool checkEndGame();
         Grid grid;
 		int speedCounter = 0;
-		
-		//Shouldn't be there -> sol: same as executePOwer();
-		int malusNumber = 0;
+		int clearedLines = 0;
+
+		//Shouldn't be there -> sol: same as execute Power();
         int targetedPlayerSpell = 0;
 
     protected:
@@ -53,7 +53,7 @@ class Game{
         virtual void refreshGrid();
 		void refreshGrid_();
 		//Shouldn't be there -> sol: std::declval<Power>() (see Chatgpt) need more info
-		virtual void executePower(Power type, int malusNumber){} 
+		virtual void executePower(Power type){} 
 
 		//Getter
         Player& getPlayer();
@@ -64,7 +64,7 @@ class Game{
         int getCombo(){return player.combo;}
         int getScore(){return player.score;}
         int getTargetedPlayerSpell(){return targetedPlayerSpell;}
-        int getMalusNumber(){return malusNumber;}
+        int getClearedLines(){return clearedLines;}
 		//Setter
         void setState(int newState);
 		void setTetriminos(const Tetriminos& newTetriminos);
@@ -72,5 +72,5 @@ class Game{
         void setCombo(int newCombo){player.combo = newCombo;}
         void setScore(int newScore){player.score = newScore;}
         void setTargetedPlayerSpell(int newTargetedPlayerSpell){targetedPlayerSpell = newTargetedPlayerSpell;}
-        void setMalusNumber(int newMalusNumber){malusNumber = newMalusNumber;}
+        void setClearedLines(int newClearedLines){clearedLines = newClearedLines;}
 };

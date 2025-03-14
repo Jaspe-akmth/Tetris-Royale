@@ -24,13 +24,21 @@ enum class StatusInternetCode: int {
 	IS_MALUS = 600 //will probably be removed
 };
 
-
+enum class TypeGameId: int{
+	Endless,
+	Duel,
+	Royal,
+	Classic
+};
 
 sf::Packet& operator<<(sf::Packet& packet, StatusInternetCode status);
 sf::Packet& operator>>(sf::Packet& packet, StatusInternetCode& status);
 
-sf::Packet& operator<<(sf::Packet& packet, Power status);
-sf::Packet& operator>>(sf::Packet& packet, Power& status);
+sf::Packet& operator<<(sf::Packet& packet, Power power);
+sf::Packet& operator>>(sf::Packet& packet, Power& power);
+
+sf::Packet& operator<<(sf::Packet& packet, TypeGameId typeGameId);
+sf::Packet& operator>>(sf::Packet& packet, TypeGameId& typeGameId);
 
 template <typename T>
 sf::Packet& operator<<(sf::Packet& packet, std::vector<T>& data){

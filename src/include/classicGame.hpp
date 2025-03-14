@@ -5,5 +5,5 @@
 
 class ClassicGame: public Game{
     public:
-        void executePower(Power type, int malusNumber) override;
+        void executePower(Power type) override;
 };

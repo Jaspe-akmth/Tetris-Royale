@@ -1,14 +1,13 @@
 #include "../include/classicGame.hpp"
 
-void ClassicGame::executePower(Power type, int malusNumber){
+void ClassicGame::executePower(Power type){
 	// Ajoute le nombre de ligne malus
 	//TODO checker le cas où 2 lignes viennent s'ajouter alors que un tetrimino n'est plus qu'a une ligne de l'atterissage 
-	Logger::add("Client", "on rentre dans executePower" + std::to_string(malusNumber));
 
-	if (malusNumber == 0){return ;}
-	else if (malusNumber == 4){}
-	else{malusNumber--;}
-
+	int malusNumber = static_cast<int>(type);
+	if(malusNumber !=4){
+		malusNumber--;
+	}
 	Logger::add("Client", "Je suis dans executePower");
 	Tetriminos tetriminosToCheck = getTetriminos();
 	std::vector<Point> pointsTetriminosToCheck = tetriminosToCheck.getForm(); 
