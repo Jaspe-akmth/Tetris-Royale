@@ -78,7 +78,6 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
         usleep(100 * 1000);
     }
 
-
     wclear(gameWindow);
 }
 
