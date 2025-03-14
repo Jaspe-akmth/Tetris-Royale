@@ -42,9 +42,26 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		games[games[numPlayer].getTargetedPlayerSpell()].executePower(power, games[numPlayer].getMalusNumber());
 		games[numPlayer].setMalusNumber(0);
 		*/
-		if(power == Power::INVERT_CTRL)
-			addLogs("Detec th right Malus");
+		//Discuting but we don't have time it's 14-03-25 06:08
+		if(power == Power::ADD_ROW){
+			int temp = games[targetedPlayer].getClearedLines();
+			games[targetedPlayer].setClearedLines(0);
+			Power effectivePower = Power::ADD_ROW;
+			if(temp<=4 && temp>=2){
+				effectivePower = static_cast<Power>(temp);
+			}else{
 
+				data << StatusInternetCode::SUCCESS_OK;
+				return StatusInternetCode::SUCCESS_OK;
+			}
+			for(size_t i = 0; i < games.size(); ++i){
+				if(i != targetedPlayer){
+					games[i].executePower(effectivePower);
+				}
+			}
+			data << StatusInternetCode::SUCCESS_OK;
+			return StatusInternetCode::SUCCESS_OK;
+		}
 		games[numPlayer].executePower(power);//Should check signature TODO
 		data << StatusInternetCode::SUCCESS_OK;
 		return StatusInternetCode::SUCCESS_OK;

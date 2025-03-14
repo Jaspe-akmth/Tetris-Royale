@@ -5,7 +5,10 @@ void ClassicGame::executePower(Power type){
 	//TODO checker le cas où 2 lignes viennent s'ajouter alors que un tetrimino n'est plus qu'a une ligne de l'atterissage 
 
 	int malusNumber = static_cast<int>(type);
-	if(malusNumber !=4){
+	if(malusNumber > 4){
+		return;
+	}
+	else if(malusNumber !=4){
 		malusNumber--;
 	}
 	Logger::add("Client", "Je suis dans executePower");

@@ -146,6 +146,14 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 				packet.clear();
 				gameServer.receive(packet);
 			}
+			else if(typeGame == TypeGameId::Classic){
+				packet.clear();
+				packet << "Execute Power" << idPlayer << Power::ADD_ROW;
+				gameServer.send(packet);
+				packet.clear();
+				gameServer.receive(packet);
+			
+			}
 	}
 	packet.clear();
 }
