@@ -20,6 +20,7 @@ class Game{
             GAME_OVER,
             MATCHMAKING
         };
+        int malusNumber = 0;
         static int countId;
         int gameId;
         stateType state;
@@ -29,6 +30,7 @@ class Game{
         bool checkEndGame();
         Grid grid;
 		int speedCounter = 0;
+        int targetedPlayerSpell = 0;
 
     protected:
         struct Player{
@@ -46,7 +48,7 @@ class Game{
         virtual void generateNewTetrimino();
         virtual void tetriminosLanding();
         virtual void computingScore(int numberLinesBreak);
-		virtual void executePower(Power type){} //Shouldn't be there -> sol: std::declval<Power>() (see Chatgpt) need more info
+		virtual void executePower(Power type, int malusNumber){} //Shouldn't be there -> sol: std::declval<Power>() (see Chatgpt) need more info
         virtual void refreshGrid();
         void refreshGrid_();
 
@@ -58,11 +60,14 @@ class Game{
         float getSpeed() const;
         int getCombo(){return player.combo;}
         int getScore(){return player.score;}
-        
+        int getTargetedPlayerSpell(){return targetedPlayerSpell;}
+        int getMalusNumber(){return malusNumber;}
 		//Setter
         void setState(int newState);
 		void setTetriminos(const Tetriminos& newTetriminos);
         void setSpeed(float amount);
         void setCombo(int newCombo){player.combo = newCombo;}
         void setScore(int newScore){player.score = newScore;}
+        void setTargetedPlayerSpell(int newTargetedPlayerSpell){targetedPlayerSpell = newTargetedPlayerSpell;}
+        void setMalusNumber(int newMalusNumber){malusNumber = newMalusNumber;}
 };

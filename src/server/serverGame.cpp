@@ -19,6 +19,10 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		int numPlayer = idPlayer - idOfPlayerTCP.begin(); //If error compil switch int -> auto
 		games[numPlayer].userAction(input);
 		// give it to right game
+		Power power;
+		addLogs("Client 1 visé par" + std::to_string(games[numPlayer].getMalusNumber()));
+		games[games[numPlayer].getTargetedPlayerSpell()].executePower(power, games[numPlayer].getMalusNumber());
+		games[numPlayer].setMalusNumber(0);
 		if (games[numPlayer].getState() == 1){
 			data << StatusInternetCode::END_OF_GAME;
 		}
@@ -33,7 +37,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		args >> power;
 		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
 		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
-		games[numPlayer].executePower(power);//Should check signature TODO
+		games[numPlayer].executePower(power, 0);//Should check signature TODO
 		data << StatusInternetCode::SUCCESS_OK;
 		return StatusInternetCode::SUCCESS_OK;
 	}
@@ -62,14 +66,13 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		{
 			playerName.push_back(name);
 			games.push_back(TypeGame());
-			/* //Good idea check implementation due to changes
+			 //Good idea check implementation due to changes
 			if (games.size() != 1){
 				games.back().setTargetedPlayerSpell(std::rand() % (games.size() -1));
 				if (games.size() == 2){
 					games[0].setTargetedPlayerSpell(1);
 				}
 			}
-			*/
 			idOfPlayerTCP.push_back(index);
 			data << "Player";
 		}

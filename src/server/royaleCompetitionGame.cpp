@@ -101,7 +101,7 @@ void RoyalCompetitionGame::generateNewTetrimino() {
     }
 }
 
-void RoyalCompetitionGame::executePower(Power type) {
+void RoyalCompetitionGame::executePower(Power type, int malusNumber) {
 	//Should handle energy level
 	//Should use setter
     switch (type) {

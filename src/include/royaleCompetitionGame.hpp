@@ -29,7 +29,7 @@ class RoyalCompetitionGame: public ClassicGame{
 	void refreshGrid() override;
 
 	void strikeLightning(); // is a malus
-	void executePower(Power type) override;
+	void executePower(Power type, int malusNumber) override;
 	void transformNextPieces(int numberOfPieces = 2); 
 	void invertControlsForNextBlocks(int numberOfPieces = 3);
 	void blockControlsForNextBlocks(int numberOfPieces = 1);

@@ -7,5 +7,9 @@ enum class Power{
 	INCR_SPEED,
 	DECR_SPEED,
 	LIGHTNING,
-	FLASH
+	FLASH,
+	ADD_0_ROW, 
+	ADD_1_ROW,
+	ADD_2_ROW,
+	ADD_4_ROW
 };

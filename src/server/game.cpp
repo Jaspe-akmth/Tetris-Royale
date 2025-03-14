@@ -96,6 +96,8 @@ void Game::tetriminosLanding(){
     int countClearLines = grid.clearLine();
     Logger::add("Client", "avant computingScore");
     computingScore(countClearLines);
+    setMalusNumber(countClearLines);
+    Logger::add("Client", "Ah mon malus est à:" + std::to_string(getMalusNumber()));
 }
 
 void Game::setState(int newState){
