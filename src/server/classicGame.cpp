@@ -1,32 +1,5 @@
 #include "../include/classicGame.hpp"
 
-/*
-    //TODO maybe to move in class Game directly
-void ClassicGame::computingScore(int numberLinesBreak){
-    Logger::add("Client", "Nouveau commentaire fait pour voir si rentre dans computingScore de ClassicGame ");
-    switch (numberLinesBreak){
-        case 1:
-            setCombo(getCombo() + 1);
-            setScore(getScore() + 40 * getCombo());
-            break;
-        case 2:
-            setCombo(getCombo() + 2);
-            setScore(getScore() + 100 * getCombo());
-            break;
-        case 3:
-            setCombo(getCombo() + 3); 
-            setScore(getScore() + 300* getCombo());
-            break;
-        case 4:
-            setCombo(getCombo() + 4);
-            setScore(getScore() + 1200 * getCombo());
-            break;
-        default:
-            setCombo(0);
-            break;
-    }
-}
-*/
 void ClassicGame::executePower(Power type, int malusNumber){
         // Ajoute le nombre de ligne malus
     //TODO checker le cas où 2 lignes viennent s'ajouter alors que un tetrimino n'est plus qu'a une ligne de l'atterissage 
