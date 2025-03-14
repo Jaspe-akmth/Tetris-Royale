@@ -293,14 +293,78 @@ int main(){
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-            {"Chat", [/*&db,*/ /*&currentUser,*/ &serverDB]()
-                     {
-                         sf::Packet packet;
-                         packet << "Get Chat";
-                         serverDB.send(packet);
-                     }},
-            {"Exit", [](){closeProgram();}}
+            {"Chat", [&currentUsername, &serverDB, &menuManager] () {
+                // Reception des messages
+                sf::Packet packet;
+                packet << "Get Chat";  // Envoi de la requête pour récupérer les messages
+                serverDB.send(packet);
+
+                sf::Packet responsePacket;
+
+                int attempts = 3;
+                while (attempts-- > 0) {
+                    if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                        //std::cout << "[Client] Data received. Packet size: " << responsePacket.getDataSize() << std::endl;
+                        break;
+                    }
+                }
+
+                std::vector<std::pair<std::string, std::string>> chatMessages;
+                std::string sender, message;
+
+                while (responsePacket >> sender >> message) {
+                    chatMessages.push_back({sender, message}); // Ajoute chaque message à la liste
+                    //std::cout << "[Client] Received message: " << sender << ": " << message << std::endl;
+
+                }
+
+                //std::cout << "std::cout << \"[Client] Total messages received: \" << chatMessages.size() << std::endl; Messages received: " << chatMessages.size() << std::endl;
+
+
+                std::string chatDisplay;
+                if (!chatMessages.empty()) {
+                    for (const auto& msg : chatMessages) {
+                        chatDisplay += msg.first + ": " + msg.second + "\n";  // Formater les messages
+                    }
+                } else {
+                    chatDisplay = "No new messages.";
+                }
+                //std::cout << chatDisplay << endl;
+
+                // Affichage dans une boîte de dialogue
+
+                menuManager.displayMessage(chatDisplay);
+
+            }},
+
+            {"Send Message", [&currentUsername, &serverDB, &menuManager] () {
+                std::string sender = currentUsername;  // Exemple: Nom de l'utilisateur
+                // Envoi du message au serveur
+                std::string message = menuManager.displayChatInput();
+                if (message.empty()) return; // Ne rien envoyer si l'utilisateur a annulé ou n'a rien tapé
+
+
+                sf::Packet sendPacket;
+                sendPacket << "Send Message" << sender << message;
+
+                serverDB.send(sendPacket);
+
+
+                // Vérification de la réponse du serveur
+                sf::Packet responsePacket;
+                int attempts = 3;
+                while (attempts-- > 0) {
+                    if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                        break;
+                    }
+                }
+
+                // Affichage de la confirmation de l'envoi
+                menuManager.displayMessage("Message sent!");
+
+            }}, {"Exit", []() { closeProgram(); }}
     };
+
     auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {

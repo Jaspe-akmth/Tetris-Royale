@@ -157,15 +157,17 @@ void DatabaseManager::sendMessage(const std::string& sender, const std::string& 
 
 std::vector<std::pair<std::string, std::string>> DatabaseManager::getMessages() {
     std::vector<std::pair<std::string, std::string>> messages;
-    std::string query = "SELECT sender, message FROM chat ORDER BY timestamp ASC LIMIT 20;";
+    std::string query = "SELECT sender, message FROM chat ORDER BY timestamp ASC LIMIT 100;";
     sqlite3_stmt* stmt;
     sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr);
+
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         std::string user = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
         std::string msg = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
         messages.emplace_back(user, msg);
     }
+
     sqlite3_finalize(stmt);
     return messages;
 }

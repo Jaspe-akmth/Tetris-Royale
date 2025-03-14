@@ -7,6 +7,8 @@ private:
     std::vector<Menu*> menus;
     size_t current_menu_index = 0;
     WINDOW* menuWindow;
+    WINDOW* persistentMessageWin = nullptr; // Stocke la fenêtre de message
+
 
 public:
     MenuManager(WINDOW* win);
@@ -16,6 +18,9 @@ public:
     void initializeMenus();
     void displayMenuNames();
     void switchMenu(int number);
+    std::string displayChatInput();
+    void displayPersistentMessage(const std::string& message);
+    void clearPersistentMessage();
     void handleNavigation(int ch);
     std::pair<std::string, std::string> accountForm();
     std::string manageFriendsForm();

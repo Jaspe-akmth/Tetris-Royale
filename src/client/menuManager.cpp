@@ -388,31 +388,111 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     clear();
 }
 
+#include <ncurses.h>
+#include <string>
 
-void MenuManager::displayMessage(std::string errorMessage){
+std::string MenuManager::displayChatInput() {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-    int width = errorMessage.size() + 4;
-    int height = 5;
+    int width = 40;  // Largeur de la fenêtre de saisie
+    int height = 5;  // Hauteur de la fenêtre
     int startY = (maxY - height) / 2;
     int startX = (maxX - width) / 2;
 
-    WINDOW* errorWin = newwin(height, width, startY, startX);
-    box(errorWin, 0, 0);
+    WINDOW* inputWin = newwin(height, width, startY, startX);
+    box(inputWin, 0, 0);
+    mvwprintw(inputWin, 1, 2, "Enter your message: ");
+    wrefresh(inputWin);
 
-    // Print the error message in the center of the window
-    mvwprintw(errorWin, 2, 2, "%s", errorMessage.c_str());
-    wrefresh(errorWin);
+    char message[256]; // Stockage du message entré
+    echo();            // Active l'affichage de la saisie utilisateur
+    mvwgetnstr(inputWin, 2, 2, message, 255);
+    noecho();          // Désactive l'affichage après la saisie
 
-    napms(2000);
+    std::string userMessage(message);
 
-    werase(errorWin);
-    wrefresh(errorWin);
-    delwin(errorWin);
+    // Nettoyage de la fenêtre
+    werase(inputWin);
+    wrefresh(inputWin);
+    delwin(inputWin);
 
     wrefresh(menuWindow);
+
+    return userMessage;
 }
+
+void MenuManager::displayPersistentMessage(const std::string& message) {
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    int width = 40;  // Largeur de la fenêtre
+    int height = 5;  // Hauteur de la fenêtre
+    int startY = 1;  // En haut de l'écran
+    int startX = maxX - width - 1;  // Collé à droite
+
+    // Supprimer la fenêtre précédente si elle existe
+    clearPersistentMessage();
+
+    // Création de la nouvelle fenêtre
+    persistentMessageWin = newwin(height, width, startY, startX);
+    box(persistentMessageWin, 0, 0);
+
+    // Affichage du message
+    mvwprintw(persistentMessageWin, 2, 2, "%s", message.c_str());
+    wrefresh(persistentMessageWin);
+}
+
+
+void MenuManager::clearPersistentMessage() {
+    if (persistentMessageWin) {
+        werase(persistentMessageWin);
+        wrefresh(persistentMessageWin);
+        delwin(persistentMessageWin);
+        persistentMessageWin = nullptr;
+    }
+}
+
+
+
+void MenuManager::displayMessage(std::string message) {
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    // Définir la largeur maximale de la fenêtre
+    int width = std::min(50, maxX - 2);  // Limiter la largeur de la fenêtre
+    int height = 5;  // Limiter la hauteur de la fenêtre
+
+    int startY = 1;
+    int startX = maxX - width - 1;
+
+    // Créer la fenêtre pour afficher le message
+    WINDOW* messageWin = newwin(height, width, startY, startX);
+    box(messageWin, 0, 0);
+
+    // Affichage initial du message
+    std::string line;
+    size_t lineStart = 0;
+    while (lineStart < message.size()) {
+        line = message.substr(lineStart, width - 4);
+        mvwprintw(messageWin, 2, 2, "%s", line.c_str());
+        wrefresh(messageWin);
+
+        napms(1000);  // Attendre 1 seconde entre les messages
+
+        lineStart += width - 4;  // Passer à la ligne suivante
+    }
+
+    napms(3000);  // Attendre un peu après le dernier message
+
+    // Effacer la fenêtre après l'affichage
+    werase(messageWin);
+    wrefresh(messageWin);
+    delwin(messageWin);
+
+    wrefresh(menuWindow);  // Rafraîchir la fenêtre principale
+}
+
 
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())
