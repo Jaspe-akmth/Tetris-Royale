@@ -2,9 +2,9 @@
 CXX = g++
 
 # Compiler flags
-CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b #-g -pg
+CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b -v #-g -pg
 # Linker flags
-LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system #-static -pg
+LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system -v -Wl,-t #-static -pg
 
 # Directories
 BUILD_DIR = ./build
