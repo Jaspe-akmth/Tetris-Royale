@@ -74,7 +74,7 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
 				std::vector<Grid> grids;
 				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
 				packet >> grids >> combos >> scores;
-				score = scores[0]; //Not always 0
+				score = scores[idPlayer]; //Not always 0
 				// gerer le traitement de donnee
 				displayer.displayGame(grids, scores, combos, targetId);
 				packet.clear();
