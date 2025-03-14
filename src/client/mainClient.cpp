@@ -420,37 +420,37 @@ int main(int argc, const char* argv[]){
 
 	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
-	std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
-		{
-			"Leaderboard", [&serverDB, &menuManager]()
-			{
-				sf::Packet packet;
-				packet << "Get LB";
-				if (serverDB.send(packet) != sf::Socket::Done) {
-					menuManager.displayMessage("Failed to request leaderboard.");
-					return;
-				}
+    std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
+            {
+                    "Leaderboard", [&serverDB, &menuManager]()
+                                   {
+                                       sf::Packet packet;
+                                       packet << "Get LB";
+                                       if (serverDB.send(packet) != sf::Socket::Done) {
+                                           menuManager.displayMessage("Failed to request leaderboard.");
+                                           return;
+                                       }
 
-				sf::Packet responsePacket;
-				int attempts = 3;
-				while (attempts-- > 0) {
-					if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-						break;
-					}
-				}
-				std::vector<std::pair<std::string, int>> leaderboard;
+                                       sf::Packet responsePacket;
+                                       int attempts = 3;
+                                       while (attempts-- > 0) {
+                                           if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                                               break;
+                                           }
+                                       }
+                                       std::vector<std::pair<std::string, int>> leaderboard;
 
-				while (!responsePacket.endOfPacket()) {
-					std::string username;
-					int score;
-					responsePacket >> username >> score;
-					leaderboard.emplace_back(username, score);
-				}
-				menuManager.displayLeaderboard(leaderboard);
-			}
-		},
-		{"Exit", []() { closeProgram(); }}
-	};
+                                       while (!responsePacket.endOfPacket()) {
+                                           std::string username;
+                                           int score;
+                                           responsePacket >> username >> score;
+                                           leaderboard.emplace_back(username, score);
+                                       }
+                                       menuManager.displayLeaderboard(leaderboard);
+                                   }
+            },
+            {"Exit", []() { closeProgram(); }}
+    };
 
 	auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
 
