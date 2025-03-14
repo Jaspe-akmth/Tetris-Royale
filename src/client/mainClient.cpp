@@ -158,7 +158,7 @@ int main(){
     std::string currentUsername;
     MenuManager menuManager(stdscr);
 
-    menuManager.startChatThread(serverDB, menuManager);
+    //menuManager.startChatThread(serverDB, menuManager);
 
 
 
@@ -298,44 +298,9 @@ int main(){
     auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-            {"Chat", [&currentUsername, &serverDB, &menuManager] () {
-                // Reception des messages
-                sf::Packet packet;
-                packet << "Get Chat";  // Envoi de la requête pour récupérer les messages
-                serverDB.send(packet);
-
-                sf::Packet responsePacket;
-
-                int attempts = 3;
-                while (attempts-- > 0) {
-                    if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-                        break;
-                    }
-                }
-
-                std::vector<std::pair<std::string, std::string>> chatMessages;
-                std::string sender, message;
-
-                while (responsePacket >> sender >> message) {
-                    chatMessages.push_back({sender, message}); // Ajoute chaque message à la liste
-                }
-
-                std::string chatDisplay;
-                if (!chatMessages.empty()) {
-                    for (const auto& msg : chatMessages) {
-                        chatDisplay += msg.first + ": " + msg.second  + "\n";  // Formater les messages
-                    }
-                } else {
-                    chatDisplay = "No new messages.";
-                }
-
-                menuManager.displayMessage(chatDisplay);
-
-            }},
 
             {"Send Message", [&currentUsername, &serverDB, &menuManager] () {
-                std::string sender = currentUsername;  // Exemple: Nom de l'utilisateur
-                // Envoi du message au serveur
+                std::string sender = currentUsername;
                 std::string message = menuManager.displayChatInput();
                 if (message.empty()) return; // Ne rien envoyer si l'utilisateur a annulé ou n'a rien tapé
 
@@ -344,7 +309,6 @@ int main(){
                 sendPacket << "Send Message" << sender << message;
 
                 serverDB.send(sendPacket);
-
 
                 // Vérification de la réponse du serveur
                 sf::Packet responsePacket;
@@ -355,8 +319,7 @@ int main(){
                     }
                 }
 
-                // Affichage de la confirmation de l'envoi
-                menuManager.displayMessage("Message sent!");
+                //menuManager.displayMessage("Message sent!");
 
             }}, {"Exit", []() { closeProgram(); }}
     };
@@ -426,6 +389,8 @@ int main(){
                                            menuManager.addMenu(friendMenu.get());
                                            menuManager.addMenu(chatMenu.get());
                                            menuManager.addMenu(leaderboardMenu.get());
+                                           menuManager.startChatThread(serverDB, menuManager);  // Assurez-vous que startChatThread est correctement implémentée
+
                                        }
                                            //Maybe add something in case server is not running
                                        else{

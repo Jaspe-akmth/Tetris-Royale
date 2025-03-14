@@ -10,6 +10,12 @@
 #include "../include/displayer.hpp"
 #include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
+#include <iostream>
+#include <sstream>
+#include <thread>
+#include <chrono>
+#include <ncurses.h>
+#include <string>
 
 
 #define spaceBetweenNameMenu 12
@@ -399,8 +405,6 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     clear();
 }
 
-#include <ncurses.h>
-#include <string>
 
 std::string MenuManager::displayChatInput() {
     int maxY, maxX;
@@ -465,61 +469,12 @@ void MenuManager::clearPersistentMessage() {
 }
 
 
-
-#include <iostream>
-#include <sstream>
-#include <thread>
-#include <chrono>
-
-void MenuManager::displaymessage(const std::vector<std::string>& chatMessages) {
-    int maxY, maxX;
-    getmaxyx(stdscr, maxY, maxX);
-
-    // Définir la largeur maximale de la fenêtre
-    int width = std::min(60, maxX - 4);  // Limiter la largeur de la fenêtre
-    int height = std::min(20, maxY - 2);  // Limiter la hauteur de la fenêtre
-
-    int startY = 1;
-    int startX = maxX - width - 20;
-
-    // Créer la fenêtre pour afficher le message
-    WINDOW* messageWin = newwin(height, width, startY, startX);
-    box(messageWin, 0, 0);
-
-    // Concaténer les messages
-    std::string concatenatedMessages;
-    for (const auto& msg : chatMessages) {
-        concatenatedMessages += msg + "\n";  // Ajouter chaque message suivi d'un saut de ligne
-    }
-
-    // Afficher les messages concaténés
-    size_t lineStart = 0;
-    std::string line;
-    while (lineStart < concatenatedMessages.size()) {
-        line = concatenatedMessages.substr(lineStart, width - 4);  // Limiter la largeur de chaque ligne
-        mvwprintw(messageWin, 2, 2, "%s", line.c_str());
-        wrefresh(messageWin);
-
-        napms(1000);  // Attendre 1 seconde avant d'afficher la ligne suivante
-        lineStart += width - 4;  // Passer à la ligne suivante
-    }
-
-    napms(3000);  // Attendre un peu après le dernier message
-
-    // Effacer la fenêtre après l'affichage
-    werase(messageWin);
-    wrefresh(messageWin);
-    delwin(messageWin);
-}
-
-
 void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuManager) {
     chatThread = std::thread([this, &serverDB, &menuManager]() {
         if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
             menuManager.displayMessage("[Erreur] Impossible de se reconnecter au serveur !");
             return;
         }
-
 
         sf::Packet packet;
         packet << "Get Chat";  // Envoi de la requête pour récupérer les messages
@@ -529,19 +484,12 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
             return;
         }
 
-
-
         sf::Packet responsePacket;
         int attempts = 3;
 
         while (attempts-- > 0) {
             if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-                break;
             }
-        }
-        if (responsePacket.getDataSize() == 0) {
-            menuManager.displayMessage("[Erreur] Aucun message reçu après 3 tentatives.");
-            return;
         }
 
         std::vector<std::pair<std::string, std::string>> chatMessages;
@@ -552,10 +500,7 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
         while (responsePacket >> sender >> message) {
                 std::lock_guard<std::mutex> lock(chatMutex);
                 chatMessages.push_back({sender, message});
-                //menuManager.displayMessage("[Message Reçu] " + sender + ": " + message);
-
         }
-        //menuManager.displayMessage("[DEBUG] Nombre de messages reçus: " + std::to_string(chatMessages.size()));
 
         std::string chatDisplay;
         if (!chatMessages.empty()) {
@@ -565,7 +510,6 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
          } else {
              chatDisplay = "No new messages.";
          }
-
 
         menuManager.displayMessage(chatDisplay);
         std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -671,9 +615,6 @@ void MenuManager::displayMessage(std::string message) {
     delwin(messageWin);  // Supprimer la fenêtre si nécessaire (facultatif)
     wrefresh(menuWindow);  // Rafraîchir la fenêtre principale
 }
-
-
-
 
 
 
