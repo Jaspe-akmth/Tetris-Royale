@@ -216,6 +216,7 @@ int main(){
 						while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
 						Displayer displayer(true);
 						matchmaking(gameServer, currentUsername, displayer);
+						curs_set(1);
 					}
 				}
 			}},

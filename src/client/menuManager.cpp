@@ -56,7 +56,7 @@ void MenuManager::handleNavigation(int ch) {
             break;
         case '\n':
             menus[current_menu_index]->executeCallback();
-            break;
+			[[fallthrough]];
         case ERR:
             switchMenu(0);
             break;
