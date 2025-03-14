@@ -56,18 +56,16 @@ void DatabaseManager::createTables() {
 
     executeQuery(
             "CREATE TABLE IF NOT EXISTS leaderboard ("
-            "username TEXT UNIQUE, " //unique?
+            "username TEXT UNIQUE, "
             "score INTEGER, "
             "FOREIGN KEY(username) REFERENCES users(username));");
 }
-
 
 bool DatabaseManager::createUser(const std::string& username, const std::string& password) {
     const std::string query =
             "INSERT INTO users (username, password) VALUES ('" + username + "', '" + password + "');";
     return executeQuery(query);
 }
-
 
 bool DatabaseManager::verifyAccount(const std::string& username, const std::string& password) {
     const std::string query = "SELECT id FROM users WHERE username = ? AND password = ?;";
@@ -85,12 +83,9 @@ bool DatabaseManager::verifyAccount(const std::string& username, const std::stri
     bool accountExists = (sqlite3_step(stmt) == SQLITE_ROW);
     sqlite3_finalize(stmt);
     return accountExists;
-
 }
 
-bool DatabaseManager::loginUser(const std::string& username, const std::string& password) {
-    return verifyAccount(username, password);
-}
+
 
 bool DatabaseManager::userExists(const std::string& username) {
     const std::string query = "SELECT username FROM users WHERE username = ?;";
@@ -154,20 +149,6 @@ std::vector<std::string> DatabaseManager::retrieveFriends(const std::string& use
     return friends;
 }
 
-int DatabaseManager::createGame(const std::string& host) {
-    const std::string query = "INSERT INTO games (username) VALUES ('" + host + "');";
-    executeQuery(query);
-    return static_cast<int>(sqlite3_last_insert_rowid(db));
-}
-
-
-bool DatabaseManager::completeGame(const std::string& hostUsername) {
-    const std::string query =
-            "UPDATE games SET status = 'completed' "
-            "WHERE username = '" + hostUsername + "' AND status = 'waiting';";
-    return executeQuery(query);
-}
-
 void DatabaseManager::sendMessage(const std::string& sender, const std::string& message) {
     const std::string query =
         "INSERT INTO chat (sender, message, timestamp) VALUES ('" + sender + "', '" + message + "', CURRENT_TIMESTAMP);";
@@ -176,19 +157,20 @@ void DatabaseManager::sendMessage(const std::string& sender, const std::string& 
 
 std::vector<std::pair<std::string, std::string>> DatabaseManager::getMessages() {
     std::vector<std::pair<std::string, std::string>> messages;
-    std::string query = "SELECT sender, message FROM chat ORDER BY timestamp ASC LIMIT 20;";
+    std::string query = "SELECT sender, message FROM chat ORDER BY timestamp ASC LIMIT 100;";
     sqlite3_stmt* stmt;
     sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr);
+
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         std::string user = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
         std::string msg = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
         messages.emplace_back(user, msg);
     }
+
     sqlite3_finalize(stmt);
     return messages;
 }
-
 
 void DatabaseManager::updateLeaderboard(const std::string& username, int score) {
     const std::string query =
@@ -201,7 +183,7 @@ void DatabaseManager::updateLeaderboard(const std::string& username, int score) 
 std::vector<std::pair<std::string, int>> DatabaseManager::getLeaderboardForEndless() {
     const std::string query =
             "SELECT username, score FROM leaderboard "
-            "ORDER BY score DESC LIMIT 10;";  // Récupère les 10 meilleurs scores
+            "ORDER BY score DESC LIMIT 10;";
 
     sqlite3_stmt* stmt;
     std::vector<std::pair<std::string, int>> leaderboard;
@@ -221,5 +203,3 @@ std::vector<std::pair<std::string, int>> DatabaseManager::getLeaderboardForEndle
     sqlite3_finalize(stmt);
     return leaderboard;
 }
-
-

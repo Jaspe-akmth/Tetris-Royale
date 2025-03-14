@@ -91,7 +91,6 @@ void ServerGameController::launchGameServer(int nbPlayer, std::string typeGame){
 	threads[port].join();
 }
 
-
 ServerGameController::~ServerGameController(){
 	for (auto& pair : threads) {
 		if (pair.second.joinable()) {

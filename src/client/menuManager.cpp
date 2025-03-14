@@ -1,7 +1,36 @@
+//coorect
 #include "../include/menuManager.hpp"
 #include <cstring>
+#include <sstream>
+#include <SFML/Graphics.hpp>  // Si tu utilises aussi des éléments graphiques de SFML
+#include <typeinfo>
+#include <chrono>
+#include "../include/endlessGame.hpp"
+#include "../include/menuManager.hpp"
+#include "../include/displayer.hpp"
+#include "../include/chatManager.hpp"
+#include "../include/serverConst.hpp"
+#include <iostream>
+#include <sstream>
+#include <thread>
+#include <chrono>
+#include <ncurses.h>
+#include <string>
+
+
 #define spaceBetweenNameMenu 12
-void trim_trailing_whitespace(std::string& str);
+
+void trim_trailing_whitespace(std::string& str) {
+    // Find the last character that is not a whitespace
+    size_t endpos = str.find_last_not_of(" \t\n\r\f\v");
+
+    // If there is any non-whitespace character
+    if (endpos != std::string::npos) {
+        str = str.substr(0, endpos + 1);  // Remove the trailing whitespaces
+    } else {
+        str.clear();  // If the string contains only whitespace, clear it
+    }
+}
 
 MenuManager::MenuManager(WINDOW* win) : menuWindow(win) {}
 
@@ -29,7 +58,7 @@ void MenuManager::displayMenuNames() {
     wrefresh(menuWindow);
 }
 
-void MenuManager::switchMenu(int number){
+void MenuManager::switchMenu(int number) {
     unpost_menu(menus[current_menu_index]->menu);
     wclear(menus[current_menu_index]->subwindow);
     wrefresh(menus[current_menu_index]->subwindow);
@@ -70,182 +99,173 @@ const std::vector<Menu*>& MenuManager::getMenus() const {
 }
 
 int MenuManager::getNumberPlayer(){
-	int numberOfPlayers;
-	// Window for picking number of players
-	WINDOW* playersWin = newwin(10, 40, 5, 5);
-	box(playersWin, 0, 0);
-	mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-9): ");
-	wrefresh(playersWin);
+    int numberOfPlayers;
+    // Window for picking number of players
+    WINDOW* playersWin = newwin(10, 40, 5, 5);
+    box(playersWin, 0, 0);
+    mvwprintw(playersWin, 1, 1, "Pick Number of Players (1-9): ");
+    wrefresh(playersWin);
 
-	// Input for number of players
-	echo();
-	wscanw(playersWin, "%d", &numberOfPlayers);
-	noecho();
+    // Input for number of players
+    echo();
+    wscanw(playersWin, "%d", &numberOfPlayers);
+    noecho();
 
-	// Validate number of players
-	if (numberOfPlayers < 1 || numberOfPlayers > 9) {
-		mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
-		numberOfPlayers = 1;
-	}
-	else {
-		mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
-	}
+    // Validate number of players
+    if (numberOfPlayers < 1 || numberOfPlayers > 9) {
+        mvwprintw(playersWin, 3, 1, "Invalid input. Defaulting to 1 player.");
+        numberOfPlayers = 1;
+    }
+    else {
+        mvwprintw(playersWin, 3, 1, "Selected %d player(s).", numberOfPlayers);
+    }
 
-	wrefresh(playersWin);
-	wgetch(playersWin);
-	delwin(playersWin);
-	return numberOfPlayers;
+    wrefresh(playersWin);
+    wgetch(playersWin);
+    delwin(playersWin);
+    return numberOfPlayers;
 }
 
 std::string MenuManager::getTypeGame(){
-	int selectedMode;
-	WINDOW* playersWin = newwin(10, 40, 5, 5);
-	box(playersWin, 0, 0);
+    int selectedMode;
+    WINDOW* playersWin = newwin(10, 40, 5, 5);
+    box(playersWin, 0, 0);
 
-	// Window for picking the game mode
-	mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
-	mvwprintw(playersWin, 2, 3, "1 - Endless");
-	mvwprintw(playersWin, 3, 3, "2 - Duel");
+    // Window for picking the game mode
+    mvwprintw(playersWin, 1, 1, "Pick Game Mode:");
+    mvwprintw(playersWin, 2, 3, "1 - Endless");
+    mvwprintw(playersWin, 3, 3, "2 - Duel");
     mvwprintw(playersWin, 4, 3, "3 - Classic");
-	mvwprintw(playersWin, 5, 3, "4 - Royal");
-	mvwprintw(playersWin, 6, 1, "Enter your choice: ");
-	wrefresh(playersWin);
-	
-	// Input for game mode
-	echo();
-	wscanw(playersWin, "%d", &selectedMode);
-	noecho();
+    mvwprintw(playersWin, 5, 3, "4 - Royal");
+    mvwprintw(playersWin, 6, 1, "Enter your choice: ");
+    wrefresh(playersWin);
 
-	// Validate game mode selection
-	std::string mode;
-	switch (selectedMode) {
-		case 1:
-			mode = "Endless";
-			break;
-		case 2:
-			mode = "Duel";
-			break;
+    // Input for game mode
+    echo();
+    wscanw(playersWin, "%d", &selectedMode);
+    noecho();
+
+    // Validate game mode selection
+    std::string mode;
+    switch (selectedMode) {
+        case 1:
+            mode = "Endless";
+            break;
+        case 2:
+            mode = "Duel";
+            break;
         case 3:
             mode = "Classic";
             break;
-		case 4:
-			mode = "Royal";
-			break;
-		default:
-			mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
-			mode = "Endless";
-			break;
-	}	
-	wrefresh(playersWin);
-	wgetch(playersWin);
-	delwin(playersWin);
-	return mode;
+        case 4:
+            mode = "Royal";
+            break;
+        default:
+            mvwprintw(playersWin, 8, 1, "Invalid mode. Defaulting to Endless.");
+            mode = "Endless";
+            break;
+    }
+    wrefresh(playersWin);
+    wgetch(playersWin);
+    delwin(playersWin);
+    return mode;
 }
 
+std::pair<std::string, std::string> MenuManager::accountForm() {
+    std::string username, password;
+    FIELD* fields[3];
+    FORM* form;
 
-std::pair<std::string, std::string> MenuManager::accountForm(){
-	std::string username;
-	std::string password;
-	std::vector<FIELD*> fields;
 
-	for(int i=0; i<2; ++i){
-		// Set initial text for fields
-		fields.push_back(new_field(1, 32, 6+4*i, 18, 0, 0));
-		set_field_buffer(fields[i], 0, "");
-		// Set field options for editable input fields
-		set_field_back(fields[i], A_UNDERLINE); // Display with an underline for input field
-		field_opts_on(fields[i], O_EDIT);       // Enable editing for the username input field
-		// Validation option
-		set_field_type(fields[i], TYPE_ALNUM);
-	}
-    fields.push_back(NULL); // End of field array
+    for (int i = 0; i < 2; ++i) {
+        fields[i] = new_field(1, 32, 6 + 4 * i, 18, 0, 0);
+        set_field_buffer(fields[i], 0, "");
+        set_field_back(fields[i], A_UNDERLINE);
+        field_opts_on(fields[i], O_EDIT);
+    }
+    fields[2] = NULL;
 
-    // Create form
-    FORM *form = new_form(fields.data());
-	// Set windows for form
-    set_form_win(form, stdscr); // Use standard screen
-	WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
-    set_form_sub(form, formSubWind); // Subwindow for form
-	
-	// Display Form
+    form = new_form(fields);
+    WINDOW* formWin = derwin(stdscr, 14, 50, 0, 0);
+    set_form_win(form, stdscr);
+    set_form_sub(form, formWin);
+
     post_form(form);
-	mvwprintw(formSubWind, 4, 18, "Username :");
-	mvwprintw(formSubWind, 8, 18, "Password :");
-	wmove(formSubWind,6, 18); //Place the cursor directly at username field to avoid confusion
-	wrefresh(stdscr);
-	wrefresh(formSubWind);
+    mvwprintw(formWin, 4, 18, "Username :");
+    mvwprintw(formWin, 8, 18, "Password :");
+    wmove(formWin, 6, 18);
+    wrefresh(formWin);
 
-	int ch; 
+    int ch;
+    bool isSubmitted = false;
     set_current_field(form, fields[0]);
-	bool isSubmitted = false;
 
-    while (!isSubmitted && (ch = getch()) != KEY_F(1)) { // Exit on F1
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)) {
         switch (ch) {
-			case '\t':
-            case KEY_DOWN: // Navigate to the next field
-                if (form_driver(form, REQ_NEXT_FIELD) == E_INVALID_FIELD){
-					mvprintw(12, 18, "Invalid character in username or password");
-					break;
-				}
-				mvprintw(12, 18, "  															 ");
-                form_driver(form, REQ_END_LINE);  // Move cursor to end of line
+            case KEY_DOWN:
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_NEXT_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
                 break;
-			case KEY_BTAB:
-            case KEY_UP: // Navigate to the previous field
-                if (form_driver(form, REQ_PREV_FIELD) == E_INVALID_FIELD){
-					mvprintw(12, 18, "Invalid character in username or password");
-					break;
-				}
-				mvprintw(12, 18, "  															 ");
-				form_driver(form, REQ_END_LINE);
-				break;
-            case KEY_LEFT: // Move cursor to the left
+            case '\t':
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_END_LINE);
+                break;
+            case KEY_UP:
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_PREV_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
+                break;
+            case KEY_BTAB:
+                form_driver(form, REQ_PREV_FIELD);
+                form_driver(form, REQ_END_LINE);
+                break;
+            case KEY_LEFT:
                 form_driver(form, REQ_PREV_CHAR);
                 break;
-            case KEY_RIGHT: // Move cursor to the right           
+            case KEY_RIGHT:
                 form_driver(form, REQ_NEXT_CHAR);
                 break;
-            case KEY_BACKSPACE: // Delete character to the left
+            case KEY_BACKSPACE:
                 form_driver(form, REQ_DEL_PREV);
                 break;
-            case '\n':
-				if(form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD){
-					mvprintw(12, 18, "Invalid character in username or password");
-					break;
-				}
-				
-				username = field_buffer(fields[0], 0);
-				password = field_buffer(fields[1], 0);
-				trim_trailing_whitespace(username);
-				trim_trailing_whitespace(password);
 
-				if (password.empty() || username.empty()){
-					mvprintw(12, 18, "Username or password is empty");
-					wrefresh(stdscr);
-				}
-				else{
-					isSubmitted = true;
-				}
-				break;
-			default:
-                form_driver(form, ch); // Process regular input (display it)
+            case '\n':
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_PREV_FIELD);
+
+                username = field_buffer(fields[0], 0);
+                password = field_buffer(fields[1], 0);
+                trim_trailing_whitespace(username);
+                trim_trailing_whitespace(password);
+
+                if (username.empty() || password.empty()) {
+                    mvwprintw(formWin, 12, 18, "Fields cannot be empty!");
+                    wrefresh(formWin);
+                } else {
+                    isSubmitted = true;
+                }
+                break;
+            default:
+                form_driver(form, ch);
                 break;
         }
     }
 
-	// Cleanup
     unpost_form(form);
-    for (FIELD* field:fields) {
-        free_field(field);
-    }
     free_form(form);
-	clear();
-	switchMenu(0); //To refresh the menu
-	return std::make_pair(username, password);
+    for (int i = 0; i < 2; i++) free_field(fields[i]);
+    clear();
+    switchMenu(0);
+
+    return {username, password};
 }
- 
-std::string MenuManager::manageFriendsForm()
-{
+
+
+std::string MenuManager::manageFriendsForm() {
+
     std::string username;
     std::vector<FIELD*> fields;
 
@@ -253,7 +273,6 @@ std::string MenuManager::manageFriendsForm()
     set_field_buffer(fields[0], 0, "");
     set_field_back(fields[0], A_UNDERLINE);
     field_opts_on(fields[0], O_EDIT);
-    set_field_type(fields[0], TYPE_ALNUM);
     fields.push_back(NULL);
 
     FORM* form = new_form(fields.data());
@@ -270,78 +289,66 @@ std::string MenuManager::manageFriendsForm()
     set_current_field(form, fields[0]);
     bool isSubmitted = false;
 
-    while (!isSubmitted && (ch = getch()) != KEY_F(1))
-    {
-        switch (ch)
-        {
-        case '\t':
-        case KEY_DOWN: // Navigate to the next field
-            if (form_driver(form, REQ_NEXT_FIELD) == E_INVALID_FIELD)
-            {
-                mvprintw(12, 18, "Invalid character in username or password");
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)){
+        switch (ch){
+            case '\t':
+            case KEY_DOWN: // Navigate to the next field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_NEXT_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
                 break;
-            }
-            mvprintw(12, 18, "  															 ");
-            form_driver(form, REQ_END_LINE); // Move cursor to end of line
-            break;
-        case KEY_BTAB:
-        case KEY_UP: // Navigate to the previous field
-            if (form_driver(form, REQ_PREV_FIELD) == E_INVALID_FIELD)
-            {
-                mvprintw(12, 18, "Invalid character in username or password");
+            case KEY_BTAB:
+                form_driver(form, REQ_PREV_FIELD);
+                form_driver(form, REQ_END_LINE);
                 break;
-            }
-            mvprintw(12, 18, "  															 ");
-            form_driver(form, REQ_END_LINE);
-            break;
-        case KEY_LEFT:
-            form_driver(form, REQ_PREV_CHAR);
-            break;
-        case KEY_RIGHT:
-            form_driver(form, REQ_NEXT_CHAR);
-            break;
-        case KEY_BACKSPACE:
-            form_driver(form, REQ_DEL_PREV);
-            break;
-        case '\n':
-            if (form_driver(form, REQ_VALIDATION) == E_INVALID_FIELD)
-            {
-                mvprintw(12, 18, "Invalid character in username or password");
+            case KEY_UP: // Navigate to the previous field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_PREV_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
                 break;
-            }
+                break;
+            case KEY_LEFT:
+                form_driver(form, REQ_PREV_CHAR);
+                break;
+            case KEY_RIGHT:
+                form_driver(form, REQ_NEXT_CHAR);
+                break;
+            case KEY_BACKSPACE:
+                form_driver(form, REQ_DEL_PREV);
+                break;
+            case '\n':
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_PREV_FIELD);
 
-            username = field_buffer(fields[0], 0);
-            trim_trailing_whitespace(username);
+                username = field_buffer(fields[0], 0);
+                trim_trailing_whitespace(username);
 
-            if (username.empty())
-            {
-                mvprintw(12, 18, "Username is empty");
-                wrefresh(stdscr);
-            }
-            else
-            {
-                isSubmitted = true;
-            }
-            break;
-        default:
-            form_driver(form, ch);
-            break;
+                if (username.empty()){
+                    mvwprintw(formSubWind, 12, 18, "Username is empty");
+                    wrefresh(formSubWind);
+                } else {
+                    isSubmitted = true;
+                }
+                break;
+            default:
+                form_driver(form, ch);
+                break;
         }
     }
 
     unpost_form(form);
-    for (FIELD* field : fields)
-    {
-        free_field(field);
-    }
     free_form(form);
+    for (int i = 0; i < 2; i++) free_field(fields[i]);
     clear();
     switchMenu(0);
     return username;
 }
 
-void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
-{
+
+void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
+
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
@@ -354,8 +361,8 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
 
     // Display each friend's username
     int startY = 3;
-    for (size_t i = 0; i < friendUsernames.size(); ++i)
-    {
+
+    for (size_t i = 0; i < friendUsernames.size(); ++i){
         mvwprintw(friendsWin, startY + i, 5, "%zu. %s", i + 1, friendUsernames[i].c_str());
     }
 
@@ -365,17 +372,15 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
 
     int ch;
     bool goBack = false;
-    while (!goBack)
-    {
+    while (!goBack){
         ch = wgetch(friendsWin);
-        switch (ch)
-        {
-        case '\n': // Enter key to go back
-        case 'q':  // 'q' key for quick exit
-            goBack = true;
-            break;
-        default:
-            break;
+        switch (ch){
+            case '\n': // Enter key to go back
+            case 'q':  // 'q' key for quick exit
+                goBack = true;
+                break;
+            default:
+                break;
         }
     }
 
@@ -385,59 +390,201 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames)
     switchMenu(0);
 }
 
-void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard)
-{
+
+void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard){
+
     clear();
     printw("=== Leaderboard ===\n");
     for (const auto& entry : leaderboard)
     {
         printw("%s : %d\n", entry.first.c_str(), entry.second);
     }
-    printw("\nAppuyez sur une touche pour quitter...");
+    printw("\nPress any key to leave...");
     refresh();
     wgetch(stdscr);
     clear();
 }
 
 
-void MenuManager::displayError(std::string errorMessage)
-{
+std::string MenuManager::displayChatInput() {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-    int width = errorMessage.size() + 4;
+    int width = 40;
     int height = 5;
     int startY = (maxY - height) / 2;
     int startX = (maxX - width) / 2;
 
-    WINDOW* errorWin = newwin(height, width, startY, startX);
-    box(errorWin, 0, 0);
+    WINDOW* inputWin = newwin(height, width, startY, startX);
+    box(inputWin, 0, 0);
+    mvwprintw(inputWin, 1, 2, "Enter your message: ");
+    wrefresh(inputWin);
 
-    // Print the error message in the center of the window
-    mvwprintw(errorWin, 2, 2, "%s", errorMessage.c_str());
-    wrefresh(errorWin);
+    char message[256];
+    echo();
+    mvwgetnstr(inputWin, 2, 2, message, 255);
+    noecho();
 
-    napms(2000);
+    std::string userMessage(message);
 
-    werase(errorWin);
-    wrefresh(errorWin);
-    delwin(errorWin);
+    werase(inputWin);
+    wrefresh(inputWin);
+    delwin(inputWin);
 
     wrefresh(menuWindow);
+
+    return userMessage;
 }
+
+void MenuManager::displayPersistentMessage(const std::string& message) {
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    int width = 40;
+    int height = 5;
+    int startY = 1;
+    int startX = maxX - width - 1;
+
+    clearPersistentMessage();
+
+    persistentMessageWin = newwin(height, width, startY, startX);
+    box(persistentMessageWin, 0, 0);
+
+    mvwprintw(persistentMessageWin, 2, 2, "%s", message.c_str());
+    wrefresh(persistentMessageWin);
+}
+
+
+void MenuManager::clearPersistentMessage() {
+    if (persistentMessageWin) {
+        werase(persistentMessageWin);
+        wrefresh(persistentMessageWin);
+        delwin(persistentMessageWin);
+        persistentMessageWin = nullptr;
+    }
+}
+
+
+void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuManager) {
+    chatThread = std::thread([this, &serverDB, &menuManager]() {
+        while (true) {
+            if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+                menuManager.displayMessage("[Erreur] Impossible de se reconnecter au serveur !");
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                continue;
+            }
+
+            sf::Packet packet;
+            packet << "Get Chat";
+            if (serverDB.send(packet) != sf::Socket::Done) {
+                menuManager.displayMessage("[Erreur] Échec de l'envoi du paquet.");
+                serverDB.disconnect();
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                continue;
+            }
+
+            sf::Packet responsePacket;
+            int attempts = 3;
+            while (attempts-- > 0) {
+                if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                    break;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            }
+
+            std::vector<std::pair<std::string, std::string>> chatMessages;
+            std::string sender, message;
+
+            while (responsePacket >> sender >> message) {
+                std::lock_guard<std::mutex> lock(chatMutex);
+                chatMessages.push_back({sender, message});
+            }
+
+            std::string chatDisplay;
+            if (!chatMessages.empty()) {
+                for (const auto& msg : chatMessages) {
+                    chatDisplay += msg.first + ": " + msg.second + "\n";
+                }
+            } else {
+                chatDisplay = "No new messages.";
+            }
+
+            menuManager.displayMessage(chatDisplay);
+            std::this_thread::sleep_for(std::chrono::seconds(2));
+        }
+    });
+}
+
+
+void MenuManager::refreshChatWindow() {
+    std::lock_guard<std::mutex> lock(chatMutex);
+    for (const auto& message : chatMessages) {
+        displayMessage(message);
+    }
+}
+
+void MenuManager::stopChatThread() {
+    chatThreadRunning = false;
+    if (chatThread.joinable()) {
+        chatThread.join();
+    }
+}
+
+
+void MenuManager::displayMessage(std::string message) {
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+
+    int width = std::min(40, maxX - 4);
+    int height = std::min(10, maxY - 2);
+
+    int startY = 2;
+    int startX = maxX - width - 2;
+
+    WINDOW* messageWin = newwin(height, width, startY, startX);
+    box(messageWin, 0, 0);
+    wattron(messageWin, A_BOLD);
+
+    int paddingSize = 6;
+
+    int textStartX = 4 + paddingSize;
+
+    auto displayMessages = [&]() {
+        std::istringstream stream(message);
+        std::string line;
+        int currentY = 2;
+        werase(messageWin);
+        box(messageWin, 0, 0);
+
+        while (std::getline(stream, line)) {
+            while (line.length() > width - textStartX - 2) {
+                std::string part = line.substr(0, width - textStartX - 2);
+                mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
+                wrefresh(messageWin);
+                napms(1000);
+                currentY++;
+                line = line.substr(part.length());
+            }
+
+            mvwprintw(messageWin, currentY, textStartX, "%s", line.c_str());
+            wrefresh(messageWin);
+            napms(1000);
+
+            currentY++;
+        }
+    };
+
+    displayMessages();
+    refreshChatWindow();
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    delwin(messageWin);
+    wrefresh(menuWindow);
+}
+
+
 
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())
         delete menu;
-}
-void trim_trailing_whitespace(std::string& str) {
-    // Find the last character that is not a whitespace
-    size_t endpos = str.find_last_not_of(" \t\n\r\f\v");
-
-    // If there is any non-whitespace character
-    if (endpos != std::string::npos) {
-        str = str.substr(0, endpos + 1);  // Remove the trailing whitespaces
-    } else {
-        str.clear();  // If the string contains only whitespace, clear it
-    }
 }

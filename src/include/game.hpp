@@ -12,7 +12,6 @@
 #include "grid.hpp"
 
 #include "gameConst.hpp"
-
 class Game{
     private:
         enum stateType{

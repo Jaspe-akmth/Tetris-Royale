@@ -2,6 +2,7 @@
 #include <ncurses.h>
 #include <locale.h>
 #include <iostream>
+#include <unistd.h>
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 #include<SFML/Network.hpp>
@@ -13,6 +14,9 @@
 #include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
 #include "../include/gameConst.hpp"
+
+
+
 
 template <typename T>
 void addLogs(const T& data, const char end='\n'){
@@ -44,7 +48,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 
 	if (idPlayer < 0)
 	{
-		gameWindow = displayer.getWindowsGame()[0];	
+		gameWindow = displayer.getWindowsGame()[0];
 	}
 	else
 	{
@@ -80,7 +84,7 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 		{
 			packet.clear();
 			packet << "Give input" << input;
-			gameServer.send(packet); 
+			gameServer.send(packet);
 			if (gameServer.receive(packet) == sf::Socket::Done){
 				packet >> requestStatus;
 				if (requestStatus == StatusInternetCode::END_OF_GAME){
@@ -152,12 +156,12 @@ void startGame(sf::TcpSocket& gameServer, Displayer& displayer, int idPlayer, in
 				gameServer.send(packet);
 				packet.clear();
 				gameServer.receive(packet);
-			
+
 			}
+		}
+		packet.clear();
 	}
-	packet.clear();
-}
-wclear(gameWindow);
+	wclear(gameWindow);
 }
 
 void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& displayer){
@@ -216,7 +220,7 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 			}
 			players.clear();
 			observers.clear();
-			packet >> players >> observers;	
+			packet >> players >> observers;
 			displayer.displayMatchmaking(players, observers);
 		}
 	}while((input = wgetch(matchmakingWindow)));
@@ -224,7 +228,7 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
 	int idPlayer;
 	packet >> idPlayer;
 	delwin(matchmakingWindow);
-   		
+
 	if(typeUser == "Player"){
 		startGame(gameServer, displayer, idPlayer, players.size(), true, typeGame);
 	}
@@ -284,7 +288,7 @@ int main(int argc, const char* argv[]){
 				}
 			}},
 		{"Join Game (TBA)", [&]()
-			{ 
+			{
 				sf::Packet packet;
 				Displayer displayer(true);
 				int port;
@@ -301,7 +305,7 @@ int main(int argc, const char* argv[]){
 				}
 				packet >> statusCode;
 				if(statusCode == StatusInternetCode::SUCCESS_OK){
-					packet >> port; 
+					packet >> port;
 					gameServer.connect("127.0.0.1", port);
 					matchmaking(gameServer, currentUsername, displayer);
 				}
@@ -309,6 +313,8 @@ int main(int argc, const char* argv[]){
 		{"Exit", [](){closeProgram();}}
 	}; //TODO add the matchmaking screen
 	auto gameMenu = std::make_unique<Menu>("Games", gameMenuItem, stdscr);
+
+
 
 	std::vector<std::pair<std::string, std::function<void()>>> friendMenuItem = {
 		{
@@ -321,13 +327,17 @@ int main(int argc, const char* argv[]){
 				friendPacket.clear();
 
 				if(serverDB.receive(friendPacket) == sf::Socket::Done){
-					StatusInternetCode status;
+					statusInternetCode status;
 					friendPacket >> status;
-					if(status == StatusInternetCode::SUCCESS_OK){
-						//Do something
-					}
-					else{
-						menuManager.displayError("User does not exist!");
+					if(status == statusInternetCode::SUCCESS_OK){
+						menuManager.displayMessage("Successfully added " + friendUsername + "!");
+
+					} else {
+						if (status == statusInternetCode::BAD_REQUEST){
+							menuManager.displayMessage("Username already added in friends list !");
+						} else {
+							menuManager.displayMessage("Username does not exist!");
+						}
 					}
 				}
 			}
@@ -342,13 +352,16 @@ int main(int argc, const char* argv[]){
 				friendPacket.clear();
 
 				if(serverDB.receive(friendPacket) == sf::Socket::Done){
-					StatusInternetCode status;
+					statusInternetCode status;
 					friendPacket >> status;
-					if(status == StatusInternetCode::SUCCESS_OK){
-						//Do something
-					}
-					else{
-						menuManager.displayError("User does not exist!");
+					if(status == statusInternetCode::SUCCESS_OK){
+						menuManager.displayMessage("Successfully deleted " + friendUsername + "!");
+					} else {
+						if (status == statusInternetCode::BAD_REQUEST){
+							menuManager.displayMessage("Username not found in friends list !");
+						} else {
+							menuManager.displayMessage("Username does not exist!");
+						}
 					}
 				}
 			}
@@ -360,17 +373,17 @@ int main(int argc, const char* argv[]){
 				packet << "Get Friends" << currentUsername;
 				serverDB.send(packet);
 				sf::Packet responsePacket;
-				if (serverDB.receive(responsePacket) == sf::Socket::Done)
-				{
-					std::vector<std::string> friendsList;
-					responsePacket >> friendsList;
 
-					menuManager.displayFriendsList(friendsList); //should be in displayer
+				int attempts = 3;
+				while (attempts-- > 0) {
+					if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0){
+						break;
+					}
 				}
-				else
-				{
-					menuManager.displayError("Failed to retrieve friends list.");
-				}
+				std::vector<std::string> friendsList;
+				responsePacket >> friendsList;
+				menuManager.displayFriendsList(friendsList); //should be in displayer
+
 			}
 		},
 		{"Exit", [](){closeProgram();}}
@@ -378,51 +391,67 @@ int main(int argc, const char* argv[]){
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-		{"Chat", [/*&db,*/ /*&currentUser,*/ &serverDB]()
-			{
-				sf::Packet packet;
-				packet << "Get Chat";
-				serverDB.send(packet);
-			}},
-		{"Exit", [](){closeProgram();}}
+
+		{"Send Message", [&currentUsername, &serverDB, &menuManager] () {
+																			std::string sender = currentUsername;
+																			std::string message = menuManager.displayChatInput();
+																			if (message.empty()) return; // Ne rien envoyer si l'utilisateur a annulé ou n'a rien tapé
+
+
+																			sf::Packet sendPacket;
+																			sendPacket << "Send Message" << sender << message;
+
+																			serverDB.send(sendPacket);
+
+																			// Vérification de la réponse du serveur
+																			sf::Packet responsePacket;
+																			int attempts = 3;
+																			while (attempts-- > 0) {
+																				if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+																					break;
+																				}
+																			}
+
+																			menuManager.displayMessage("Message sent!");
+
+																		}}, {"Exit", []() { closeProgram(); }}
 	};
+
 	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
-    std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
-            {
-                    "Leaderboard", [&serverDB, &menuManager]()
-                                   {
-                                       sf::Packet packet;
-                                       packet << "Get LB";
-                                       if (serverDB.send(packet) != sf::Socket::Done)
-                                       {
-                                           menuManager.displayError("Failed to request leaderboard.");
-                                           return;
-                                       }
+	std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
+		{
+			"Leaderboard", [&serverDB, &menuManager]()
+			{
+				sf::Packet packet;
+				packet << "Get LB";
+				if (serverDB.send(packet) != sf::Socket::Done) {
+					menuManager.displayMessage("Failed to request leaderboard.");
+					return;
+				}
 
-                                       sf::Packet responsePacket;
-                                       if (serverDB.receive(responsePacket) != sf::Socket::Done)
-                                       {
-                                           menuManager.displayError("Failed to receive leaderboard.");
-                                           return;
-                                       }
+				sf::Packet responsePacket;
+				int attempts = 3;
+				while (attempts-- > 0) {
+					if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+						break;
+					}
+				}
+				std::vector<std::pair<std::string, int>> leaderboard;
 
-                                       std::vector<std::pair<std::string, int>> leaderboard;
-                                       while (!responsePacket.endOfPacket())
-                                       {
-                                           std::string username;
-                                           int score;
-                                           responsePacket >> username >> score;
-                                           leaderboard.emplace_back(username, score);
-                                       }
+				while (!responsePacket.endOfPacket()) {
+					std::string username;
+					int score;
+					responsePacket >> username >> score;
+					leaderboard.emplace_back(username, score);
+				}
+				menuManager.displayLeaderboard(leaderboard);
+			}
+		},
+		{"Exit", []() { closeProgram(); }}
+	};
 
-                                       menuManager.displayLeaderboard(leaderboard);
-                                   }
-            },
-            {"Exit", []() { closeProgram(); }}
-    };
-
-    auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
+	auto leaderboardMenu = std::make_unique<Menu>("Leaderboard", leaderboardMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
 		{"Create account", [&menuManager, &serverDB]()
@@ -444,18 +473,22 @@ int main(int argc, const char* argv[]){
 				serverDB.send(packet);
 				packet.clear();
 				if(serverDB.receive(packet) == sf::Socket::Done){
-					StatusInternetCode statusCode;
+					statusInternetCode statusCode;
 					packet >> statusCode;
-					if (statusCode == StatusInternetCode::SUCCESS_OK){
+					if (statusCode == statusInternetCode::SUCCESS_OK){
 						serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
 						currentUsername = usernameAndPassword.first;
 						menuManager.addMenu(gameMenu.get());
 						menuManager.addMenu(friendMenu.get());
 						menuManager.addMenu(chatMenu.get());
 						menuManager.addMenu(leaderboardMenu.get());
+						menuManager.startChatThread(serverDB, menuManager);
 					}
 					//Maybe add something in case server is not running
 					else{
+
+						mvprintw(12, 18, "Login failed. Please check your username and password.");
+						wrefresh(stdscr);
 						serverDB.disconnect();
 					}
 				}
@@ -474,9 +507,14 @@ int main(int argc, const char* argv[]){
 		menuManager.displayMenuNames();
 		menuManager.handleNavigation(ch);
 
+
 		wrefresh(stdscr);
 		if ((ch = wgetch(stdscr)) == ERR) {
 			nodelay(stdscr, FALSE);
 		}
 	}
+	menuManager.stopChatThread();
+
 }
+
+
