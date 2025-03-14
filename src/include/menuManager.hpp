@@ -1,9 +1,19 @@
 #pragma once
 #include "menu.hpp"
 #include <form.h>
+#include <thread>
+#include <SFML/Network.hpp>  // Inclure l'en-tête de SFML pour les sockets réseau
+
+
+
 
 class MenuManager {
 private:
+    std::vector<std::string> chatMessages;  // Contient les messages reçus
+    std::mutex chatMutex;                   // Mutex pour accéder aux messages de manière sûre entre threads
+    bool chatThreadRunning = true;
+    std::thread chatThread;
+
     std::vector<Menu*> menus;
     size_t current_menu_index = 0;
     WINDOW* menuWindow;
@@ -13,6 +23,14 @@ private:
 public:
     MenuManager(WINDOW* win);
     ~MenuManager();
+
+    void startChatThread(sf::TcpSocket& serverDB, MenuManager& menuManager);
+    void stopChatThread();
+    void refreshChatWindow();
+    void displayChat();
+
+    void displaymessage(const std::vector<std::string>& chatMessages);
+
 
     void addMenu(Menu* menu);
     void initializeMenus();

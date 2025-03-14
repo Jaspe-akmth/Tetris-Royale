@@ -157,6 +157,11 @@ int main(){
     sf::TcpSocket serverDB, serverGameController, gameServer;
     std::string currentUsername;
     MenuManager menuManager(stdscr);
+
+    menuManager.startChatThread(serverDB, menuManager);
+
+
+
     Logger::reset("Client");
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
             {"Create Game", [&]()
@@ -445,10 +450,13 @@ int main(){
         menuManager.displayMenuNames();
         menuManager.handleNavigation(ch);
 
+
         wrefresh(stdscr);
         if ((ch = wgetch(stdscr)) == ERR) {
             nodelay(stdscr, FALSE);
         }
     }
+    menuManager.stopChatThread();
+
 }
 
