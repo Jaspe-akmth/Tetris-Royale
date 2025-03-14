@@ -76,8 +76,27 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         data << friendsList;
         return statusInternetCode::SUCCESS_OK;
     }
+    else if (request == "Send Chat") {
+        std::string message, username;
+        args >> message >> username;
+        if (db.sendMessage(message, username))
+            return statusInternetCode::SUCCESS_OK;
+        else
+            return statusInternetCode::NOT_FOUND;
+    }
     else if (request == "Get Chat") {
-        //db.getMessages(std::forward<Args>(args)...); //TOCHECK
+
+        std::vector<std::tuple<std::string, std::string, std::string>> messages = db.getMessages();
+        data << static_cast<sf::Uint32>(messages.size());
+        for (const std::tuple<std::string, std::string, std::string>& messageData : messages)
+        {
+            std::string username = std::get<0>(messageData);
+            std::string message = std::get<1>(messageData);
+            std::string timestamp = std::get<2>(messageData);
+
+            data << username << message << timestamp;
+        }
+        return statusInternetCode::SUCCESS_OK;
     }
     else if (request == "Update score for LB") {
         std::string username;

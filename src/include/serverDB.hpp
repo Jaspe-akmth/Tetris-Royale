@@ -4,7 +4,6 @@
 #include <iostream>
 #include <vector>
 
-#include "chatManager.hpp"
 #include "bdd.hpp"
 #include "server.hpp"
 

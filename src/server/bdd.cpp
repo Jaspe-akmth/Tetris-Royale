@@ -149,25 +149,26 @@ std::vector<std::string> DatabaseManager::retrieveFriends(const std::string& use
     return friends;
 }
 
-void DatabaseManager::sendMessage(const std::string& sender, const std::string& message) {
-    const std::string query =
-        "INSERT INTO chat (sender, message, timestamp) VALUES ('" + sender + "', '" + message + "', CURRENT_TIMESTAMP);";
-    executeQuery(query);
-}
-
-std::vector<std::pair<std::string, std::string>> DatabaseManager::getMessages() {
-    std::vector<std::pair<std::string, std::string>> messages;
-    std::string query = "SELECT sender, message FROM chat ORDER BY timestamp ASC LIMIT 20;";
+std::vector<std::tuple<std::string, std::string, std::string>> DatabaseManager::getMessages() {
+    std::vector<std::tuple<std::string, std::string, std::string>> messages;
+    std::string query = "SELECT sender, message, timestamp FROM chat ORDER BY timestamp ASC;";
     sqlite3_stmt* stmt;
     sqlite3_prepare_v2(db, query.c_str(), -1, &stmt, nullptr);
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         std::string user = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
         std::string msg = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
-        messages.emplace_back(user, msg);
+        std::string timestamp = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
+        messages.emplace_back(user, msg, timestamp);
     }
     sqlite3_finalize(stmt);
     return messages;
+}
+
+bool DatabaseManager::sendMessage(const std::string& message, const std::string& sender) {
+    const std::string query =
+        "INSERT INTO chat (sender, message, timestamp) VALUES ('" + sender + "', '" + message + "', CURRENT_TIMESTAMP);";
+    return executeQuery(query);
 }
 
 void DatabaseManager::updateLeaderboard(const std::string& username, int score) {

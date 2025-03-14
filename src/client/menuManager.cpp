@@ -373,6 +373,87 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
     switchMenu(0);
 }
 
+std::string MenuManager::manageChat() {
+	int maxY, maxX;
+	getmaxyx(stdscr, maxY, maxX);
+
+	WINDOW* inputWin = newwin(3, maxX, maxY - 3, 0);  // Input window always at the bottom
+	box(inputWin, 0, 0);
+	wrefresh(inputWin);
+
+	std::string message;
+	std::string input;
+	MEVENT event;
+
+	while (true) {
+		int ch = wgetch(inputWin);
+
+		if (ch == KEY_F(1)) {  // Check if F1 key is pressed
+			clear();  // Clear the whole screen
+			refresh();
+			switchMenu(0);// Refresh to apply changes
+			continue;  // Skip the rest of the loop and start again
+		}
+
+		if (ch == '\n') {  // Enter message
+			if (!input.empty()) {
+				message = input;
+				break;
+			}
+		} else if (ch == KEY_BACKSPACE || ch == 127 || ch == '\b') {  // Handle backspace
+			if (!input.empty()) {
+				input.pop_back();
+			}
+		} else if (isprint(ch) && input.length() < (maxX - 4)) {  // Printable characters
+			input += ch;
+		}
+
+		werase(inputWin);
+		box(inputWin, 0, 0);
+		mvwprintw(inputWin, 1, 2, "%s", input.c_str());
+		wrefresh(inputWin);
+	}
+
+	delwin(inputWin);
+	return message;
+}
+
+void MenuManager::updateChat(const std::vector<std::tuple<std::string, std::string, std::string>>& chatHistory) {
+	int maxY, maxX;
+	getmaxyx(stdscr, maxY, maxX);
+
+	static WINDOW* chatWin = nullptr;
+	int visibleLines = maxY - 5;
+	int totalLines = chatHistory.size();
+
+	// Initialize scrollOffset if it’s not a class member
+	static int scrollOffset = 0;
+
+	// Always scroll to the latest message
+	scrollOffset = std::max(0, totalLines - visibleLines);
+
+	if (!chatWin) {
+		chatWin = newwin(maxY - 3, maxX, 0, 0);
+		scrollok(chatWin, TRUE);
+		box(chatWin, 0, 0);
+	}
+
+	auto redrawChat = [&]() {
+		werase(chatWin);
+		box(chatWin, 0, 0);
+
+		int y = 1;
+		for (int i = scrollOffset; i < std::min(scrollOffset + visibleLines, totalLines); ++i) {
+			std::string formatted = "[" + std::get<2>(chatHistory[i]) + "] " + std::get<0>(chatHistory[i]) + ": " + std::get<1>(chatHistory[i]);
+			mvwprintw(chatWin, y++, 2, "%s", formatted.c_str());
+		}
+
+		wrefresh(chatWin);
+	};
+
+	std::this_thread::sleep_for(std::chrono::milliseconds(500));
+	redrawChat();
+}
 
 void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard){
 
