@@ -105,10 +105,12 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         return statusInternetCode::SUCCESS_OK;
     }
     else if (request == "Get LB") {
-        auto leaderboard = db.getLeaderboardForEndless();
+        std::vector<std::pair<std::string, int>> leaderboard = db.getLeaderboardForEndless();
+        data << static_cast<sf::Uint32>(leaderboard.size());
         for (const auto& entry : leaderboard) {
-            data << entry.first << entry.second;  // username + score
+            data << entry.first << entry.second;  // Serialize each pair (string and int)
         }
+
         return statusInternetCode::SUCCESS_OK;
     }
     data << statusInternetCode::NOT_FOUND;
