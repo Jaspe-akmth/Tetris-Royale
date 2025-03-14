@@ -20,7 +20,6 @@ class Game{
             GAME_OVER,
             MATCHMAKING
         };
-        int malusNumber = 0;
         static int countId;
         int gameId;
         stateType state;
@@ -30,6 +29,9 @@ class Game{
         bool checkEndGame();
         Grid grid;
 		int speedCounter = 0;
+		
+		//Shouldn't be there -> sol: same as executePOwer();
+		int malusNumber = 0;
         int targetedPlayerSpell = 0;
 
     protected:
@@ -48,9 +50,10 @@ class Game{
         virtual void generateNewTetrimino();
         virtual void tetriminosLanding();
         virtual void computingScore(int numberLinesBreak);
-		virtual void executePower(Power type, int malusNumber){} //Shouldn't be there -> sol: std::declval<Power>() (see Chatgpt) need more info
         virtual void refreshGrid();
-        void refreshGrid_();
+		void refreshGrid_();
+		//Shouldn't be there -> sol: std::declval<Power>() (see Chatgpt) need more info
+		virtual void executePower(Power type, int malusNumber){} 
 
 		//Getter
         Player& getPlayer();
