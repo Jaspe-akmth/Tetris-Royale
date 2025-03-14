@@ -489,7 +489,7 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
 
         while (attempts-- > 0) {
             if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-                break;
+               break;
             }
         }
 
@@ -515,6 +515,7 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
         menuManager.displayMessage(chatDisplay);
         std::this_thread::sleep_for(std::chrono::seconds(2));
         serverDB.disconnect();  // Déconnexion après avoir récupéré les messages
+        //relancer
 
 
     });
@@ -598,6 +599,8 @@ void MenuManager::displayMessage(std::string message) {
     // Rafraîchissement continu de la fenêtre avec de nouveaux messages
     while (true) {
         refreshChatWindow();
+
+        //RELANCER DISPLAY
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
 
