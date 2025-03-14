@@ -79,23 +79,16 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
     else if (request == "Send Message") {
         std::string sender, message;
         args >> sender >> message;
-
-        // Stocke le message dans la base de données
         db.sendMessage(sender, message);
-
-        // Envoie un statut de succès au client
         data << statusInternetCode::SUCCESS_OK;
         return statusInternetCode::SUCCESS_OK;
     }
 
     else if (request == "Get Chat") {
-        // Récupère les derniers messages de la base de données
         std::vector<std::pair<std::string, std::string>> chatMessages = db.getMessages();
 
-
-        // Envoie les messages directement dans le paquet data
         for (const auto& msg : chatMessages) {
-            data << msg.first << msg.second; // Ajoute chaque message au paquet
+            data << msg.first << msg.second;
         }
 
         return statusInternetCode::SUCCESS_OK;

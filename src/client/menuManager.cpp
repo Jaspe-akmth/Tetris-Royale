@@ -410,8 +410,8 @@ std::string MenuManager::displayChatInput() {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-    int width = 40;  // Largeur de la fenêtre de saisie
-    int height = 5;  // Hauteur de la fenêtre
+    int width = 40;
+    int height = 5;
     int startY = (maxY - height) / 2;
     int startX = (maxX - width) / 2;
 
@@ -420,14 +420,13 @@ std::string MenuManager::displayChatInput() {
     mvwprintw(inputWin, 1, 2, "Enter your message: ");
     wrefresh(inputWin);
 
-    char message[256]; // Stockage du message entré
-    echo();            // Active l'affichage de la saisie utilisateur
+    char message[256];
+    echo();
     mvwgetnstr(inputWin, 2, 2, message, 255);
-    noecho();          // Désactive l'affichage après la saisie
+    noecho();
 
     std::string userMessage(message);
 
-    // Nettoyage de la fenêtre
     werase(inputWin);
     wrefresh(inputWin);
     delwin(inputWin);
@@ -441,19 +440,16 @@ void MenuManager::displayPersistentMessage(const std::string& message) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-    int width = 40;  // Largeur de la fenêtre
-    int height = 5;  // Hauteur de la fenêtre
-    int startY = 1;  // En haut de l'écran
-    int startX = maxX - width - 1;  // Collé à droite
+    int width = 40;
+    int height = 5;
+    int startY = 1;
+    int startX = maxX - width - 1;
 
-    // Supprimer la fenêtre précédente si elle existe
     clearPersistentMessage();
 
-    // Création de la nouvelle fenêtre
     persistentMessageWin = newwin(height, width, startY, startX);
     box(persistentMessageWin, 0, 0);
 
-    // Affichage du message
     mvwprintw(persistentMessageWin, 2, 2, "%s", message.c_str());
     wrefresh(persistentMessageWin);
 }
@@ -471,17 +467,13 @@ void MenuManager::clearPersistentMessage() {
 
 void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuManager) {
     chatThread = std::thread([this, &serverDB, &menuManager]() {
-        while (true) {  // Boucle infinie pour récupérer les messages en continu
-            // Vérifier si la connexion est active, sinon essayer de se reconnecter
-
+        while (true) {
             if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
                 menuManager.displayMessage("[Erreur] Impossible de se reconnecter au serveur !");
-                std::this_thread::sleep_for(std::chrono::seconds(5));  // Attendre avant de réessayer
-                continue;  // Reprendre la boucle
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                continue;
             }
 
-
-            // Envoyer une requête pour récupérer les nouveaux messages
             sf::Packet packet;
             packet << "Get Chat";
             if (serverDB.send(packet) != sf::Socket::Done) {
@@ -491,14 +483,13 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
                 continue;
             }
 
-            // Attendre la réponse
             sf::Packet responsePacket;
             int attempts = 3;
             while (attempts-- > 0) {
                 if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
                     break;
                 }
-                std::this_thread::sleep_for(std::chrono::milliseconds(500)); // Pause entre chaque tentative
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
             }
 
             std::vector<std::pair<std::string, std::string>> chatMessages;
@@ -518,9 +509,7 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
                 chatDisplay = "No new messages.";
             }
 
-            // Afficher les messages
             menuManager.displayMessage(chatDisplay);
-
             std::this_thread::sleep_for(std::chrono::seconds(2));
         }
     });
@@ -528,10 +517,9 @@ void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuMana
 
 
 void MenuManager::refreshChatWindow() {
-    // Rafraîchir la fenêtre avec les nouveaux messages
     std::lock_guard<std::mutex> lock(chatMutex);
     for (const auto& message : chatMessages) {
-        displayMessage(message);  // Afficher le message
+        displayMessage(message);
     }
 }
 
@@ -547,80 +535,52 @@ void MenuManager::displayMessage(std::string message) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-    // Définir la largeur et la hauteur maximales de la fenêtre
-    int width = std::min(40, maxX - 4);  // Largeur maximale de la fenêtre
-    int height = std::min(10, maxY - 2); // Hauteur maximale de la fenêtre
+
+    int width = std::min(40, maxX - 4);
+    int height = std::min(10, maxY - 2);
 
     int startY = 2;
-    int startX = maxX - width - 2;  // Fenêtre bien à droite
+    int startX = maxX - width - 2;
 
-    // Créer la fenêtre pour afficher le message
     WINDOW* messageWin = newwin(height, width, startY, startX);
     box(messageWin, 0, 0);
-    wattron(messageWin, A_BOLD); // Texte en gras
+    wattron(messageWin, A_BOLD);
 
-    // Nombre d'espaces pour décaler TOUTES les lignes vers la droite
     int paddingSize = 6;
 
-    // Décalage uniforme à droite
-    int textStartX = 4 + paddingSize;  // Le texte commence plus loin
+    int textStartX = 4 + paddingSize;
 
-    // Fonction pour afficher les messages dans la fenêtre
     auto displayMessages = [&]() {
-        // Diviser le message par le caractère '\n'
         std::istringstream stream(message);
         std::string line;
-
-        int currentY = 2;  // La ligne actuelle pour l'affichage
-
-        // Effacer la fenêtre à chaque rafraîchissement pour éviter l'accumulation de texte
+        int currentY = 2;
         werase(messageWin);
-        box(messageWin, 0, 0);  // Redessiner les bords de la fenêtre
+        box(messageWin, 0, 0);
 
-        // Affichage des lignes séparées par '\n'
         while (std::getline(stream, line)) {
-            // Si la ligne dépasse la largeur de la fenêtre, la couper
             while (line.length() > width - textStartX - 2) {
                 std::string part = line.substr(0, width - textStartX - 2);
                 mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
                 wrefresh(messageWin);
-                napms(1000);  // Attente entre les lignes
-
-                currentY++;  // Passer à la ligne suivante
-                line = line.substr(part.length());  // Retirer la partie déjà affichée
+                napms(1000);
+                currentY++;
+                line = line.substr(part.length());
             }
 
-            // Afficher la ligne restante (ou complète si elle est plus courte)
             mvwprintw(messageWin, currentY, textStartX, "%s", line.c_str());
             wrefresh(messageWin);
-            napms(1000);  // Attente entre les lignes
+            napms(1000);
 
-            currentY++;  // Passer à la ligne suivante
+            currentY++;
         }
     };
 
-    // Initialiser l'affichage des messages
     displayMessages();
-
-    // Rafraîchissement continu de la fenêtre avec de nouveaux messages
     refreshChatWindow();
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
-
-
-    // Attendre avant de rafraîchir la fenêtre pour un nouveau cycle
-    napms(5000);  // Attente de 5 secondes avant de réactualiser la fenêtre
-
-    // Mettre à jour les messages, ou récupérer de nouveaux messages
-    // par exemple, récupérer de nouveaux messages de la base de données ou du serveur
-
-    // Pour l'instant, on garde le même message, mais tu peux ici rajouter de la logique
-    // pour actualiser le contenu du message (comme récupérer des messages du serveur)
-    //displayMessages();
-
-    delwin(messageWin);  // Supprimer la fenêtre si nécessaire (facultatif)
-    wrefresh(menuWindow);  // Rafraîchir la fenêtre principale
+    delwin(messageWin);
+    wrefresh(menuWindow);
 }
-
 
 
 

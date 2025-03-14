@@ -319,7 +319,7 @@ int main(){
                     }
                 }
 
-                //menuManager.displayMessage("Message sent!");
+                menuManager.displayMessage("Message sent!");
 
             }}, {"Exit", []() { closeProgram(); }}
     };
@@ -389,8 +389,7 @@ int main(){
                                            menuManager.addMenu(friendMenu.get());
                                            menuManager.addMenu(chatMenu.get());
                                            menuManager.addMenu(leaderboardMenu.get());
-                                           menuManager.startChatThread(serverDB, menuManager);  // Assurez-vous que startChatThread est correctement implémentée
-
+                                           menuManager.startChatThread(serverDB, menuManager);
                                        }
                                            //Maybe add something in case server is not running
                                        else{
