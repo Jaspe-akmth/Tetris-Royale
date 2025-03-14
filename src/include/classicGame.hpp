@@ -6,5 +6,5 @@
 class ClassicGame: public Game{
     public:
         void executePower(Power type, int malusNumber) override;
-        void computingScore(int numberLinesBreak) override;
+        //void computingScore(int numberLinesBreak) override;
 };

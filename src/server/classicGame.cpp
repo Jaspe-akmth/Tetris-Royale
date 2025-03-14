@@ -1,5 +1,6 @@
 #include "../include/classicGame.hpp"
 
+/*
     //TODO maybe to move in class Game directly
 void ClassicGame::computingScore(int numberLinesBreak){
     Logger::add("Client", "Nouveau commentaire fait pour voir si rentre dans computingScore de ClassicGame ");
@@ -25,7 +26,7 @@ void ClassicGame::computingScore(int numberLinesBreak){
             break;
     }
 }
-
+*/
 void ClassicGame::executePower(Power type, int malusNumber){
         // Ajoute le nombre de ligne malus
     //TODO checker le cas où 2 lignes viennent s'ajouter alors que un tetrimino n'est plus qu'a une ligne de l'atterissage 
