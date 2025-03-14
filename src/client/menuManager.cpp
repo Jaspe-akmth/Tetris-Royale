@@ -418,7 +418,7 @@ std::string MenuManager::manageChat() {
 	return message;
 }
 
-void MenuManager::updateChat(const std::vector<std::tuple<std::string, std::string, std::string>>& chatHistory) {
+void MenuManager::updateChat(const std::vector<std::pair<std::string, std::string>>& chatHistory) {
 	int maxY, maxX;
 	getmaxyx(stdscr, maxY, maxX);
 
@@ -444,7 +444,7 @@ void MenuManager::updateChat(const std::vector<std::tuple<std::string, std::stri
 
 		int y = 1;
 		for (int i = scrollOffset; i < std::min(scrollOffset + visibleLines, totalLines); ++i) {
-			std::string formatted = "[" + std::get<2>(chatHistory[i]) + "] " + std::get<0>(chatHistory[i]) + ": " + std::get<1>(chatHistory[i]);
+			std::string formatted = std::get<0>(chatHistory[i]) + ": " + std::get<1>(chatHistory[i]);
 			mvwprintw(chatWin, y++, 2, "%s", formatted.c_str());
 		}
 

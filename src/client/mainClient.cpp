@@ -152,7 +152,7 @@ void matchmaking(sf::TcpSocket& gameServer, std::string username, Displayer& dis
     }
 }
 
-void displayMiniChat(WINDOW* chatWin, const std::vector<std::tuple<std::string, std::string, std::string>>& chatHistory) {
+void displayMiniChat(WINDOW* chatWin, const std::vector<std::pair<std::string, std::string>>& chatHistory) {
     werase(chatWin);
 
     // Display the last few messages (limit to the height of the chat window)
@@ -160,7 +160,7 @@ void displayMiniChat(WINDOW* chatWin, const std::vector<std::tuple<std::string, 
     getmaxyx(chatWin, y, x);
     int startLine = std::max(0, static_cast<int>(chatHistory.size()) - y + 1);
     for (int i = startLine; i < chatHistory.size(); ++i) {
-        const auto& [username, message, timestamp] = chatHistory[i];
+        const auto& [username, message] = chatHistory[i];
         mvwprintw(chatWin, i - startLine, 0, "%s: %s", username.c_str(), message.c_str());
     }
 
@@ -168,7 +168,7 @@ void displayMiniChat(WINDOW* chatWin, const std::vector<std::tuple<std::string, 
 }
 
 void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running,
-                       std::vector<std::tuple<std::string, std::string, std::string>>& chatHistory) {
+                       std::vector<std::pair<std::string, std::string>>& chatHistory) {
     while (running) {
         sf::Packet getPacket;
         getPacket << "Get Chat";
@@ -179,11 +179,11 @@ void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running,
             sf::Uint32 messageCount;
             responsePacket >> messageCount;
 
-            std::vector<std::tuple<std::string, std::string, std::string>> newHistory;
+            std::vector<std::pair<std::string, std::string>> newHistory;
             for (sf::Uint32 i = 0; i < messageCount; ++i) {
-                std::string username, message, timestamp;
-                responsePacket >> username >> message >> timestamp;
-                newHistory.emplace_back(username, message, timestamp);
+                std::string username, message;
+                responsePacket >> username >> message;
+                newHistory.emplace_back(username, message);
             }
 
             // Update chat history only if there are new messages
@@ -203,7 +203,7 @@ int main(){
     MenuManager menuManager(stdscr);
     Logger::reset("Client");
     Displayer displayer(true);
-    std::vector<std::tuple<std::string, std::string, std::string>> chatHistory;
+    std::vector<std::pair<std::string, std::string>> chatHistory;
     std::atomic<bool> running(true);
     WINDOW* chatWin = displayer.getChatWindow(); // Create the mini chat window
     std::thread fetchMessages([&]() {
@@ -351,7 +351,7 @@ int main(){
 
     std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
             {"Chat", [&menuManager, &serverDB, &currentUsername]() {
-            std::vector<std::tuple<std::string, std::string, std::string>> chatHistory;
+            std::vector<std::pair<std::string, std::string>> chatHistory;
             std::atomic<bool> running(true);
 
             // Thread for continuously fetching messages
@@ -366,13 +366,13 @@ int main(){
                         sf::Uint32 messageCount;
                         responsePacket >> messageCount;
 
-                        std::vector<std::tuple<std::string, std::string, std::string>> newHistory;
+                        std::vector<std::pair<std::string, std::string>> newHistory;
                         for (sf::Uint32 i = 0; i < messageCount; ++i) {
-                            std::string username, message, timestamp;
-                            if (!(responsePacket >> username >> message >> timestamp)) {
+                            std::string username, message;
+                            if (!(responsePacket >> username >> message)) {
                                 break;
                             }
-                            newHistory.emplace_back(username, message, timestamp);
+                            newHistory.emplace_back(username, message);
                         }
 
                         // Update chat history only if there are new messages

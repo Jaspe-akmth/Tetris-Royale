@@ -86,15 +86,14 @@ statusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
     }
     else if (request == "Get Chat") {
 
-        std::vector<std::tuple<std::string, std::string, std::string>> messages = db.getMessages();
+        std::vector<std::pair<std::string, std::string>> messages = db.getMessages();
         data << static_cast<sf::Uint32>(messages.size());
-        for (const std::tuple<std::string, std::string, std::string>& messageData : messages)
+        for (const std::pair<std::string, std::string>& messageData : messages)
         {
             std::string username = std::get<0>(messageData);
             std::string message = std::get<1>(messageData);
-            std::string timestamp = std::get<2>(messageData);
 
-            data << username << message << timestamp;
+            data << username << message;
         }
         return statusInternetCode::SUCCESS_OK;
     }

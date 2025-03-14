@@ -22,7 +22,7 @@ public:
     std::string manageFriendsForm();
     void displayFriendsList(std::vector<std::string>);
     std::string manageChat();
-    void updateChat(const std::vector<std::tuple<std::string, std::string, std::string>>& chatHistory);
+    void updateChat(const std::vector<std::pair<std::string, std::string>>& chatHistory);
     const std::vector<Menu*>& getMenus() const;
 	int getNumberPlayer();
 	std::string getTypeGame();

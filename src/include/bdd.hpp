@@ -20,7 +20,7 @@ public:
     bool addFriend(const std::string& user1, const std::string& user2);
     bool removeFriend(const std::string& user1, const std::string& user2);
     std::vector<std::string> retrieveFriends(const std::string& username);
-    std::vector<std::tuple<std::string, std::string, std::string>> getMessages();
+    std::vector<std::pair<std::string, std::string>> getMessages();
     bool sendMessage(const std::string& message, const std::string& sender);
     void updateLeaderboard(const std::string& username, int score);
     std::vector<std::pair<std::string, int>> getLeaderboardForEndless();
