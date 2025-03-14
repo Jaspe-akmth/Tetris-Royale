@@ -39,13 +39,13 @@ void initNcurses(){
 	refresh();
 }
 
-void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer, TypeGameId typeGame){
+void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& displayer, int idPlayer, int nbPlayer, bool isPlayer, TypeGameId typeGame, std::string username){
 	displayer.setPlayerNum(idPlayer);
 	displayer.initWindowGame(nbPlayer);
 	WINDOW* gameWindow;
 
 	int targetId = 0; //shouldn't exists but ...
-
+	int score = 0;
 	if (idPlayer < 0)
 	{
 		gameWindow = displayer.getWindowsGame()[0];
@@ -74,6 +74,7 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
 				std::vector<Grid> grids;
 				std::vector<int> combos, scores; //TODO Retrieve combo && score in data
 				packet >> grids >> combos >> scores;
+				score = scores[0]; //Not always 0
 				// gerer le traitement de donnee
 				displayer.displayGame(grids, scores, combos, targetId);
 				packet.clear();
@@ -236,10 +237,10 @@ void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string
 	delwin(matchmakingWindow);
 
 	if(typeUser == "Player"){
-		startGame(gameServer, serverDB, displayer, idPlayer, players.size(), true, typeGame);
+		startGame(gameServer, serverDB, displayer, idPlayer, players.size(), true, typeGame, username);
 	}
 	else{
-		startGame(gameServer, serverDB, displayer, -1, players.size(), false, typeGame);
+		startGame(gameServer, serverDB, displayer, -1, players.size(), false, typeGame, username);
 	}
 }
 
@@ -313,7 +314,7 @@ int main(int argc, const char* argv[]){
 				if(statusCode == StatusInternetCode::SUCCESS_OK){
 					packet >> port;
 					gameServer.connect("127.0.0.1", port);
-					matchmaking(gameServer, currentUsername, displayer);
+						matchmaking(gameServer, serverDB, currentUsername, displayer);
 				}
 			}},
 		{"Exit", [](){closeProgram();}}
