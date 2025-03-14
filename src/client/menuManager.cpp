@@ -481,42 +481,62 @@ void MenuManager::displayMessage(std::string message) {
     // Décalage uniforme à droite
     int textStartX = 4 + paddingSize;  // Le texte commence plus loin
 
-    // Diviser le message par le caractère '\n'
-    std::istringstream stream(message);
-    std::string line;
+    // Fonction pour afficher les messages dans la fenêtre
+    auto displayMessages = [&]() {
+        // Diviser le message par le caractère '\n'
+        std::istringstream stream(message);
+        std::string line;
 
-    int currentY = 2;  // La ligne actuelle pour l'affichage
+        int currentY = 2;  // La ligne actuelle pour l'affichage
 
-    // Affichage des lignes séparées par '\n'
-    while (std::getline(stream, line)) {
-        // Si la ligne dépasse la largeur de la fenêtre, la couper
-        while (line.length() > width - textStartX - 2) {
-            std::string part = line.substr(0, width - textStartX - 2);
-            mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
+        // Effacer la fenêtre à chaque rafraîchissement pour éviter l'accumulation de texte
+        werase(messageWin);
+        box(messageWin, 0, 0);  // Redessiner les bords de la fenêtre
+
+        // Affichage des lignes séparées par '\n'
+        while (std::getline(stream, line)) {
+            // Si la ligne dépasse la largeur de la fenêtre, la couper
+            while (line.length() > width - textStartX - 2) {
+                std::string part = line.substr(0, width - textStartX - 2);
+                mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
+                wrefresh(messageWin);
+                napms(1000);  // Attente entre les lignes
+
+                currentY++;  // Passer à la ligne suivante
+                line = line.substr(part.length());  // Retirer la partie déjà affichée
+            }
+
+            // Afficher la ligne restante (ou complète si elle est plus courte)
+            mvwprintw(messageWin, currentY, textStartX, "%s", line.c_str());
             wrefresh(messageWin);
             napms(1000);  // Attente entre les lignes
 
             currentY++;  // Passer à la ligne suivante
-            line = line.substr(part.length());  // Retirer la partie déjà affichée
         }
+    };
 
-        // Afficher la ligne restante (ou complète si elle est plus courte)
-        mvwprintw(messageWin, currentY, textStartX, "%s", line.c_str());
-        wrefresh(messageWin);
-        napms(1000);  // Attente entre les lignes
+    // Initialiser l'affichage des messages
+    displayMessages();
 
-        currentY++;  // Passer à la ligne suivante
+    // Rafraîchissement continu de la fenêtre avec de nouveaux messages
+    while (true) {
+        // Attendre avant de rafraîchir la fenêtre pour un nouveau cycle
+        napms(5000);  // Attente de 5 secondes avant de réactualiser la fenêtre
+
+        // Mettre à jour les messages, ou récupérer de nouveaux messages
+        // par exemple, récupérer de nouveaux messages de la base de données ou du serveur
+
+        // Pour l'instant, on garde le même message, mais tu peux ici rajouter de la logique
+        // pour actualiser le contenu du message (comme récupérer des messages du serveur)
+        displayMessages();  // Réafficher les messages dans la fenêtre
     }
 
-    napms(3000);  // Attente générale après l'affichage
-
-    // Effacer la fenêtre après l'affichage
-    werase(messageWin);
-    wrefresh(messageWin);
-    delwin(messageWin);
-
+    // Effacer la fenêtre après l'affichage et la rendre permanente
+    delwin(messageWin);  // Supprimer la fenêtre si nécessaire (facultatif)
     wrefresh(menuWindow);  // Rafraîchir la fenêtre principale
 }
+
+
 
 
 

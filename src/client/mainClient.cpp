@@ -323,9 +323,6 @@ int main(){
                 } else {
                     chatDisplay = "No new messages.";
                 }
-                //std::cout << chatDisplay << endl;
-
-                // Affichage dans une boîte de dialogue
 
                 menuManager.displayMessage(chatDisplay);
 
