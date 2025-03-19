@@ -6,12 +6,10 @@ RoyalCompetitionGame::~RoyalCompetitionGame(){}
 
 void RoyalCompetitionGame::invertControlsForNextBlocks(int numberOfPieces) {
     setBlocksToInvertControls(numberOfPieces); 
-	Logger::add("RoyalGame", blocksToInvertControls);
 }
 
 void RoyalCompetitionGame::blockControlsForNextBlocks(int numberOfPieces) {
     setBlocksToBlockControls(numberOfPieces);
-	Logger::add("RoyalGame", blocksToBlockControls);
 }
 void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
     setBlocksToTransform(numberOfPieces);
@@ -19,17 +17,12 @@ void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
 
 void RoyalCompetitionGame::userAction(int input) { 
 
-	Logger::add("RoyalGame", "Input before Block :", ' ');
-	Logger::add("RoyalGame", input);
     if (blocksToBlockControls > 0 && input != -1) {
-		//Logger::add("RoyalGame", "Block SUccesfull");
         //Game::userAction('.'); 
 		blocksToBlockControls--;
         return;
     }
 
-	Logger::add("RoyalGame", "Input before Inversion :", ' ');
-	Logger::add("RoyalGame", input);
 	if (blocksToInvertControls > 0) {
         switch (input) {
             case 'a':
@@ -53,8 +46,6 @@ void RoyalCompetitionGame::userAction(int input) {
 			default:
 				blocksToInvertControls++;
         }
-		Logger::add("RoyalGame", "Input after Inversion :", ' ');
-		Logger::add("RoyalGame", input);
 		blocksToInvertControls--;
     }    
 
@@ -106,11 +97,9 @@ void RoyalCompetitionGame::executePower(Power type) {
 	//Should use setter
     switch (type) {
 		case Power::INVERT_CTRL: // Malus: Inverser les contrôles
-			Logger::add("RoyalGame", "Does the inversion");
             invertControlsForNextBlocks(); //should directly use setter
             break;
 		case Power::BLOCK_CTRL: // Malus: Bloquer les contrôles
-			Logger::add("RoyalGame", "Does the blocking");
             blockControlsForNextBlocks();//should directly use setter
             break;
 		case Power::TRANSFORM_PIECES: // Malus: Transformer les pièces
