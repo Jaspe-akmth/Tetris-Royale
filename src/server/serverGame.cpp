@@ -29,7 +29,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Execute Power"){
-
+		//Could be in give input TOCHECK
 		Power power;
 		int targetedPlayer;
 		args >> targetedPlayer >> power;
