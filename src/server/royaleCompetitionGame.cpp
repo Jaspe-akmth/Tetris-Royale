@@ -94,7 +94,7 @@ void RoyalCompetitionGame::refreshGrid() {
 void RoyalCompetitionGame::generateNewTetrimino() {
     if (blocksToTransform > 0) {
         TetriminoType newType = TetriminoType::Single; // Utilisez le nouveau type Single
-        setTetriminos(Tetriminos(newType, Point(getGrid().getWidth()/2, 2)));
+        setTetriminos(Tetriminos(newType, Point(2, getGrid().getWidth()/2)));
         blocksToTransform--;
     } else {
         Game::generateNewTetrimino();

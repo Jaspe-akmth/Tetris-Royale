@@ -7,37 +7,37 @@ Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
     switch (type) {
         case TetriminoType::I:
             // Straight line
-            form = {{2, 0}, {0, 0}, {1, 0}, {3, 0}};
+            form = {{0, 2}, {0, 0}, {0, 1}, {0, 3}};
             color = "cyan";
             break;
         case TetriminoType::O:
             // Square
-            form = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+            form = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
             color = "yellow";
             break;
         case TetriminoType::T:
             // T-shape
-            form = {{0, 0},{0, -1},{1, 0},{0, 1}};
+            form = {{0, 0},{-1, 0},{0, 1},{1, 0}};
             color = "magenta";
             break;
         case TetriminoType::L:
             // L-shape
-            form = {{0, 0},{0, 1},{-1, 0},{-2, 0}};
+            form = {{0, 0},{1, 0},{0, -1},{0, -2}};
             color = "orange";
             break;
         case TetriminoType::J:
             // Reverse L-shape
-            form = {{0, 0},{0, -1},{-1, 0},{-2, 0}};
+            form = {{0, 0},{-1, 0},{0, -1},{0, -2}};
             color = "blue";
             break;
         case TetriminoType::S:
             // Zigzag
-            form = {{0, 0},{-1, 0},{-1, 1},{0, -1}};
+            form = {{0, 0},{0, -1},{1, -1},{-1, 0}};
             color = "green";
             break;
         case TetriminoType::Z:
             // Reverse Zigzag
-            form = {{0, 0},{-1, 0},{-1, -1},{0, 1}};
+            form = {{0, 0},{0, -1},{-1, -1},{1, 0}};
             color = "red";
             break;
         case TetriminoType::Single:
@@ -90,12 +90,12 @@ std::vector<Point>& Tetriminos::getForm(){
     return form;
 }
 
-Point Tetriminos::getPosition() const {
-    return form[0];
-}
-TetriminoType Tetriminos::getType() const {
-    return type;
-}
+// Point Tetriminos::getPosition() const {
+//     return form[0];
+// }
+// TetriminoType Tetriminos::getType() const {
+//     return type;
+// }
 
 int Tetriminos::getWidth() const {
     int minX = form[0].x > form[1].x? form[1].x: form[0].x;

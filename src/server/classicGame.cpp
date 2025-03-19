@@ -27,7 +27,7 @@ void ClassicGame::executePower(Power type){
 				else if (y != 0){ 
 					Logger::add("Client", "Je suis dans la boucle en pleine execution");                    
 					//Ca bloque ici mais je ne sais pas pourquoi? Peut être est ce parce que getGrid est à const (segmentation fault du côté du serveur)
-					if(std::find(pointsTetriminosToCheck.begin(), pointsTetriminosToCheck.end(), Point(x, y)) == pointsTetriminosToCheck.end()){
+					if(std::find(pointsTetriminosToCheck.begin(), pointsTetriminosToCheck.end(), Point(y, x)) == pointsTetriminosToCheck.end()){
 						gameGrid[y-1][x] = gameGrid[y][x];
 						gameGrid[y][x].setIsPiece(false);
 					}
@@ -44,10 +44,10 @@ void ClassicGame::executePower(Power type){
 			Logger::add("Client", "I'am here"); 
 			Logger::add("Client", typeid(gameGrid[y][x]).name());
 			if(x == posXOneCaseRandom){ //TODO make a set 
-				gameGrid[y][x] = Cell{Point{x, y}, "black", false, 1};
+				gameGrid[y][x] = Cell{Point{y, x}, "black", false, 1};
 			}
 			else{
-				gameGrid[y][x] = Cell{Point{x, y}, "grey", true, 1};
+				gameGrid[y][x] = Cell{Point{y, x}, "grey", true, 1};
 			}   
 		}
 		if (tetriminosToCheck.isValid() && !gameGrid.checkYMove(pointsTetriminosToCheck)){

@@ -22,8 +22,8 @@ public:
     bool isValid();
 
     std::vector<Point>& getForm();
-    Point getPosition() const;
-    TetriminoType getType() const;
+    // Point getPosition() const;
+    // TetriminoType getType() const;
     int getWidth() const;
     int getHeight() const;
     std::string getColor() const; // Utiliser std::string pour la couleur

@@ -33,7 +33,7 @@ void Game::generateNewTetrimino(){
     int max = static_cast<int>(TetriminoType::J);
     int randomValue = min + (rand() % (max - min + 1));
     TetriminoType newType = static_cast<TetriminoType>(randomValue);
-    setTetriminos(Tetriminos(newType, Point(grid.getWidth()/2, 2)));
+    setTetriminos(Tetriminos(newType, Point(2, grid.getWidth()/2)));
 
 	speedCounter++;
 };
