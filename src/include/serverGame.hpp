@@ -17,6 +17,7 @@ class ServerGame: public Server{
 	std::vector<std::string> playerName;
 	std::vector<size_t> idOfPlayerTCP;
 	std::vector<std::string> observerName;
+
 	std::vector<TypeGame> games;
 	size_t maxNbPlayer;
 	bool gameLaunched = false;

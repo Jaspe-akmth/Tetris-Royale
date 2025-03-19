@@ -20,7 +20,7 @@
 
 template <typename T>
 void addLogs(const T& data, const char end='\n'){
-	//Logger::add("Client", std::chrono::system_clock::now(), ' ');
+	Logger::add("Client", std::chrono::system_clock::now(), ' ');
 	Logger::add("Client", data, end);
 }
 
@@ -95,56 +95,38 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
 			}
 			packet.clear();
 			if(typeGame == TypeGameId::Royal){
-				addLogs("Detect tha RoyalGame");
 				if(input == 'n'){
-					addLogs("Switch Target:");
-					addLogs("Prec target:", ' ');
 
-					addLogs(targetId);
 					targetId++;
 					targetId %= nbPlayer;
 
-					addLogs("New target:", ' ');
-					addLogs(targetId);
 				}
 				if(input == 'p'){
-					addLogs("Switch Target:");
-					addLogs("Prec target:", ' ');
 
-					addLogs(targetId);
 					targetId--;
 					targetId %= nbPlayer;
 
-					addLogs("New target:", ' ');
-					addLogs(targetId);
 				}
 				if(input == '1'){
-					addLogs("Envoi Power INVERT_CTRL");
 					packet << "Execute Power" << targetId << Power::INVERT_CTRL;
 				}
 				if(input == '2'){
-					addLogs("Envoi Power BLOCK_CTRL");
 					packet << "Execute Power" << targetId << Power::BLOCK_CTRL;
 				}
 				if(input == '3'){
-					addLogs("Envoi Power INCR_SPEED");
 					packet << "Execute Power" << targetId << Power::INCR_SPEED;
 				}
 				if(input == '4'){
-					addLogs("Envoi Power LIGHTNING");
 					packet << "Execute Power" << targetId << Power::LIGHTNING;
 				}
 				if(input == '5'){
-					addLogs("Envoi Power FLASH");
 					packet << "Execute Power" << targetId << Power::FLASH;
 				}
 				//BONUS
 				if(input == '6'){
-					addLogs("Envoi Power TRANSFORM_PIECES");
 					packet << "Execute Power" << idPlayer << Power::TRANSFORM_PIECES;
 				}
 				if(input == '7'){
-					addLogs("Envoi Power DECR_SPEED");
 					packet << "Execute Power" << idPlayer << Power::DECR_SPEED;
 				}
 				gameServer.send(packet);
@@ -280,7 +262,6 @@ int main(int argc, const char* argv[]){
 					StatusInternetCode statusCode;
 					packet >> statusCode;
 					if (statusCode == StatusInternetCode::NOT_FOUND){
-						addLogs("No game Available");
 						return;
 					}
 					else if(statusCode == StatusInternetCode::SUCCESS_OK){
@@ -307,7 +288,6 @@ int main(int argc, const char* argv[]){
 
 				StatusInternetCode statusCode;
 				if (serverGameController.receive(packet) != sf::Socket::Done){
-					addLogs("Server Game Controler Not Running");
 					return;
 				}
 				packet >> statusCode;

@@ -29,20 +29,13 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Execute Power"){
-
+		//Could be in give input TOCHECK
 		Power power;
 		int targetedPlayer;
 		args >> targetedPlayer >> power;
 		auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), targetedPlayer);
 		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
-		addLogs("Player Num ==", ' ');
-		addLogs(numPlayer);
-		/*
-		addLogs("Client 1 visé par" + std::to_string(games[numPlayer].getMalusNumber()));
-		games[games[numPlayer].getTargetedPlayerSpell()].executePower(power, games[numPlayer].getMalusNumber());
-		games[numPlayer].setMalusNumber(0);
-		*/
-		//Discuting but we don't have time it's 14-03-25 06:08
+		//Discusting but we don't have time it's 14-03-25 06:08
 		if(power == Power::ADD_ROW){
 			int temp = games[targetedPlayer].getClearedLines();
 			games[targetedPlayer].setClearedLines(0);

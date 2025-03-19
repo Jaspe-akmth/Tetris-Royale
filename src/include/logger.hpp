@@ -15,7 +15,7 @@ class Logger {
 
 template <typename T>
 void Logger::add(std::string nameOfFile, const T& data, const char end) {
-	nameOfFile = "log_" + nameOfFile + ".txt";
+	nameOfFile = "./build/log/log_" + nameOfFile + ".txt";
 	std::ofstream file(nameOfFile, std::ios::app);
 
 	if (!file) { // Check if the file opened successfully

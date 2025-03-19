@@ -32,13 +32,10 @@ StatusInternetCode ServerGameController::handleRequest(std::string request, sf::
 	if (request == "New Game") {
 		/*Décharger*/
 		//Type dans packet
-		addLogs("in handle request "+  std::to_string(index));
 		int nbPlayer;
 		std::string typeGame;
 		args >> nbPlayer;
 		args >> typeGame;
-		addLogs(typeGame);
-		addLogs(nbPlayer);
 		if(typeGame == "Royal"){
 			std::thread gameServer([&, nbPlayer, typeGame]{launchGameServer<RoyalCompetitionGame>(nbPlayer, typeGame);});
 			gameServer.detach();
@@ -61,7 +58,6 @@ StatusInternetCode ServerGameController::handleRequest(std::string request, sf::
 		}
 		data << StatusInternetCode::SUCCESS_OK;
 		data << getPort();
-		addLogs("in handle request "+  std::to_string(index));
 		data << static_cast<int>(index);
 		return StatusInternetCode::SUCCESS_OK;
 	} 
@@ -85,8 +81,6 @@ StatusInternetCode ServerGameController::handleRequest(std::string request, sf::
 template <typename GameType>
 void ServerGameController::launchGameServer(int nbPlayer, std::string typeGame){
 	int port = getPort();
-	addLogs(nbPlayer);
-	addLogs(typeGame);
 	threads[port] = std::thread([&, nbPlayer, typeGame]{ServerGame<GameType>(allocatePort(), nbPlayer, typeGame).main();});
 	threads[port].join();
 }
