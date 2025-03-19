@@ -56,9 +56,6 @@ void Game::refreshGrid(){
 }
 
 void Game::refreshGrid_(){
-	if(!checkEndGame()){
-    	insertTetriminos();
-	}
 	if(speedCounter % 10){
 		setSpeed(getSpeed() * 0.55);
 	}
@@ -117,7 +114,7 @@ void Game::userAction(int input){
 		case 'd': 
 			{
 				int direction = (input == 'd')?1:-1;
-				grid.checkXMove(tetriminos, direction);
+				grid.xMove(tetriminos, direction);
 				// 	for(Point& elem:tetriminos.getForm())
 				// 		elem.x += direction;
 				// grid.correctXMove(tetriminos.getForm());

@@ -59,7 +59,7 @@ bool Grid::checkYMove(std::vector<Point>& actualPos){ //TODO
     return true;
 }
 
-void Grid::checkXMove(Tetriminos& tetrimino, int direction){ //TODO
+void Grid::xMove(Tetriminos& tetrimino, int direction){ //TODO
     // correctXMove(actualPos); // Put the correct X
     std::vector<Point>& actualPos = tetrimino.getForm(); 
     std::vector<Point> toCheck;
