@@ -59,27 +59,28 @@ bool Grid::checkYMove(std::vector<Point>& actualPos){ //TODO
     return true;
 }
 
-bool Grid::checkXMove(std::vector<Point>& actualPos, int direction){ //TODO
+void Grid::checkXMove(Tetriminos& tetrimino, int direction){ //TODO
     // correctXMove(actualPos); // Put the correct X
+    std::vector<Point>& actualPos = tetrimino.getForm(); 
     std::vector<Point> toCheck;
     for(Point elem:actualPos){
         toCheck.push_back(Point(elem.y, elem.x + direction));
     }
     // Erase the elem that we don't have to check ie: center of T
-    for(size_t i = 0; i < toCheck.size(); i++){
-        if(find(actualPos.begin(), actualPos.end(), toCheck[i]) != actualPos.end()){
-            toCheck.erase(toCheck.begin() + i);
-            i--;
-        }
-    }
+    // for(size_t i = 0; i < toCheck.size(); i++){
+    //     if(find(actualPos.begin(), actualPos.end(), toCheck[i]) != actualPos.end()){
+    //         toCheck.erase(toCheck.begin() + i);
+    //         i--;
+    //     }
+    // }
 
     correctXMove(toCheck);
     for(Point pos:toCheck){
         if(grid[pos.y][pos.x].getIsPiece()){
-            return false;
+            return;
         }
     }
-    return true;
+    tetrimino.setForm(toCheck);
 }
 
 void Grid::correctXMove(std::vector<Point>& nextPos) const { //TO-DO could probably be better // Should maybe be 2 separate check && rectify

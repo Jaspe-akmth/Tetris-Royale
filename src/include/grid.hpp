@@ -22,7 +22,7 @@ class Grid {
 
         void dropPiece(std::vector<Point>& object);
         bool checkYMove(std::vector<Point>& actualPos);
-        bool checkXMove(std::vector<Point>& actualPos, int direction);
+        void checkXMove(Tetriminos& tetrimino, int direction);
         void correctXMove(std::vector<Point>& nextPos) const;
         int clearLine();
         

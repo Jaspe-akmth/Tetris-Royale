@@ -117,10 +117,10 @@ void Game::userAction(int input){
 		case 'd': 
 			{
 				int direction = (input == 'd')?1:-1;
-				if(grid.checkXMove(tetriminos.getForm(), direction))
-					for(Point& elem:tetriminos.getForm())
-						elem.x += direction;
-				grid.correctXMove(tetriminos.getForm());
+				grid.checkXMove(tetriminos, direction);
+				// 	for(Point& elem:tetriminos.getForm())
+				// 		elem.x += direction;
+				// grid.correctXMove(tetriminos.getForm());
 				break;
 			}
 		case 's':

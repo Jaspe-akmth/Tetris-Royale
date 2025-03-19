@@ -134,3 +134,7 @@ bool Tetriminos::isValid(){
  std::string Tetriminos::getColor() const {
     return color;
 }
+
+void Tetriminos::setForm(std::vector<Point> newForm){
+    form = newForm;
+}
