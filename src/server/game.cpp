@@ -161,21 +161,18 @@ float Game::getSpeed() const{
 Game::Player& Game::getPlayer() {return player;}
 
 void Game::computingScore(int numberLinesBreak){
-    switch (numberLinesBreak){
+	setCombo(getCombo() + 1);
+	switch (numberLinesBreak){
         case 1:
-            setCombo(getCombo() + 1);
             setScore(40 * getCombo() + 1);
             break;
         case 2:
-            setCombo(getCombo() + 2);
             setScore(getScore() + 100 * getCombo() + 1);
             break;
         case 3:
-            setCombo(getCombo() + 3); 
             setScore(getScore() + 300* getCombo() + 1);
             break;
         case 4:
-            setCombo(getCombo() + 4);
             setScore(getScore() + 1200 * getCombo() + 1);
             break;
         default:
