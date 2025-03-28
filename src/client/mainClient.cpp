@@ -153,7 +153,7 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
 	wclear(gameWindow);
 }
 
-void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string username, Displayer& displayer){
+void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string username, Displayer& displayer, int gamePort){
 	displayer.initWindowMatchmaking();
 	WINDOW* matchmakingWindow = displayer.getMatchmakingWindow();
 
@@ -210,7 +210,7 @@ void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string
 			players.clear();
 			observers.clear();
 			packet >> players >> observers;
-			displayer.displayMatchmaking(players, observers);
+			displayer.displayMatchmaking(players, observers, gamePort);
 		}
 	}while((input = wgetch(matchmakingWindow)));
 
@@ -321,7 +321,7 @@ int main(int argc, const char* argv[]){
 
                         sf::Socket::Status status;
                         while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
-                        matchmaking(gameServer, serverDB, currentUsername, displayer);
+                        matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
                         curs_set(1);
                     }
                 }
@@ -330,9 +330,9 @@ int main(int argc, const char* argv[]){
 			{
 				sf::Packet packet;
 				Displayer displayer(true);
-				int port;
-				displayer.displayPageOfRequestPort(port);
-				packet << "Join Game" << port;
+				int gamePort;
+				displayer.displayPageOfRequestPort(gamePort);
+				packet << "Join Game" << gamePort;
 				serverGameController.send(packet);
 
 				packet.clear();
@@ -343,9 +343,9 @@ int main(int argc, const char* argv[]){
 				}
 				packet >> statusCode;
 				if(statusCode == StatusInternetCode::SUCCESS_OK){
-					packet >> port;
-					gameServer.connect("127.0.0.1", port);
-						matchmaking(gameServer, serverDB, currentUsername, displayer);
+					packet >> gamePort;
+					gameServer.connect("127.0.0.1", gamePort);
+						matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
 				}
 			}},
 		{"Exit", [](){closeProgram();}}
