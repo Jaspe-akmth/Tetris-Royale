@@ -80,9 +80,9 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         std::string message, username;
         args >> message >> username;
         if (db.sendMessage(message, username))
-            return statusInternetCode::SUCCESS_OK;
+            return StatusInternetCode::SUCCESS_OK;
         else
-            return statusInternetCode::NOT_FOUND;
+            return StatusInternetCode::NOT_FOUND;
     }
     else if (request == "Get Chat") {
 
@@ -95,7 +95,7 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
 
             data << username << message;
         }
-        return statusInternetCode::SUCCESS_OK;
+        return StatusInternetCode::SUCCESS_OK;
     }
 
 

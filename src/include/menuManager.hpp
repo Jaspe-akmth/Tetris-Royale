@@ -4,10 +4,6 @@
 #include <thread>
 #include <SFML/Network.hpp>  // Inclure l'en-tête de SFML pour les sockets réseau
 
-
-
->>>>>>> main
-
 class MenuManager {
 private:
     std::vector<std::string> chatMessages;  // Contient les messages reçus

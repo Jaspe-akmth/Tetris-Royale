@@ -8,7 +8,6 @@
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
-#include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
 #include <iostream>
 #include <sstream>

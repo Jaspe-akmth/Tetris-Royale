@@ -431,7 +431,7 @@ int main(int argc, const char* argv[]){
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
-        {"Chat", [&menuManager, &serverDB, &currentUsername]() {
+        {"Send Chat", [&menuManager, &serverDB, &currentUsername]() {
             std::atomic<bool> running(true);
 
             // Thread for continuously fetching messages (no UI update needed)
