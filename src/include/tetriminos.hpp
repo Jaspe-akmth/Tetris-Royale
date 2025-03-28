@@ -22,13 +22,14 @@ public:
     bool isValid();
 
     std::vector<Point>& getForm();
-    Point getPosition() const;
-    TetriminoType getType() const;
+    //Point getPosition() const;
+    //TetriminoType getType() const;
     int getWidth() const;
     int getHeight() const;
+    void setForm(std::vector<Point> newForm);
     std::string getColor() const; // Utiliser std::string pour la couleur
         
-    void setPosition(int x, int y);
+    //void setPosition(int x, int y);
     void setInvalid();
 
     friend std::ostream& operator<<(std::ostream& os, Tetriminos obj);

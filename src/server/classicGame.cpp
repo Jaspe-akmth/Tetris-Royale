@@ -1,72 +1,52 @@
 #include "../include/classicGame.hpp"
 
+void ClassicGame::executePower(Power type){
+	// Ajoute le nombre de ligne malus
+	//TODO checker le cas où 2 lignes viennent s'ajouter alors que un tetrimino n'est plus qu'a une ligne de l'atterissage 
 
-// void ClassicGame::giveToServer(std::vector<std::vector<Cell>> grid, int countClearLines){
-//     // grid analysis
-//     //give part 
-//     std::string messageGrid;
-//     sf::Packet sendPacket;
-//     for(size_t i = 0; i < grid.size(); i++){
-//         for(size_t j = 0; j < grid[0].size(); j++){
-//             if (grid[i][j].getIsPiece()){
-//                 messageGrid += "1";
-//             }
-//             else{
-//                 messageGrid += "0";
-//             }
-//         }
-//     }
-//     sendPacket << messageGrid << countClearLines;
-//     // socket.send(sendPacket)
-// }
+	int malusNumber = static_cast<int>(type);
+	if(malusNumber > 4){
+		return;
+	}
+	else if(malusNumber !=4){
+		malusNumber--;
+	}
+	Tetriminos tetriminosToCheck = getTetriminos();
+	std::vector<Point> pointsTetriminosToCheck = tetriminosToCheck.getForm(); 
+	Grid& gameGrid = getGrid();
+	int posXOneCaseRandom = std::rand() % 10;
 
-//TODO trouver idPlayer
-void ClassicGame::tetriminosLanding(){
-    Game::tetriminosLanding();
-    int countClearLines = grid.clearLine();
-    computingScore(countClearLines, 0);
-    //giveToServer(getGrid().getGrid(), countClearLines);
-}
-    //TODO maybe to move in class Game directly
-void ClassicGame::computingScore(int /*numberLinesBreak*/, int /*playerIndex*/){
-    // switch (numberLinesBreak){
-    //     case 1:
-    //         player.addScore(40 * player.getCombo() + 1);
-    //         break;
-    //     case 2:
-    //         player.addScore(100 * player.getCombo() + 1);
-    //         break;
-    //     case 3:
-    //         player.addScore(300 * player.getCombo() + 1);
-    //         break;
-    //     case 4:
-    //         player.addScore(1200 * player.getCombo() + 1);
-    //         break;
-    //     default:
-    //         player.resetCombo();
-    //         break;
-    // }
+	for (int i=0; i<malusNumber; i++){
+		for (int y = 0; y < gameGrid.getHeight(); y++){
+			for (int x = 0; x < gameGrid.getWidth(); x++){
+				if (y==0 && gameGrid[y][x].getIsPiece()){
+					setState(1);
+				}
+				else if (y != 0){ 
+					//Ca bloque ici mais je ne sais pas pourquoi? Peut être est ce parce que getGrid est à const (segmentation fault du côté du serveur)
+					if(std::find(pointsTetriminosToCheck.begin(), pointsTetriminosToCheck.end(), Point(y, x)) == pointsTetriminosToCheck.end()){
+						gameGrid[y-1][x] = gameGrid[y][x];
+						gameGrid[y][x].setIsPiece(false);
+					}
+					else{
+						//Pass
+					}
+				}
+			}
+		}
+
+		int y = gameGrid.getHeight()-1;
+		for (int x = 0; x <= gameGrid.getWidth()-1; x++){
+			if(x == posXOneCaseRandom){ //TODO make a set 
+				gameGrid[y][x] = Cell{Point{y, x}, "black", false, 1};
+			}
+			else{
+				gameGrid[y][x] = Cell{Point{y, x}, "grey", true, 1};
+			}   
+		}
+		if (tetriminosToCheck.isValid() && !gameGrid.checkYMove(pointsTetriminosToCheck)){
+			tetriminosToCheck.setInvalid();
+		}
+	}
 }
 
-void ClassicGame::receiveMalus(int malusNumber) {
-    // Ajoute le nombre de ligne malus
-    int malus;
-    if (malusNumber == 1){malus = 0;}
-    else if (malusNumber == 2){malus = 1;}
-    else if (malusNumber == 3){malus = 2;}
-    else if (malusNumber == 4){malus = 4;}
-    for (int i=0; i<malus; i++){
-        for (int y = 0; y < grid.getHeight(); y++){
-            for (int x = 0; x < grid.getWidth(); x++){
-                if (y-1 != -1){ 
-                    grid[y-1][x] = grid[y][x];
-                    grid[y][x].setIsPiece(false);
-                }
-            }
-        }
-        int y = grid.getHeight()-1;
-        for (int x = 0; x < grid.getWidth()-1; x++){
-            grid[y][x] = Cell{Point{x, y}, "grey", true, 1};
-        }
-    }
-}

@@ -4,7 +4,7 @@ Grid::Grid() : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
         std::vector<Cell> row;
         for (int x = 0; x < gridWidthSize; x++) {
-            row.push_back(Cell{Point{x, y}, "black", false, 1});
+            row.push_back(Cell{Point{y, x}, "black", false, 1});
         }
         grid.push_back(row);
     }
@@ -13,7 +13,7 @@ Grid::Grid(const std::string& color) : gridWidthSize(10), gridHeightSize(20) {
     for (int y = 0; y < gridHeightSize; y++) {
         std::vector<Cell> row;
         for (int x = 0; x < gridWidthSize; x++) {
-            row.push_back(Cell{Point{x, y}, color, false, 1});
+            row.push_back(Cell{Point{y, x}, color, false, 1});
         }
         grid.push_back(row);
     }
@@ -40,7 +40,7 @@ bool Grid::checkYMove(std::vector<Point>& actualPos){ //TODO
     // correctXMove(actualPos); // Put the correct X
     std::vector<Point> toCheck;
     for(Point elem:actualPos){
-        toCheck.push_back(Point(elem.x, elem.y+1));
+        toCheck.push_back(Point(elem.y+1, elem.x));
     }
     // Erase the elem that we don't have to check ie: center of T
     for(size_t i = 0; i < toCheck.size(); i++){
@@ -59,27 +59,28 @@ bool Grid::checkYMove(std::vector<Point>& actualPos){ //TODO
     return true;
 }
 
-bool Grid::checkXMove(std::vector<Point>& actualPos, int direction){ //TODO
+void Grid::xMove(Tetriminos& tetrimino, int direction){ //TODO
     // correctXMove(actualPos); // Put the correct X
+    std::vector<Point>& actualPos = tetrimino.getForm(); 
     std::vector<Point> toCheck;
     for(Point elem:actualPos){
-        toCheck.push_back(Point(elem.x + direction, elem.y));
+        toCheck.push_back(Point(elem.y, elem.x + direction));
     }
     // Erase the elem that we don't have to check ie: center of T
-    for(size_t i = 0; i < toCheck.size(); i++){
-        if(find(actualPos.begin(), actualPos.end(), toCheck[i]) != actualPos.end()){
-            toCheck.erase(toCheck.begin() + i);
-            i--;
-        }
-    }
+    // for(size_t i = 0; i < toCheck.size(); i++){
+    //     if(find(actualPos.begin(), actualPos.end(), toCheck[i]) != actualPos.end()){
+    //         toCheck.erase(toCheck.begin() + i);
+    //         i--;
+    //     }
+    // }
 
     correctXMove(toCheck);
     for(Point pos:toCheck){
         if(grid[pos.y][pos.x].getIsPiece()){
-            return false;
+            return;
         }
     }
-    return true;
+    tetrimino.setForm(toCheck);
 }
 
 void Grid::correctXMove(std::vector<Point>& nextPos) const { //TO-DO could probably be better // Should maybe be 2 separate check && rectify
@@ -117,7 +118,7 @@ int Grid::clearLine() {
                 }
             }
             for (int xx = 0; xx < gridWidthSize; xx++) {
-                grid[0][xx] = Cell{Point{xx, 0}, "black", false, 1};
+                grid[0][xx] = Cell{Point{0, xx}, "black", false, 1};
             }
         }
     }
@@ -140,7 +141,7 @@ int Grid::getHeight() const {
     return gridHeightSize;
 }
 
-std::vector<std::vector<Cell>> Grid::getGrid() const {
+std::vector<std::vector<Cell>> Grid::getGrid() {
     return grid;
 }
 

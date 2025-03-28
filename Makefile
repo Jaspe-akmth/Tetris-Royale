@@ -2,17 +2,21 @@
 CXX = g++
 
 # Compiler flags
-CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b #-g -pg
+CXXFLAGS = -Wall -Wextra -pedantic -std=c++2b -Ilib #-v #-g -pg
 # Linker flags
-LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system #-static -pg
+LDFLAGS = -L./lib  -lmenuw -lformw -lncursesw -ltinfo -lsqlite3 -lsfml-network -lsfml-graphics -lsfml-window -lsfml-system #-v -Wl,-t #-static -pg
 
 # Directories
 BUILD_DIR = ./build
 OBJ_DIR = $(BUILD_DIR)/obj
 BIN_DIR = $(BUILD_DIR)/bin
-CLIENT_DIR = ./src/client
-SERV_DIR = ./src/server
-COM_DIR = ./src/common
+LOG_DIR = $(BUILD_DIR)/log
+
+SRCS_DIR = ./src
+CLIENT_DIR = $(SRCS_DIR)/client
+SERV_DIR = $(SRCS_DIR)/server
+COM_DIR = $(SRCS_DIR)/common
+
 INCLUDE_DIR = ./include
 
 # Source files (wildcard to find all .cpp files in src/)
@@ -54,14 +58,16 @@ $(OBJ_DIR):
 	@mkdir -p $(OBJ_DIR) 
 $(BIN_DIR):
 	@mkdir -p $(BIN_DIR)
+$(LOG_DIR):
+	@mkdir -p $(LOG_DIR)
 
 # Build the executable client from object files
-$(TARGET_CLIENT): $(OBJS_CLIENT) $(OBJS_COM) | $(BIN_DIR)
+$(TARGET_CLIENT): $(OBJS_CLIENT) $(OBJS_COM) | $(BIN_DIR) $(LOG_DIR)
 	@echo "Linking $(TARGET_CLIENT)"
 	$(CXX) $(OBJS_CLIENT) $(OBJS_COM) -o $(TARGET_CLIENT) $(LDFLAGS) 
 
 # Build the executable server from object files
-$(TARGET_SERVER): $(OBJS_SERVER) $(OBJS_COM) | $(BIN_DIR)
+$(TARGET_SERVER): $(OBJS_SERVER) $(OBJS_COM) | $(BIN_DIR) $(LOG_DIR)
 	@echo "Linking $(TARGET_SERVER)"
 	$(CXX) $(OBJS_SERVER) $(OBJS_COM) -o $(TARGET_SERVER) $(LDFLAGS)
 

@@ -1,31 +1,30 @@
 #include "../include/royaleCompetitionGame.hpp"
-#include "../include/displayer.hpp"
-#include <vector> 
-#include <thread>
-#include <random>
 
 RoyalCompetitionGame::RoyalCompetitionGame() : ClassicGame() {}
 
-void RoyalCompetitionGame::invertControlsForNextBlocks(int numberOfBlocks) {
-    blocksToInvertControls = numberOfBlocks;
+RoyalCompetitionGame::~RoyalCompetitionGame(){}
+
+void RoyalCompetitionGame::invertControlsForNextBlocks(int numberOfPieces) {
+    setBlocksToInvertControls(numberOfPieces); 
 }
 
-void RoyalCompetitionGame::blockControlsForNextBlocks( int numberOfBlocks) {
-    blocksToBlockControls = numberOfBlocks;
+void RoyalCompetitionGame::blockControlsForNextBlocks(int numberOfPieces) {
+    setBlocksToBlockControls(numberOfPieces);
 }
 void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
-    piecesToTransform = numberOfPieces;
+    setBlocksToTransform(numberOfPieces);
 }
 
-void RoyalCompetitionGame::handleInput( int input) { //TODO shoudl override userAction
-    if (blocksToBlockControls > 0) {
-        userAction('.'); //TODO Warning when func name'll be change
-        blocksToBlockControls--;
+void RoyalCompetitionGame::userAction(int input) { 
+
+    if (blocksToBlockControls > 0 && input != -1) {
+        //Game::userAction('.'); 
+		blocksToBlockControls--;
         return;
     }
-    if (blocksToInvertControls > 0) {
-        switch (input) {
 
+	if (blocksToInvertControls > 0) {
+        switch (input) {
             case 'a':
             case 'q':
                 input = 'd';
@@ -44,88 +43,107 @@ void RoyalCompetitionGame::handleInput( int input) { //TODO shoudl override user
             case 'w':
                 input = 'j';
                 break;
+			default:
+				blocksToInvertControls++;
         }
-        
+		blocksToInvertControls--;
     }    
 
     // Call the base class method to handle the input
-    userAction(input); // TODO Should call Game::userAction
-    blocksToInvertControls--;
+    Game::userAction(input); // TODO Should call Game::userAction
 }
 
-// void RoyalCompetitionGame::reduceSpeedTemporarily(float factor, int duration) {
-//     originalSpeed = getSpeed();
-//     temporarySpeed = originalSpeed * factor;
-//     temporarySpeedDuration = duration;
-//     setSpeed(temporarySpeed);
-// }
-// void RoyalCompetitionGame::increaseSpeedTemporarily(float factor, int duration) {
-//     originalSpeed = getSpeed();
-//     temporarySpeed = originalSpeed / factor; // Augmente la vitesse en divisant par le facteur
-//     temporarySpeedDuration = duration;
-//     setSpeed(temporarySpeed);
-// }
+void RoyalCompetitionGame::computingScore(int numberLinesBreak){
+    if (getScore() == MAXENERGY){
+        return;
+    }
+    else{
+        ClassicGame::computingScore(numberLinesBreak);
+        if (getScore() > MAXENERGY){
+            setScore(MAXENERGY);
+        }
+    }
+}
+
 void RoyalCompetitionGame::adjustSpeedTemporarily(float factor, int duration) { // combinaison de increase et decrease
-    originalSpeed = getSpeed();
-    temporarySpeed = originalSpeed * factor;
-    temporarySpeedDuration = duration;
+    setOriginalSpeed(getSpeed());
+    setTemporarySpeed(getOriginalSpeed() * factor);
+    setTemporarySpeedDuration(duration);
     setSpeed(temporarySpeed);
 }
+
 void RoyalCompetitionGame::refreshGrid() { 
     if (temporarySpeedDuration > 0) {
         temporarySpeedDuration--;
         if (temporarySpeedDuration == 0) {
             setSpeed(originalSpeed);
         }
-    }
+	}
     Game::refreshGrid();
 }
-//TODO a arrangé 
+
 void RoyalCompetitionGame::generateNewTetrimino() {
-    if (piecesToTransform > 0) {
+    if (blocksToTransform > 0) {
         TetriminoType newType = TetriminoType::Single; // Utilisez le nouveau type Single
-        setTetriminos(Tetriminos(newType, Point(grid.getWidth()/2, 2)));
-        piecesToTransform--;
+        setTetriminos(Tetriminos(newType, Point(2, getGrid().getWidth()/2)));
+        blocksToTransform--;
     } else {
         Game::generateNewTetrimino();
     }
 }
-/*
-void RoyalCompetitionGame::strikeLightning(Displayer displayer) {
+
+void RoyalCompetitionGame::executePower(Power type) {
+	//Should handle energy level
+	//Should use setter
+    switch (type) {
+		case Power::INVERT_CTRL: // Malus: Inverser les contrôles
+            invertControlsForNextBlocks(); //should directly use setter
+            break;
+		case Power::BLOCK_CTRL: // Malus: Bloquer les contrôles
+            blockControlsForNextBlocks();//should directly use setter
+            break;
+		case Power::TRANSFORM_PIECES: // Malus: Transformer les pièces
+            transformNextPieces();//should directly use setter
+            break;
+		case Power::INCR_SPEED: // Bonus: Augmenter la vitesse temporairement
+            adjustSpeedTemporarily(0.001, 50); // 50 == Move 
+            break;
+		case Power::DECR_SPEED: // Malus: Réduire la vitesse temporairement
+            adjustSpeedTemporarily(20, 50); // == Move
+            break;
+		case Power::LIGHTNING: // Malus: Frapper la foudre
+            strikeLightning();
+            break;
+		case Power::FLASH: // Bonus: Flash
+			// On doit trouver un truc
+            break;
+        default:
+            break;
+    }
+}
+
+
+
+
+void RoyalCompetitionGame::strikeLightning() {
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_int_distribution<> disX(0, getGrid().getWidth() - 2); // Assurez-vous que la zone 2x2 reste dans les limites
+    std::uniform_int_distribution<> disX(0, getGrid().getWidth() - 2); 
     std::uniform_int_distribution<> disY(0, getGrid().getHeight() - 2);
+
     int x = disX(gen);
     int y = disY(gen);
-    //TODO touché une zone remplie
-    flash(5,displayer);
-    for (int i = 0; i < 2; ++i) {
+    
+	for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) {
             int targetX = x + i;
             int targetY = y + j;
-            if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {           
-                getGrid()[targetY][targetX].setIsPiece(false); 
-                getGrid()[targetY][targetX].setColor("black"); 
+            if (getGrid()[targetY][targetX].getIsPiece()) {
+                if (targetX < getGrid().getWidth() && targetY < getGrid().getHeight()) {           
+                    getGrid()[targetY][targetX].setIsPiece(false); 
+                    getGrid()[targetY][targetX].setColor("black"); 
+                }
             }
         }
     } 
 }
-
-void RoyalCompetitionGame::flash(int duration, Displayer displayer) {
-    Grid temporaire = getGrid(); // Obtenir un objet de type Grid
-    Grid white("white"); // Créer un nouvel objet Grid pour la grille blanche
-    
-    // Utilisez Displayer pour afficher la grille blanche
-    for (WINDOW* window : displayer.getWindowsGame()) {
-        displayer.displayGrid(window, white);
-    }
-    
-    // Simulate a delay for the flash effect
-    std::this_thread::sleep_for(std::chrono::milliseconds(duration));
-    
-    // Utilisez Displayer pour réinitialiser la grille à son état d'origine
-    for (WINDOW* window : displayer.getWindowsGame()) {
-        displayer.displayGrid(window, temporaire);
-    }
-}*/

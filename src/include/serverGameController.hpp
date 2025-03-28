@@ -21,9 +21,9 @@ class ServerGameController:public Server{
 	std::set<int> occupiedPorts;
 
 
-	statusInternetCode handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index) override;
+	StatusInternetCode handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index) override;
 	template<typename GameType>
-	void launchGameServer(int nbPlayer);
+	void launchGameServer(int nbPlayer, std::string typeGame);
 	int getPort();
 	int allocatePort();
 	void letPort(int port);

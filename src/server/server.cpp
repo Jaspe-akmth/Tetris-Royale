@@ -23,17 +23,23 @@ int Server::main(){
 					if (selector.isReady(*clients[i])) {
 						sf::Packet receivedPacket;
 						receivedPacket.clear();
-						//std::cout<<"into the server" << std::endl;
-						//addLogs(preLogs + "into the server"); //LOGGER
 						if (clients[i]->receive(receivedPacket) == sf::Socket::Done){
 							std::string request;
 							receivedPacket >> request;
 							addLogs("Client " + std::to_string(i) + " : " + request);//LOGGER
 							sf::Packet data;
 							data.clear();
-							statusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
+							StatusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
 							addLogs(preLogs, ' ');
-							addLogs(status);
+							addLogs(status);/*
+							if (status == StatusInternetCode::IS_MALUS){
+								std::cout << "rentrer dans isMalus" << std::endl;
+								int targetedPlayerSpell;
+								data >> targetedPlayerSpell;
+								std::cout << targetedPlayerSpell << std::endl;
+								clients[targetedPlayerSpell] -> send(data); 
+							}*/
+							addLogs("envoie les données");
 							clients[i]->send(data);
 						}
 						else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){

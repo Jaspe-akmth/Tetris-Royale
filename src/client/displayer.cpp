@@ -65,7 +65,7 @@ int Displayer::getColorPair(const std::string& color) {
     return colorMap[color];
 }
 
-void Displayer::displayGrid(WINDOW* window, const Grid& grid) {
+void Displayer::displayGrid(WINDOW* window, Grid& grid) {
     int colorPair;
     for(int y=0; y< grid.getHeight(); y++){
         for(int x=0; x < grid.getWidth(); x++){
@@ -92,10 +92,14 @@ void Displayer::displayHUD(WINDOW* window, int score, int combo){
     mvwaddstr(window, y-1, 0, res.c_str());
 }
 
-void Displayer::displayGame(const std::vector<Grid>& grids, std::vector<int> scores, std::vector<int> combos){
+void Displayer::displayGame(std::vector<Grid>& grids, std::vector<int> scores, std::vector<int> combos, int targetId){
 	for(size_t i = 0; i < grids.size(); ++i){
 		displayGrid(windowsGame[i], grids[i]);
 		displayHUD(windowsGame[i], scores[i], combos[i]);
+		if (static_cast<int>(i) == targetId){
+				std::string res = "JE SUIS TA CIBLE";
+				mvwaddstr(windowsGame[i], 12, 0, res.c_str());
+		}
 		wnoutrefresh(windowsGame[i]);
 	}
 	doupdate();
@@ -181,3 +185,21 @@ WINDOW* Displayer::getChatWindow() {
 
 	return chatWin;
 }
+
+/*void Displayer::flash() {
+    Grid temporaire = getGrid(); // Obtenir un objet de type Grid
+    Grid white(temporaire.getWidth(), temporaire.getHeight(), "white"); // Créer un nouvel objet Grid pour la grille blanche
+    
+    // Utilisez Displayer pour afficher la grille blanche
+    for (WINDOW* window : getWindowsGame()) {
+        displayGrid(window, white);
+    }
+    
+    // Simulate a delay for the flash effect
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    
+    // Utilisez Displayer pour réinitialiser la grille à son état d'origine
+    for (WINDOW* window : getWindowsGame()) {
+        displayGrid(window, temporaire);
+    }
+}*/

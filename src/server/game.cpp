@@ -3,21 +3,23 @@
 int Game::countId = 0;
 
 
-void Game::checkEndGame(){
+bool Game::checkEndGame(){
     if (tetriminos.isValid()){
-        return;
+        return false;
     }
-    Tetriminos newTetriminos = Tetriminos(listPiece.back(), Point(grid.getWidth()/2, 4));
-    for (Point& elem: newTetriminos.getForm()){
+	generateNewTetrimino();
+    for (Point& elem: tetriminos.getForm()){
         if (grid[elem.y][elem.x].getIsPiece()){
-            setState(GAME_OVER);
-            return;
+            setState(1); //Should be GAME_OVER
+            return true;
         }
     }
+	return false;
 }
 
-Game::Game(): gameId(countId++), state(MATCHMAKING), tetriminos(Tetriminos()), grid(Grid()), player(Player()){  
+Game::Game(): gameId(countId++), state(ONGOING), tetriminos(Tetriminos()), grid(Grid()), player(Player()){  
     generateNewTetrimino();
+	insertTetriminos();
 };
 
 void Game::startParty(){
@@ -29,18 +31,12 @@ void Game::generateNewTetrimino(){
     
     int min = static_cast<int>(TetriminoType::I);
     int max = static_cast<int>(TetriminoType::J);
-
     int randomValue = min + (rand() % (max - min + 1));
     TetriminoType newType = static_cast<TetriminoType>(randomValue);
-    tetriminos = Tetriminos(newType, Point(grid.getWidth()/2, 2));
-    listPiece.push_back(newType);
-    grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+    setTetriminos(Tetriminos(newType, Point(2, grid.getWidth()/2)));
 
+	speedCounter++;
 };
-
-size_t Game::getSizeListPiece(){
-    return listPiece.size();
-}
 
 Grid& Game::getGrid(){
     return grid;
@@ -48,9 +44,7 @@ Grid& Game::getGrid(){
 
 
 void Game::insertTetriminos(){
-    if(!tetriminos.isValid()){
-        generateNewTetrimino();
-    }
+    grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
 }
 
 void Game::refreshGrid(){
@@ -62,7 +56,9 @@ void Game::refreshGrid(){
 }
 
 void Game::refreshGrid_(){
-    insertTetriminos();
+	if(speedCounter % 10){
+		setSpeed(getSpeed() * 0.55);
+	}
     if(grid.checkYMove(tetriminos.getForm())){
         grid.setIsPiece(tetriminos.getForm(), false);
         grid.dropPiece(tetriminos.getForm());
@@ -70,23 +66,34 @@ void Game::refreshGrid_(){
     else{
         tetriminosLanding();
     }
-    checkEndGame();
-
 }
 
 void Game::tetriminosLanding(){
     grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
     tetriminos.setInvalid();
+    int countClearLines = grid.clearLine();
+    computingScore(countClearLines);
+    setClearedLines(countClearLines);
 }
 
-void Game::setState(const stateType newState){
-    state = newState;
+void Game::setState(int newState){
+    if (newState == 0){
+        state = stateType::ONGOING;
+    }
+    else if (newState == 1){
+        state = stateType::GAME_OVER;
+    }
+    else{
+        state = stateType::MATCHMAKING;
+    }
 }
 
 Game::stateType Game::getState(){return state;}
 
 void Game::userAction(int input){
-	insertTetriminos();
+	if(!checkEndGame()){
+    	insertTetriminos();
+	}
 	grid.setIsPiece(tetriminos.getForm(), false);
 	switch(input){
 		case 'j':
@@ -107,10 +114,10 @@ void Game::userAction(int input){
 		case 'd': 
 			{
 				int direction = (input == 'd')?1:-1;
-				if(grid.checkXMove(tetriminos.getForm(), direction))
-					for(Point& elem:tetriminos.getForm())
-						elem.x += direction;
-				grid.correctXMove(tetriminos.getForm());
+				grid.xMove(tetriminos, direction);
+				// 	for(Point& elem:tetriminos.getForm())
+				// 		elem.x += direction;
+				// grid.correctXMove(tetriminos.getForm());
 				break;
 			}
 		case 's':
@@ -127,12 +134,13 @@ void Game::userAction(int input){
 			lastTime = std::chrono::steady_clock::now();
 			return;
 		case '.':
-            break;
         default:
 			refreshGrid();
+            break;
 	}
-	if(tetriminos.isValid())
+	if(tetriminos.isValid()){
 		grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
+    }
 } 
 
 Tetriminos Game::getTetriminos(){return tetriminos;}
@@ -150,4 +158,31 @@ float Game::getSpeed() const{
     return speed;
 }
 
-Player& Game::getPlayer() {return player;}
+Game::Player& Game::getPlayer() {return player;}
+
+void Game::computingScore(int numberLinesBreak){
+    switch (numberLinesBreak){
+        case 1:
+            setCombo(getCombo() + 1);
+            setScore(40 * getCombo() + 1);
+            break;
+        case 2:
+            setCombo(getCombo() + 2);
+            setScore(getScore() + 100 * getCombo() + 1);
+            break;
+        case 3:
+            setCombo(getCombo() + 3); 
+            setScore(getScore() + 300* getCombo() + 1);
+            break;
+        case 4:
+            setCombo(getCombo() + 4);
+            setScore(getScore() + 1200 * getCombo() + 1);
+            break;
+        default:
+            setCombo(0);
+            setScore(getScore() + 1); // For the landing of a Tertiminos 
+            break;
+    }
+
+}
+

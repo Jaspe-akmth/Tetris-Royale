@@ -11,11 +11,7 @@
 
 #include "grid.hpp"
 
-struct Player{
-    int score = 0;
-    int combo = 0;
-};
-
+#include "gameConst.hpp"
 class Game{
     private:
         enum stateType{
@@ -25,36 +21,55 @@ class Game{
         };
         static int countId;
         int gameId;
+        stateType state;
         float speed = 1.5;
         std::chrono::time_point<std::chrono::steady_clock> lastTime = std::chrono::steady_clock::now();
-        stateType state; 
-        std::vector<TetriminoType> listPiece;
         Tetriminos tetriminos;
-        void checkEndGame();
-    
-    protected:
+        bool checkEndGame();
         Grid grid;
-    
+		int speedCounter = 0;
+		int clearedLines = 0;
+
+		//Shouldn't be there -> sol: same as execute Power();
+        int targetedPlayerSpell = 0;
+
+    protected:
+        struct Player{
+            int score = 0;
+            int combo = 0;
+        };
+        //Should be private but problem with a struct
+        Player player;
     public:
-        Player player; //Should be private but problem with a struct
         Game();
         ~Game();
         void startParty();
-        void generateNewTetrimino();
-        void userAction(int input);
+        virtual void userAction(int input);
         void insertTetriminos();
-        virtual void refreshGrid();
-        void refreshGrid_();
+        virtual void generateNewTetrimino();
         virtual void tetriminosLanding();
-        void computingScore(int numberLinesBreak);
-        
-        size_t getSizeListPiece();
+        virtual void computingScore(int numberLinesBreak);
+        virtual void refreshGrid();
+		void refreshGrid_();
+		//Shouldn't be there -> sol: std::declval<Power>() (see Chatgpt) need more info
+		virtual void executePower(Power type){} 
+
+		//Getter
+        Player& getPlayer();
         Grid& getGrid();
         stateType getState();
         Tetriminos getTetriminos();
-        void setTetriminos(const Tetriminos& newTetriminos);
         float getSpeed() const;
-		Player& getPlayer();
-        void setState(const stateType newState);
+        int getCombo(){return player.combo;}
+        int getScore(){return player.score;}
+        int getTargetedPlayerSpell(){return targetedPlayerSpell;}
+        int getClearedLines(){return clearedLines;}
+		//Setter
+        void setState(int newState);
+		void setTetriminos(const Tetriminos& newTetriminos);
         void setSpeed(float amount);
+        void setCombo(int newCombo){player.combo = newCombo;}
+        void setScore(int newScore){player.score = newScore;}
+        void setTargetedPlayerSpell(int newTargetedPlayerSpell){targetedPlayerSpell = newTargetedPlayerSpell;}
+        void setClearedLines(int newClearedLines){clearedLines = newClearedLines;}
 };

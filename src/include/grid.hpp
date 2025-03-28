@@ -22,13 +22,13 @@ class Grid {
 
         void dropPiece(std::vector<Point>& object);
         bool checkYMove(std::vector<Point>& actualPos);
-        bool checkXMove(std::vector<Point>& actualPos, int direction);
+        void xMove(Tetriminos& tetrimino, int direction);
         void correctXMove(std::vector<Point>& nextPos) const;
         int clearLine();
         
         int getWidth() const;
         int getHeight() const;
-        std::vector<std::vector<Cell>> getGrid() const;
+        std::vector<std::vector<Cell>> getGrid() ;
         
         void setIsPiece(std::vector<Point> positions, bool isPiece, const std::string& color = "white");
         

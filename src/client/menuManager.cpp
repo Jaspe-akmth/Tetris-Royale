@@ -1,6 +1,23 @@
 //coorect
 #include "../include/menuManager.hpp"
 #include <cstring>
+#include <sstream>
+#include <SFML/Graphics.hpp>  // Si tu utilises aussi des éléments graphiques de SFML
+#include <typeinfo>
+#include <chrono>
+#include "../include/endlessGame.hpp"
+#include "../include/menuManager.hpp"
+#include "../include/displayer.hpp"
+#include "../include/chatManager.hpp"
+#include "../include/serverConst.hpp"
+#include <iostream>
+#include <sstream>
+#include <thread>
+#include <chrono>
+#include <ncurses.h>
+#include <string>
+
+
 #define spaceBetweenNameMenu 12
 
 void trim_trailing_whitespace(std::string& str) {
@@ -68,7 +85,7 @@ void MenuManager::handleNavigation(int ch) {
             break;
         case '\n':
             menus[current_menu_index]->executeCallback();
-            break;
+			[[fallthrough]];
         case ERR:
             switchMenu(0);
             break;
@@ -469,30 +486,115 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
 }
 
 
-void MenuManager::displayMessage(std::string errorMessage){
+std::string MenuManager::displayChatInput() {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-    int width = errorMessage.size() + 4;
+    int width = 40;
     int height = 5;
     int startY = (maxY - height) / 2;
     int startX = (maxX - width) / 2;
 
-    WINDOW* errorWin = newwin(height, width, startY, startX);
-    box(errorWin, 0, 0);
+    WINDOW* inputWin = newwin(height, width, startY, startX);
+    box(inputWin, 0, 0);
+    mvwprintw(inputWin, 1, 2, "Enter your message: ");
+    wrefresh(inputWin);
 
-    // Print the error message in the center of the window
-    mvwprintw(errorWin, 2, 2, "%s", errorMessage.c_str());
-    wrefresh(errorWin);
+    char message[256];
+    echo();
+    mvwgetnstr(inputWin, 2, 2, message, 255);
+    noecho();
 
-    napms(2000);
+    std::string userMessage(message);
 
-    werase(errorWin);
-    wrefresh(errorWin);
-    delwin(errorWin);
+    werase(inputWin);
+    wrefresh(inputWin);
+    delwin(inputWin);
 
     wrefresh(menuWindow);
+
+    return userMessage;
 }
+
+void MenuManager::displayPersistentMessage(const std::string& message) {
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+    int width = 40;
+    int height = 5;
+    int startY = 1;
+    int startX = maxX - width - 1;
+
+    clearPersistentMessage();
+
+    persistentMessageWin = newwin(height, width, startY, startX);
+    box(persistentMessageWin, 0, 0);
+
+    mvwprintw(persistentMessageWin, 2, 2, "%s", message.c_str());
+    wrefresh(persistentMessageWin);
+}
+
+
+void MenuManager::clearPersistentMessage() {
+    if (persistentMessageWin) {
+        werase(persistentMessageWin);
+        wrefresh(persistentMessageWin);
+        delwin(persistentMessageWin);
+        persistentMessageWin = nullptr;
+    }
+}
+
+void MenuManager::displayMessage(std::string message) {
+    int maxY, maxX;
+    getmaxyx(stdscr, maxY, maxX);
+
+
+    int width = std::min(40, maxX - 4);
+    int height = std::min(10, maxY - 2);
+
+    int startY = 2;
+    int startX = maxX - width - 2;
+
+    WINDOW* messageWin = newwin(height, width, startY, startX);
+    box(messageWin, 0, 0);
+    wattron(messageWin, A_BOLD);
+
+    int paddingSize = 6;
+
+    int textStartX = 4 + paddingSize;
+
+    auto displayMessages = [&]() {
+        std::istringstream stream(message);
+        std::string line;
+        int currentY = 2;
+        werase(messageWin);
+        box(messageWin, 0, 0);
+
+        while (std::getline(stream, line)) {
+            while (line.length() > width - textStartX - 2) {
+                std::string part = line.substr(0, width - textStartX - 2);
+                mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
+                wrefresh(messageWin);
+                napms(1000);
+                currentY++;
+                line = line.substr(part.length());
+            }
+
+            mvwprintw(messageWin, currentY, textStartX, "%s", line.c_str());
+            wrefresh(messageWin);
+            napms(1000);
+
+            currentY++;
+        }
+    };
+
+    displayMessages();
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    delwin(messageWin);
+    wrefresh(menuWindow);
+}
+
+
 
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())

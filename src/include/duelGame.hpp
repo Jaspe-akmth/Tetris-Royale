@@ -1,5 +1,6 @@
-#include "game.hpp"
-class DuelGame:public Game{
+#include "classicGame.hpp"
+
+class DuelGame:public ClassicGame{
     public:
         DuelGame();
         ~DuelGame();
