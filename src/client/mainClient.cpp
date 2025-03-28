@@ -320,7 +320,9 @@ int main(int argc, const char* argv[]){
                         packet >> gamePort >> idPlayer;
 
                         sf::Socket::Status status;
-                        while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
+                        while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done); //Tries to connect to GameServ in a loop
+
+                        running = false; //TODO should be stopped when the game is launch not at matchmaking
                         matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
                         curs_set(1);
                     }
@@ -345,8 +347,9 @@ int main(int argc, const char* argv[]){
 				if(statusCode == StatusInternetCode::SUCCESS_OK){
 					packet >> gamePort;
 					gameServer.connect("127.0.0.1", gamePort);
-						matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
-				}
+                    running = false; //TODO should be stopped when the game is launch not at matchmaking
+                    matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
+                }
 			}},
 		{"Exit", [](){closeProgram();}}
 	}; //TODO add the matchmaking screen
