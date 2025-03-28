@@ -4,9 +4,6 @@
 #include <thread>
 #include <SFML/Network.hpp>  // Inclure l'en-tête de SFML pour les sockets réseau
 
-
-
-
 class MenuManager {
 private:
     std::vector<std::string> chatMessages;  // Contient les messages reçus
@@ -43,6 +40,7 @@ public:
     std::pair<std::string, std::string> accountForm();
     std::string manageFriendsForm();
     void displayFriendsList(std::vector<std::string>);
+    std::string manageChat();
     const std::vector<Menu*>& getMenus() const;
 	int getNumberPlayer();
 	std::string getTypeGame();

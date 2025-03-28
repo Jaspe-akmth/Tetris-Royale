@@ -29,5 +29,8 @@ class Displayer{
 		WINDOW* getMatchmakingWindow();
 		void setPlayerNum(int newPlayerNum);
 		bool askIsPlayer();
+		void initWindowChat();
+		WINDOW* getChatWindow();
+		WINDOW* chatWindow = nullptr;
 		void flash();
 };

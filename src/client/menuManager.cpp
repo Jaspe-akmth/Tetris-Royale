@@ -8,7 +8,6 @@
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
-#include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
 #include <iostream>
 #include <sstream>
@@ -390,6 +389,86 @@ void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
     switchMenu(0);
 }
 
+std::string MenuManager::manageChat() {
+    std::string message;
+    std::vector<FIELD*> fields;
+
+    fields.push_back(new_field(1, 32, 6, 18, 0, 0));
+    set_field_buffer(fields[0], 0, "");
+    set_field_back(fields[0], A_UNDERLINE);
+    field_opts_on(fields[0], O_EDIT);
+    fields.push_back(NULL);
+
+    FORM* form = new_form(fields.data());
+    set_form_win(form, stdscr);
+    WINDOW* formSubWind = derwin(stdscr, 14, 50, 0, 0);
+    set_form_sub(form, formSubWind);
+
+    post_form(form);
+    mvwprintw(formSubWind, 4, 18, "Type your message :");
+    wrefresh(stdscr);
+    wrefresh(formSubWind);
+
+    int ch;
+    set_current_field(form, fields[0]);
+    bool isSubmitted = false;
+
+    while (!isSubmitted && (ch = getch()) != KEY_F(1)){
+        switch (ch){
+            case '\t':
+            case KEY_DOWN: // Navigate to the next field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_NEXT_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
+                break;
+            case KEY_BTAB:
+                form_driver(form, REQ_PREV_FIELD);
+                form_driver(form, REQ_END_LINE);
+                break;
+            case KEY_UP: // Navigate to the previous field
+                if (strlen(field_buffer(current_field(form), 0)) > 1) {
+                    form_driver(form, REQ_PREV_FIELD);
+                    form_driver(form, REQ_END_LINE);
+                }
+                break;
+                break;
+            case KEY_LEFT:
+                form_driver(form, REQ_PREV_CHAR);
+                break;
+            case KEY_RIGHT:
+                form_driver(form, REQ_NEXT_CHAR);
+                break;
+            case KEY_BACKSPACE:
+                form_driver(form, REQ_DEL_PREV);
+                break;
+            case '\n':
+                form_driver(form, REQ_NEXT_FIELD);
+                form_driver(form, REQ_PREV_FIELD);
+
+                message = field_buffer(fields[0], 0);
+                trim_trailing_whitespace(message);
+
+                if (message.empty()){
+                    mvwprintw(formSubWind, 12, 18, "Message is empty");
+                    wrefresh(formSubWind);
+                } else {
+                    isSubmitted = true;
+                }
+                break;
+            default:
+                form_driver(form, ch);
+                break;
+        }
+    }
+
+    unpost_form(form);
+    free_form(form);
+    for (int i = 0; i < 2; i++) free_field(fields[i]);
+    clear();
+    switchMenu(0);
+    return message;
+}
 
 void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard){
 
@@ -464,73 +543,6 @@ void MenuManager::clearPersistentMessage() {
     }
 }
 
-
-void MenuManager::startChatThread(sf::TcpSocket& serverDB, MenuManager& menuManager) {
-    chatThread = std::thread([this, &serverDB, &menuManager]() {
-        while (true) {
-            if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
-                menuManager.displayMessage("[Erreur] Impossible de se reconnecter au serveur !");
-                std::this_thread::sleep_for(std::chrono::seconds(5));
-                continue;
-            }
-
-            sf::Packet packet;
-            packet << "Get Chat";
-            if (serverDB.send(packet) != sf::Socket::Done) {
-                menuManager.displayMessage("[Erreur] Échec de l'envoi du paquet.");
-                serverDB.disconnect();
-                std::this_thread::sleep_for(std::chrono::seconds(5));
-                continue;
-            }
-
-            sf::Packet responsePacket;
-            int attempts = 3;
-            while (attempts-- > 0) {
-                if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-                    break;
-                }
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            }
-
-            std::vector<std::pair<std::string, std::string>> chatMessages;
-            std::string sender, message;
-
-            while (responsePacket >> sender >> message) {
-                std::lock_guard<std::mutex> lock(chatMutex);
-                chatMessages.push_back({sender, message});
-            }
-
-            std::string chatDisplay;
-            if (!chatMessages.empty()) {
-                for (const auto& msg : chatMessages) {
-                    chatDisplay += msg.first + ": " + msg.second + "\n";
-                }
-            } else {
-                chatDisplay = "No new messages.";
-            }
-
-            menuManager.displayMessage(chatDisplay);
-            std::this_thread::sleep_for(std::chrono::seconds(2));
-        }
-    });
-}
-
-
-void MenuManager::refreshChatWindow() {
-    std::lock_guard<std::mutex> lock(chatMutex);
-    for (const auto& message : chatMessages) {
-        displayMessage(message);
-    }
-}
-
-void MenuManager::stopChatThread() {
-    chatThreadRunning = false;
-    if (chatThread.joinable()) {
-        chatThread.join();
-    }
-}
-
-
 void MenuManager::displayMessage(std::string message) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
@@ -576,7 +588,6 @@ void MenuManager::displayMessage(std::string message) {
     };
 
     displayMessages();
-    refreshChatWindow();
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
     delwin(messageWin);
     wrefresh(menuWindow);

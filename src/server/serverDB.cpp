@@ -76,21 +76,25 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         data << friendsList;
         return StatusInternetCode::SUCCESS_OK;
     }
-    else if (request == "Send Message") {
-        std::string sender, message;
-        args >> sender >> message;
-        db.sendMessage(sender, message);
-        data << StatusInternetCode::SUCCESS_OK;
-        return StatusInternetCode::SUCCESS_OK;
+    else if (request == "Send Chat") {
+        std::string message, username;
+        args >> message >> username;
+        if (db.sendMessage(message, username))
+            return StatusInternetCode::SUCCESS_OK;
+        else
+            return StatusInternetCode::NOT_FOUND;
     }
-
     else if (request == "Get Chat") {
-        std::vector<std::pair<std::string, std::string>> chatMessages = db.getMessages();
 
-        for (const auto& msg : chatMessages) {
-            data << msg.first << msg.second;
+        std::vector<std::pair<std::string, std::string>> messages = db.getMessages();
+        data << static_cast<sf::Uint32>(messages.size());
+        for (const std::pair<std::string, std::string>& messageData : messages)
+        {
+            std::string username = std::get<0>(messageData);
+            std::string message = std::get<1>(messageData);
+
+            data << username << message;
         }
-
         return StatusInternetCode::SUCCESS_OK;
     }
 
@@ -103,10 +107,12 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Get LB") {
-        auto leaderboard = db.getLeaderboardForEndless();
+        std::vector<std::pair<std::string, int>> leaderboard = db.getLeaderboardForEndless();
+        data << static_cast<sf::Uint32>(leaderboard.size());
         for (const auto& entry : leaderboard) {
-            data << entry.first << entry.second;  // username + score
+            data << entry.first << entry.second;  // Serialize each pair (string and int)
         }
+
         return StatusInternetCode::SUCCESS_OK;
     }
     data << StatusInternetCode::NOT_FOUND;

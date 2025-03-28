@@ -158,6 +158,34 @@ bool Displayer::askIsPlayer(){
 	return false;
 }
 
+void Displayer::initWindowChat() {
+	chatWindow = newwin(10, 40, 0, 0);
+	box(chatWindow, 0, 0);
+	wrefresh(chatWindow);
+}
+
+WINDOW* Displayer::getChatWindow() {
+	// Get the screen size
+	int screenHeight, screenWidth;
+	getmaxyx(stdscr, screenHeight, screenWidth);
+
+	int chatHeight = 10;
+	int chatWidth = 40;
+
+	int x = screenWidth - chatWidth - 1;
+	int y = 5;
+
+	WINDOW* chatWin = newwin(chatHeight, chatWidth, y, x);
+
+	// Draw a border around the window
+	box(chatWin, 0, 0);
+
+	// Refresh the window to display the border immediately
+	wrefresh(chatWin);
+
+	return chatWin;
+}
+
 /*void Displayer::flash() {
     Grid temporaire = getGrid(); // Obtenir un objet de type Grid
     Grid white(temporaire.getWidth(), temporaire.getHeight(), "white"); // Créer un nouvel objet Grid pour la grille blanche

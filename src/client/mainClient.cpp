@@ -8,10 +8,10 @@
 #include<SFML/Network.hpp>
 #include <typeinfo>
 #include <chrono>
+#include <thread>
 #include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
 #include "../include/displayer.hpp"
-#include "../include/chatManager.hpp"
 #include "../include/serverConst.hpp"
 #include "../include/gameConst.hpp"
 
@@ -226,6 +226,50 @@ void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string
 	}
 }
 
+void displayMiniChat(WINDOW* chatWin, const std::vector<std::pair<std::string, std::string>>& chatHistory) {
+    werase(chatWin);
+
+    // Display the last few messages (limit to the height of the chat window)
+    int y, x;
+    getmaxyx(chatWin, y, x);
+    int startLine = std::max(0, static_cast<int>(chatHistory.size()) - y + 1);
+    for (int i = startLine; i < chatHistory.size(); ++i) {
+        const auto& [username, message] = chatHistory[i];
+        mvwprintw(chatWin, i - startLine, 0, "%s: %s", username.c_str(), message.c_str());
+    }
+
+    wrefresh(chatWin);  // Refresh the window to display updates
+}
+
+void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running,
+                       std::vector<std::pair<std::string, std::string>>& chatHistory) {
+    while (running) {
+        sf::Packet getPacket;
+        getPacket << "Get Chat";
+        serverDB.send(getPacket);
+
+        sf::Packet responsePacket;
+        if (serverDB.receive(responsePacket) == sf::Socket::Done) {
+            sf::Uint32 messageCount;
+            responsePacket >> messageCount;
+
+            std::vector<std::pair<std::string, std::string>> newHistory;
+            for (sf::Uint32 i = 0; i < messageCount; ++i) {
+                std::string username, message;
+                responsePacket >> username >> message;
+                newHistory.emplace_back(username, message);
+            }
+
+            // Update chat history only if there are new messages
+            if (newHistory != chatHistory) {
+                chatHistory = newHistory;
+            }
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Fetch messages every second
+    }
+}
+
 int main(int argc, const char* argv[]){
 	initNcurses();
 	sf::TcpSocket serverDB, serverGameController, gameServer;
@@ -239,9 +283,19 @@ int main(int argc, const char* argv[]){
 			colorless = true;
 		}
 	}
-
-
 	Displayer displayer(colorless);
+	std::vector<std::pair<std::string, std::string>> chatHistory;
+	std::atomic<bool> running(true);
+	WINDOW* chatWin = displayer.getChatWindow(); // Create the mini chat window
+	std::thread fetchMessages([&]() {
+	fetchChatMessages(serverDB, running, chatHistory);
+	});
+	std::thread updateChatWindow([&]() {
+	while (running) {
+		displayMiniChat(chatWin, chatHistory);
+		std::this_thread::sleep_for(std::chrono::milliseconds(250));  // Refresh UI every 250ms
+	}
+	});
 
 	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
 		{"Create Game", [&]()
@@ -312,7 +366,6 @@ int main(int argc, const char* argv[]){
 				friendPacket << "New Friend" << currentUsername << friendUsername;
 				serverDB.send(friendPacket);
 				friendPacket.clear();
-
 				if(serverDB.receive(friendPacket) == sf::Socket::Done){
 					StatusInternetCode status;
 					friendPacket >> status;
@@ -378,64 +431,94 @@ int main(int argc, const char* argv[]){
 	auto friendMenu = std::make_unique<Menu>("Friend", friendMenuItem, stdscr);
 
 	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
+        {"Send Chat", [&menuManager, &serverDB, &currentUsername]() {
+            std::atomic<bool> running(true);
 
-		{"Send Message", [&currentUsername, &serverDB, &menuManager] () 
-			{
-				std::string sender = currentUsername;
-				std::string message = menuManager.displayChatInput();
-				if (message.empty()) return; // Ne rien envoyer si l'utilisateur a annulé ou n'a rien tapé
+            // Thread for continuously fetching messages (no UI update needed)
+            std::thread fetchMessages([&]() {
+                while (running) {
+                    sf::Packet getPacket;
+                    getPacket << "Get Chat";
+                    serverDB.send(getPacket);
+                    sf::Packet responsePacket;
 
+                    if (serverDB.receive(responsePacket) == sf::Socket::Done) {
+                        sf::Uint32 messageCount;
+                        responsePacket >> messageCount;
 
-				sf::Packet sendPacket;
-				sendPacket << "Send Message" << sender << message;
+                        // No need to update chat history or UI anymore
+                        for (sf::Uint32 i = 0; i < messageCount; ++i) {
+                            std::string username, message;
+                            if (!(responsePacket >> username >> message)) {
+                                break;
+                            }
+                            // Just send the message, no UI update
+                            // The server processes and handles the new chat messages
+                        }
+                    }
 
-				serverDB.send(sendPacket);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Fetch messages every second
+                }
+            });
 
-				// Vérification de la réponse du serveur
-				sf::Packet responsePacket;
-				int attempts = 3;
-				while (attempts-- > 0) {
-					if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-						break;
-					}
-				}
+            // Start the chat UI
+            std::string message;
+            while (running) {
+                message = menuManager.manageChat();
 
-				menuManager.displayMessage("Message sent!");
+                if (!message.empty()) {
+                    sf::Packet sendPacket;
+                    sendPacket << "Send Chat" << message << currentUsername;
+                    serverDB.send(sendPacket);  // Send the message to the server
+                } else {
+                    running = false;  // Stop the chat loop if no message is entered
+                }
+            }
 
-			}}, {"Exit", []() { closeProgram(); }}
-	};
-
-	auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
+            // Stop fetching messages and clean up
+            running = false;
+            fetchMessages.join();
+        }},
+            {"Exit", [](){closeProgram();}}
+    };
+    auto chatMenu = std::make_unique<Menu>("Chat", chatMenuItem, stdscr);
 
     std::vector<std::pair<std::string, std::function<void()>>> leaderboardMenuItem = {
+        {
+            "Leaderboard", [&serverDB, &menuManager]()
             {
-                    "Leaderboard", [&serverDB, &menuManager]()
-                                   {
-                                       sf::Packet packet;
-                                       packet << "Get LB";
-                                       if (serverDB.send(packet) != sf::Socket::Done) {
-                                           menuManager.displayMessage("Failed to request leaderboard.");
-                                           return;
-                                       }
+                sf::Packet packet;
+                packet << "Get LB";
+                serverDB.send(packet);
 
-                                       sf::Packet responsePacket;
-                                       int attempts = 3;
-                                       while (attempts-- > 0) {
-                                           if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-                                               break;
-                                           }
-                                       }
-                                       std::vector<std::pair<std::string, int>> leaderboard;
+                sf::Packet responsePacket;
 
-                                       while (!responsePacket.endOfPacket()) {
-                                           std::string username;
-                                           int score;
-                                           responsePacket >> username >> score;
-                                           leaderboard.emplace_back(username, score);
-                                       }
-                                       menuManager.displayLeaderboard(leaderboard);
-                                   }
-            },
+                int attempts = 3;
+                while (attempts-- > 0) {
+                    if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                        break;
+                    }
+                }
+
+                std::vector<std::pair<std::string, int>> leaderboard;
+
+                sf::Uint32 count;
+                responsePacket >> count;
+
+                for (sf::Uint32 i = 0; i < count; ++i) {
+                    std::string username;
+                    int score;
+
+                    if (!(responsePacket >> username >> score)) {
+                        break;
+                    }
+
+                    leaderboard.emplace_back(username, score);
+                }
+
+                menuManager.displayLeaderboard(leaderboard);
+            }
+        },
             {"Exit", []() { closeProgram(); }}
     };
 
@@ -470,7 +553,6 @@ int main(int argc, const char* argv[]){
 						menuManager.addMenu(friendMenu.get());
 						menuManager.addMenu(chatMenu.get());
 						menuManager.addMenu(leaderboardMenu.get());
-						menuManager.startChatThread(serverDB, menuManager);
 					}
 					//Maybe add something in case server is not running
 					else{
@@ -501,8 +583,14 @@ int main(int argc, const char* argv[]){
 			nodelay(stdscr, FALSE);
 		}
 	}
-	menuManager.stopChatThread();
 
+        wrefresh(stdscr);
+        if ((ch = wgetch(stdscr)) == ERR) {
+            nodelay(stdscr, FALSE);
+        }
+	running = false;
+	fetchMessages.join();
+	updateChatWindow.join();
 }
 
 
