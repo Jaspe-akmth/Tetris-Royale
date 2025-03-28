@@ -271,11 +271,9 @@ void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running,
 }
 
 int main(int argc, const char* argv[]){
-	initNcurses();
-	sf::TcpSocket serverDB, serverGameController, gameServer;
-	std::string currentUsername;
-	MenuManager menuManager(stdscr);
 	Logger::reset("Client");
+	initNcurses();
+
 	bool colorless;
 	for (int i = 1; i < argc; ++i) { // Start at 1 since argv[0] is the program name
 		std::string arg = argv[i];
@@ -283,52 +281,51 @@ int main(int argc, const char* argv[]){
 			colorless = true;
 		}
 	}
+
+	sf::TcpSocket serverDB, serverGameController, gameServer;
 	Displayer displayer(colorless);
+	std::string currentUsername;
+	MenuManager menuManager(stdscr);
+    std::vector<std::thread> threadsVector;
+
+    //Chat things
 	std::vector<std::pair<std::string, std::string>> chatHistory;
 	std::atomic<bool> running(true);
 	WINDOW* chatWin = displayer.getChatWindow(); // Create the mini chat window
-	std::thread fetchMessages([&]() {
-	fetchChatMessages(serverDB, running, chatHistory);
-	});
-	std::thread updateChatWindow([&]() {
-	while (running) {
-		displayMiniChat(chatWin, chatHistory);
-		std::this_thread::sleep_for(std::chrono::milliseconds(250));  // Refresh UI every 250ms
-	}
-	});
 
+    //Defining Menu && menut item
 	std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
 		{"Create Game", [&]()
-			{
-				std::string typeGame = menuManager.getTypeGame();
-				int nbPlayer;
+            {
+                std::string typeGame = menuManager.getTypeGame();
+                int nbPlayer;
 
-				if(typeGame == "Endless") nbPlayer=1;
-				else if(typeGame == "Duel") nbPlayer=2;
-				else if(typeGame == "Royal" || typeGame == "Classic") nbPlayer = menuManager.getNumberPlayer();
+                if(typeGame == "Endless") nbPlayer=1;
+                else if(typeGame == "Duel") nbPlayer=2;
+                else if(typeGame == "Royal" || typeGame == "Classic") nbPlayer = menuManager.getNumberPlayer();
 
-				sf::Packet packet;
-				packet.clear();
-				packet << "New Game" << nbPlayer << typeGame;
-				serverGameController.send(packet);
-				packet.clear();
-				if (serverGameController.receive(packet) == sf::Socket::Done){
-					StatusInternetCode statusCode;
-					packet >> statusCode;
-					if (statusCode == StatusInternetCode::NOT_FOUND){
-						return;
-					}
-					else if(statusCode == StatusInternetCode::SUCCESS_OK){
-						int gamePort, idPlayer;
-						packet >> gamePort >> idPlayer;
+                sf::Packet packet;
+                packet.clear();
+                packet << "New Game" << nbPlayer << typeGame;
+                serverGameController.send(packet);
+                packet.clear();
+                if (serverGameController.receive(packet) == sf::Socket::Done){
+                    StatusInternetCode statusCode;
+                    packet >> statusCode;
+                    if (statusCode == StatusInternetCode::NOT_FOUND){
+                        return;
+                    }
+                    else if(statusCode == StatusInternetCode::SUCCESS_OK){
+                        int gamePort, idPlayer;
+                        packet >> gamePort >> idPlayer;
 
-						sf::Socket::Status status;
-						while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
-						matchmaking(gameServer, serverDB, currentUsername, displayer);
-						curs_set(1);
-					}
-				}
-			}},
+                        sf::Socket::Status status;
+                        while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done);
+                        matchmaking(gameServer, serverDB, currentUsername, displayer);
+                        curs_set(1);
+                    }
+                }
+            }},
 		{"Join Game (TBA)", [&]()
 			{
 				sf::Packet packet;
@@ -433,34 +430,6 @@ int main(int argc, const char* argv[]){
 	std::vector<std::pair<std::string, std::function<void()>>> chatMenuItem = {
         {"Send Chat", [&menuManager, &serverDB, &currentUsername]() {
             std::atomic<bool> running(true);
-
-            // Thread for continuously fetching messages (no UI update needed)
-            std::thread fetchMessages([&]() {
-                while (running) {
-                    sf::Packet getPacket;
-                    getPacket << "Get Chat";
-                    serverDB.send(getPacket);
-                    sf::Packet responsePacket;
-
-                    if (serverDB.receive(responsePacket) == sf::Socket::Done) {
-                        sf::Uint32 messageCount;
-                        responsePacket >> messageCount;
-
-                        // No need to update chat history or UI anymore
-                        for (sf::Uint32 i = 0; i < messageCount; ++i) {
-                            std::string username, message;
-                            if (!(responsePacket >> username >> message)) {
-                                break;
-                            }
-                            // Just send the message, no UI update
-                            // The server processes and handles the new chat messages
-                        }
-                    }
-
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Fetch messages every second
-                }
-            });
-
             // Start the chat UI
             std::string message;
             while (running) {
@@ -474,10 +443,6 @@ int main(int argc, const char* argv[]){
                     running = false;  // Stop the chat loop if no message is entered
                 }
             }
-
-            // Stop fetching messages and clean up
-            running = false;
-            fetchMessages.join();
         }},
             {"Exit", [](){closeProgram();}}
     };
@@ -534,7 +499,7 @@ int main(int argc, const char* argv[]){
 				serverDB.send(packet);
 				serverDB.disconnect();
 			}},
-		{"Login account", [&serverGameController, &serverDB, &menuManager, &accountMenuItem, &gameMenu, &friendMenu, &chatMenu, &leaderboardMenu, &currentUsername]()
+		{"Login account", [&]()
 			{
 				serverDB.connect("127.0.0.1", DB_SERVER_PORT);
 				std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
@@ -553,7 +518,22 @@ int main(int argc, const char* argv[]){
 						menuManager.addMenu(friendMenu.get());
 						menuManager.addMenu(chatMenu.get());
 						menuManager.addMenu(leaderboardMenu.get());
-					}
+                        //Launching chat Threads
+                        std::thread fetchMessages([&]()
+                                {
+                                fetchChatMessages(serverDB, running, chatHistory);
+                                });
+                        std::thread updateChatWindow([&]() 
+                                {
+                                while (running) 
+                                {
+                                displayMiniChat(chatWin, chatHistory);
+                                std::this_thread::sleep_for(std::chrono::milliseconds(250));  // Refresh UI every 250ms
+                                }
+                                });
+                        threadsVector.emplace_back(std::move(fetchMessages));
+                        threadsVector.emplace_back(std::move(updateChatWindow));
+                    }
 					//Maybe add something in case server is not running
 					else{
 
@@ -584,13 +564,9 @@ int main(int argc, const char* argv[]){
 		}
 	}
 
-        wrefresh(stdscr);
-        if ((ch = wgetch(stdscr)) == ERR) {
-            nodelay(stdscr, FALSE);
-        }
 	running = false;
-	fetchMessages.join();
-	updateChatWindow.join();
+    for(std::thread& thread:threadsVector)
+        thread.join();
 }
 
 
