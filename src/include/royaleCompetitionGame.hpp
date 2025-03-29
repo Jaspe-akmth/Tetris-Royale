@@ -18,6 +18,7 @@ class RoyalCompetitionGame: public ClassicGame{
 	int temporarySpeedDuration; 
 	const int ENERGYFORPower = 100; //Should vary between power
 	const int MAXENERGY = 500;
+    int flashed = 0;
 
 	public:
 
@@ -42,6 +43,7 @@ class RoyalCompetitionGame: public ClassicGame{
 	float getOriginalSpeed() {return originalSpeed;}
 	float getTemporarySpeed() {return originalSpeed;}
 	float getTemporarySpeedDuration() {return temporarySpeedDuration;}
+    bool isFlashed(){Logger::add("Royal", flashed); return flashed>0;}
 
 	//Setter
 	void setBlocksToTransform(int newBlocksToTransform) {blocksToTransform = newBlocksToTransform;}
@@ -50,5 +52,6 @@ class RoyalCompetitionGame: public ClassicGame{
 	void setOriginalSpeed(float newOriginalSpeed) {originalSpeed = newOriginalSpeed;}
 	void setTemporarySpeed(float newTemporarySpeed) {temporarySpeed = newTemporarySpeed;}
 	void setTemporarySpeedDuration(float newTemporarySpeedDuration) {temporarySpeedDuration = newTemporarySpeedDuration;}
-
+    void increaseFlashed(){flashed+=1;}
+    void decreaseFlashed(){flashed-=1;}
 };

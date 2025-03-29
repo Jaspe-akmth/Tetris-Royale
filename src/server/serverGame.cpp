@@ -37,7 +37,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 		auto numPlayer = idPlayer - idOfPlayerTCP.begin();
 		//Discusting but we don't have time it's 14-03-25 06:08
 		if(power == Power::ADD_ROW){
-			int temp = games[targetedPlayer].getClearedLines();
+			int temp = games[targetedPlayer].getClearedLines();//Shouldn't it be numPlayer and not targeted 
 			games[targetedPlayer].setClearedLines(0);
 			Power effectivePower = Power::ADD_ROW;
 			if(temp<=4 && temp>=2){
@@ -56,7 +56,12 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 			return StatusInternetCode::SUCCESS_OK;
 		}
 		games[numPlayer].executePower(power);//Should check signature TODO
-		data << StatusInternetCode::SUCCESS_OK;
+        data << StatusInternetCode::SUCCESS_OK;
+        if constexpr (std::is_base_of<RoyalCompetitionGame, TypeGame>::value){
+            addLogs(games[numPlayer].isFlashed());
+            data << games[numPlayer].isFlashed();
+            if(games[numPlayer].isFlashed()) games[numPlayer].decreaseFlashed();
+        }
 		return StatusInternetCode::SUCCESS_OK;
 	}
 	else if (request == "Get Matchmaking"){

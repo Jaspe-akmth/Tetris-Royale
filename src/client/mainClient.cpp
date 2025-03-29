@@ -15,21 +15,17 @@
 #include "../include/serverConst.hpp"
 #include "../include/gameConst.hpp"
 
-
-
-
 template <typename T>
 void addLogs(const T& data, const char end='\n'){
 	Logger::add("Client", std::chrono::system_clock::now(), ' ');
 	Logger::add("Client", data, end);
 }
 
-
-
 void closeProgram(){
 	endwin();
 	exit(0);
 }
+
 void initNcurses(){
 	setlocale(LC_ALL, "");
 	initscr();
@@ -95,43 +91,55 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
 			}
 			packet.clear();
 			if(typeGame == TypeGameId::Royal){
+                packet << "Execute Power";
 				if(input == 'n'){
-
 					targetId++;
 					targetId %= nbPlayer;
-
 				}
-				if(input == 'p'){
-
+                else if(input == 'p'){
 					targetId--;
 					targetId %= nbPlayer;
-
 				}
-				if(input == '1'){
-					packet << "Execute Power" << targetId << Power::INVERT_CTRL;
+				else if(input == '1'){
+					packet << targetId << Power::INVERT_CTRL;
 				}
-				if(input == '2'){
-					packet << "Execute Power" << targetId << Power::BLOCK_CTRL;
+				else if(input == '2'){
+					packet << targetId << Power::BLOCK_CTRL;
 				}
-				if(input == '3'){
-					packet << "Execute Power" << targetId << Power::INCR_SPEED;
+				else if(input == '3'){
+					packet << targetId << Power::INCR_SPEED;
 				}
-				if(input == '4'){
-					packet << "Execute Power" << targetId << Power::LIGHTNING;
+				else if(input == '4'){
+					packet << targetId << Power::LIGHTNING;
 				}
-				if(input == '5'){
-					packet << "Execute Power" << targetId << Power::FLASH;
+				else if(input == '5'){
+					packet << targetId << Power::FLASH;
 				}
 				//BONUS
-				if(input == '6'){
-					packet << "Execute Power" << idPlayer << Power::TRANSFORM_PIECES;
+				else if(input == '6'){
+					packet << idPlayer << Power::TRANSFORM_PIECES;
 				}
-				if(input == '7'){
-					packet << "Execute Power" << idPlayer << Power::DECR_SPEED;
+				else if(input == '7'){
+					packet << idPlayer << Power::DECR_SPEED;
 				}
+                else{
+                    packet << idPlayer << 5000;
+                }
+
 				gameServer.send(packet);
 				packet.clear();
 				gameServer.receive(packet);
+                packet >> requestStatus;
+                bool isFlashed = true;
+                packet >> isFlashed;
+                addLogs(isFlashed);
+                if(isFlashed){
+                    addLogs("Flash actived");
+                    flash();
+                    beep();
+                    addLogs("Flash Done");
+                }
+				packet.clear();
 			}
 			else if(typeGame == TypeGameId::Classic){
 				packet.clear();
@@ -509,6 +517,7 @@ int main(int argc, const char* argv[]){
 				sf::Packet packet;
 
 				packet << "Get Account" << usernameAndPassword.first << usernameAndPassword.second;
+
 				serverDB.send(packet);
 				packet.clear();
 				if(serverDB.receive(packet) == sf::Socket::Done){
