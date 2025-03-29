@@ -20,7 +20,8 @@ COM_DIR = $(SRCS_DIR)/common
 INCLUDE_DIR = ./include
 
 # Source files (wildcard to find all .cpp files in src/)
-SRCS_CLIENT = $(wildcard $(CLIENT_DIR)/*.cpp)
+# SRCS_CLIENT_TEMP est passé en argumetn dans le Makefile appeleant celui-ci
+SRCS_CLIENT = $(SRCS_CLIENT_TEMP:%=$(CLIENT_DIR)/%.cpp)
 SRCS_SERVER = $(wildcard $(SERV_DIR)/*.cpp)
 SRCS_COM = $(wildcard $(COM_DIR)/*.cpp)
 
