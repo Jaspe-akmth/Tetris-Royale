@@ -1,10 +1,12 @@
+SRCS_TUI= "mainClient menu menuManager displayer"
 
+SRCS_GUI=  
 
 
 TUI:
-	make -f Makefile.TUI SRCS_CLIENT_TEMP="mainClient menu menuManager displayer"
+	make -f Makefile.JeSaisPasQuoiMettre SRCS_CLIENT_TEMP=$(SRCS_TUI)
 GUI:
-	make -f Makefile.GUI
+	make -f Makefile.JeSaisPasQuoiMettre SRCS_CLIENT_TEMP=$(SRCS_GUI)
 
 
 
