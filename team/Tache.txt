@@ -3,11 +3,9 @@ Menu:
 	Yousra
 	Ines
 
-Relais server:
+Affichage Grille TUI:
 	Guillaume
 	Mourad
-
-Mode de jeu:
 	Maourane
 	Safouane
 

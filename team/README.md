@@ -61,9 +61,9 @@ OK
 SRD
 ---------
 
-- [ ] Vous confondez CLI et TUI.
-- [ ] On vous impose le C++. Le C et le C/C++ sont interdits pour ce projet.
-- [ ] On ne vous demande pas d'avoir une base de données SQL ou équivalente.
+- [X] Vous confondez CLI et TUI.
+- [X] On vous impose le C++. Le C et le C/C++ sont interdits pour ce projet.
+- [X] On ne vous demande pas d'avoir une base de données SQL ou équivalente.
   C'est autorisé, mais vous pouvez aussi utiliser des fichiers de façon intelligente.
   Je vous conseil soit sqlite3, soit des fichiers.
   Dans les deux cas, il faut que ce soit encapsulé.
@@ -87,8 +87,8 @@ Demande client
 Code review
 ---------
 
-- [ ] Naming: closeProgram vs startingGame -> startGame
-- [ ] Voir les annotations dans les fichiers.
+- [X] Naming: closeProgram vs startingGame -> startGame
+- [X] Voir les annotations dans les fichiers.
 
 
 
