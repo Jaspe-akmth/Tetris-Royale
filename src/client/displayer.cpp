@@ -14,14 +14,15 @@ void Displayer::initColors() {
     init_color(COLOR_ORANGE, 1000, 647, 0);
 	init_color(COLOR_GREY, 500, 500, 500);
 
-    init_pair(1, COLOR_RED, COLOR_BLACK);
-    init_pair(2, COLOR_GREEN, COLOR_BLACK);
-    init_pair(3, COLOR_YELLOW, COLOR_BLACK);
-    init_pair(4, COLOR_BLUE, COLOR_BLACK);
-    init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
-    init_pair(6, COLOR_CYAN, COLOR_BLACK);
-    init_pair(9, COLOR_ORANGE, COLOR_BLACK);
-	init_pair(10, COLOR_GREY, COLOR_BLACK);
+    init_pair(1, COLOR_RED, -1);
+    init_pair(2, COLOR_GREEN, -1);
+    init_pair(3, COLOR_YELLOW, -1);
+    init_pair(4, COLOR_BLUE, -1);
+    init_pair(5, COLOR_MAGENTA, -1);
+    init_pair(6, COLOR_CYAN, -1);
+
+    init_pair(9, COLOR_ORANGE, -1);
+	init_pair(10, COLOR_GREY, -1);
 }
 
 void Displayer::initWindowGame(int nbPlayer){
@@ -72,8 +73,12 @@ void Displayer::displayGrid(WINDOW* window, Grid& grid) {
             if(grid.getGrid()[y][x].getIsPiece()){
                 if(!colorless){
                     std::string color = grid.getGrid()[y][x].getColor(); // Assuming getColor() returns a std::string
-                    colorPair = getColorPair(color);
-                    wattr_on(window, COLOR_PAIR(colorPair), nullptr);
+                    colorPair = getColorPair(color); // so 9 = 1 etc and we don't use 8
+                    if(colorPair <= 8)
+                        wattr_on(window, COLOR_PAIR(colorPair), nullptr);
+                    else{
+                        wattr_on(window, COLOR_PAIR(colorPair % 8)|A_BOLD, nullptr);
+                    }
                 }
                 mvwaddwstr(window, y+1, (x+0)*2+1, L"██");
             } //+1 due to the box function who draw a line in 0

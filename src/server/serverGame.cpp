@@ -60,7 +60,9 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         if constexpr (std::is_base_of<RoyalCompetitionGame, TypeGame>::value){
             addLogs(games[numPlayer].isFlashed());
             data << games[numPlayer].isFlashed();
-            if(games[numPlayer].isFlashed()) games[numPlayer].decreaseFlashed();
+            if(games[numPlayer].isFlashed()) {
+                games[numPlayer].decreaseFlashed();
+            }
         }
 		return StatusInternetCode::SUCCESS_OK;
 	}

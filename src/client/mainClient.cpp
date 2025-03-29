@@ -130,13 +130,12 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
 				packet.clear();
 				gameServer.receive(packet);
                 packet >> requestStatus;
-                bool isFlashed = true;
+                bool isFlashed;
                 packet >> isFlashed;
                 addLogs(isFlashed);
                 if(isFlashed){
                     addLogs("Flash actived");
                     flash();
-                    beep();
                     addLogs("Flash Done");
                 }
 				packet.clear();
