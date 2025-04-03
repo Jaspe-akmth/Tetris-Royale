@@ -85,10 +85,7 @@ $(OBJ_DIR)/%.o: $(COM_DIR)/%.cpp | $(OBJ_DIR)
 	@echo "Compiling for Commun : $@"
 	$(CXX) $(CXXFLAGS) -I$(INCLUDE_DIR) -c $< -o $@
 
-.PHONY: clean print all resetLog
-
-resetLog:
-	rm log_*
+.PHONY: clean print all 
 
 # Clean up Build directory
 clean:
