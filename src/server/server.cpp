@@ -1,4 +1,5 @@
 #include "../include/server.hpp"
+
 int Server::main(){
 	if(!initListener())
 		return 0;

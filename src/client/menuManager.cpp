@@ -1,5 +1,3 @@
-//coorect
-#include "../include/menuManager.hpp"
 #include <cstring>
 #include <sstream>
 #include <SFML/Graphics.hpp>  // Si tu utilises aussi des éléments graphiques de SFML
@@ -10,9 +8,7 @@
 #include "../include/displayer.hpp"
 #include "../include/serverConst.hpp"
 #include <iostream>
-#include <sstream>
 #include <thread>
-#include <chrono>
 #include <ncurses.h>
 #include <string>
 
@@ -484,64 +480,6 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     clear();
 }
 
-
-std::string MenuManager::displayChatInput() {
-    int maxY, maxX;
-    getmaxyx(stdscr, maxY, maxX);
-
-    int width = 40;
-    int height = 5;
-    int startY = (maxY - height) / 2;
-    int startX = (maxX - width) / 2;
-
-    WINDOW* inputWin = newwin(height, width, startY, startX);
-    box(inputWin, 0, 0);
-    mvwprintw(inputWin, 1, 2, "Enter your message: ");
-    wrefresh(inputWin);
-
-    char message[256];
-    echo();
-    mvwgetnstr(inputWin, 2, 2, message, 255);
-    noecho();
-
-    std::string userMessage(message);
-
-    werase(inputWin);
-    wrefresh(inputWin);
-    delwin(inputWin);
-
-    wrefresh(menuWindow);
-
-    return userMessage;
-}
-
-void MenuManager::displayPersistentMessage(const std::string& message) {
-    int maxY, maxX;
-    getmaxyx(stdscr, maxY, maxX);
-
-    int width = 40;
-    int height = 5;
-    int startY = 1;
-    int startX = maxX - width - 1;
-
-    clearPersistentMessage();
-
-    persistentMessageWin = newwin(height, width, startY, startX);
-    box(persistentMessageWin, 0, 0);
-
-    mvwprintw(persistentMessageWin, 2, 2, "%s", message.c_str());
-    wrefresh(persistentMessageWin);
-}
-
-
-void MenuManager::clearPersistentMessage() {
-    if (persistentMessageWin) {
-        werase(persistentMessageWin);
-        wrefresh(persistentMessageWin);
-        delwin(persistentMessageWin);
-        persistentMessageWin = nullptr;
-    }
-}
 
 void MenuManager::displayMessage(std::string message) {
     int maxY, maxX;

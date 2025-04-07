@@ -15,12 +15,8 @@
 #include "../include/displayer.hpp"
 #include "../include/serverConst.hpp"
 #include "../include/gameConst.hpp"
-
-
-
 #include <SFML/Graphics.hpp>
-#include <SFML/Network.hpp>
-#include <iostream>
+
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
     return button.getGlobalBounds().contains(mousePos);
