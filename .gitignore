@@ -11,3 +11,4 @@ analysis.txt
 .DS_Store
 database.sqlite3
 *.txt
+SFML-2.6/
