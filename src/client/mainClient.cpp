@@ -20,7 +20,7 @@
 
 template <typename T>
 void addLogs(const T& data, const char end='\n'){
-	Logger::add("Client", std::chrono::system_clock::now(), ' ');
+//	Logger::add("Client", std::chrono::system_clock::now(), ' ');
 	Logger::add("Client", data, end);
 }
 
