@@ -1,4 +1,25 @@
+//includes from main
+#include <string.h>
+#include <ncurses.h>
+#include <locale.h>
+#include <iostream>
+#include <unistd.h>
+#include "ncursesw/cursesw.h"
+#include <memory>  // For std::unique_ptr
+#include<SFML/Network.hpp>
+#include <typeinfo>
+#include <chrono>
+#include <thread>
+#include "../include/endlessGame.hpp"
+#include "../include/menuManager.hpp"
+#include "../include/displayer.hpp"
+#include "../include/serverConst.hpp"
+#include "../include/gameConst.hpp"
+
+
+
 #include <SFML/Graphics.hpp>
+#include <SFML/Network.hpp>
 #include <iostream>
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
@@ -45,6 +66,15 @@ void showMainMenu(sf::RenderWindow& window) {
     leaderboardText.setFillColor(sf::Color::Black);
     leaderboardText.setPosition(310, 460);
 
+    sf::RectangleShape exitButton(sf::Vector2f(350, 60));
+    exitButton.setFillColor(sf::Color::Red);
+    exitButton.setPosition(250, 550);
+
+    sf::Text exitText("Exit", font, 30);
+    exitText.setFillColor(sf::Color::Black);
+    exitText.setPosition(350, 560);
+
+
     while (window.isOpen()) {
         sf::Event event;
         while (window.pollEvent(event)) {
@@ -66,6 +96,11 @@ void showMainMenu(sf::RenderWindow& window) {
                 if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
                     std::cout << "Leaderboard clicked!" << std::endl;
                 }
+                if (exitButton.getGlobalBounds().contains(mousePos)) {
+                    std::cout << "Exit clicked!" << std::endl;
+                    window.close();
+                }
+
             }
         }
 
@@ -79,6 +114,8 @@ void showMainMenu(sf::RenderWindow& window) {
         window.draw(chatText);
         window.draw(leaderboardButton);
         window.draw(leaderboardText);
+        window.draw(exitButton);
+        window.draw(exitText);
         window.display();
     }
 }
@@ -125,6 +162,78 @@ int main() {
     exitText.setFillColor(sf::Color::White);
     exitText.setPosition(350, 360);
 
+    // Labels et champs
+    sf::Text usernameLabel("Username:", font, 24);
+    usernameLabel.setFillColor(sf::Color::White);
+    usernameLabel.setPosition(250, 450);
+
+    sf::RectangleShape usernameField(sf::Vector2f(300, 40));
+    usernameField.setFillColor(sf::Color::White);
+    usernameField.setPosition(250, 445);
+
+    sf::Text usernameText("", font, 20);
+    usernameText.setFillColor(sf::Color::Black);
+    usernameText.setPosition(250, 460);
+
+    sf::Text passwordLabel("Password:", font, 24);
+    passwordLabel.setFillColor(sf::Color::White);
+    passwordLabel.setPosition(250, 550);
+
+    sf::RectangleShape passwordField(sf::Vector2f(300, 40));
+    passwordField.setFillColor(sf::Color::White);
+    passwordField.setPosition(250, 545);
+
+    sf::Text passwordText("", font, 20);
+    passwordText.setFillColor(sf::Color::Black);
+    passwordText.setPosition(250, 550);
+
+    std::string usernameInput = "";
+    std::string passwordInput = "";
+
+    sf::TcpSocket serverDB, serverGameController;
+
+    enum class FocusedField { None, Username, Password };
+    FocusedField focusedField = FocusedField::None;
+
+    // Fonctions réseau
+    auto sendLoginRequest = [&](const std::string& username, const std::string& password) -> bool {
+        if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+            std::cerr << "Erreur de connexion au serveur DB" << std::endl;
+            return false;
+        }
+        sf::Packet packet;
+        packet << "Get Account" << username << password;
+        serverDB.send(packet);
+        packet.clear();
+        if (serverDB.receive(packet) == sf::Socket::Done) {
+            StatusInternetCode statusCode;
+            packet >> statusCode;
+            if (statusCode == StatusInternetCode::SUCCESS_OK) {
+                serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
+                std::cout << "Login successful!" << std::endl;
+                return true;
+            } else {
+                std::cout << "Login failed." << std::endl;
+                return false;
+            }
+        }
+        serverDB.disconnect();
+        return false;
+
+    };
+
+    auto sendCreateAccountRequest = [&](const std::string& username, const std::string& password) {
+        if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+            std::cerr << "Erreur de connexion au serveur DB" << std::endl;
+            return;
+        }
+        sf::Packet packet;
+        packet << "New Account" << username << password;
+        serverDB.send(packet);
+        serverDB.disconnect();
+    };
+
+
     while (window.isOpen()) {
         sf::Event event;
         while (window.pollEvent(event)) {
@@ -134,24 +243,50 @@ int main() {
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
 
+                if (isMouseOver(usernameField, mousePos)) {
+                    focusedField = FocusedField::Username;
+                } else if (isMouseOver(passwordField, mousePos)) {
+                    focusedField = FocusedField::Password;
+                } else {
+                    focusedField = FocusedField::None;
+                }
+
                 if (isMouseOver(createAccountButton, mousePos)) {
                     std::cout << "Create Account clicked!" << std::endl;
-                    // ici tu peux appeler ta fonction pour créer un compte
-                    // createAccount();
+                    sendCreateAccountRequest(usernameInput, passwordInput);
+
                 }
                 if (isMouseOver(loginAccountButton, mousePos)) {
                     std::cout << "Login Account clicked!" << std::endl;
-
-                    // vérifier les identifiants (à faire plus tard)
-                    // si c’est OK, lancer le menu principal :
-                    showMainMenu(window);
-
-                    return 0; // arrêter le programme après le menu principal
+                    bool loginSuccess = sendLoginRequest(usernameInput, passwordInput);
+                    if (loginSuccess) {
+                        showMainMenu(window);
+                        return 0; // arrêter le programme après le menu principal
+                    }
                 }
                 if (isMouseOver(exitButton, mousePos)) {
                     window.close();
                 }
             }
+            if (event.type == sf::Event::TextEntered && event.text.unicode < 128) {
+                char enteredChar = static_cast<char>(event.text.unicode);
+                if (enteredChar == '\b') {
+                    if (focusedField == FocusedField::Username && !usernameInput.empty()) {
+                        usernameInput.pop_back();
+                    } else if (focusedField == FocusedField::Password && !passwordInput.empty()) {
+                        passwordInput.pop_back();
+                    }
+                } else if (enteredChar != '\r') {
+                    if (focusedField == FocusedField::Username) {
+                        usernameInput += enteredChar;
+                    } else if (focusedField == FocusedField::Password) {
+                        passwordInput += enteredChar;
+                    }
+                }
+            }
+
+            usernameText.setString(usernameInput);
+            passwordText.setString(passwordInput);
         }
 
         window.clear(sf::Color::Black);
@@ -162,6 +297,12 @@ int main() {
         window.draw(loginAccountText);
         window.draw(exitButton);
         window.draw(exitText);
+        window.draw(usernameLabel);
+        window.draw(usernameField);
+        window.draw(usernameText);
+        window.draw(passwordLabel);
+        window.draw(passwordField);
+        window.draw(passwordText);
         window.display();
     }
 
