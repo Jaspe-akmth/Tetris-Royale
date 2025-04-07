@@ -33,4 +33,5 @@ class Displayer{
 		WINDOW* getChatWindow();
 		WINDOW* chatWindow = nullptr;
 		void flash();
+        void colorFlash();
 };

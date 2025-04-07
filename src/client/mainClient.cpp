@@ -149,7 +149,7 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
                 packet >> isFlashed;
                 if(isFlashed)
                 {
-                    flash();
+                    displayer.flash();
                 }
                 packet.clear();
             }

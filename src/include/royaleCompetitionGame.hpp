@@ -52,6 +52,6 @@ class RoyalCompetitionGame: public ClassicGame{
 	void setOriginalSpeed(float newOriginalSpeed) {originalSpeed = newOriginalSpeed;}
 	void setTemporarySpeed(float newTemporarySpeed) {temporarySpeed = newTemporarySpeed;}
 	void setTemporarySpeedDuration(float newTemporarySpeedDuration) {temporarySpeedDuration = newTemporarySpeedDuration;}
-    void increaseFlashed(){flashed+=1;}
+    void increaseFlashed(){flashed+=5;}
     void decreaseFlashed(){flashed-=1;}
 };

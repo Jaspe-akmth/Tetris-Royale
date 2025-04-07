@@ -1,19 +1,23 @@
 #include "../include/displayer.hpp"
 
 Displayer::Displayer(bool colorless): colorless(colorless){
-	if(!colorless)
-		initColors();
+    if(!colorless){
+        initColors();
+        ::bkgd(7);
+    }
 }
 
 void Displayer::initColors() {
     start_color();
 
-    init_pair(1, COLOR_RED, COLOR_BLACK);
-    init_pair(2, COLOR_GREEN, COLOR_BLACK);
-    init_pair(3, COLOR_YELLOW, COLOR_BLACK);
-    init_pair(4, COLOR_BLUE, COLOR_BLACK);
-    init_pair(5, COLOR_MAGENTA, COLOR_BLACK);
-    init_pair(6, COLOR_CYAN, COLOR_BLACK);
+    init_pair(0, COLOR_WHITE, COLOR_RED);
+    init_pair(1, COLOR_RED, COLOR_RED);
+    init_pair(2, COLOR_GREEN, COLOR_RED);
+    init_pair(3, COLOR_YELLOW, COLOR_RED);
+    init_pair(4, COLOR_BLUE, COLOR_RED);
+    init_pair(5, COLOR_MAGENTA, COLOR_RED);
+    init_pair(6, COLOR_CYAN, COLOR_RED);
+    init_pair(7, COLOR_BLACK, COLOR_RED);
 }
 
 void Displayer::initWindowGame(int nbPlayer){
@@ -65,26 +69,19 @@ void Displayer::displayGrid(WINDOW* window, Grid& grid) {
             {
                 if(!colorless)
                 {
-                    std::string color = grid.getGrid()[y][x].getColor(); //Assuming getColor() returns a std::string
+                    std::string color = grid.getGrid()[y][x].getColor();
                     colorPair = getColorPair(color); //So 9 = 1 etc and we don't use 8
-                    if(colorPair <= 8)
-                    {
-                        wattr_on(window, COLOR_PAIR(colorPair), nullptr);
-                    }
-                    else
-                    {
-                        wattr_on(window, COLOR_PAIR(colorPair % 8) | A_BOLD, nullptr);
-                    }
+                    wattr_on(window, COLOR_PAIR(colorPair % 8), nullptr);
                 }
                 mvwaddwstr(window, y+1, x*2+1, L"██");
-            } //+1 due to the box function who draw a line in 0
+            }
             else
             {
                 mvwaddwstr(window, y+1, (x+0)*2+1, L"  "); //+1 due to the box function who draw a line in 0
             }
         }
     }
-    wattr_off(window, COLOR_PAIR(colorPair), nullptr);
+    wattr_off(window, COLOR_PAIR(colorPair % 8), nullptr);
 }
 
 void Displayer::displayHUD(WINDOW* window, int score, int combo){
@@ -189,20 +186,16 @@ WINDOW* Displayer::getChatWindow() {
 	return chatWin;
 }
 
-/*void Displayer::flash() {
-    Grid temporaire = getGrid(); // Obtenir un objet de type Grid
-    Grid white(temporaire.getWidth(), temporaire.getHeight(), "white"); // Créer un nouvel objet Grid pour la grille blanche
-    
-    // Utilisez Displayer pour afficher la grille blanche
-    for (WINDOW* window : getWindowsGame()) {
-        displayGrid(window, white);
-    }
-    
-    // Simulate a delay for the flash effect
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    
-    // Utilisez Displayer pour réinitialiser la grille à son état d'origine
-    for (WINDOW* window : getWindowsGame()) {
-        displayGrid(window, temporaire);
-    }
-}*/
+void Displayer::flash(){
+    if(colorless)
+        ::flash(); //Ncurses built-in flash() //Bug when not :: (:: == Global scope) because use recursion since it's the name of func
+    else
+        colorFlash(); // Implemented Flash
+}
+
+void Displayer::colorFlash()
+{
+    ::clear();
+    ::bkgd(COLOR_PAIR(0));
+    ::refresh();
+}
