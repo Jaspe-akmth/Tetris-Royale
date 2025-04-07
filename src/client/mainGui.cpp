@@ -6,10 +6,10 @@ bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos)
 }
 
 int main() {
-    sf::RenderWindow window(sf::VideoMode(800, 600), "Tetris Royale - Menu");
+    sf::RenderWindow window(sf::VideoMode(1600, 1200), "Menu");
 
     sf::Font font;
-    if (!font.loadFromFile("arial.ttf")) {  // Assure-toi d’avoir une police dans le dossier
+    if (!font.loadFromFile("src/resources/Codystar-Regular.ttf")) {
         std::cerr << "Erreur chargement police" << std::endl;
         return 1;
     }
@@ -20,8 +20,8 @@ int main() {
     title.setPosition(250, 50);
 
     // Bouton "Create Account"
-    sf::RectangleShape createAccountButton(sf::Vector2f(300, 60));
-    createAccountButton.setFillColor(sf::Color::Green);
+    sf::RectangleShape createAccountButton(sf::Vector2f(350, 60));
+    createAccountButton.setFillColor(sf::Color::Blue);
     createAccountButton.setPosition(250, 150);
 
     sf::Text createAccountText("Create Account", font, 30);
@@ -29,8 +29,8 @@ int main() {
     createAccountText.setPosition(290, 160);
 
     // Bouton "Login Account"
-    sf::RectangleShape loginAccountButton(sf::Vector2f(300, 60));
-    loginAccountButton.setFillColor(sf::Color::Yellow);
+    sf::RectangleShape loginAccountButton(sf::Vector2f(350, 60));
+    loginAccountButton.setFillColor(sf::Color::Magenta);
     loginAccountButton.setPosition(250, 250);
 
     sf::Text loginAccountText("Login Account", font, 30);
@@ -38,7 +38,7 @@ int main() {
     loginAccountText.setPosition(290, 260);
 
     // Bouton "Exit"
-    sf::RectangleShape exitButton(sf::Vector2f(300, 60));
+    sf::RectangleShape exitButton(sf::Vector2f(350, 60));
     exitButton.setFillColor(sf::Color::Red);
     exitButton.setPosition(250, 350);
 
