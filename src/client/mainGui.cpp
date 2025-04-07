@@ -6,7 +6,7 @@ bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos)
 }
 
 int main() {
-    sf::RenderWindow window(sf::VideoMode(800, 600), "Tetraminos - Menu");
+    sf::RenderWindow window(sf::VideoMode(800, 600), "Tetris Royale - Menu");
 
     sf::Font font;
     if (!font.loadFromFile("arial.ttf")) {  // Assure-toi d’avoir une police dans le dossier
@@ -15,27 +15,36 @@ int main() {
     }
 
     // Titre
-    sf::Text title("Tetraminos", font, 60);
+    sf::Text title("Tetris Royale", font, 60);
     title.setFillColor(sf::Color::White);
     title.setPosition(250, 50);
 
-    // Bouton "Jouer"
-    sf::RectangleShape playButton(sf::Vector2f(300, 60));
-    playButton.setFillColor(sf::Color::Blue);
-    playButton.setPosition(250, 200);
+    // Bouton "Create Account"
+    sf::RectangleShape createAccountButton(sf::Vector2f(300, 60));
+    createAccountButton.setFillColor(sf::Color::Green);
+    createAccountButton.setPosition(250, 150);
 
-    sf::Text playText("Jouer", font, 30);
-    playText.setFillColor(sf::Color::White);
-    playText.setPosition(350, 210);
+    sf::Text createAccountText("Create Account", font, 30);
+    createAccountText.setFillColor(sf::Color::White);
+    createAccountText.setPosition(290, 160);
 
-    // Bouton "Quitter"
-    sf::RectangleShape quitButton(sf::Vector2f(300, 60));
-    quitButton.setFillColor(sf::Color::Red);
-    quitButton.setPosition(250, 300);
+    // Bouton "Login Account"
+    sf::RectangleShape loginAccountButton(sf::Vector2f(300, 60));
+    loginAccountButton.setFillColor(sf::Color::Yellow);
+    loginAccountButton.setPosition(250, 250);
 
-    sf::Text quitText("Quitter", font, 30);
-    quitText.setFillColor(sf::Color::White);
-    quitText.setPosition(340, 310);
+    sf::Text loginAccountText("Login Account", font, 30);
+    loginAccountText.setFillColor(sf::Color::White);
+    loginAccountText.setPosition(290, 260);
+
+    // Bouton "Exit"
+    sf::RectangleShape exitButton(sf::Vector2f(300, 60));
+    exitButton.setFillColor(sf::Color::Red);
+    exitButton.setPosition(250, 350);
+
+    sf::Text exitText("Exit", font, 30);
+    exitText.setFillColor(sf::Color::White);
+    exitText.setPosition(350, 360);
 
     while (window.isOpen()) {
         sf::Event event;
@@ -46,12 +55,17 @@ int main() {
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
 
-                if (isMouseOver(playButton, mousePos)) {
-                    std::cout << "Lancement du jeu Tetraminos..." << std::endl;
-                    // ici tu peux appeler ta fonction pour lancer le jeu
-                    // launchGame();
+                if (isMouseOver(createAccountButton, mousePos)) {
+                    std::cout << "Create Account clicked!" << std::endl;
+                    // ici tu peux appeler ta fonction pour créer un compte
+                    // createAccount();
                 }
-                if (isMouseOver(quitButton, mousePos)) {
+                if (isMouseOver(loginAccountButton, mousePos)) {
+                    std::cout << "Login Account clicked!" << std::endl;
+                    // ici tu peux appeler ta fonction pour se connecter
+                    // loginAccount();
+                }
+                if (isMouseOver(exitButton, mousePos)) {
                     window.close();
                 }
             }
@@ -59,10 +73,12 @@ int main() {
 
         window.clear(sf::Color::Black);
         window.draw(title);
-        window.draw(playButton);
-        window.draw(playText);
-        window.draw(quitButton);
-        window.draw(quitText);
+        window.draw(createAccountButton);
+        window.draw(createAccountText);
+        window.draw(loginAccountButton);
+        window.draw(loginAccountText);
+        window.draw(exitButton);
+        window.draw(exitText);
         window.display();
     }
 
