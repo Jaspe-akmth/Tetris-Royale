@@ -161,7 +161,7 @@ int main() {
     // Labels et champs
     sf::Text usernameLabel("Username:", font, 24);
     usernameLabel.setFillColor(sf::Color::White);
-    usernameLabel.setPosition(250, 450);
+    usernameLabel.setPosition(100, 450);
 
     sf::RectangleShape usernameField(sf::Vector2f(300, 40));
     usernameField.setFillColor(sf::Color::White);
@@ -173,7 +173,7 @@ int main() {
 
     sf::Text passwordLabel("Password:", font, 24);
     passwordLabel.setFillColor(sf::Color::White);
-    passwordLabel.setPosition(250, 550);
+    passwordLabel.setPosition(100, 550);
 
     sf::RectangleShape passwordField(sf::Vector2f(300, 40));
     passwordField.setFillColor(sf::Color::White);
