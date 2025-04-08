@@ -95,47 +95,47 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
 
     sf::Text title("Main Menu", font, 60);
     title.setFillColor(sf::Color::White);
-    title.setPosition(250, 50);
+    title.setPosition(610, 50);
 
     sf::RectangleShape gamesButton(sf::Vector2f(350, 60));
     gamesButton.setFillColor(sf::Color::Green);
-    gamesButton.setPosition(250, 150);
+    gamesButton.setPosition(620, 150);
 
     sf::Text gamesText("Games", font, 30);
     gamesText.setFillColor(sf::Color::Black);
-    gamesText.setPosition(350, 160);
+    gamesText.setPosition(730, 160);
 
     sf::RectangleShape friendsButton(sf::Vector2f(350, 60));
     friendsButton.setFillColor(sf::Color::Cyan);
-    friendsButton.setPosition(250, 250);
+    friendsButton.setPosition(620, 250);
 
     sf::Text friendsText("Friends", font, 30);
     friendsText.setFillColor(sf::Color::Black);
-    friendsText.setPosition(340, 260);
+    friendsText.setPosition(730, 260);
 
     sf::RectangleShape chatButton(sf::Vector2f(350, 60));
     chatButton.setFillColor(sf::Color::Yellow);
-    chatButton.setPosition(250, 350);
+    chatButton.setPosition(620, 350);
 
     sf::Text chatText("Chat", font, 30);
     chatText.setFillColor(sf::Color::Black);
-    chatText.setPosition(360, 360);
+    chatText.setPosition(735, 360);
 
     sf::RectangleShape leaderboardButton(sf::Vector2f(350, 60));
     leaderboardButton.setFillColor(sf::Color::Magenta);
-    leaderboardButton.setPosition(250, 450);
+    leaderboardButton.setPosition(620, 450);
 
     sf::Text leaderboardText("Leaderboard", font, 30);
     leaderboardText.setFillColor(sf::Color::Black);
-    leaderboardText.setPosition(310, 460);
+    leaderboardText.setPosition(690, 460);
 
     sf::RectangleShape exitButton(sf::Vector2f(350, 60));
     exitButton.setFillColor(sf::Color::Red);
-    exitButton.setPosition(250, 550);
+    exitButton.setPosition(620, 550);
 
     sf::Text exitText("Exit", font, 30);
     exitText.setFillColor(sf::Color::Black);
-    exitText.setPosition(350, 560);
+    exitText.setPosition(750, 560);
 
 
     while (window.isOpen()) {
@@ -201,55 +201,55 @@ int main() {
 
     sf::Text title("Tetris Royale", font, 60);
     title.setFillColor(sf::Color::White);
-    title.setPosition(250, 50);
+    title.setPosition(580, 50);
 
     sf::RectangleShape createAccountButton(sf::Vector2f(350, 60));
-    createAccountButton.setFillColor(sf::Color::Blue);
-    createAccountButton.setPosition(250, 150);
+    createAccountButton.setFillColor(sf::Color(173, 216, 220));
+    createAccountButton.setPosition(625, 150);
 
     sf::Text createAccountText("Create Account", font, 30);
     createAccountText.setFillColor(sf::Color::White);
-    createAccountText.setPosition(290, 160);
+    createAccountText.setPosition(670, 160);
 
     sf::RectangleShape loginAccountButton(sf::Vector2f(350, 60));
     loginAccountButton.setFillColor(sf::Color::Magenta);
-    loginAccountButton.setPosition(250, 250);
+    loginAccountButton.setPosition(625, 250);
 
     sf::Text loginAccountText("Login Account", font, 30);
     loginAccountText.setFillColor(sf::Color::White);
-    loginAccountText.setPosition(290, 260);
+    loginAccountText.setPosition(675, 260);
 
     sf::RectangleShape exitButton(sf::Vector2f(350, 60));
     exitButton.setFillColor(sf::Color::Red);
-    exitButton.setPosition(250, 350);
+    exitButton.setPosition(625, 350);
 
     sf::Text exitText("Exit", font, 30);
     exitText.setFillColor(sf::Color::White);
-    exitText.setPosition(350, 360);
+    exitText.setPosition(760, 360);
 
     sf::Text usernameLabel("Username:", font, 24);
     usernameLabel.setFillColor(sf::Color::White);
-    usernameLabel.setPosition(100, 450);
+    usernameLabel.setPosition(475, 450);
 
     sf::RectangleShape usernameField(sf::Vector2f(300, 40));
     usernameField.setFillColor(sf::Color::White);
-    usernameField.setPosition(250, 445);
+    usernameField.setPosition(625, 445);
 
     sf::Text usernameText("", font, 20);
     usernameText.setFillColor(sf::Color::Black);
-    usernameText.setPosition(250, 460);
+    usernameText.setPosition(625, 460);
 
     sf::Text passwordLabel("Password:", font, 24);
     passwordLabel.setFillColor(sf::Color::White);
-    passwordLabel.setPosition(100, 550);
+    passwordLabel.setPosition(475, 550);
 
     sf::RectangleShape passwordField(sf::Vector2f(300, 40));
     passwordField.setFillColor(sf::Color::White);
-    passwordField.setPosition(250, 545);
+    passwordField.setPosition(625, 545);
 
     sf::Text passwordText("", font, 20);
     passwordText.setFillColor(sf::Color::Black);
-    passwordText.setPosition(250, 550);
+    passwordText.setPosition(625, 550);
 
     std::string usernameInput = "";
     std::string passwordInput = "";
