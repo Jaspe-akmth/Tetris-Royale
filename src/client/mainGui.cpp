@@ -88,6 +88,181 @@ void handleFriendsList(const std::string& currentUsername, sf::TcpSocket& server
     displayFriendsList(friendsList, window, font);
 }
 
+std::string manageFriendsForm(sf::RenderWindow& window, sf::Font& font) {
+    std::string username;
+    bool isSubmitted = false;
+
+    // Création du champ de texte
+    sf::RectangleShape inputBox(sf::Vector2f(300, 40));
+    inputBox.setFillColor(sf::Color(220, 220, 220));
+    inputBox.setPosition(650, 300);
+
+    sf::Text inputText("", font, 24);
+    inputText.setFillColor(sf::Color::Black);
+    inputText.setPosition(655, 305);
+
+    sf::Text label("Enter your friend's username:", font, 24);
+    label.setFillColor(sf::Color::White);
+    label.setPosition(650, 260);
+
+    // Création du bouton pour soumettre
+    sf::RectangleShape submitButton(sf::Vector2f(200, 50));
+    submitButton.setFillColor(sf::Color::Green);
+    submitButton.setPosition(650, 380);
+
+    sf::Text submitText("Submit", font, 24);
+    submitText.setFillColor(sf::Color::Black);
+    submitText.setPosition(725, 395);
+
+    while (window.isOpen() && !isSubmitted) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+
+            if (event.type == sf::Event::TextEntered) {
+                if (event.text.unicode < 128) {
+                    char enteredChar = static_cast<char>(event.text.unicode);
+                    if (enteredChar == '\b' && !username.empty()) {
+                        username.pop_back(); // Backspace
+                    } else if (enteredChar != '\b') {
+                        username += enteredChar; // Ajout des caractères
+                    }
+                    inputText.setString(username); // Met à jour le texte affiché
+                }
+            }
+
+            if (event.type == sf::Event::MouseButtonPressed) {
+                sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+                if (submitButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
+                    isSubmitted = true; // Soumettre le nom d'ami
+                }
+            }
+        }
+
+        window.clear(sf::Color::Black);
+
+        // Dessiner le formulaire
+        window.draw(label);
+        window.draw(inputBox);
+        window.draw(inputText);
+        window.draw(submitButton);
+        window.draw(submitText);
+
+        window.display();
+    }
+
+    return username; // Renvoie le nom d'utilisateur entré
+}
+
+void displayMessage(sf::RenderWindow& window, const std::string& message, sf::Font& font) {
+    // Création de la fenêtre de message
+    int maxX = window.getSize().x;
+    int maxY = window.getSize().y;
+    int width = std::min(400, maxX - 50);
+    int height = 150;
+
+    int startX = (maxX - width) / 2;
+    int startY = (maxY - height) / 2;
+
+    sf::RectangleShape messageBox(sf::Vector2f(width, height));
+    messageBox.setFillColor(sf::Color(0, 0, 0, 150)); // Fenêtre semi-transparente
+    messageBox.setPosition(startX, startY);
+
+    sf::Text messageText(message, font, 24);
+    messageText.setFillColor(sf::Color::White);
+    messageText.setPosition(startX + 20, startY + 20);
+
+    // Affichage du message
+    window.clear(sf::Color::Black);
+    window.draw(messageBox);
+    window.draw(messageText);
+    window.display();
+
+    // Attendre quelques secondes avant de fermer le message
+    sf::Clock clock;
+    while (clock.getElapsedTime().asSeconds() < 3) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+        }
+    }
+}
+
+std::string manageDeleteFriendForm(sf::RenderWindow& window, sf::Font& font) {
+    std::string username;
+    bool isSubmitted = false;
+
+    // Création du champ de texte
+    sf::RectangleShape inputBox(sf::Vector2f(300, 40));
+    inputBox.setFillColor(sf::Color(220, 220, 220));
+    inputBox.setPosition(650, 300);
+
+    sf::Text inputText("", font, 24);
+    inputText.setFillColor(sf::Color::Black);
+    inputText.setPosition(655, 305);
+
+    sf::Text label("Enter the username to delete:", font, 24);
+    label.setFillColor(sf::Color::White);
+    label.setPosition(650, 260);
+
+    // Création du bouton pour soumettre
+    sf::RectangleShape submitButton(sf::Vector2f(200, 50));
+    submitButton.setFillColor(sf::Color::Red);
+    submitButton.setPosition(650, 380);
+
+    sf::Text submitText("Delete", font, 24);
+    submitText.setFillColor(sf::Color::Black);
+    submitText.setPosition(725, 395);
+
+    while (window.isOpen() && !isSubmitted) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+
+            if (event.type == sf::Event::TextEntered) {
+                if (event.text.unicode < 128) {
+                    char enteredChar = static_cast<char>(event.text.unicode);
+                    if (enteredChar == '\b' && !username.empty()) {
+                        username.pop_back(); // Backspace
+                    } else if (enteredChar != '\b') {
+                        username += enteredChar; // Ajout des caractères
+                    }
+                    inputText.setString(username); // Met à jour le texte affiché
+                }
+            }
+
+            if (event.type == sf::Event::MouseButtonPressed) {
+                sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+                if (submitButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
+                    isSubmitted = true; // Soumettre le nom d'ami à supprimer
+                }
+            }
+        }
+
+        window.clear(sf::Color::Black);
+
+        // Dessiner le formulaire
+        window.draw(label);
+        window.draw(inputBox);
+        window.draw(inputText);
+        window.draw(submitButton);
+        window.draw(submitText);
+
+        window.display();
+    }
+
+    return username; // Renvoie le nom d'utilisateur à supprimer
+}
+
+
+
+
 
 
 void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font) {
@@ -215,11 +390,53 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     if (inFriendsMenu) {
                         if (addFriendButton.getGlobalBounds().contains(mousePos)) {
                             std::cout << "Add Friend clicked" << std::endl;
-                            // TODO: handleAddFriend()
-                        } else if (deleteFriendButton.getGlobalBounds().contains(mousePos)) {
+                            std::string friendUsername = manageFriendsForm(window, font); // Récupérer le nom d'utilisateur
+                            if (!friendUsername.empty()) {
+                                sf::Packet friendPacket;
+                                friendPacket << "New Friend" << currentUsername << friendUsername;
+                                serverDB.send(friendPacket);
+                                friendPacket.clear();
+
+                                if (serverDB.receive(friendPacket) == sf::Socket::Done) {
+                                    StatusInternetCode status;
+                                    friendPacket >> status;
+                                    if (status == StatusInternetCode::SUCCESS_OK) {
+                                        displayMessage(window, "Successfully added " + friendUsername + "!", font);
+                                    } else {
+                                        if (status == StatusInternetCode::BAD_REQUEST) {
+                                            displayMessage(window, "Username already added in friends list!", font);
+                                        } else {
+                                            displayMessage(window, "Username does not exist!", font);
+                                        }
+                                    }
+                                }
+                            }
+
+                    } else if (deleteFriendButton.getGlobalBounds().contains(mousePos)) {
                             std::cout << "Delete Friend clicked" << std::endl;
-                            // TODO: handleDeleteFriend()
-                        } else if (listFriendsButton.getGlobalBounds().contains(mousePos)) {
+                            std::string friendUsername = manageDeleteFriendForm(window, font); // Récupérer le nom d'utilisateur
+                            if (!friendUsername.empty()) {
+                                sf::Packet friendPacket;
+                                friendPacket << "Del Friend" << currentUsername << friendUsername;
+                                serverDB.send(friendPacket);
+                                friendPacket.clear();
+
+                                if (serverDB.receive(friendPacket) == sf::Socket::Done) {
+                                    StatusInternetCode status;
+                                    friendPacket >> status;
+                                    if (status == StatusInternetCode::SUCCESS_OK) {
+                                        displayMessage(window, "Successfully deleted " + friendUsername + "!", font);
+                                    } else {
+                                        if (status == StatusInternetCode::BAD_REQUEST) {
+                                            displayMessage(window, "Username not found in friends list!", font);
+                                        } else {
+                                            displayMessage(window, "Username does not exist!", font);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else if (listFriendsButton.getGlobalBounds().contains(mousePos)) {
                             std::cout << "Friends List clicked" << std::endl;
                             handleFriendsList(currentUsername, serverDB, window, font);
                         }
