@@ -22,8 +22,75 @@ bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos)
     return button.getGlobalBounds().contains(mousePos);
 }
 
-void showMainMenu(sf::RenderWindow& window) {
-    sf::Font font;
+void displayFriendsList(const std::vector<std::string>& friendUsernames, sf::RenderWindow& window, sf::Font& font) {
+    bool running = true;
+
+    sf::RectangleShape backButton(sf::Vector2f(200, 50));
+    backButton.setFillColor(sf::Color::Red);
+    backButton.setPosition(700, 700);
+
+    sf::Text backText("Back", font, 24);
+    backText.setFillColor(sf::Color::White);
+    backText.setPosition(770, 710);
+
+    std::vector<sf::Text> friendTexts;
+    for (size_t i = 0; i < friendUsernames.size(); ++i) {
+        sf::Text text(friendUsernames[i], font, 28);
+        text.setFillColor(sf::Color::White);
+        text.setPosition(100, 100 + i * 40);
+        friendTexts.push_back(text);
+    }
+
+    sf::Text title("Friends List", font, 48);
+    title.setFillColor(sf::Color::Cyan);
+    title.setPosition(600, 20);
+
+    while (running && window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close();
+
+            if (event.type == sf::Event::MouseButtonPressed) {
+                sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+                if (backButton.getGlobalBounds().contains(mousePos)) {
+                    running = false; // Quitter l'affichage de la liste
+                }
+            }
+        }
+
+        window.clear(sf::Color::Black);
+        window.draw(title);
+        for (const auto& text : friendTexts)
+            window.draw(text);
+        window.draw(backButton);
+        window.draw(backText);
+        window.display();
+    }
+}
+
+
+void handleFriendsList(const std::string& currentUsername, sf::TcpSocket& serverDB, sf::RenderWindow& window, sf::Font& font) {
+    sf::Packet packet;
+    packet << "Get Friends" << currentUsername;
+    serverDB.send(packet);
+
+    sf::Packet responsePacket;
+    int attempts = 3;
+    while (attempts-- > 0) {
+        if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+            break;
+        }
+    }
+
+    std::vector<std::string> friendsList;
+    responsePacket >> friendsList;
+    displayFriendsList(friendsList, window, font);
+}
+
+
+
+void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font){
     font.loadFromFile("src/resources/Codystar-Regular.ttf");
 
     sf::Text title("Main Menu", font, 60);
@@ -96,6 +163,11 @@ void showMainMenu(sf::RenderWindow& window) {
                     std::cout << "Exit clicked!" << std::endl;
                     window.close();
                 }
+                if (isMouseOver(friendsButton, mousePos)) {
+                    std::cout << "Friends clicked!" << std::endl;
+                    handleFriendsList(currentUsername, serverDB, window, font); // Appel corrigé
+                }
+
 
             }
         }
@@ -117,6 +189,7 @@ void showMainMenu(sf::RenderWindow& window) {
 }
 
 
+
 int main() {
     sf::RenderWindow window(sf::VideoMode(1600, 1200), "Menu");
 
@@ -126,12 +199,10 @@ int main() {
         return 1;
     }
 
-    // Titre
     sf::Text title("Tetris Royale", font, 60);
     title.setFillColor(sf::Color::White);
     title.setPosition(250, 50);
 
-    // Bouton "Create Account"
     sf::RectangleShape createAccountButton(sf::Vector2f(350, 60));
     createAccountButton.setFillColor(sf::Color::Blue);
     createAccountButton.setPosition(250, 150);
@@ -140,7 +211,6 @@ int main() {
     createAccountText.setFillColor(sf::Color::White);
     createAccountText.setPosition(290, 160);
 
-    // Bouton "Login Account"
     sf::RectangleShape loginAccountButton(sf::Vector2f(350, 60));
     loginAccountButton.setFillColor(sf::Color::Magenta);
     loginAccountButton.setPosition(250, 250);
@@ -149,7 +219,6 @@ int main() {
     loginAccountText.setFillColor(sf::Color::White);
     loginAccountText.setPosition(290, 260);
 
-    // Bouton "Exit"
     sf::RectangleShape exitButton(sf::Vector2f(350, 60));
     exitButton.setFillColor(sf::Color::Red);
     exitButton.setPosition(250, 350);
@@ -158,7 +227,6 @@ int main() {
     exitText.setFillColor(sf::Color::White);
     exitText.setPosition(350, 360);
 
-    // Labels et champs
     sf::Text usernameLabel("Username:", font, 24);
     usernameLabel.setFillColor(sf::Color::White);
     usernameLabel.setPosition(100, 450);
@@ -191,7 +259,6 @@ int main() {
     enum class FocusedField { None, Username, Password };
     FocusedField focusedField = FocusedField::None;
 
-    // Fonctions réseau
     auto sendLoginRequest = [&](const std::string& username, const std::string& password) -> bool {
         if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
             std::cerr << "Erreur de connexion au serveur DB" << std::endl;
@@ -256,8 +323,8 @@ int main() {
                     std::cout << "Login Account clicked!" << std::endl;
                     bool loginSuccess = sendLoginRequest(usernameInput, passwordInput);
                     if (loginSuccess) {
-                        showMainMenu(window);
-                        return 0; // arrêter le programme après le menu principal
+                        showMainMenu(window, usernameInput, serverDB, font);
+
                     }
                 }
                 if (isMouseOver(exitButton, mousePos)) {
