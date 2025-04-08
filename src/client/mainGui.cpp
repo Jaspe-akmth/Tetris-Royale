@@ -1,10 +1,7 @@
-//includes from main
 #include <string.h>
-#include <ncurses.h>
 #include <locale.h>
 #include <iostream>
 #include <unistd.h>
-#include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 #include<SFML/Network.hpp>
 #include <typeinfo>
@@ -261,13 +258,7 @@ std::string manageDeleteFriendForm(sf::RenderWindow& window, sf::Font& font) {
 }
 
 
-
-
-
-
 void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font) {
-    font.loadFromFile("src/resources/Codystar-Regular.ttf");
-
     sf::Text title("Main Menu", font, 60);
     title.setFillColor(sf::Color::White);
     title.setPosition(610, 50);
@@ -389,7 +380,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
 
                     if (inFriendsMenu) {
                         if (addFriendButton.getGlobalBounds().contains(mousePos)) {
-                            std::cout << "Add Friend clicked" << std::endl;
                             std::string friendUsername = manageFriendsForm(window, font); // Récupérer le nom d'utilisateur
                             if (!friendUsername.empty()) {
                                 sf::Packet friendPacket;
@@ -413,7 +403,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             }
 
                     } else if (deleteFriendButton.getGlobalBounds().contains(mousePos)) {
-                            std::cout << "Delete Friend clicked" << std::endl;
                             std::string friendUsername = manageDeleteFriendForm(window, font); // Récupérer le nom d'utilisateur
                             if (!friendUsername.empty()) {
                                 sf::Packet friendPacket;
@@ -437,7 +426,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             }
                         }
                         else if (listFriendsButton.getGlobalBounds().contains(mousePos)) {
-                            std::cout << "Friends List clicked" << std::endl;
                             handleFriendsList(currentUsername, serverDB, window, font);
                         }
                     }
@@ -655,7 +643,10 @@ int main() {
             }
 
             usernameText.setString(usernameInput);
-            passwordText.setString(passwordInput);
+
+            // Remplacer le texte du mot de passe par des '*'
+            std::string maskedPassword(passwordInput.length(), '*');
+            passwordText.setString(maskedPassword);
         }
 
         window.clear(sf::Color::Black);
