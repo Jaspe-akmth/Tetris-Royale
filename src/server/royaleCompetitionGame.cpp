@@ -94,7 +94,6 @@ void RoyalCompetitionGame::generateNewTetrimino() {
 
 void RoyalCompetitionGame::executePower(Power type) {
 	//Should handle energy level
-	//Should use setter
     switch (type) {
 		case Power::INVERT_CTRL: // Malus: Inverser les contrôles
             invertControlsForNextBlocks(); //should directly use setter
@@ -113,9 +112,10 @@ void RoyalCompetitionGame::executePower(Power type) {
             break;
 		case Power::LIGHTNING: // Malus: Frapper la foudre
             strikeLightning();
+            increaseFlashed();
             break;
 		case Power::FLASH: // Bonus: Flash
-			// On doit trouver un truc
+			increaseFlashed();
             break;
         default:
             break;

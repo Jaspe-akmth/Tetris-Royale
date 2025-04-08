@@ -14,3 +14,12 @@ GUI:
 
 clean:
 	rm -r ./build
+reset_log:
+	rm -r ./build/log
+
+
+
+
+
+
+
