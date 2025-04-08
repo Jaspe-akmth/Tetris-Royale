@@ -53,6 +53,7 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
     wtimeout(gameWindow,50);
     curs_set(0);
     char input = ERR;
+    bool isFlashed = false;
     while((input = wgetch(gameWindow)) != 'e')
     {
         sf::Packet packet;
@@ -72,7 +73,7 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
                 packet >> grids >> combos >> scores;
                 score = scores[idPlayer]; //Not always 0
                                           //Gerer le traitement de donnee
-                displayer.displayGame(grids, scores, combos, targetId);
+                displayer.displayGame(grids, scores, combos, targetId, isFlashed);
                 packet.clear();
             }
         }
@@ -143,14 +144,10 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
 
                 gameServer.send(packet);
                 packet.clear();
+
                 gameServer.receive(packet);
                 packet >> requestStatus;
-                bool isFlashed;
                 packet >> isFlashed;
-                if(isFlashed)
-                {
-                    displayer.flash();
-                }
                 packet.clear();
             }
             else if(typeGame == TypeGameId::Classic)

@@ -43,7 +43,7 @@ Tetriminos::Tetriminos(TetriminoType type, Point pos): type(type) {
         case TetriminoType::Single:
             // Single block
             form = {{0, 0}};
-            color = "gray";
+            color = "white";
             break;
     }    
     for (Point& elem : form) {

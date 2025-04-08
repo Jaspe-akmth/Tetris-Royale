@@ -15,7 +15,7 @@ class Displayer{
     public:
         Displayer(bool colorless);
         
-        void displayGrid(WINDOW* window, Grid& grid);
+        void displayGrid(WINDOW* window, Grid& grid, bool playerNum, bool targetId);
         void displayHUD(WINDOW* window, int score, int combo);
         void initColors();
 		void initWindowGame(int nbPlayer);
@@ -23,7 +23,7 @@ class Displayer{
 		std::vector<WINDOW*> getWindowsGame();
 		WINDOW* getWindowMatchmaking(int i); 
         int getColorPair(const std::string& color);
-		void displayGame(std::vector<Grid>& grids, std::vector<int> score, std::vector<int> combo, int targetId);
+		void displayGame(std::vector<Grid>& grids, std::vector<int> score, std::vector<int> combo, int targetId, bool isFlashed);
         void displayMatchmaking(std::vector<std::string> usernamesPlayers, std::vector<std::string> usernamesObservers, int gamePort);
 		void displayPageOfRequestPort(int& port);
 		WINDOW* getMatchmakingWindow();
@@ -32,6 +32,4 @@ class Displayer{
 		void initWindowChat();
 		WINDOW* getChatWindow();
 		WINDOW* chatWindow = nullptr;
-		void flash();
-        void colorFlash();
 };
