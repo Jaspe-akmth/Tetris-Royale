@@ -1,21 +1,11 @@
-//includes from main
-#include <string.h>
-#include <ncurses.h>
 #include <locale.h>
 #include <iostream>
-#include <unistd.h>
-#include "ncursesw/cursesw.h"
-#include <memory>  // For std::unique_ptr
+#include <memory>
 #include<SFML/Network.hpp>
-#include <typeinfo>
-#include <chrono>
-#include <thread>
 #include "../include/endlessGame.hpp"
-#include "../include/menuManager.hpp"
-#include "../include/displayer.hpp"
 #include "../include/serverConst.hpp"
-#include "../include/gameConst.hpp"
 #include <SFML/Graphics.hpp>
+#include <sstream>
 
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
@@ -88,19 +78,243 @@ void handleFriendsList(const std::string& currentUsername, sf::TcpSocket& server
     displayFriendsList(friendsList, window, font);
 }
 
+std::string manageFriendsForm(sf::RenderWindow& window, sf::Font& font) {
+    std::string username;
+    bool isSubmitted = false;
+
+    // Création du champ de texte
+    sf::RectangleShape inputBox(sf::Vector2f(300, 40));
+    inputBox.setFillColor(sf::Color(220, 220, 220));
+    inputBox.setPosition(650, 300);
+
+    sf::Text inputText("", font, 24);
+    inputText.setFillColor(sf::Color::Black);
+    inputText.setPosition(655, 305);
+
+    sf::Text label("Enter your friend's username:", font, 24);
+    label.setFillColor(sf::Color::White);
+    label.setPosition(650, 260);
+
+    // Création du bouton pour soumettre
+    sf::RectangleShape submitButton(sf::Vector2f(200, 50));
+    submitButton.setFillColor(sf::Color::Green);
+    submitButton.setPosition(650, 380);
+
+    sf::Text submitText("Submit", font, 24);
+    submitText.setFillColor(sf::Color::Black);
+    submitText.setPosition(725, 395);
+
+    while (window.isOpen() && !isSubmitted) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+
+            if (event.type == sf::Event::TextEntered) {
+                if (event.text.unicode < 128) {
+                    char enteredChar = static_cast<char>(event.text.unicode);
+                    if (enteredChar == '\b' && !username.empty()) {
+                        username.pop_back(); // Backspace
+                    } else if (enteredChar != '\b') {
+                        username += enteredChar; // Ajout des caractères
+                    }
+                    inputText.setString(username); // Met à jour le texte affiché
+                }
+            }
+
+            if (event.type == sf::Event::MouseButtonPressed) {
+                sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+                if (submitButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
+                    isSubmitted = true; // Soumettre le nom d'ami
+                }
+            }
+        }
+
+        window.clear(sf::Color::Black);
+
+        // Dessiner le formulaire
+        window.draw(label);
+        window.draw(inputBox);
+        window.draw(inputText);
+        window.draw(submitButton);
+        window.draw(submitText);
+
+        window.display();
+    }
+
+    return username; // Renvoie le nom d'utilisateur entré
+}
+
+void displayMessage(sf::RenderWindow& window, const std::string& message, sf::Font& font) {
+    // Création de la fenêtre de message
+    int maxX = window.getSize().x;
+    int maxY = window.getSize().y;
+    int width = std::min(400, maxX - 50);
+    int height = 150;
+
+    int startX = (maxX - width) / 2;
+    int startY = (maxY - height) / 2;
+
+    sf::RectangleShape messageBox(sf::Vector2f(width, height));
+    messageBox.setFillColor(sf::Color(0, 0, 0, 150)); // Fenêtre semi-transparente
+    messageBox.setPosition(startX, startY);
+
+    sf::Text messageText(message, font, 24);
+    messageText.setFillColor(sf::Color::White);
+    messageText.setPosition(startX + 20, startY + 20);
+
+    // Affichage du message
+    window.clear(sf::Color::Black);
+    window.draw(messageBox);
+    window.draw(messageText);
+    window.display();
+
+    // Attendre quelques secondes avant de fermer le message
+    sf::Clock clock;
+    while (clock.getElapsedTime().asSeconds() < 3) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+        }
+    }
+}
+
+std::string manageDeleteFriendForm(sf::RenderWindow& window, sf::Font& font) {
+    std::string username;
+    bool isSubmitted = false;
+
+    // Création du champ de texte
+    sf::RectangleShape inputBox(sf::Vector2f(300, 40));
+    inputBox.setFillColor(sf::Color(220, 220, 220));
+    inputBox.setPosition(650, 300);
+
+    sf::Text inputText("", font, 24);
+    inputText.setFillColor(sf::Color::Black);
+    inputText.setPosition(655, 305);
+
+    sf::Text label("Enter the username to delete:", font, 24);
+    label.setFillColor(sf::Color::White);
+    label.setPosition(650, 260);
+
+    // Création du bouton pour soumettre
+    sf::RectangleShape submitButton(sf::Vector2f(200, 50));
+    submitButton.setFillColor(sf::Color::Red);
+    submitButton.setPosition(650, 380);
+
+    sf::Text submitText("Delete", font, 24);
+    submitText.setFillColor(sf::Color::Black);
+    submitText.setPosition(725, 395);
+
+    while (window.isOpen() && !isSubmitted) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+
+            if (event.type == sf::Event::TextEntered) {
+                if (event.text.unicode < 128) {
+                    char enteredChar = static_cast<char>(event.text.unicode);
+                    if (enteredChar == '\b' && !username.empty()) {
+                        username.pop_back(); // Backspace
+                    } else if (enteredChar != '\b') {
+                        username += enteredChar; // Ajout des caractères
+                    }
+                    inputText.setString(username); // Met à jour le texte affiché
+                }
+            }
+
+            if (event.type == sf::Event::MouseButtonPressed) {
+                sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+                if (submitButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
+                    isSubmitted = true; // Soumettre le nom d'ami à supprimer
+                }
+            }
+        }
+
+        window.clear(sf::Color::Black);
+
+        // Dessiner le formulaire
+        window.draw(label);
+        window.draw(inputBox);
+        window.draw(inputText);
+        window.draw(submitButton);
+        window.draw(submitText);
+
+        window.display();
+    }
+
+    return username; // Renvoie le nom d'utilisateur à supprimer
+}
+
+void displayLeaderboardGUI(sf::RenderWindow& window, sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard) {
+    sf::RenderTexture renderTex;
+    renderTex.create(window.getSize().x, window.getSize().y);
+    renderTex.clear(sf::Color::Black);
+
+    // Titre
+    sf::Text title("=== Leaderboard ===", font, 50);
+    title.setFillColor(sf::Color::White);
+    title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
+    renderTex.draw(title);
+
+    // Affichage des entrées du leaderboard
+    float yOffset = 150;
+    int rank = 1;
+    for (const auto& entry : leaderboard) {
+        sf::Text line;
+        line.setFont(font);
+        line.setCharacterSize(28);
+        line.setFillColor(sf::Color::Yellow);
+
+        std::ostringstream oss;
+        oss << rank++ << ". " << entry.first << " : " << entry.second;
+        line.setString(oss.str());
+        line.setPosition(window.getSize().x / 2.f - line.getLocalBounds().width / 2.f, yOffset);
+        yOffset += 40;
+
+        renderTex.draw(line);
+    }
+
+    // Message de sortie
+    sf::Text exitText("Press any key to leave...", font, 24);
+    exitText.setFillColor(sf::Color(200, 200, 200));
+    exitText.setPosition(window.getSize().x / 2.f - exitText.getLocalBounds().width / 2.f, yOffset + 40);
+    renderTex.draw(exitText);
+
+    renderTex.display();
+    sf::Sprite sprite(renderTex.getTexture());
+
+    // Boucle d'attente
+    bool wait = true;
+    while (wait && window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close();
+            else if (event.type == sf::Event::MouseButtonPressed || event.type == sf::Event::KeyPressed)
+                wait = false;
+        }
+
+        window.clear();
+        window.draw(sprite);
+        window.display();
+    }
+}
 
 
-void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font){
-    font.loadFromFile("src/resources/Codystar-Regular.ttf");
-
+void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font) {
     sf::Text title("Main Menu", font, 60);
     title.setFillColor(sf::Color::White);
     title.setPosition(610, 50);
 
+    // Boutons principaux
     sf::RectangleShape gamesButton(sf::Vector2f(350, 60));
     gamesButton.setFillColor(sf::Color::Green);
     gamesButton.setPosition(620, 150);
-
     sf::Text gamesText("Games", font, 30);
     gamesText.setFillColor(sf::Color::Black);
     gamesText.setPosition(730, 160);
@@ -108,7 +322,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     sf::RectangleShape friendsButton(sf::Vector2f(350, 60));
     friendsButton.setFillColor(sf::Color::Cyan);
     friendsButton.setPosition(620, 250);
-
     sf::Text friendsText("Friends", font, 30);
     friendsText.setFillColor(sf::Color::Black);
     friendsText.setPosition(730, 260);
@@ -116,7 +329,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     sf::RectangleShape chatButton(sf::Vector2f(350, 60));
     chatButton.setFillColor(sf::Color::Yellow);
     chatButton.setPosition(620, 350);
-
     sf::Text chatText("Chat", font, 30);
     chatText.setFillColor(sf::Color::Black);
     chatText.setPosition(735, 360);
@@ -124,7 +336,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     sf::RectangleShape leaderboardButton(sf::Vector2f(350, 60));
     leaderboardButton.setFillColor(sf::Color::Magenta);
     leaderboardButton.setPosition(620, 450);
-
     sf::Text leaderboardText("Leaderboard", font, 30);
     leaderboardText.setFillColor(sf::Color::Black);
     leaderboardText.setPosition(690, 460);
@@ -132,11 +343,58 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     sf::RectangleShape exitButton(sf::Vector2f(350, 60));
     exitButton.setFillColor(sf::Color::Red);
     exitButton.setPosition(620, 550);
-
     sf::Text exitText("Exit", font, 30);
     exitText.setFillColor(sf::Color::Black);
     exitText.setPosition(750, 560);
 
+    // Boutons "Back"
+    sf::RectangleShape backButton(sf::Vector2f(200, 50));
+    backButton.setFillColor(sf::Color(180, 180, 180));
+    backButton.setPosition(700, 550);
+    sf::Text backText("Back", font, 24);
+    backText.setFillColor(sf::Color::Black);
+    backText.setPosition(770, 560);
+
+    // Sous-menu Friends
+    sf::RectangleShape addFriendButton(sf::Vector2f(300, 50));
+    addFriendButton.setFillColor(sf::Color(200, 230, 255));
+    addFriendButton.setPosition(650, 330);
+    sf::Text addFriendText("Add Friend", font, 24);
+    addFriendText.setFillColor(sf::Color::Black);
+    addFriendText.setPosition(730, 340);
+
+    sf::RectangleShape deleteFriendButton(sf::Vector2f(300, 50));
+    deleteFriendButton.setFillColor(sf::Color(255, 200, 200));
+    deleteFriendButton.setPosition(650, 400);
+    sf::Text deleteFriendText("Delete Friend", font, 24);
+    deleteFriendText.setFillColor(sf::Color::Black);
+    deleteFriendText.setPosition(715, 410);
+
+    sf::RectangleShape listFriendsButton(sf::Vector2f(300, 50));
+    listFriendsButton.setFillColor(sf::Color(220, 255, 220));
+    listFriendsButton.setPosition(650, 470);
+    sf::Text listFriendsText("Friends List", font, 24);
+    listFriendsText.setFillColor(sf::Color::Black);
+    listFriendsText.setPosition(730, 480);
+
+    // Sous-menu Games
+    sf::RectangleShape createGameButton(sf::Vector2f(300, 50));
+    createGameButton.setFillColor(sf::Color(220, 220, 255));
+    createGameButton.setPosition(650, 330);
+    sf::Text createGameText("Create Game", font, 24);
+    createGameText.setFillColor(sf::Color::Black);
+    createGameText.setPosition(720, 340);
+
+    sf::RectangleShape joinGameButton(sf::Vector2f(300, 50));
+    joinGameButton.setFillColor(sf::Color(255, 255, 220));
+    joinGameButton.setPosition(650, 400);
+    sf::Text joinGameText("Join Game", font, 24);
+    joinGameText.setFillColor(sf::Color::Black);
+    joinGameText.setPosition(735, 410);
+
+    bool inFriendsMenu = false;
+    bool inGamesMenu = false;
+    bool inLeaderboardMenu = false;
 
     while (window.isOpen()) {
         sf::Event event;
@@ -147,47 +405,149 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
 
-                if (gamesButton.getGlobalBounds().contains(mousePos)) {
-                    std::cout << "Games clicked!" << std::endl;
-                }
-                if (friendsButton.getGlobalBounds().contains(mousePos)) {
-                    std::cout << "Friends clicked!" << std::endl;
-                }
-                if (chatButton.getGlobalBounds().contains(mousePos)) {
-                    std::cout << "Chat clicked!" << std::endl;
-                }
-                if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
-                    std::cout << "Leaderboard clicked!" << std::endl;
-                }
-                if (exitButton.getGlobalBounds().contains(mousePos)) {
-                    std::cout << "Exit clicked!" << std::endl;
-                    window.close();
-                }
-                if (isMouseOver(friendsButton, mousePos)) {
-                    std::cout << "Friends clicked!" << std::endl;
-                    handleFriendsList(currentUsername, serverDB, window, font); // Appel corrigé
-                }
+                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
+                    if (gamesButton.getGlobalBounds().contains(mousePos)) {
+                        inGamesMenu = true;
+                    }
+                    if (friendsButton.getGlobalBounds().contains(mousePos)) {
+                        inFriendsMenu = true;
+                    }
+                    if (chatButton.getGlobalBounds().contains(mousePos)) {
+                        std::cout << "Chat clicked!" << std::endl;
+                    }
+                    if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
+                        inLeaderboardMenu = true;
+                    }
+                    if (exitButton.getGlobalBounds().contains(mousePos)) {
+                        window.close();
+                    }
+                } else {
+                    if (backButton.getGlobalBounds().contains(mousePos)) {
+                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = false;
+                    }
 
+                    if (inFriendsMenu) {
+                        if (addFriendButton.getGlobalBounds().contains(mousePos)) {
+                            std::string friendUsername = manageFriendsForm(window, font); // Récupérer le nom d'utilisateur
+                            if (!friendUsername.empty()) {
+                                sf::Packet friendPacket;
+                                friendPacket << "New Friend" << currentUsername << friendUsername;
+                                serverDB.send(friendPacket);
+                                friendPacket.clear();
 
+                                if (serverDB.receive(friendPacket) == sf::Socket::Done) {
+                                    StatusInternetCode status;
+                                    friendPacket >> status;
+                                    if (status == StatusInternetCode::SUCCESS_OK) {
+                                        displayMessage(window, "Successfully added " + friendUsername + "!", font);
+                                    } else {
+                                        if (status == StatusInternetCode::BAD_REQUEST) {
+                                            displayMessage(window, "Username already added in friends list!", font);
+                                        } else {
+                                            displayMessage(window, "Username does not exist!", font);
+                                        }
+                                    }
+                                }
+                            }
+
+                        } else if (deleteFriendButton.getGlobalBounds().contains(mousePos)) {
+                            std::string friendUsername = manageDeleteFriendForm(window, font); // Récupérer le nom d'utilisateur
+                            if (!friendUsername.empty()) {
+                                sf::Packet friendPacket;
+                                friendPacket << "Del Friend" << currentUsername << friendUsername;
+                                serverDB.send(friendPacket);
+                                friendPacket.clear();
+
+                                if (serverDB.receive(friendPacket) == sf::Socket::Done) {
+                                    StatusInternetCode status;
+                                    friendPacket >> status;
+                                    if (status == StatusInternetCode::SUCCESS_OK) {
+                                        displayMessage(window, "Successfully deleted " + friendUsername + "!", font);
+                                    } else {
+                                        if (status == StatusInternetCode::BAD_REQUEST) {
+                                            displayMessage(window, "Username not found in friends list!", font);
+                                        } else {
+                                            displayMessage(window, "Username does not exist!", font);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else if (listFriendsButton.getGlobalBounds().contains(mousePos)) {
+                            handleFriendsList(currentUsername, serverDB, window, font);
+                        }
+                    }
+                    if (inGamesMenu) {
+                        if (createGameButton.getGlobalBounds().contains(mousePos)) {
+                            std::cout << "Create Game clicked" << std::endl;
+                            // TODO: handleCreateGame()
+                        } else if (joinGameButton.getGlobalBounds().contains(mousePos)) {
+                            std::cout << "Join Game clicked" << std::endl;
+                            // TODO: handleJoinGame()
+                        }
+                    }
+                    if (inLeaderboardMenu) {
+                        if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
+                            sf::Packet packet;
+                            packet << "Get LB";
+                            serverDB.send(packet);
+
+                            sf::Packet responsePacket;
+
+                            int attempts = 3;
+                            while (attempts-- > 0) {
+                                if (serverDB.receive(responsePacket) == sf::Socket::Done &&
+                                    responsePacket.getDataSize() > 0) {
+                                    break;
+                                }
+                            }
+
+                            std::vector<std::pair<std::string, int>> leaderboard;
+
+                            sf::Uint32 count;
+                            responsePacket >> count;
+
+                            for (sf::Uint32 i = 0; i < count; ++i) {
+                                std::string username;
+                                int score;
+
+                                if (!(responsePacket >> username >> score)) {
+                                    break;
+                                }
+                                leaderboard.emplace_back(username, score);
+                            }
+                            displayLeaderboardGUI(window, font, leaderboard);
+                        }
+                    }
+                }
             }
         }
 
         window.clear(sf::Color::Black);
         window.draw(title);
-        window.draw(gamesButton);
-        window.draw(gamesText);
-        window.draw(friendsButton);
-        window.draw(friendsText);
-        window.draw(chatButton);
-        window.draw(chatText);
-        window.draw(leaderboardButton);
-        window.draw(leaderboardText);
-        window.draw(exitButton);
-        window.draw(exitText);
+
+        if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
+            window.draw(gamesButton); window.draw(gamesText);
+            window.draw(friendsButton); window.draw(friendsText);
+            window.draw(chatButton); window.draw(chatText);
+            window.draw(leaderboardButton); window.draw(leaderboardText);
+            window.draw(exitButton); window.draw(exitText);
+        } else {
+            if (inFriendsMenu) {
+                window.draw(addFriendButton); window.draw(addFriendText);
+                window.draw(deleteFriendButton); window.draw(deleteFriendText);
+                window.draw(listFriendsButton); window.draw(listFriendsText);
+            } else if (inGamesMenu) {
+                window.draw(createGameButton); window.draw(createGameText);
+                window.draw(joinGameButton); window.draw(joinGameText);
+            } else if (inLeaderboardMenu) {
+                window.draw(leaderboardButton); window.draw(leaderboardText);
+            }
+            window.draw(backButton); window.draw(backText);
+        }
         window.display();
     }
 }
-
 
 
 int main() {
@@ -315,12 +675,10 @@ int main() {
                 }
 
                 if (isMouseOver(createAccountButton, mousePos)) {
-                    std::cout << "Create Account clicked!" << std::endl;
                     sendCreateAccountRequest(usernameInput, passwordInput);
 
                 }
                 if (isMouseOver(loginAccountButton, mousePos)) {
-                    std::cout << "Login Account clicked!" << std::endl;
                     bool loginSuccess = sendLoginRequest(usernameInput, passwordInput);
                     if (loginSuccess) {
                         showMainMenu(window, usernameInput, serverDB, font);
@@ -349,7 +707,10 @@ int main() {
             }
 
             usernameText.setString(usernameInput);
-            passwordText.setString(passwordInput);
+
+            // Remplacer le texte du mot de passe par des '*'
+            std::string maskedPassword(passwordInput.length(), '*');
+            passwordText.setString(maskedPassword);
         }
 
         window.clear(sf::Color::Black);
@@ -368,6 +729,5 @@ int main() {
         window.draw(passwordText);
         window.display();
     }
-
     return 0;
 }
