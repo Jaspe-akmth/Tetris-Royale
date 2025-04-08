@@ -1,18 +1,11 @@
-#include <string.h>
 #include <locale.h>
 #include <iostream>
-#include <unistd.h>
-#include <memory>  // For std::unique_ptr
+#include <memory>
 #include<SFML/Network.hpp>
-#include <typeinfo>
-#include <chrono>
-#include <thread>
 #include "../include/endlessGame.hpp"
-#include "../include/menuManager.hpp"
-#include "../include/displayer.hpp"
 #include "../include/serverConst.hpp"
-#include "../include/gameConst.hpp"
 #include <SFML/Graphics.hpp>
+#include <sstream>
 
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
@@ -257,6 +250,61 @@ std::string manageDeleteFriendForm(sf::RenderWindow& window, sf::Font& font) {
     return username; // Renvoie le nom d'utilisateur à supprimer
 }
 
+void displayLeaderboardGUI(sf::RenderWindow& window, sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard) {
+    sf::RenderTexture renderTex;
+    renderTex.create(window.getSize().x, window.getSize().y);
+    renderTex.clear(sf::Color::Black);
+
+    // Titre
+    sf::Text title("=== Leaderboard ===", font, 50);
+    title.setFillColor(sf::Color::White);
+    title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
+    renderTex.draw(title);
+
+    // Affichage des entrées du leaderboard
+    float yOffset = 150;
+    int rank = 1;
+    for (const auto& entry : leaderboard) {
+        sf::Text line;
+        line.setFont(font);
+        line.setCharacterSize(28);
+        line.setFillColor(sf::Color::Yellow);
+
+        std::ostringstream oss;
+        oss << rank++ << ". " << entry.first << " : " << entry.second;
+        line.setString(oss.str());
+        line.setPosition(window.getSize().x / 2.f - line.getLocalBounds().width / 2.f, yOffset);
+        yOffset += 40;
+
+        renderTex.draw(line);
+    }
+
+    // Message de sortie
+    sf::Text exitText("Press any key to leave...", font, 24);
+    exitText.setFillColor(sf::Color(200, 200, 200));
+    exitText.setPosition(window.getSize().x / 2.f - exitText.getLocalBounds().width / 2.f, yOffset + 40);
+    renderTex.draw(exitText);
+
+    renderTex.display();
+    sf::Sprite sprite(renderTex.getTexture());
+
+    // Boucle d'attente
+    bool wait = true;
+    while (wait && window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close();
+            else if (event.type == sf::Event::MouseButtonPressed || event.type == sf::Event::KeyPressed)
+                wait = false;
+        }
+
+        window.clear();
+        window.draw(sprite);
+        window.display();
+    }
+}
+
 
 void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font) {
     sf::Text title("Main Menu", font, 60);
@@ -402,7 +450,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                                 }
                             }
 
-                    } else if (deleteFriendButton.getGlobalBounds().contains(mousePos)) {
+                        } else if (deleteFriendButton.getGlobalBounds().contains(mousePos)) {
                             std::string friendUsername = manageDeleteFriendForm(window, font); // Récupérer le nom d'utilisateur
                             if (!friendUsername.empty()) {
                                 sf::Packet friendPacket;
@@ -429,7 +477,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             handleFriendsList(currentUsername, serverDB, window, font);
                         }
                     }
-
                     if (inGamesMenu) {
                         if (createGameButton.getGlobalBounds().contains(mousePos)) {
                             std::cout << "Create Game clicked" << std::endl;
@@ -439,10 +486,38 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             // TODO: handleJoinGame()
                         }
                     }
-
                     if (inLeaderboardMenu) {
-                        std::cout << "Leaderboard (détail) affiché" << std::endl;
-                        // TODO: handleLeaderboardDetails()
+                        if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
+                            sf::Packet packet;
+                            packet << "Get LB";
+                            serverDB.send(packet);
+
+                            sf::Packet responsePacket;
+
+                            int attempts = 3;
+                            while (attempts-- > 0) {
+                                if (serverDB.receive(responsePacket) == sf::Socket::Done &&
+                                    responsePacket.getDataSize() > 0) {
+                                    break;
+                                }
+                            }
+
+                            std::vector<std::pair<std::string, int>> leaderboard;
+
+                            sf::Uint32 count;
+                            responsePacket >> count;
+
+                            for (sf::Uint32 i = 0; i < count; ++i) {
+                                std::string username;
+                                int score;
+
+                                if (!(responsePacket >> username >> score)) {
+                                    break;
+                                }
+                                leaderboard.emplace_back(username, score);
+                            }
+                            displayLeaderboardGUI(window, font, leaderboard);
+                        }
                     }
                 }
             }
@@ -466,22 +541,13 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                 window.draw(createGameButton); window.draw(createGameText);
                 window.draw(joinGameButton); window.draw(joinGameText);
             } else if (inLeaderboardMenu) {
-                sf::Text lb("Leaderboard View", font, 40);
-                lb.setFillColor(sf::Color::White);
-                lb.setPosition(640, 300);
-                window.draw(lb);
+                window.draw(leaderboardButton); window.draw(leaderboardText);
             }
-
             window.draw(backButton); window.draw(backText);
         }
-
         window.display();
     }
 }
-
-
-
-
 
 
 int main() {
@@ -609,12 +675,10 @@ int main() {
                 }
 
                 if (isMouseOver(createAccountButton, mousePos)) {
-                    std::cout << "Create Account clicked!" << std::endl;
                     sendCreateAccountRequest(usernameInput, passwordInput);
 
                 }
                 if (isMouseOver(loginAccountButton, mousePos)) {
-                    std::cout << "Login Account clicked!" << std::endl;
                     bool loginSuccess = sendLoginRequest(usernameInput, passwordInput);
                     if (loginSuccess) {
                         showMainMenu(window, usernameInput, serverDB, font);
@@ -665,6 +729,5 @@ int main() {
         window.draw(passwordText);
         window.display();
     }
-
     return 0;
 }
