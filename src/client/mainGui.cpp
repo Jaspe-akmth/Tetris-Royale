@@ -36,7 +36,7 @@ std::string manageChatForm(sf::RenderWindow& window, sf::Font& font) {
 
     sf::Text sendText("Send", font, 24);
     sendText.setFillColor(sf::Color::Black);
-    sendText.setPosition(868, 413);
+    sendText.setPosition(725, 393);
 
     while (window.isOpen() && !isSubmitted) {
         sf::Event event;
@@ -561,15 +561,15 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                                 sf::Packet sendPacket;
                                 sendPacket << "Send Chat" << message << currentUsername;
                                 serverDB.send(sendPacket);
-                                sendPacket.clear();
 
-                                if (serverDB.receive(sendPacket) == sf::Socket::Done) {
+                                sf::Packet receivePacket;
+                                if (serverDB.receive(receivePacket) == sf::Socket::Done) {
                                     StatusInternetCode status;
-                                    sendPacket >> status;
+                                    receivePacket >> status;
                                     if (status == StatusInternetCode::SUCCESS_OK) {
                                         displayMessage(window, "Message successfully sent!", font);
                                     } else {
-                                            displayMessage(window, "An error occured.", font);
+                                            displayMessage(window, "An error occurred.", font);
                                         }
                                     }
                                 }
