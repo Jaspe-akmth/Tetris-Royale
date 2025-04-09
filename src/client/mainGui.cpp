@@ -6,7 +6,71 @@
 #include "../include/serverConst.hpp"
 #include <SFML/Graphics.hpp>
 #include <sstream>
+#include <chrono>
 #include <thread>
+
+void displayMiniChat(sf::RenderWindow& window, sf::Font& font,
+                     const std::vector<std::pair<std::string, std::string>>& chatHistory)
+{
+    sf::RectangleShape chatBox(sf::Vector2f(250, 300));
+    chatBox.setFillColor(sf::Color(50, 50, 50, 200));
+    chatBox.setPosition(20, 150);
+
+    sf::Text title("Chat", font, 24);
+    title.setFillColor(sf::Color::White);
+    title.setPosition(chatBox.getPosition().x + 10, chatBox.getPosition().y + 10);
+
+    window.draw(chatBox);
+    window.draw(title);
+
+    int maxLines = 12;
+    int startLine = std::max(0, static_cast<int>(chatHistory.size()) - maxLines);
+    int yOffset = chatBox.getPosition().y + 40;
+
+    for (int i = startLine; i < chatHistory.size(); ++i)
+    {
+        const auto& [user, msg] = chatHistory[i];
+        std::string line = user + ": " + msg;
+
+        sf::Text messageText(line, font, 16);
+        messageText.setFillColor(sf::Color::White);
+        messageText.setPosition(chatBox.getPosition().x + 10, yOffset);
+        window.draw(messageText);
+        yOffset += 20;
+    }
+}
+
+void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running, std::vector<std::pair<std::string, std::string>>& chatHistory){
+    while (running)
+    {
+        sf::Packet getPacket;
+        getPacket << "Get Chat";
+        serverDB.send(getPacket);
+
+        sf::Packet responsePacket;
+        if (serverDB.receive(responsePacket) == sf::Socket::Done)
+        {
+            sf::Uint32 messageCount;
+            responsePacket >> messageCount;
+
+            std::vector<std::pair<std::string, std::string>> newHistory;
+            for (sf::Uint32 i = 0; i < messageCount; ++i)
+            {
+                std::string username, message;
+                responsePacket >> username >> message;
+                newHistory.emplace_back(username, message);
+            }
+
+            // Update chat history only if there are new messages
+            if (newHistory != chatHistory)
+            {
+                chatHistory = newHistory;
+            }
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Fetch messages every second
+    }
+}
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
     return button.getGlobalBounds().contains(mousePos);
@@ -373,7 +437,7 @@ void displayLeaderboardGUI(sf::RenderWindow& window, sf::Font& font, const std::
 }
 
 
-void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font) {
+void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font, std::vector<std::pair<std::string, std::string>>& chatHistory) {
     sf::Text title("Main Menu", font, 60);
     title.setFillColor(sf::Color::White);
     title.setPosition(610, 50);
@@ -635,6 +699,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
             }
             window.draw(backButton); window.draw(backText);
         }
+        displayMiniChat(window, font, chatHistory);
         window.display();
     }
 }
@@ -707,6 +772,12 @@ int main() {
 
     sf::TcpSocket serverDB, serverGameController;
 
+    std::vector<std::pair<std::string, std::string>> chatHistory;
+    std::atomic<bool> runningChat(true);
+
+    // Start fetching messages in background
+    std::thread chatThread(fetchChatMessages, std::ref(serverDB), std::ref(runningChat), std::ref(chatHistory));
+
     enum class FocusedField { None, Username, Password };
     FocusedField focusedField = FocusedField::None;
 
@@ -773,7 +844,7 @@ int main() {
                 if (isMouseOver(loginAccountButton, mousePos)) {
                     bool loginSuccess = sendLoginRequest(usernameInput, passwordInput);
                     if (loginSuccess) {
-                        showMainMenu(window, usernameInput, serverDB, font);
+                        showMainMenu(window, usernameInput, serverDB, font, chatHistory);
 
                     }
                 }
@@ -820,6 +891,10 @@ int main() {
         window.draw(passwordField);
         window.draw(passwordText);
         window.display();
+    }
+    runningChat = false;
+    if (chatThread.joinable()) {
+        chatThread.join();
     }
     return 0;
 }
