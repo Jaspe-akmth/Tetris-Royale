@@ -21,11 +21,6 @@ public:
     MenuManager(WINDOW* win);
     ~MenuManager();
 
-    void startChatThread(sf::TcpSocket& serverDB, MenuManager& menuManager);
-    void stopChatThread();
-    void refreshChatWindow();
-    void displayChat();
-
     void displaymessage(const std::vector<std::string>& chatMessages);
 
 
