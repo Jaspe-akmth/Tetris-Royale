@@ -6,10 +6,77 @@
 #include "../include/serverConst.hpp"
 #include <SFML/Graphics.hpp>
 #include <sstream>
-
+#include <thread>
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
     return button.getGlobalBounds().contains(mousePos);
+}
+
+std::string manageChatForm(sf::RenderWindow& window, sf::Font& font) {
+ std::string message;
+    bool isSubmitted = false;
+
+    // Création du champ de texte
+    sf::RectangleShape inputBox(sf::Vector2f(300, 40));
+    inputBox.setFillColor(sf::Color(220, 220, 220));
+    inputBox.setPosition(650, 300);
+
+    sf::Text inputText("", font, 24);
+    inputText.setFillColor(sf::Color::Black);
+    inputText.setPosition(655, 305);
+
+    sf::Text label("Enter your message :", font, 24);
+    label.setFillColor(sf::Color::White);
+    label.setPosition(650, 260);
+
+    // Création du bouton pour envoyer le message
+    sf::RectangleShape sendButton(sf::Vector2f(200, 50));
+    sendButton.setFillColor(sf::Color(152, 251, 152));
+    sendButton.setPosition(650, 380);
+
+    sf::Text sendText("Send", font, 24);
+    sendText.setFillColor(sf::Color::Black);
+    sendText.setPosition(868, 413);
+
+    while (window.isOpen() && !isSubmitted) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+
+            if (event.type == sf::Event::TextEntered) {
+                if (event.text.unicode < 128) {
+                    char enteredChar = static_cast<char>(event.text.unicode);
+                    if (enteredChar == '\b' && !message.empty()) {
+                        message.pop_back();
+                    } else if (enteredChar != '\b') {
+                        message += enteredChar;
+                    }
+                    inputText.setString(message);
+                }
+            }
+
+            if (event.type == sf::Event::MouseButtonPressed) {
+                sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+                if (sendButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
+                    isSubmitted = true;
+                }
+            }
+        }
+
+        window.clear(sf::Color::Black);
+
+        window.draw(label);
+        window.draw(inputBox);
+        window.draw(inputText);
+        window.draw(sendButton);
+        window.draw(sendText);
+
+        window.display();
+    }
+
+    return message; // Renvoie le message entrée
 }
 
 void displayFriendsList(const std::vector<std::string>& friendUsernames, sf::RenderWindow& window, sf::Font& font) {
@@ -326,12 +393,12 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     friendsText.setFillColor(sf::Color::Black);
     friendsText.setPosition(730, 260);
 
-    sf::RectangleShape chatButton(sf::Vector2f(350, 60));
-    chatButton.setFillColor(sf::Color(255, 255, 204));
-    chatButton.setPosition(620, 350);
-    sf::Text chatText("Chat", font, 30);
-    chatText.setFillColor(sf::Color::Black);
-    chatText.setPosition(735, 360);
+    sf::RectangleShape sendChatButton(sf::Vector2f(350, 60));
+    sendChatButton.setFillColor(sf::Color(255, 255, 204));
+    sendChatButton.setPosition(620, 350);
+    sf::Text sendChatText("Send Chat", font, 30);
+    sendChatText.setFillColor(sf::Color::Black);
+    sendChatText.setPosition(708, 363);
 
     sf::RectangleShape leaderboardButton(sf::Vector2f(350, 60));
     leaderboardButton.setFillColor(sf::Color(255, 182, 193));
@@ -395,6 +462,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     bool inFriendsMenu = false;
     bool inGamesMenu = false;
     bool inLeaderboardMenu = false;
+    bool inSendChatMenu = false;
 
     while (window.isOpen()) {
         sf::Event event;
@@ -405,15 +473,15 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
 
-                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
+                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu && !inSendChatMenu) {
                     if (gamesButton.getGlobalBounds().contains(mousePos)) {
                         inGamesMenu = true;
                     }
                     if (friendsButton.getGlobalBounds().contains(mousePos)) {
                         inFriendsMenu = true;
                     }
-                    if (chatButton.getGlobalBounds().contains(mousePos)) {
-                        std::cout << "Chat clicked!" << std::endl;
+                    if (sendChatButton.getGlobalBounds().contains(mousePos)) {
+                        inSendChatMenu = true;
                     }
                     if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
                         inLeaderboardMenu = true;
@@ -423,7 +491,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     }
                 } else {
                     if (backButton.getGlobalBounds().contains(mousePos)) {
-                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = false;
+                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = inSendChatMenu = false;
                     }
 
                     if (inFriendsMenu) {
@@ -486,6 +554,28 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             // TODO: handleJoinGame()
                         }
                     }
+                    if (inSendChatMenu) {
+                        if (sendChatButton.getGlobalBounds().contains(mousePos)) {
+                            std::string message = manageChatForm(window, font); // Récupérer le message à envoyer
+                            if (!message.empty()) {
+                                sf::Packet sendPacket;
+                                sendPacket << "Send Chat" << message << currentUsername;
+                                serverDB.send(sendPacket);
+                                sendPacket.clear();
+
+                                if (serverDB.receive(sendPacket) == sf::Socket::Done) {
+                                    StatusInternetCode status;
+                                    sendPacket >> status;
+                                    if (status == StatusInternetCode::SUCCESS_OK) {
+                                        displayMessage(window, "Message successfully sent!", font);
+                                    } else {
+                                            displayMessage(window, "An error occured.", font);
+                                        }
+                                    }
+                                }
+                            }
+                    }
+
                     if (inLeaderboardMenu) {
                         if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
                             sf::Packet packet;
@@ -529,7 +619,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
         if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
             window.draw(gamesButton); window.draw(gamesText);
             window.draw(friendsButton); window.draw(friendsText);
-            window.draw(chatButton); window.draw(chatText);
+            window.draw(sendChatButton); window.draw(sendChatText);
             window.draw(leaderboardButton); window.draw(leaderboardText);
             window.draw(exitButton); window.draw(exitText);
         } else {
@@ -551,6 +641,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
 
 
 int main() {
+    std::string currentUsername;
     sf::RenderWindow window(sf::VideoMode(1600, 1200), "Menu");
 
     sf::Font font;
@@ -634,6 +725,7 @@ int main() {
             if (statusCode == StatusInternetCode::SUCCESS_OK) {
                 serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
                 std::cout << "Login successful!" << std::endl;
+                currentUsername = username;
                 return true;
             } else {
                 std::cout << "Login failed." << std::endl;
