@@ -6,10 +6,141 @@
 #include "../include/serverConst.hpp"
 #include <SFML/Graphics.hpp>
 #include <sstream>
+#include <chrono>
+#include <thread>
 
+void displayMiniChat(sf::RenderWindow& window, sf::Font& font,
+                     const std::vector<std::pair<std::string, std::string>>& chatHistory)
+{
+    sf::RectangleShape chatBox(sf::Vector2f(250, 300));
+    chatBox.setFillColor(sf::Color(50, 50, 50, 200));
+    chatBox.setPosition(20, 150);
+
+    sf::Text title("Chat", font, 24);
+    title.setFillColor(sf::Color::White);
+    title.setPosition(chatBox.getPosition().x + 10, chatBox.getPosition().y + 10);
+
+    window.draw(chatBox);
+    window.draw(title);
+
+    int maxLines = 12;
+    int startLine = std::max(0, static_cast<int>(chatHistory.size()) - maxLines);
+    int yOffset = chatBox.getPosition().y + 40;
+
+    for (int i = startLine; i < chatHistory.size(); ++i)
+    {
+        const auto& [user, msg] = chatHistory[i];
+        std::string line = user + ": " + msg;
+
+        sf::Text messageText(line, font, 16);
+        messageText.setFillColor(sf::Color::White);
+        messageText.setPosition(chatBox.getPosition().x + 10, yOffset);
+        window.draw(messageText);
+        yOffset += 20;
+    }
+}
+
+void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running, std::vector<std::pair<std::string, std::string>>& chatHistory){
+    while (running)
+    {
+        sf::Packet getPacket;
+        getPacket << "Get Chat";
+        serverDB.send(getPacket);
+
+        sf::Packet responsePacket;
+        if (serverDB.receive(responsePacket) == sf::Socket::Done)
+        {
+            sf::Uint32 messageCount;
+            responsePacket >> messageCount;
+
+            std::vector<std::pair<std::string, std::string>> newHistory;
+            for (sf::Uint32 i = 0; i < messageCount; ++i)
+            {
+                std::string username, message;
+                responsePacket >> username >> message;
+                newHistory.emplace_back(username, message);
+            }
+
+            // Update chat history only if there are new messages
+            if (newHistory != chatHistory)
+            {
+                chatHistory = newHistory;
+            }
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Fetch messages every second
+    }
+}
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
     return button.getGlobalBounds().contains(mousePos);
+}
+
+std::string manageChatForm(sf::RenderWindow& window, sf::Font& font) {
+ std::string message;
+    bool isSubmitted = false;
+
+    // Création du champ de texte
+    sf::RectangleShape inputBox(sf::Vector2f(300, 40));
+    inputBox.setFillColor(sf::Color(220, 220, 220));
+    inputBox.setPosition(650, 300);
+
+    sf::Text inputText("", font, 24);
+    inputText.setFillColor(sf::Color::Black);
+    inputText.setPosition(655, 305);
+
+    sf::Text label("Enter your message :", font, 24);
+    label.setFillColor(sf::Color::White);
+    label.setPosition(650, 260);
+
+    // Création du bouton pour envoyer le message
+    sf::RectangleShape sendButton(sf::Vector2f(200, 50));
+    sendButton.setFillColor(sf::Color(152, 251, 152));
+    sendButton.setPosition(650, 380);
+
+    sf::Text sendText("Send", font, 24);
+    sendText.setFillColor(sf::Color::Black);
+    sendText.setPosition(725, 393);
+
+    while (window.isOpen() && !isSubmitted) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+
+            if (event.type == sf::Event::TextEntered) {
+                if (event.text.unicode < 128) {
+                    char enteredChar = static_cast<char>(event.text.unicode);
+                    if (enteredChar == '\b' && !message.empty()) {
+                        message.pop_back();
+                    } else if (enteredChar != '\b') {
+                        message += enteredChar;
+                    }
+                    inputText.setString(message);
+                }
+            }
+
+            if (event.type == sf::Event::MouseButtonPressed) {
+                sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+                if (sendButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
+                    isSubmitted = true;
+                }
+            }
+        }
+
+        window.clear(sf::Color::Black);
+
+        window.draw(label);
+        window.draw(inputBox);
+        window.draw(inputText);
+        window.draw(sendButton);
+        window.draw(sendText);
+
+        window.display();
+    }
+
+    return message; // Renvoie le message entrée
 }
 
 void displayFriendsList(const std::vector<std::string>& friendUsernames, sf::RenderWindow& window, sf::Font& font) {
@@ -306,7 +437,7 @@ void displayLeaderboardGUI(sf::RenderWindow& window, sf::Font& font, const std::
 }
 
 
-void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font) {
+void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::Font& font, std::vector<std::pair<std::string, std::string>>& chatHistory) {
     sf::Text title("Main Menu", font, 60);
     title.setFillColor(sf::Color::White);
     title.setPosition(610, 50);
@@ -326,12 +457,12 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     friendsText.setFillColor(sf::Color::Black);
     friendsText.setPosition(730, 260);
 
-    sf::RectangleShape chatButton(sf::Vector2f(350, 60));
-    chatButton.setFillColor(sf::Color(255, 255, 204));
-    chatButton.setPosition(620, 350);
-    sf::Text chatText("Chat", font, 30);
-    chatText.setFillColor(sf::Color::Black);
-    chatText.setPosition(735, 360);
+    sf::RectangleShape sendChatButton(sf::Vector2f(350, 60));
+    sendChatButton.setFillColor(sf::Color(255, 255, 204));
+    sendChatButton.setPosition(620, 350);
+    sf::Text sendChatText("Send Chat", font, 30);
+    sendChatText.setFillColor(sf::Color::Black);
+    sendChatText.setPosition(708, 363);
 
     sf::RectangleShape leaderboardButton(sf::Vector2f(350, 60));
     leaderboardButton.setFillColor(sf::Color(255, 182, 193));
@@ -395,6 +526,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     bool inFriendsMenu = false;
     bool inGamesMenu = false;
     bool inLeaderboardMenu = false;
+    bool inSendChatMenu = false;
 
     while (window.isOpen()) {
         sf::Event event;
@@ -405,15 +537,15 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
 
-                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
+                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu && !inSendChatMenu) {
                     if (gamesButton.getGlobalBounds().contains(mousePos)) {
                         inGamesMenu = true;
                     }
                     if (friendsButton.getGlobalBounds().contains(mousePos)) {
                         inFriendsMenu = true;
                     }
-                    if (chatButton.getGlobalBounds().contains(mousePos)) {
-                        std::cout << "Chat clicked!" << std::endl;
+                    if (sendChatButton.getGlobalBounds().contains(mousePos)) {
+                        inSendChatMenu = true;
                     }
                     if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
                         inLeaderboardMenu = true;
@@ -423,7 +555,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     }
                 } else {
                     if (backButton.getGlobalBounds().contains(mousePos)) {
-                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = false;
+                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = inSendChatMenu = false;
                     }
 
                     if (inFriendsMenu) {
@@ -486,6 +618,28 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             // TODO: handleJoinGame()
                         }
                     }
+                    if (inSendChatMenu) {
+                        if (sendChatButton.getGlobalBounds().contains(mousePos)) {
+                            std::string message = manageChatForm(window, font); // Récupérer le message à envoyer
+                            if (!message.empty()) {
+                                sf::Packet sendPacket;
+                                sendPacket << "Send Chat" << message << currentUsername;
+                                serverDB.send(sendPacket);
+
+                                sf::Packet receivePacket;
+                                if (serverDB.receive(receivePacket) == sf::Socket::Done) {
+                                    StatusInternetCode status;
+                                    receivePacket >> status;
+                                    if (status == StatusInternetCode::SUCCESS_OK) {
+                                        displayMessage(window, "Message successfully sent!", font);
+                                    } else {
+                                            displayMessage(window, "An error occurred.", font);
+                                        }
+                                    }
+                                }
+                            }
+                    }
+
                     if (inLeaderboardMenu) {
                         if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
                             sf::Packet packet;
@@ -529,7 +683,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
         if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
             window.draw(gamesButton); window.draw(gamesText);
             window.draw(friendsButton); window.draw(friendsText);
-            window.draw(chatButton); window.draw(chatText);
+            window.draw(sendChatButton); window.draw(sendChatText);
             window.draw(leaderboardButton); window.draw(leaderboardText);
             window.draw(exitButton); window.draw(exitText);
         } else {
@@ -545,12 +699,14 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
             }
             window.draw(backButton); window.draw(backText);
         }
+        displayMiniChat(window, font, chatHistory);
         window.display();
     }
 }
 
 
 int main() {
+    std::string currentUsername;
     sf::RenderWindow window(sf::VideoMode(1600, 1200), "Menu");
 
     sf::Font font;
@@ -616,6 +772,12 @@ int main() {
 
     sf::TcpSocket serverDB, serverGameController;
 
+    std::vector<std::pair<std::string, std::string>> chatHistory;
+    std::atomic<bool> runningChat(true);
+
+    // Start fetching messages in background
+    std::thread chatThread(fetchChatMessages, std::ref(serverDB), std::ref(runningChat), std::ref(chatHistory));
+
     enum class FocusedField { None, Username, Password };
     FocusedField focusedField = FocusedField::None;
 
@@ -634,6 +796,7 @@ int main() {
             if (statusCode == StatusInternetCode::SUCCESS_OK) {
                 serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
                 std::cout << "Login successful!" << std::endl;
+                currentUsername = username;
                 return true;
             } else {
                 std::cout << "Login failed." << std::endl;
@@ -681,7 +844,7 @@ int main() {
                 if (isMouseOver(loginAccountButton, mousePos)) {
                     bool loginSuccess = sendLoginRequest(usernameInput, passwordInput);
                     if (loginSuccess) {
-                        showMainMenu(window, usernameInput, serverDB, font);
+                        showMainMenu(window, usernameInput, serverDB, font, chatHistory);
 
                     }
                 }
@@ -728,6 +891,10 @@ int main() {
         window.draw(passwordField);
         window.draw(passwordText);
         window.display();
+    }
+    runningChat = false;
+    if (chatThread.joinable()) {
+        chatThread.join();
     }
     return 0;
 }
