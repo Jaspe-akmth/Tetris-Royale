@@ -6,7 +6,7 @@
 #include "ncursesw/cursesw.h"
 #include <memory>  // For std::unique_ptr
 #include <SFML/Network.hpp>
-#include <typeinfo>
+#include <atomic>
 #include <chrono>
 #include <thread>
 #include "../include/endlessGame.hpp"

@@ -8,6 +8,7 @@
 #include <sstream>
 #include <chrono>
 #include <thread>
+#include <atomic>
 
 void displayMiniChat(sf::RenderWindow& window, sf::Font& font,
                      const std::vector<std::pair<std::string, std::string>>& chatHistory)
