@@ -30,6 +30,7 @@ void Displayer::initWindowGame(int nbPlayer){
     for(int i = 0; i < nbPlayer; ++i){ //should take the number of player
         int x = 2+ 22*(i%4)+1;
         int y = i<4?0:23;
+        y++; //+1 Because we have a tearing if we start at 0
 
         windowsGame.push_back(newwin(23,22,y,x));
         if(i != playerNum)
