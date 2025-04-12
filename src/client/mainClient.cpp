@@ -329,8 +329,6 @@ int main(int argc, const char* argv[]){
     //Chat things
     std::vector<std::pair<std::string, std::string>> chatHistory;
     std::atomic<bool> running(true);
-    WINDOW* chatWin = displayer.getChatWindow(); // Create the mini chat window
-
     //Defining Menu && menut item
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
         {"Create Game", [&]()
@@ -587,19 +585,21 @@ int main(int argc, const char* argv[]){
                         menuManager.addMenu(friendMenu.get());
                         menuManager.addMenu(chatMenu.get());
                         menuManager.addMenu(leaderboardMenu.get());
+                        
+                        displayer.initWindowChat();
                         //Launching chat Threads
                         std::thread fetchMessages([&]()
-                                {
+                            {
                                 fetchChatMessages(serverDB, running, chatHistory);
-                                });
+                            });
                         std::thread updateChatWindow([&]() 
-                                {
+                            {
                                 while (running) 
                                 {
-                                displayMiniChat(chatWin, chatHistory);
+                                displayMiniChat(displayer.getChatWindow(), chatHistory);
                                 std::this_thread::sleep_for(std::chrono::milliseconds(250));  // Refresh UI every 250ms
                                 }
-                                });
+                            });
                         threadsVector.emplace_back(std::move(fetchMessages)); // Move because apparently emplace_back use the copy constructor
                         threadsVector.emplace_back(std::move(updateChatWindow)); // Same
                     }
