@@ -19,17 +19,16 @@ void Displayer::initColors() {
     init_pair(4, COLOR_BLUE, -1);
     init_pair(5, COLOR_MAGENTA, -1);
     init_pair(6, COLOR_CYAN, -1);
-    init_pair(7, COLOR_WHITE, -1);
+    init_pair(7, -1, -1);
     init_pair(8, COLOR_ORANGE, -1);
     init_pair(9, -1, COLOR_WHITE);
-
-
 }
 
 void Displayer::initWindowGame(int nbPlayer){
     for(int i = 0; i < nbPlayer; ++i){ //should take the number of player
         int x = 2+ 22*(i%4)+1;
         int y = i<4?0:23;
+        y++; //+1 Because we have a tearing if we start at 0
 
         windowsGame.push_back(newwin(23,22,y,x));
         if(i != playerNum)
@@ -44,9 +43,42 @@ void Displayer::initWindowGame(int nbPlayer){
     }
     doupdate();
 }
+
 void Displayer::initWindowMatchmaking(){
-    matchmakingWindow = newwin(30, 80, 5, 5);
+    int height = 30;
+    int width = 55;
+    int startx = 0;
+    int starty = 0; 
+    matchmakingWindow = newwin(height, width, starty, startx);
 }
+
+void Displayer::initWindowChat() {
+    Logger::add("Displayer", ::COLS);
+    Logger::add("Displayer", ::LINES);
+    int screenHeight, screenWidth;
+    getmaxyx(stdscr, screenHeight, screenWidth);
+
+    int chatHeight = 10;
+    int chatWidth = 40;
+
+    int x = screenWidth - chatWidth - 1;
+    int y = 5;
+    Logger::add("Displayer", x);
+    Logger::add("Displayer", y);
+    Logger::add("Displayer", screenWidth);
+    Logger::add("Displayer", screenHeight);
+    Logger::add("Displayer", ::COLS);
+    Logger::add("Displayer", ::LINES);
+
+    chatWindow = newwin(chatHeight, chatWidth, y, x);
+
+    // Draw a border around the window
+    box(chatWindow, 0, 0);
+
+    // Refresh the window to display the border immediately
+    wrefresh(chatWindow);
+}
+
 std::vector<WINDOW*> Displayer::getWindowsGame(){
     return windowsGame;
 }
@@ -155,6 +187,7 @@ void Displayer::displayPageOfRequestPort(int& port){
 void Displayer::setPlayerNum(int newPlayerNum){
     playerNum = newPlayerNum;
 }
+
 WINDOW* Displayer::getMatchmakingWindow(){return matchmakingWindow;}
 
 bool Displayer::askIsPlayer(){
@@ -175,30 +208,6 @@ bool Displayer::askIsPlayer(){
     return false;
 }
 
-void Displayer::initWindowChat() {
-    chatWindow = newwin(10, 40, 0, 0);
-    box(chatWindow, 0, 0);
-    wrefresh(chatWindow);
-}
-
 WINDOW* Displayer::getChatWindow() {
-    // Get the screen size
-    int screenHeight, screenWidth;
-    getmaxyx(stdscr, screenHeight, screenWidth);
-
-    int chatHeight = 10;
-    int chatWidth = 40;
-
-    int x = screenWidth - chatWidth - 1;
-    int y = 5;
-
-    WINDOW* chatWin = newwin(chatHeight, chatWidth, y, x);
-
-    // Draw a border around the window
-    box(chatWin, 0, 0);
-
-    // Refresh the window to display the border immediately
-    wrefresh(chatWin);
-
-    return chatWin;
+    return chatWindow;
 }

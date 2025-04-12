@@ -169,7 +169,10 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
         serverDB.send(updatePacket);
         usleep(100 * 1000);
     }
-    wclear(gameWindow);
+
+    clear();
+    refresh();
+    delwin(gameWindow);
 }
 
 void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string username, Displayer& displayer, int gamePort)
@@ -200,6 +203,9 @@ void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string
     if(statusCode != StatusInternetCode::SUCCESS_OK)
         return;
     packet >> typeUser >> typeGame;
+
+    clear();
+    refresh();
 
     wtimeout(matchmakingWindow,1000);
     std::vector<std::string> players, observers;
@@ -237,6 +243,9 @@ void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string
 
     int idPlayer;
     packet >> idPlayer;
+
+    clear();
+    refresh();
     delwin(matchmakingWindow);
 
     if(typeUser == "Player")
@@ -320,8 +329,6 @@ int main(int argc, const char* argv[]){
     //Chat things
     std::vector<std::pair<std::string, std::string>> chatHistory;
     std::atomic<bool> running(true);
-    WINDOW* chatWin = displayer.getChatWindow(); // Create the mini chat window
-
     //Defining Menu && menut item
     std::vector<std::pair<std::string, std::function<void()>>> gameMenuItem = {
         {"Create Game", [&]()
@@ -545,6 +552,8 @@ int main(int argc, const char* argv[]){
     std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
         {"Create account", [&menuManager, &serverDB]()
             {
+                clear();
+                refresh();
                 std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
                 sf::Packet packet;
                 serverDB.connect("127.0.0.1", DB_SERVER_PORT);
@@ -554,6 +563,8 @@ int main(int argc, const char* argv[]){
             }},
         {"Login account", [&]()
             {
+                clear();
+                refresh();
                 serverDB.connect("127.0.0.1", DB_SERVER_PORT);
                 std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
                 sf::Packet packet;
@@ -574,19 +585,21 @@ int main(int argc, const char* argv[]){
                         menuManager.addMenu(friendMenu.get());
                         menuManager.addMenu(chatMenu.get());
                         menuManager.addMenu(leaderboardMenu.get());
+                        
+                        displayer.initWindowChat();
                         //Launching chat Threads
                         std::thread fetchMessages([&]()
-                                {
+                            {
                                 fetchChatMessages(serverDB, running, chatHistory);
-                                });
+                            });
                         std::thread updateChatWindow([&]() 
-                                {
+                            {
                                 while (running) 
                                 {
-                                displayMiniChat(chatWin, chatHistory);
+                                displayMiniChat(displayer.getChatWindow(), chatHistory);
                                 std::this_thread::sleep_for(std::chrono::milliseconds(250));  // Refresh UI every 250ms
                                 }
-                                });
+                            });
                         threadsVector.emplace_back(std::move(fetchMessages)); // Move because apparently emplace_back use the copy constructor
                         threadsVector.emplace_back(std::move(updateChatWindow)); // Same
                     }
