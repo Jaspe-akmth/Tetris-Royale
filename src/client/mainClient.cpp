@@ -169,7 +169,10 @@ void startGame(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, Displayer& di
         serverDB.send(updatePacket);
         usleep(100 * 1000);
     }
-    wclear(gameWindow);
+
+    clear();
+    refresh();
+    delwin(gameWindow);
 }
 
 void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string username, Displayer& displayer, int gamePort)
@@ -200,6 +203,9 @@ void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string
     if(statusCode != StatusInternetCode::SUCCESS_OK)
         return;
     packet >> typeUser >> typeGame;
+
+    clear();
+    refresh();
 
     wtimeout(matchmakingWindow,1000);
     std::vector<std::string> players, observers;
@@ -237,6 +243,9 @@ void matchmaking(sf::TcpSocket& gameServer, sf::TcpSocket& serverDB, std::string
 
     int idPlayer;
     packet >> idPlayer;
+
+    clear();
+    refresh();
     delwin(matchmakingWindow);
 
     if(typeUser == "Player")
@@ -545,6 +554,8 @@ int main(int argc, const char* argv[]){
     std::vector<std::pair<std::string, std::function<void()>>> accountMenuItem = {
         {"Create account", [&menuManager, &serverDB]()
             {
+                clear();
+                refresh();
                 std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
                 sf::Packet packet;
                 serverDB.connect("127.0.0.1", DB_SERVER_PORT);
@@ -554,6 +565,8 @@ int main(int argc, const char* argv[]){
             }},
         {"Login account", [&]()
             {
+                clear();
+                refresh();
                 serverDB.connect("127.0.0.1", DB_SERVER_PORT);
                 std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
                 sf::Packet packet;

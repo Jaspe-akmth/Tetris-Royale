@@ -19,7 +19,7 @@ void Displayer::initColors() {
     init_pair(4, COLOR_BLUE, -1);
     init_pair(5, COLOR_MAGENTA, -1);
     init_pair(6, COLOR_CYAN, -1);
-    init_pair(7, COLOR_WHITE, -1);
+    init_pair(7, -1, -1);
     init_pair(8, COLOR_ORANGE, -1);
     init_pair(9, -1, COLOR_WHITE);
 
