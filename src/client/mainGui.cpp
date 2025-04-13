@@ -18,6 +18,9 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font,
 {
     sf::Vector2f chatPos(20, 150);
     sf::Vector2f chatSize(250, 300);
+    float textMargin = 10.0f;
+    float lineSpacing = 20.0f;
+    float maxTextWidth = chatSize.x - 2 * textMargin;
 
     sf::RectangleShape chatBox(chatSize);
     chatBox.setFillColor(sf::Color(50, 50, 50, 200));
@@ -63,7 +66,7 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font,
     upArrowSprite.setPosition(chatPos.x + chatSize.x - upBounds.width - 5, chatPos.y + 10);
     downArrowSprite.setPosition(chatPos.x + chatSize.x - downBounds.width - 5, chatPos.y + chatSize.y - downBounds.height - 10);
 
-    // Add backgrounds behind the arrows (to make them more visible)
+    // Add backgrounds behind the arrows
     sf::RectangleShape upBg(sf::Vector2f(upBounds.width + 6, upBounds.height + 6));
     upBg.setFillColor(sf::Color(60, 60, 60));
     upBg.setPosition(upArrowSprite.getPosition().x - 3, upArrowSprite.getPosition().y - 3);
@@ -77,22 +80,51 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font,
     window.draw(downBg);
     window.draw(downArrowSprite);
 
-    // Display messages
+    // Display messages (now with word wrapping; will not go beyond chat window width)
     int chatSizeVal = static_cast<int>(chatHistory.size());
     int maxOffset = std::max(0, chatSizeVal - chatMaxLines);
     int startLine = std::max(0, std::min(chatSizeVal - chatMaxLines, maxOffset - chatScrollOffset));
 
     int yOffset = chatPos.y + 40;
-    for (int i = startLine; i < chatSizeVal && i < startLine + chatMaxLines; ++i)
+    sf::Text messageText("", font, 16);
+    messageText.setFillColor(sf::Color::White);
+
+    for (int i = startLine; i < chatSizeVal && yOffset < chatPos.y + chatSize.y - 10; ++i)
     {
         const auto& [user, msg] = chatHistory[i];
         std::string line = user + ": " + msg;
 
-        sf::Text messageText(line, font, 16);
-        messageText.setFillColor(sf::Color::White);
-        messageText.setPosition(chatPos.x + 10, yOffset);
-        window.draw(messageText);
-        yOffset += 20;
+        std::istringstream iss(line);
+        std::string word;
+        std::string currentLine;
+
+        while (iss >> word)
+        {
+            std::string testLine = currentLine.empty() ? word : currentLine + " " + word;
+            messageText.setString(testLine);
+            if (messageText.getLocalBounds().width > maxTextWidth)
+            {
+                messageText.setString(currentLine);
+                messageText.setPosition(chatPos.x + textMargin, yOffset);
+                window.draw(messageText);
+                yOffset += lineSpacing;
+
+                currentLine = word;
+            }
+            else
+            {
+                currentLine = testLine;
+            }
+        }
+
+        // Draw any remaining text
+        if (!currentLine.empty() && yOffset < chatPos.y + chatSize.y - 10)
+        {
+            messageText.setString(currentLine);
+            messageText.setPosition(chatPos.x + textMargin, yOffset);
+            window.draw(messageText);
+            yOffset += lineSpacing;
+        }
     }
 }
 
