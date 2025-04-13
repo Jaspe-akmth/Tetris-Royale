@@ -10,32 +10,87 @@
 #include <thread>
 #include <atomic>
 
+int chatScrollOffset = 0;
+const int chatMaxLines = 12;
+
 void displayMiniChat(sf::RenderWindow& window, sf::Font& font,
                      const std::vector<std::pair<std::string, std::string>>& chatHistory)
 {
-    sf::RectangleShape chatBox(sf::Vector2f(250, 300));
+    sf::Vector2f chatPos(20, 150);
+    sf::Vector2f chatSize(250, 300);
+
+    sf::RectangleShape chatBox(chatSize);
     chatBox.setFillColor(sf::Color(50, 50, 50, 200));
-    chatBox.setPosition(20, 150);
+    chatBox.setPosition(chatPos);
 
     sf::Text title("Chat", font, 24);
     title.setFillColor(sf::Color::White);
-    title.setPosition(chatBox.getPosition().x + 10, chatBox.getPosition().y + 10);
+    title.setPosition(chatPos.x + 10, chatPos.y + 10);
 
     window.draw(chatBox);
     window.draw(title);
 
-    int maxLines = 12;
-    int startLine = std::max(0, static_cast<int>(chatHistory.size()) - maxLines);
-    int yOffset = chatBox.getPosition().y + 40;
+    // Load up and down arrosw
+    sf::Texture upArrowTexture;
+    if (!upArrowTexture.loadFromFile("src/resources/icons/up_arrow.png")) {
+        std::cerr << "Error loading up arrow texture!" << std::endl;
+        return;
+    }
 
-    for (int i = startLine; i < chatHistory.size(); ++i)
+    sf::Texture downArrowTexture;
+    if (!downArrowTexture.loadFromFile("src/resources/icons/down_arrow.png")) {
+        std::cerr << "Error loading down arrow texture!" << std::endl;
+        return;
+    }
+
+    // Create sprites for the arrow icons
+    sf::Sprite upArrowSprite(upArrowTexture);
+    sf::Sprite downArrowSprite(downArrowTexture);
+
+    const float arrowTargetSize = 16.0f;
+
+    // Scale arrows
+    sf::Vector2u upSize = upArrowTexture.getSize();
+    upArrowSprite.setScale(arrowTargetSize / upSize.x, arrowTargetSize / upSize.y);
+
+    sf::Vector2u downSize = downArrowTexture.getSize();
+    downArrowSprite.setScale(arrowTargetSize / downSize.x, arrowTargetSize / downSize.y);
+
+    // Get bounds after scaling
+    sf::FloatRect upBounds = upArrowSprite.getGlobalBounds();
+    sf::FloatRect downBounds = downArrowSprite.getGlobalBounds();
+
+    upArrowSprite.setPosition(chatPos.x + chatSize.x - upBounds.width - 5, chatPos.y + 10);
+    downArrowSprite.setPosition(chatPos.x + chatSize.x - downBounds.width - 5, chatPos.y + chatSize.y - downBounds.height - 10);
+
+    // Add backgrounds behind the arrows (to make them more visible)
+    sf::RectangleShape upBg(sf::Vector2f(upBounds.width + 6, upBounds.height + 6));
+    upBg.setFillColor(sf::Color(60, 60, 60));
+    upBg.setPosition(upArrowSprite.getPosition().x - 3, upArrowSprite.getPosition().y - 3);
+
+    sf::RectangleShape downBg(sf::Vector2f(downBounds.width + 6, downBounds.height + 6));
+    downBg.setFillColor(sf::Color(60, 60, 60));
+    downBg.setPosition(downArrowSprite.getPosition().x - 3, downArrowSprite.getPosition().y - 3);
+
+    window.draw(upBg);
+    window.draw(upArrowSprite);
+    window.draw(downBg);
+    window.draw(downArrowSprite);
+
+    // Display messages
+    int chatSizeVal = static_cast<int>(chatHistory.size());
+    int maxOffset = std::max(0, chatSizeVal - chatMaxLines);
+    int startLine = std::max(0, std::min(chatSizeVal - chatMaxLines, maxOffset - chatScrollOffset));
+
+    int yOffset = chatPos.y + 40;
+    for (int i = startLine; i < chatSizeVal && i < startLine + chatMaxLines; ++i)
     {
         const auto& [user, msg] = chatHistory[i];
         std::string line = user + ": " + msg;
 
         sf::Text messageText(line, font, 16);
         messageText.setFillColor(sf::Color::White);
-        messageText.setPosition(chatBox.getPosition().x + 10, yOffset);
+        messageText.setPosition(chatPos.x + 10, yOffset);
         window.draw(messageText);
         yOffset += 20;
     }
@@ -537,6 +592,20 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
 
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+
+				sf::FloatRect upButtonBounds(245, 160, 20, 20);
+				sf::FloatRect downButtonBounds(245, 420, 20, 20);
+
+				if (upButtonBounds.contains(mousePos)) {
+    				if (chatScrollOffset < static_cast<int>(chatHistory.size()) - chatMaxLines) {
+        				chatScrollOffset++;
+    				}
+				}
+				if (downButtonBounds.contains(mousePos)) {
+    				if (chatScrollOffset > 0) {
+        				chatScrollOffset--;
+    				}
+				}
 
                 if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu && !inSendChatMenu) {
                     if (gamesButton.getGlobalBounds().contains(mousePos)) {
