@@ -1,18 +1,4 @@
-#include <cstring>
-#include <sstream>
-#include <SFML/Graphics.hpp>  // Si tu utilises aussi des éléments graphiques de SFML
-#include <typeinfo>
-#include <chrono>
-#include "../include/endlessGame.hpp"
 #include "../include/menuManager.hpp"
-#include "../include/displayer.hpp"
-#include "../include/serverConst.hpp"
-#include <iostream>
-#include <thread>
-#include <ncurses.h>
-#include <string>
-
-
 #define spaceBetweenNameMenu 12
 
 void trim_trailing_whitespace(std::string& str) {
