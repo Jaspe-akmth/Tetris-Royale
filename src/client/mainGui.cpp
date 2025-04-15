@@ -15,6 +15,9 @@ const int chatMaxLines = 12;
 
 void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector<std::pair<std::string, std::string>>& chatHistory)
 {
+  	sf::FloatRect sendButtonBounds;
+  	std::string message;
+
     sf::Vector2f chatPos(20, 150);
     sf::Vector2f chatSize(250, 300);
     float textMargin = 10.0f;
@@ -125,6 +128,34 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector
             yOffset += lineSpacing;
         }
     }
+
+    // Input box
+	sf::Vector2f inputBoxSize(chatSize.x - 70, 30);
+	sf::Vector2f inputBoxPos(chatPos.x, chatPos.y + chatSize.y + 10);
+
+	sf::RectangleShape inputBox(inputBoxSize);
+	inputBox.setFillColor(sf::Color(220, 220, 220));
+	inputBox.setPosition(inputBoxPos);
+
+	sf::Text inputText(message, font, 16);
+	inputText.setFillColor(sf::Color::Black);
+	inputText.setPosition(inputBoxPos.x + 5, inputBoxPos.y + 5);
+
+	// Send button
+	sf::RectangleShape sendButton(sf::Vector2f(60, 30));
+	sendButton.setFillColor(sf::Color(152, 251, 152));
+	sendButton.setPosition(inputBoxPos.x + inputBoxSize.x + 10, inputBoxPos.y);
+
+	sf::Text sendText("Send", font, 16);
+	sendText.setFillColor(sf::Color::Black);
+	sendText.setPosition(sendButton.getPosition().x + 5, sendButton.getPosition().y + 5);
+
+	window.draw(inputBox);
+	window.draw(inputText);
+	window.draw(sendButton);
+	window.draw(sendText);
+
+	sendButtonBounds = sendButton.getGlobalBounds();
 }
 
 void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running, std::vector<std::pair<std::string, std::string>>& chatHistory){
