@@ -749,6 +749,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                                 }
                             }
                         }
+                        inSendChatMenu = false;
                     }
                 }
             }
