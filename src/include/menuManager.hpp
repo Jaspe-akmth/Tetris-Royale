@@ -3,6 +3,16 @@
 #include <form.h>
 #include <thread>
 #include <SFML/Network.hpp>  // Inclure l'en-tête de SFML pour les sockets réseau
+#include <cstring>
+#include <sstream>
+#include <typeinfo>
+#include <chrono>
+#include "../include/endlessGame.hpp"
+#include "../include/displayer.hpp"
+#include "../include/serverConst.hpp"
+#include <iostream>
+#include <ncurses.h>
+#include <string>
 
 class MenuManager {
 private:
@@ -21,16 +31,11 @@ public:
     MenuManager(WINDOW* win);
     ~MenuManager();
 
-    void displaymessage(const std::vector<std::string>& chatMessages);
-
 
     void addMenu(Menu* menu);
     void initializeMenus();
     void displayMenuNames();
     void switchMenu(int number);
-    std::string displayChatInput();
-    void displayPersistentMessage(const std::string& message);
-    void clearPersistentMessage();
     void handleNavigation(int ch);
     std::pair<std::string, std::string> accountForm();
     std::string manageFriendsForm();
