@@ -700,7 +700,22 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
             	sf::Vector2f mousePos(static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y));
             	if (sendButtonBounds.contains(mousePos))
             	{
-                	std::cout << "Message sent: " << chatMessage << std::endl;
+                  if (!chatMessage.empty()) {
+                  	sf::Packet sendPacket;
+                    sendPacket << "Send Chat" << chatMessage << currentUsername;
+                    serverDB.send(sendPacket);
+
+                    sf::Packet receivePacket;
+                    if (serverDB.receive(receivePacket) == sf::Socket::Done) {
+                    	StatusInternetCode status;
+                        receivePacket >> status;
+                        if (status == StatusInternetCode::SUCCESS_OK) {
+                          	std::cerr << "Message successfully sent!" << std::endl;
+                        } else {
+                          	std::cerr << "An error occurred. Message could not be sent" << std::endl;
+                          }
+                        }
+                    }
                 	chatMessage.clear();
             	}
         	}
