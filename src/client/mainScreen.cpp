@@ -46,6 +46,7 @@ MainScreen::MainScreen(): Screen(){
     leaderboardButtonConfig.font = &font;
     buttonVector.emplace_back(leaderboardButtonConfig);
 
+    //Exit Button
     TextButtonConfig exitButtonConfig;
     exitButtonConfig.position = sf::Vector2f(620, 550);
     exitButtonConfig.size = sf::Vector2f(350, 60);
@@ -54,15 +55,15 @@ MainScreen::MainScreen(): Screen(){
     exitButtonConfig.stringColor = sf::Color::Black;
     exitButtonConfig.font = &font;
 
-    buttonVector.emplace_back(exitButtonConfig);
-    TextButtonConfig backButtonConfig;
-    backButtonConfig.position = sf::Vector2f(700, 550);
-    backButtonConfig.size = sf::Vector2f(200, 50);
-    backButtonConfig.color = sf::Color(180, 180, 180);
-    backButtonConfig.string = "Back";
-    backButtonConfig.stringColor = sf::Color::Black;
-    backButtonConfig.font = &font;
-    buttonVector.emplace_back(backButtonConfig);
+//    buttonVector.emplace_back(exitButtonConfig);
+//    TextButtonConfig backButtonConfig;
+//    backButtonConfig.position = sf::Vector2f(700, 550);
+//    backButtonConfig.size = sf::Vector2f(200, 50);
+//    backButtonConfig.color = sf::Color(180, 180, 180);
+//    backButtonConfig.string = "Back";
+//    backButtonConfig.stringColor = sf::Color::Black;
+//    backButtonConfig.font = &font;
+//    buttonVector.emplace_back(backButtonConfig);
 }
 
 MainScreen::~MainScreen(){}
@@ -74,15 +75,3 @@ void MainScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
         target.draw(button, states);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-

@@ -2,14 +2,15 @@
 #include <SFML/Graphics.hpp>
 
 #include "../include/serverConst.hpp"
-#include "../include/mainScreen.hpp"
+#include "../include/screenInclude.hpp"
 
 #include <memory>
 
 int main(){
     sf::RenderWindow window(sf::VideoMode(1600, 1200), "Tetris Royal 99");
     sf::TcpSocket serverDB, serverGameController;
-    std::shared_ptr<Screen> currentScreen = std::make_shared<MainScreen>();
+//    std::shared_ptr<Screen> currentScreen = std::make_shared<MainScreen>();
+    std::shared_ptr<Screen> currentScreen = std::make_shared<AccountScreen>();
 
     while(window.isOpen()){
         sf::Event event;
@@ -22,4 +23,4 @@ int main(){
         window.draw(*currentScreen);
         window.display();
     }
-}
+};
