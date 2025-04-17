@@ -1,11 +1,10 @@
 #include "../include/button.hpp"
 
-
-
 Button::Button(const ButtonConfig& config){
     setPosition(config.position);
     setSize(config.size);
     setColor(config.color);
+    setCallback(config.callback);
 }
 
 Button::~Button(){}
@@ -16,6 +15,10 @@ void Button::draw(sf::RenderTarget& target, sf::RenderStates states) const{
 
 bool Button::hovering(sf::Vector2f pos){
     return shape.getGlobalBounds().contains(pos);
+}
+
+void Button::clicked(){
+    callback();
 }
 
 //Getter
@@ -66,4 +69,8 @@ void Button::setSize(const sf::Vector2f& newSize){
 
 void Button::setColor(const sf::Color& newColor){
     shape.setFillColor(newColor);
+}
+
+void Button::setCallback(const std::function<void()> newCallback){
+    callback = newCallback;
 }

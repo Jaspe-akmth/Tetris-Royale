@@ -1,10 +1,14 @@
 #pragma once
 #include "SFML/Graphics.hpp"
 
+#include <functional>
+#include <iostream>
+
 struct ButtonConfig{
     sf::Vector2f position = sf::Vector2f(0.f, 0.f);
     sf::Vector2f size = sf::Vector2f(100.f, 100.f);
     sf::Color color = sf::Color::White;
+    std::function<void()> callback = [](){std::cout << "Button is cliked" << std::endl;};
 };
 
 class Button : public sf::Drawable{
@@ -12,6 +16,7 @@ class Button : public sf::Drawable{
     sf::RectangleShape shape;
     protected:
     sf::RectangleShape getShape();
+    std::function<void()> callback;
     
     public:
     Button(const ButtonConfig& config);
@@ -19,6 +24,7 @@ class Button : public sf::Drawable{
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     bool hovering(sf::Vector2f pos);
+    void clicked();
 
     //Getter
     sf::Vector2f getPosition() const;
@@ -33,4 +39,5 @@ class Button : public sf::Drawable{
     void setHeight(const int& newHeight);
     void setSize(const sf::Vector2f& newSize);
     void setColor(const sf::Color& newColor);
+    void setCallback(const std::function<void()> newCallback);
 };

@@ -7,10 +7,11 @@
 #include <memory>
 
 int main(){
-    sf::RenderWindow window(sf::VideoMode(1600, 1200), "Tetris Royal 99");
+    sf::RenderWindow window(sf::VideoMode(1920, 1080), "Tetris Royal 99");
+
     sf::TcpSocket serverDB, serverGameController;
-//    std::shared_ptr<Screen> currentScreen = std::make_shared<MainScreen>();
-    std::shared_ptr<Screen> currentScreen = std::make_shared<AccountScreen>();
+    std::shared_ptr<Screen> currentScreen = std::make_shared<MainScreen>();
+//    std::shared_ptr<Screen> currentScreen = std::make_shared<AccountScreen>();
 
     while(window.isOpen()){
         sf::Event event;

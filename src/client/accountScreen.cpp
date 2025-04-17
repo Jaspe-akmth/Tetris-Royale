@@ -14,6 +14,7 @@ AccountScreen::AccountScreen(){
     configCreateAccountButton.string = "Create Account";
     configCreateAccountButton.stringColor = sf::Color::Black;
     configCreateAccountButton.font = &font;
+    configCreateAccountButton.callback =[](){std::cout << "Create Account Button wa clicked" << std::endl;};
     buttonVector.emplace_back(configCreateAccountButton);
 
     //LogginAccount Button
@@ -24,6 +25,7 @@ AccountScreen::AccountScreen(){
     configLoginAccountButton.string = "Login Account";
     configLoginAccountButton.stringColor = sf::Color::Black;
     configLoginAccountButton.font = &font;
+    configLoginAccountButton.callback =[](){std::cout << "Loggin Account Button was clicked" << std::endl;};
     buttonVector.emplace_back(configLoginAccountButton);
 
     //Exit Button
@@ -34,12 +36,24 @@ AccountScreen::AccountScreen(){
     configExitButton.string = "Exit";
     configExitButton.stringColor = sf::Color::Black;
     configExitButton.font = &font;
+    configExitButton.callback =[](){std::cout << "Exit Button was clicked" << std::endl;};
     buttonVector.emplace_back(configExitButton);
 }
 
 AccountScreen::~AccountScreen(){}
 
-void AccountScreen::handleEvent(const sf::Event& event){}
+void AccountScreen::handleEvent(const sf::Event& event){
+    switch(event.type){
+        case sf::Event::MouseButtonPressed:
+            sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
+            for(TextButton& button:buttonVector){
+                if(button.hovering(mousePosition)){
+                    button.clicked();
+                }
+            }
+            break;
+    }
+}
 
 void AccountScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
     for(TextButton button:buttonVector){
