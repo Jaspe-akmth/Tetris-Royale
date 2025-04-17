@@ -90,15 +90,8 @@ MainScreen::MainScreen(ScreenManager* screenManager){
 MainScreen::~MainScreen(){}
 
 void MainScreen::handleEvent(const sf::Event& event){
-    switch(event.type){
-        case sf::Event::MouseButtonPressed:
-            sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
-            for(TextButton& button:buttonVector){
-                if(button.hovering(mousePosition)){
-                    button.clicked();
-                }
-            }
-            break;
+    for(TextButton& button:buttonVector){
+        button.handleEvent(event);
     }
 } 
 

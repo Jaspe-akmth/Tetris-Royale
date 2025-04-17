@@ -1,0 +1,41 @@
+#pragma once
+#include "SFML/Graphics.hpp"
+#include <string>
+
+
+struct InputBoxConfig{
+    sf::Vector2f position = sf::Vector2f(0.f,0.f);
+    sf::Vector2f size = sf::Vector2f(100.f,100.f);
+    sf::Color color = sf::Color::White;
+    std::string string = "";
+    const sf::Font* font = nullptr;
+    sf::Color stringColor = sf::Color::Black;
+};
+
+
+//Should inherits from Box(not implemented now) so no duplicate between here && Button TODO
+class InputBox:public sf::Drawable{
+    private:
+        sf::RectangleShape shape;
+        sf::Text text;
+        bool focused;
+
+    public:
+        InputBox(InputBoxConfig config);
+        ~InputBox();
+
+        void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+        bool hovering(sf::Vector2f mousePos) const;
+        void handleEvent(const sf::Event& event);
+
+        void addChar(char charToAdd);
+        void removeLastChar();
+       
+        //Getter 
+        std::string getString() const;
+        bool getFocused() const;
+        
+        //Setter
+        void setString(std::string newString);
+        void setIsFocused(bool newFocused);
+};
