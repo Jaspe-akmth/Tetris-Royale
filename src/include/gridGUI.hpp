@@ -1,6 +1,6 @@
 #pragma once
 
-
+#include <SFML/Graphics.hpp>
 #include "grid.hpp"
 #include <unordered_map>
 
