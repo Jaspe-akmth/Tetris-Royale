@@ -2,7 +2,7 @@
 
 
 
-TextButton::TextButton(const TextButtonConfig& config): Button(config){
+TextButton::TextButton(const TextButtonConfig& config): Button(config.baseConfig){
     text.setFont(*config.font);
     setString(config.string);
     setStringColor(config.stringColor);

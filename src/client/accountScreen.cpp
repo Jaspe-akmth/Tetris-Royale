@@ -7,36 +7,51 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
 
     //init Button
     //CreateAccount Button
-    TextButtonConfig configCreateAccountButton;
-    configCreateAccountButton.position = sf::Vector2f(625, 150);
-    configCreateAccountButton.size = sf::Vector2f(350, 60);
-    configCreateAccountButton.color = sf::Color(173, 216, 220);
-    configCreateAccountButton.string = "Create Account";
-    configCreateAccountButton.stringColor = sf::Color::Black;
-    configCreateAccountButton.font = &font;
-    configCreateAccountButton.callback =[screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);};
+    TextButtonConfig configCreateAccountButton ={
+        .baseConfig = {
+            .position = sf::Vector2f(625, 150),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(173, 216, 220),
+            .callback = [screenManager](){
+                screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+            }
+        },
+        .string = "Create Account",
+        .font = &font,
+        .stringColor = sf::Color::Black,
+    };
     buttonVector.emplace_back(configCreateAccountButton);
 
     //LogginAccount Button
-    TextButtonConfig configLoginAccountButton;
-    configLoginAccountButton.position = sf::Vector2f(625, 250);
-    configLoginAccountButton.size = sf::Vector2f(350, 60);
-    configLoginAccountButton.color = sf::Color(230, 200, 255);
-    configLoginAccountButton.string = "Login Account";
-    configLoginAccountButton.stringColor = sf::Color::Black;
-    configLoginAccountButton.font = &font;
-    configLoginAccountButton.callback =[](){std::cout << "Loggin Account Button was clicked" << std::endl;};
+    TextButtonConfig configLoginAccountButton{
+        .baseConfig = {
+            .position = sf::Vector2f(625, 250),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(230, 200, 255),
+            .callback =[](){
+                std::cout << "Loggin Account Button was clicked" << std::endl;
+            },
+        },
+        .string = "Login Account",
+        .font = &font,
+        .stringColor = sf::Color::Black,
+    };
     buttonVector.emplace_back(configLoginAccountButton);
 
     //Exit Button
-    TextButtonConfig configExitButton;
-    configExitButton.position = sf::Vector2f(625, 350);
-    configExitButton.size = sf::Vector2f(350, 60);
-    configExitButton.color = sf::Color(255, 105, 97);
-    configExitButton.string = "Exit";
-    configExitButton.stringColor = sf::Color::Black;
-    configExitButton.font = &font;
-    configExitButton.callback =[](){std::cout << "Exit Button was clicked" << std::endl;};
+    TextButtonConfig configExitButton{
+        .baseConfig = {
+            .position = sf::Vector2f(625, 350),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(255, 105, 97),
+            .callback =[](){
+                std::cout << "Exit Button was clicked" << std::endl;
+            },
+        },
+        .string = "Exit",
+        .font = &font,
+        .stringColor = sf::Color::Black,
+    };
     buttonVector.emplace_back(configExitButton);
 }
 

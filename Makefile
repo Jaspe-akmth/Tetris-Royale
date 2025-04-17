@@ -1,6 +1,6 @@
 SRCS_TUI= "mainClient menu menuManager displayer"
 
-SRCS_GUI= "menu menuManager displayer mainClientGui button textButton  screen mainScreen accountScreen screenManager"
+SRCS_GUI= "menu menuManager displayer mainClientGui button textButton  screen accountScreen mainScreen screenManager"
 
 
 TUI:

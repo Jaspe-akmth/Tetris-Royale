@@ -7,7 +7,8 @@ enum class Alignment{
     Center
 };
 
-struct TextButtonConfig : public ButtonConfig {
+struct TextButtonConfig{
+    ButtonConfig baseConfig;
     std::string string = "TEXT BUTTON";
     const sf::Font* font = nullptr;
     sf::Color stringColor = sf::Color::Black;

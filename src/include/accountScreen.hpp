@@ -11,7 +11,7 @@ class AccountScreen: public Screen{
     private:
         std::vector<TextButton> buttonVector; 
         sf::Font font;
-     
+
     public:
         AccountScreen(ScreenManager* screenManager);
         virtual ~AccountScreen();
