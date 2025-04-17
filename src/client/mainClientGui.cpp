@@ -19,6 +19,7 @@ int main(){
         if(event.type == sf::Event::Closed)
             window.close();
         screenManager.getCurrentScreen().handleEvent(event);
+        // For the game we could check if it's the GameScreen then call pollEvent instead of waitEvent
 
         window.clear(sf::Color::Black);
         window.draw(screenManager.getCurrentScreen());
