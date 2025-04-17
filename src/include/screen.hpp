@@ -1,6 +1,8 @@
 #pragma once
 #include "SFML/Graphics.hpp"
 
+class ScreenManager;
+
 class Screen: public sf::Drawable{
     public:
         Screen();

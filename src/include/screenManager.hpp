@@ -1,0 +1,21 @@
+#pragma once
+#include <memory>
+#include <map>
+#include "screenInclude.hpp"
+
+class ScreenManager{
+    public:
+        ScreenManager();
+        ~ScreenManager();
+
+        enum class TypeScreen{
+            MainScreen,
+            AccountScreen
+        };
+
+        Screen& getCurrentScreen();
+        void setCurrentScreen(TypeScreen newScreen);
+    private:
+        TypeScreen currentScreen;
+        std::map<TypeScreen, std::shared_ptr<Screen>> dictionaryScreen;
+};

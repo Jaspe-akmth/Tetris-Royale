@@ -1,13 +1,14 @@
 #pragma once
 
 #include "screen.hpp"
+#include "screenManager.hpp"
 #include "textButton.hpp"
 
-class MainScreen: public Screen{
+class MainScreen:public Screen{
     std::vector<TextButton> buttonVector;
     sf::Font font;
     public:
-    MainScreen();
+    MainScreen(ScreenManager* screenManager);
     ~MainScreen();
 
     void handleEvent(const sf::Event& event) override;

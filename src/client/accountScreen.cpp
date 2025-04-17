@@ -1,7 +1,7 @@
 #include "../include/accountScreen.hpp"
 
 
-AccountScreen::AccountScreen(){
+AccountScreen::AccountScreen(ScreenManager* screenManager){
     //TODO see mainScreen account and {}.arg1 .arg2 } struct for config elem
     if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")) {}
 
@@ -14,7 +14,7 @@ AccountScreen::AccountScreen(){
     configCreateAccountButton.string = "Create Account";
     configCreateAccountButton.stringColor = sf::Color::Black;
     configCreateAccountButton.font = &font;
-    configCreateAccountButton.callback =[](){std::cout << "Create Account Button wa clicked" << std::endl;};
+    configCreateAccountButton.callback =[screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);};
     buttonVector.emplace_back(configCreateAccountButton);
 
     //LogginAccount Button

@@ -1,7 +1,7 @@
 #include "../include/mainScreen.hpp"
 
 
-MainScreen::MainScreen(): Screen(){
+MainScreen::MainScreen(ScreenManager* screenManager){
     //TODO Should be delete an be handle by a ressourceManager
     if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){}
 
@@ -14,7 +14,7 @@ MainScreen::MainScreen(): Screen(){
     configGamesButton.string = "Games";
     configGamesButton.stringColor = sf::Color::Black;
     configGamesButton.font = &font;
-//    configGamesButton.callback = [](){std::cout << "Test" << std::endl;};
+    configGamesButton.callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);};
     buttonVector.emplace_back(configGamesButton);
 
     //Friends Button

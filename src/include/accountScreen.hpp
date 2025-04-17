@@ -1,6 +1,7 @@
 #pragma once
 #include "screen.hpp"
 #include "textButton.hpp"
+#include "screenManager.hpp"
 
 #include <vector>
 #include <string>
@@ -12,7 +13,7 @@ class AccountScreen: public Screen{
         sf::Font font;
      
     public:
-        AccountScreen();
+        AccountScreen(ScreenManager* screenManager);
         virtual ~AccountScreen();
 
         void handleEvent(const sf::Event& event);
