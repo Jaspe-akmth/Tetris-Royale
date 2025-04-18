@@ -17,8 +17,16 @@ bool Button::hovering(sf::Vector2f pos){
     return shape.getGlobalBounds().contains(pos);
 }
 
-void Button::clicked(){
-    callback();
+void Button::handleEvent(const sf::Event& event){
+    switch(event.type){
+        case sf::Event::MouseButtonPressed:
+            {
+                sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);                                                                                    
+                if(hovering(mousePosition)){
+                    callback();
+                }
+            }
+    }
 }
 
 //Getter

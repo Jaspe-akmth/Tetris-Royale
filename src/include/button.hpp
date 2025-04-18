@@ -24,7 +24,7 @@ class Button : public sf::Drawable{
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     bool hovering(sf::Vector2f pos);
-    void clicked();
+    void handleEvent(const sf::Event& event);
 
     //Getter
     sf::Vector2f getPosition() const;
