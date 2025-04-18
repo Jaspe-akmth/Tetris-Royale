@@ -10,7 +10,14 @@ class ScreenManager{
 
         enum class TypeScreen{
             MainScreen,
-            AccountScreen
+            AccountScreen,
+            FriendsScreen,
+            SendChatMenuScreen,
+            GameScreen,
+            LeaderboardScreen,
+            AddFriendsScreen,
+            DeleteFriendsScreen,
+            ListFriendsScreen
         };
 
         Screen& getCurrentScreen();
