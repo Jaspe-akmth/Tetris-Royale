@@ -55,7 +55,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
         .position = sf::Vector2f(835, 250),
         .size = sf::Vector2f(350, 60),
         .color = sf::Color::White,
-        .string = "Username",
+        .placeholder = "Username",
         .stringColor = sf::Color::Black,
     };
     inputBoxVector.emplace_back(configUsernameBox);
@@ -65,7 +65,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
         .position = sf::Vector2f(835, 350),
         .size = sf::Vector2f(350, 60),
         .color = sf::Color::White,
-        .string = "PassWord",
+        .placeholder = "PassWord",
         .stringColor = sf::Color::Black,
     };
     inputBoxVector.emplace_back(configPasswordBox);

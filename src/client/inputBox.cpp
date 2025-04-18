@@ -8,13 +8,24 @@ InputBox::InputBox(InputBoxConfig config): focused(false){
     setString(config.string);
     text.setFont(*config.font);
     text.setFillColor(config.stringColor);
+
+    placeholderText.setFont(*config.font);
+    placeholderText.setFillColor(sf::Color(150, 150, 150));
+    placeholderText.setCharacterSize(20);
+    placeholderText.setString(config.placeholder);
+    placeholderText.setPosition(config.position);
+
 }
 
 InputBox::~InputBox(){}
 
 void InputBox::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(shape, states);
-    target.draw(text, states);
+    if (text.getString().isEmpty()) {
+        target.draw(placeholderText, states);
+    } else {
+        target.draw(text, states);
+    }
 }
 
 bool InputBox::hovering(sf::Vector2f mousePos) const{

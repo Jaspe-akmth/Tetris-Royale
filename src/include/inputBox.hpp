@@ -8,9 +8,10 @@ struct InputBoxConfig{
     sf::Vector2f position = sf::Vector2f(0.f,0.f);
     sf::Vector2f size = sf::Vector2f(100.f,100.f);
     sf::Color color = sf::Color::White;
-    std::string string = "";
+    std::string placeholder;
     const sf::Font* font = &ResourceManager::getInstance().getFont("default");
     sf::Color stringColor = sf::Color::Black;
+    std::string string = "";
 };
 
 
@@ -19,6 +20,7 @@ class InputBox:public sf::Drawable{
     private:
         sf::RectangleShape shape;
         sf::Text text;
+        sf::Text placeholderText;
         bool focused;
 
     public:
