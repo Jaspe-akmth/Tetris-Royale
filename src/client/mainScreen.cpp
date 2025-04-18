@@ -2,9 +2,6 @@
 
 
 MainScreen::MainScreen(ScreenManager* screenManager){
-    //TODO Should be delete an be handle by a ressourceManager
-    if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){}
-
     //init Button
 
     //Games Button 
@@ -16,7 +13,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Games",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configGamesButton);
@@ -30,7 +26,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Friends",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configFriendsButton);
@@ -44,7 +39,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Send Chat",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(sendChatButtonConfig);
@@ -58,7 +52,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Leaderboard",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(leaderboardButtonConfig);
@@ -72,7 +65,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Exit",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
 
@@ -83,7 +75,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
 //    backButtonConfig.color = sf::Color(180, 180, 180);
 //    backButtonConfig.string = "Back";
 //    backButtonConfig.stringColor = sf::Color::Black;
-//    backButtonConfig.font = &font;
 //    buttonVector.emplace_back(backButtonConfig);
 }
 

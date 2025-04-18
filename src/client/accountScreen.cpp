@@ -2,10 +2,8 @@
 
 
 AccountScreen::AccountScreen(ScreenManager* screenManager){
-    //TODO see mainScreen account and {}.arg1 .arg2 } struct for config elem
-    if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")) {}
-
     //init Button
+    
     //CreateAccount Button
     TextButtonConfig configCreateAccountButton ={
         .baseConfig = {
@@ -17,7 +15,6 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
             }
         },
         .string = "Create",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configCreateAccountButton);
@@ -33,7 +30,6 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
             }
         },
         .string = "Login",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configLoginAccountButton);
@@ -49,7 +45,6 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
             }
         },
         .string = "Exit",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configExitButton);
@@ -61,7 +56,6 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
         .size = sf::Vector2f(350, 60),
         .color = sf::Color::White,
         .string = "Username",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     inputBoxVector.emplace_back(configUsernameBox);
@@ -72,7 +66,6 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
         .size = sf::Vector2f(350, 60),
         .color = sf::Color::White,
         .string = "PassWord",
-        .font = &font,
         .stringColor = sf::Color::Black,
     };
     inputBoxVector.emplace_back(configPasswordBox);

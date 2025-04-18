@@ -4,6 +4,7 @@
 #include "../include/serverConst.hpp"
 #include "../include/screenInclude.hpp"
 #include "../include/screenManager.hpp"
+#include "../include/resourceManager.hpp"
 
 #include <memory>
 
@@ -12,6 +13,8 @@ int main(){
 
     sf::TcpSocket serverDB, serverGameController;
     ScreenManager screenManager;
+    ResourceManager::getInstance();
+
 
     while(window.isOpen()){
         sf::Event event;
