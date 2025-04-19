@@ -5,7 +5,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
     //init Button
     
     //CreateAccount Button
-    TextButtonConfig configCreateAccountButton ={
+    TextButtonConfig createAccountButtonConfig ={
         .baseConfig = {
             .position = sf::Vector2f(835, 450),
             .size = sf::Vector2f(170, 60),
@@ -17,10 +17,10 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
         .string = "Create",
         .stringColor = sf::Color::Black,
     };
-    buttonVector.emplace_back(configCreateAccountButton);
+    buttonVector.emplace_back(createAccountButtonConfig);
 
     //LogginAccount Button
-    TextButtonConfig configLoginAccountButton{
+    TextButtonConfig loginAccountButtonConfig{
         .baseConfig = {
             .position = sf::Vector2f(1010, 450),
             .size = sf::Vector2f(170, 60),
@@ -32,7 +32,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
         .string = "Login",
         .stringColor = sf::Color::Black,
     };
-    buttonVector.emplace_back(configLoginAccountButton);
+    buttonVector.emplace_back(loginAccountButtonConfig);
 
     //Exit Button
     TextButtonConfig configExitButton{
@@ -51,24 +51,24 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
 
     //init InputBox
     //Username Box
-    InputBoxConfig configUsernameBox{
+    InputBoxConfig usernameBoxConfig{
         .position = sf::Vector2f(835, 250),
-        .size = sf::Vector2f(350, 60),
+        .size = sf::Vector2f(300, 40),
         .color = sf::Color::White,
         .placeholder = "Username",
         .stringColor = sf::Color::Black,
     };
-    inputBoxVector.emplace_back(configUsernameBox);
+    inputBoxVector.emplace_back(usernameBoxConfig);
     
     //Password Box
-    InputBoxConfig configPasswordBox{
+    InputBoxConfig passwordBoxConfig{
         .position = sf::Vector2f(835, 350),
         .size = sf::Vector2f(350, 60),
         .color = sf::Color::White,
-        .placeholder = "PassWord",
+        .placeholder = "Password",
         .stringColor = sf::Color::Black,
     };
-    inputBoxVector.emplace_back(configPasswordBox);
+    inputBoxVector.emplace_back(passwordBoxConfig);
 }
 
 AccountScreen::~AccountScreen(){}

@@ -9,7 +9,6 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AddFriendsScreen);}
         },
         .string = "Add Friend",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(addFriendsButtonConfig);
@@ -22,7 +21,6 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::DeleteFriendsScreen);}
         },
         .string = "Delete Friend",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(deleteFriendsButtonConfig);
@@ -35,7 +33,6 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::ListFriendsScreen);}
         },
         .string = "Friends List",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(listFriendsButtonConfig);

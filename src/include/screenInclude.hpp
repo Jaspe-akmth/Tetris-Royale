@@ -6,3 +6,4 @@
 #include "gameMenuScreen.hpp"
 #include "gameModeScreen.hpp"
 #include "friendsScreen.hpp"
+#include "addFriendsScreen.hpp"

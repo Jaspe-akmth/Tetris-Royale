@@ -5,7 +5,8 @@ ResourceManager::ResourceManager(){
     sf::Font font;
     if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){
         std::cerr << "Error loading font!" << std::endl;
-    } else {
+    } 
+    else {
         fontMap["default"] = std::move(font);
     }
 
