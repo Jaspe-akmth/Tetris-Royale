@@ -8,3 +8,4 @@
 #include "friendsScreen.hpp"
 #include "addFriendsScreen.hpp"
 #include "deleteFriendsScreen.hpp"
+#include "listFriendsScreen.hpp"

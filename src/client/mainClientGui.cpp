@@ -12,6 +12,7 @@ int main(){
     sf::RenderWindow window(sf::VideoMode(1920, 1080), "Tetris Royal 99");
 
     sf::TcpSocket serverDB, serverGameController;
+    sf::Packet packet;
     ScreenManager screenManager;
     ResourceManager::getInstance();
 
