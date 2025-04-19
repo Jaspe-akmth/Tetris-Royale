@@ -12,6 +12,10 @@ class ScreenManager{
             MainScreen,
             AccountScreen,
             GameScreen,
+            AddFriendsScreen,
+            DeleteFriendsScreen,
+            ListFriendsScreen,
+            FriendsScreen
         };
 
         Screen& getCurrentScreen();

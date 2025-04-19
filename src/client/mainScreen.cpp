@@ -24,7 +24,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 250),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(152, 251, 152),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);},
         },
         .string = "Friends",
         .font = &ResourceManager::getInstance().getFont("default"),
