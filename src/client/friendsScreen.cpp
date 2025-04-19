@@ -1,9 +1,7 @@
 #include "../include/friendsScreen.hpp"
 
 FriendsScreen::FriendsScreen(ScreenManager* screenManager){
-    if (font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){}
-
-    TextButtonConfig configAddFriendsButton = {
+    TextButtonConfig addFriendsButtonConfig = {
         .baseConfig{
             .position = sf::Vector2f(650, 330),
             .size = sf::Vector2f(300, 50),
@@ -11,12 +9,12 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AddFriendsScreen);}
         },
         .string = "Add Friend",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black
     };
-    buttonVector.emplace_back(configAddFriendsButton);
+    buttonVector.emplace_back(addFriendsButtonConfig);
 
-    TextButtonConfig configDeleteFriendsButton = {
+    TextButtonConfig deleteFriendsButtonConfig = {
         .baseConfig{
             .position = sf::Vector2f(650, 400),
             .size = sf::Vector2f(300, 50),
@@ -24,12 +22,12 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::DeleteFriendsScreen);}
         },
         .string = "Delete Friend",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black
     };
-    buttonVector.emplace_back(configDeleteFriendsButton);
+    buttonVector.emplace_back(deleteFriendsButtonConfig);
 
-    TextButtonConfig configListFriendsButton = {
+    TextButtonConfig listFriendsButtonConfig = {
         .baseConfig{
             .position = sf::Vector2f(650, 470),
             .size = sf::Vector2f(300, 50),
@@ -37,10 +35,10 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::ListFriendsScreen);}
         },
         .string = "Friends List",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black
     };
-    buttonVector.emplace_back(configListFriendsButton);
+    buttonVector.emplace_back(listFriendsButtonConfig);
 
 }
 
