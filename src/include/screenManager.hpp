@@ -12,6 +12,7 @@ class ScreenManager{
         enum class TypeScreen{
             MainScreen,
             AccountScreen,
+            GameMenuScreen,
             GameModeScreen,
             AddFriendsScreen,
             DeleteFriendsScreen,
