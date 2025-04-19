@@ -2,11 +2,11 @@
 
 #include "screenManager.hpp"
 
-class ScreenManager;
 
 class FriendsScreen: public Screen{
     private:
-
+        std::vector<TextButton> buttonVector;
+        sf::Font font;
     public:
     FriendsScreen(ScreenManager* screenManager);
     ~FriendsScreen();

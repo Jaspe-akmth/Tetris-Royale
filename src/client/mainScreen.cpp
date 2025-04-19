@@ -3,7 +3,7 @@
 
 MainScreen::MainScreen(ScreenManager* screenManager){
     //TODO Should be delete an be handle by a ressourceManager
-    if (!getFont().loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){}
+    if (font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){}
 
     //init Button
 
@@ -16,10 +16,10 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameScreen);}
         },
         .string = "Games",
-        .font = &getFont(),
+        .font = &font,
         .stringColor = sf::Color::Black
     };
-    getButtonVector().emplace_back(configGamesButton);
+    buttonVector.emplace_back(configGamesButton);
 
     //Friends Button
     TextButtonConfig configFriendsButton = {
@@ -30,10 +30,10 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);}
         },
         .string = "Friends",
-        .font = &getFont(),
+        .font = &font,
         .stringColor = sf::Color::Black
     };
-    getButtonVector().emplace_back(configFriendsButton);
+    buttonVector.emplace_back(configFriendsButton);
 
     //SendChat Button
     TextButtonConfig sendChatButtonConfig = {
@@ -44,10 +44,10 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::SendChatMenuScreen);}
         },
         .string = "Send Chat",
-        .font = &getFont(),
+        .font = &font,
         .stringColor = sf::Color::Black
     };
-    getButtonVector().emplace_back(sendChatButtonConfig);
+    buttonVector.emplace_back(sendChatButtonConfig);
 
     //LD Button
     TextButtonConfig leaderboardButtonConfig = {
@@ -58,10 +58,10 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::LeaderboardScreen);}
         },
         .string = "Leaderboard",
-        .font = &getFont(),
+        .font = &font,
         .stringColor = sf::Color::Black
     };
-    getButtonVector().emplace_back(leaderboardButtonConfig);
+    buttonVector.emplace_back(leaderboardButtonConfig);
 
     //Exit Button
     TextButtonConfig exitButtonConfig = {
@@ -72,11 +72,11 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){/*screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);*/}
         },
         .string = "Exit",
-        .font = &getFont(),
+        .font = &font,
         .stringColor = sf::Color::Black
     };
 
-//    getButtonVector().emplace_back(exitButtonConfig);
+//    buttonVector.emplace_back(exitButtonConfig);
 //    TextButtonConfig backButtonConfig;
 //    backButtonConfig.position = sf::Vector2f(700, 550);
 //    backButtonConfig.size = sf::Vector2f(200, 50);
@@ -84,7 +84,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
 //    backButtonConfig.string = "Back";
 //    backButtonConfig.stringColor = sf::Color::Black;
 //    backButtonConfig.font = &font;
-//    getButtonVector().emplace_back(backButtonConfig);
+//    buttonVector.emplace_back(backButtonConfig);
 }
 
 MainScreen::~MainScreen(){}
@@ -93,7 +93,7 @@ void MainScreen::handleEvent(const sf::Event& event){
     switch(event.type){
         case sf::Event::MouseButtonPressed:
             sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
-            for(TextButton& button:getButtonVector()){
+            for(TextButton& button:buttonVector){
                 if(button.hovering(mousePosition)){
                     button.handleEvent(event);
                 }
@@ -103,7 +103,7 @@ void MainScreen::handleEvent(const sf::Event& event){
 } 
 
 void MainScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
-    for(TextButton button:getButtonVectorWithoutReference()){
+    for(TextButton button:buttonVector){
         target.draw(button, states);
     }
 }

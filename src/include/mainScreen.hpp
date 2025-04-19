@@ -1,10 +1,12 @@
 #pragma once
 
+#include "screen.hpp"
 #include "screenManager.hpp"
-
-class ScreenManager;
+#include "textButton.hpp"
 
 class MainScreen:public Screen{
+    std::vector<TextButton> buttonVector;
+    sf::Font font;
     public:
     MainScreen(ScreenManager* screenManager);
     ~MainScreen();
