@@ -12,11 +12,9 @@ void GridGUI::draw(sf::RenderWindow& window) {
             sf::RectangleShape rect(sf::Vector2f(cellSize - 2, cellSize - 2));
             rect.setPosition(origin.x + x * cellSize, origin.y + y * cellSize);
 
-            if (cell.getIsPiece()) {
-                rect.setFillColor(CouleurEnStr(cell.getColor()));
-            } else {
-                rect.setFillColor(sf::Color::Black);
-            }
+        
+            rect.setFillColor(CouleurEnStr(cell.getColor()));
+            
 
             rect.setOutlineThickness(1);
             rect.setOutlineColor(sf::Color(50, 50, 50));
@@ -38,6 +36,7 @@ sf::Color GridGUI::CouleurEnStr(const std::string& color) {
         {"cyan", sf::Color::Cyan},
         {"white", sf::Color::White},
         {"orange", sf::Color(255, 165, 0)},
+        {"black", sf::Color::Black},
         
     };
 
