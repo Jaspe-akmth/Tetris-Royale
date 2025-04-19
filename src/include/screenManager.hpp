@@ -13,6 +13,7 @@ class ScreenManager{
             MainScreen,
             AccountScreen,
             GameScreen,
+            GameModeScreen,
         };
 
         Screen& getCurrentScreen();

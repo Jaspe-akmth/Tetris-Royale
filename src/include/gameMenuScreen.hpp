@@ -1,6 +1,7 @@
 #pragma once
 
 #include "screen.hpp"
+#include "screenManager.hpp"
 #include "textButton.hpp"
 
 #include <SFML/Graphics.hpp>
