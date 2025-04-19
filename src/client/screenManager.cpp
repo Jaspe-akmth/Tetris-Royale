@@ -4,6 +4,7 @@ ScreenManager::ScreenManager(): currentScreen(TypeScreen::MainScreen){
     dictionaryScreen[TypeScreen::MainScreen] = std::make_shared<MainScreen>(this);
     dictionaryScreen[TypeScreen::AccountScreen] = std::make_shared<AccountScreen>(this);
     dictionaryScreen[TypeScreen::GameScreen] = std::make_shared<GameScreen>(this);
+    dictionaryScreen[TypeScreen::FriendsScreen] = std::make_shared<FriendsScreen>(this);    
 }
 
 ScreenManager::~ScreenManager(){}
