@@ -5,3 +5,4 @@
 #include "accountScreen.hpp"
 #include "gameMenuScreen.hpp"
 #include "gameModeScreen.hpp"
+#include "friendsScreen.hpp"

@@ -13,6 +13,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameScreen);},
         },
         .string = "Games",
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configGamesButton);
@@ -23,9 +24,10 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 250),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(152, 251, 152),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);},
         },
         .string = "Friends",
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configFriendsButton);
@@ -39,6 +41,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Send Chat",
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(sendChatButtonConfig);
@@ -52,6 +55,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Leaderboard",
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(leaderboardButtonConfig);
@@ -65,25 +69,16 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Exit",
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
-
-//    buttonVector.emplace_back(exitButtonConfig);
-//    TextButtonConfig backButtonConfig;
-//    backButtonConfig.position = sf::Vector2f(700, 550);
-//    backButtonConfig.size = sf::Vector2f(200, 50);
-//    backButtonConfig.color = sf::Color(180, 180, 180);
-//    backButtonConfig.string = "Back";
-//    backButtonConfig.stringColor = sf::Color::Black;
-//    buttonVector.emplace_back(backButtonConfig);
 }
 
 MainScreen::~MainScreen(){}
 
 void MainScreen::handleEvent(const sf::Event& event){
-    for(TextButton& button:buttonVector){
+    for(TextButton& button:buttonVector)
         button.handleEvent(event);
-    }
 } 
 
 void MainScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
