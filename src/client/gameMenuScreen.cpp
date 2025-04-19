@@ -100,7 +100,8 @@ GameScreen::GameScreen(ScreenManager* screenManager){
 GameScreen::~GameScreen() {}
 
 void GameScreen::handleEvent(const sf::Event& event) {
-    // Gérer les event ici
+    for(const TextButton& button:buttonVector)
+        button.handleEvent(event);
 }
 
 void GameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
