@@ -13,7 +13,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Games",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configGamesButton);
@@ -27,7 +26,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);},
         },
         .string = "Friends",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configFriendsButton);
@@ -41,7 +39,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Send Chat",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(sendChatButtonConfig);
@@ -55,7 +52,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Leaderboard",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(leaderboardButtonConfig);
@@ -69,7 +65,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Exit",
-        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
 }
