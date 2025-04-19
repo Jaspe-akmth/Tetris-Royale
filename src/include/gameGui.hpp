@@ -1,0 +1,28 @@
+#pragma once
+
+#include <SFML/Network.hpp>
+#include <SFML/Graphics.hpp>
+#include "serverConst.hpp"
+#include "gameConst.hpp"
+#include "resourceManager.hpp"
+
+class GameGui {
+private:
+    sf::RenderTarget& target;
+    sf::RenderStates states;
+    sf::TcpSocket gameServer;
+    
+    
+    int idPlayer;
+    int nbPlayer;
+    bool isPlayer;
+    TypeGameId typeGame;
+
+public:
+GameGui(sf::RenderTarget& target,sf::RenderStates states);
+~GameGui();
+
+
+    void drawGrid(sf::RenderTarget& target, sf::RenderStates states, cosnt Grid& grid,sf::Vector2f origin);
+    void startGame();
+};
