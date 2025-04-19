@@ -1,6 +1,5 @@
 #pragma once
 #include "button.hpp"
-#include "resourceManager.hpp"
 #include <string>
 
 enum class Alignment{
@@ -11,7 +10,7 @@ enum class Alignment{
 struct TextButtonConfig{
     ButtonConfig baseConfig;
     std::string string = "TEXT BUTTON";
-    const sf::Font* font = &ResourceManager::getInstance().getFont("default");
+    const sf::Font* font = nullptr;
     sf::Color stringColor = sf::Color::Black;
     Alignment alignment = Alignment::Center;
 };

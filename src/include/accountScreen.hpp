@@ -1,7 +1,6 @@
 #pragma once
 #include "screen.hpp"
 #include "textButton.hpp"
-#include "inputBox.hpp"
 #include "screenManager.hpp"
 
 #include <vector>
@@ -11,8 +10,6 @@
 class AccountScreen: public Screen{
     private:
         std::vector<TextButton> buttonVector; 
-        std::vector<InputBox> inputBoxVector;
-        
         sf::Font font;
 
     public:

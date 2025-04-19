@@ -4,7 +4,6 @@
 #include "../include/serverConst.hpp"
 #include "../include/screenInclude.hpp"
 #include "../include/screenManager.hpp"
-#include "../include/resourceManager.hpp"
 
 #include <memory>
 
@@ -13,16 +12,16 @@ int main(){
 
     sf::TcpSocket serverDB, serverGameController;
     ScreenManager screenManager;
-    ResourceManager::getInstance();
-
+//    std::shared_ptr<Screen> currentScreen = std::make_shared<MainScreen>();
+//    std::shared_ptr<Screen> currentScreen = std::make_shared<AccountScreen>();
 
     while(window.isOpen()){
         sf::Event event;
         window.waitEvent(event); //a Blocking event handling
         if(event.type == sf::Event::Closed)
             window.close();
+//        currentScreen->handleEvent(event);
         screenManager.getCurrentScreen().handleEvent(event);
-        // For the game we could check if it's the GameScreen then call pollEvent instead of waitEvent
 
         window.clear(sf::Color::Black);
         window.draw(screenManager.getCurrentScreen());
