@@ -1,6 +1,6 @@
 #include "../include/gameMenuScreen.hpp"
 
-GameScreen::GameScreen(ScreenManager* screenManager){
+GameMenuScreen::GameMenuScreen(ScreenManager* screenManager){
     
     // Sous-menu Games
     TextButtonConfig createGameButtonConfig = {
@@ -37,14 +37,14 @@ GameScreen::GameScreen(ScreenManager* screenManager){
 
 }
 
-GameScreen::~GameScreen() {}
+GameMenuScreen::~GameMenuScreen() {}
 
-void GameScreen::handleEvent(const sf::Event& event) {
+void GameMenuScreen::handleEvent(const sf::Event& event) {
     for(TextButton button:buttonVector)
         button.handleEvent(event);
 }
 
-void GameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
+void GameMenuScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     for(TextButton button:buttonVector)
         target.draw(button, states);
 }

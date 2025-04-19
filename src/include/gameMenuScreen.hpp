@@ -8,11 +8,11 @@
 
 #include <iostream>
 
-class GameScreen : public Screen {
+class GameMenuScreen : public Screen {
     std::vector<TextButton> buttonVector;
     public:
-        GameScreen(ScreenManager* screenManager);
-        ~GameScreen();
+        GameMenuScreen(ScreenManager* screenManager);
+        ~GameMenuScreen();
 
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

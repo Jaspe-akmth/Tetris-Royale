@@ -10,7 +10,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 150),
             .size= sf::Vector2f(350,60),
             .color = sf::Color(173, 216, 230),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameScreen);},
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameMenuScreen);},
         },
         .string = "Games",
         .stringColor = sf::Color::Black,
