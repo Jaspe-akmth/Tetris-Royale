@@ -36,7 +36,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 350),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 255, 204),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::SendChatMenuScreen);},
         },
         .string = "Send Chat",
         .stringColor = sf::Color::Black,

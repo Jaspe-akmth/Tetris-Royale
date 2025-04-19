@@ -17,7 +17,9 @@ class ScreenManager{
             AddFriendsScreen,
             DeleteFriendsScreen,
             ListFriendsScreen,
-            FriendsScreen
+            FriendsScreen,
+            ManageChatScreen,
+            SendChatMenuScreen
         };
 
         Screen& getCurrentScreen();
