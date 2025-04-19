@@ -1,0 +1,50 @@
+#include "../include/gameMenuScreen.hpp"
+
+GameScreen::GameScreen(ScreenManager* screenManager){
+    
+    // Sous-menu Games
+    TextButtonConfig createGameButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(650, 330),
+            .size = sf::Vector2f(300, 50),
+            .color = sf::Color(220, 220, 255),
+            .callback = [screenManager](){
+                std::cout << "CreateGame has been clicked" << std::endl;
+                screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameModeScreen);
+            }
+        },
+        .string = "Create Game",
+        .font = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(createGameButtonConfig);
+
+    TextButtonConfig joinGameButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(650, 400),
+            .size = sf::Vector2f(300, 50),
+            .color = sf::Color(255, 255, 220),
+            .callback = [screenManager](){
+                std::cout << "Join Game has been clicked" << std::endl;
+            }
+        },
+        .string = "Join Game",
+        .font = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(joinGameButtonConfig);
+    // menu mode de jeu
+
+}
+
+GameScreen::~GameScreen() {}
+
+void GameScreen::handleEvent(const sf::Event& event) {
+    for(TextButton button:buttonVector)
+        button.handleEvent(event);
+}
+
+void GameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
+    for(TextButton button:buttonVector)
+        target.draw(button, states);
+}

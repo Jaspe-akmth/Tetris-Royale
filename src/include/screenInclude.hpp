@@ -3,6 +3,7 @@
 #include "screen.hpp"
 #include "mainScreen.hpp"
 #include "accountScreen.hpp"
-#include "gameScreen.hpp"
+#include "gameMenuScreen.hpp"
+#include "gameModeScreen.hpp"
 #include "friendsScreen.hpp"
 #include "addFriendsScreen.hpp"

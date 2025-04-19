@@ -1,11 +1,15 @@
 #pragma once
 
 #include "screen.hpp"
+#include "screenManager.hpp"
+#include "textButton.hpp"
+
 #include <SFML/Graphics.hpp>
 
+#include <iostream>
+
 class GameScreen : public Screen {
-    sf::Font font;
-    sf::Text message;
+    std::vector<TextButton> buttonVector;
     public:
         GameScreen(ScreenManager* screenManager);
         ~GameScreen();

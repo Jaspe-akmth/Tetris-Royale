@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 #include <map>
+
 #include "screenInclude.hpp"
 
 class ScreenManager{
@@ -11,7 +12,7 @@ class ScreenManager{
         enum class TypeScreen{
             MainScreen,
             AccountScreen,
-            GameScreen,
+            GameModeScreen,
             AddFriendsScreen,
             DeleteFriendsScreen,
             ListFriendsScreen,
