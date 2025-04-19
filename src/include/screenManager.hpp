@@ -1,9 +1,16 @@
 #pragma once
 #include <memory>
 #include <map>
+//#include "screenInclude.hpp"
+#include "screen.hpp"
+#include "friendsScreen.hpp"
+#include "accountScreen.hpp"
+#include "mainScreen.hpp"
 
-#include "screenInclude.hpp"
-
+//redefinition to avoid the circular dependance 
+class FriendScreen;
+class AccountScreen;
+class MainScreen;
 
 class ScreenManager{
     public:
