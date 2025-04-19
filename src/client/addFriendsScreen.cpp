@@ -1,7 +1,7 @@
 #include "../include/addFriendsScreen.hpp"
 
 AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager){
-    TextButtonConfig submitAddFriendsButtonConfig = {
+    TextButtonConfig submitAddFriendButtonConfig = {
         .baseConfig{
             .position = sf::Vector2f(650, 380),
             .size = sf::Vector2f(200, 50),
@@ -11,7 +11,7 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager){
         .string = "Submit",
         .stringColor = sf::Color::Black
     };
-    buttonVector.emplace_back(submitAddFriendsButtonConfig);
+    buttonVector.emplace_back(submitAddFriendButtonConfig);
 
     InputBoxConfig inputBoxAddUsernameFriendConfig{
         .position = sf::Vector2f(650, 300),
