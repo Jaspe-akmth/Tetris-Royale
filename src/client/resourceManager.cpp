@@ -17,7 +17,7 @@ ResourceManager& ResourceManager::getInstance(){
     return instance;
 }
 const sf::Font& ResourceManager::getFont(const std::string& nameOfFont) const{
-    if(fontMap.contains(nameOfFont))
+    if(map.find(nameOfFont) != map.end())
         return fontMap.at(nameOfFont);
     else
         return fontMap.at("default"); 
