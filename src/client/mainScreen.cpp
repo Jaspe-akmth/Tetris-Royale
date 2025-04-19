@@ -2,9 +2,6 @@
 
 
 MainScreen::MainScreen(ScreenManager* screenManager){
-    //TODO Should be delete an be handle by a ressourceManager
-    if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){}
-
     //init Button
 
     //Games Button 
@@ -16,7 +13,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Games",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configGamesButton);
@@ -30,7 +27,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Friends",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(configFriendsButton);
@@ -44,7 +41,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Send Chat",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(sendChatButtonConfig);
@@ -58,7 +55,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Leaderboard",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(leaderboardButtonConfig);
@@ -72,34 +69,16 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
         },
         .string = "Exit",
-        .font = &font,
+        .font = &ResourceManager::getInstance().getFont("default"),
         .stringColor = sf::Color::Black,
     };
-
-//    buttonVector.emplace_back(exitButtonConfig);
-//    TextButtonConfig backButtonConfig;
-//    backButtonConfig.position = sf::Vector2f(700, 550);
-//    backButtonConfig.size = sf::Vector2f(200, 50);
-//    backButtonConfig.color = sf::Color(180, 180, 180);
-//    backButtonConfig.string = "Back";
-//    backButtonConfig.stringColor = sf::Color::Black;
-//    backButtonConfig.font = &font;
-//    buttonVector.emplace_back(backButtonConfig);
 }
 
 MainScreen::~MainScreen(){}
 
 void MainScreen::handleEvent(const sf::Event& event){
-    switch(event.type){
-        case sf::Event::MouseButtonPressed:
-            sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
-            for(TextButton& button:buttonVector){
-                if(button.hovering(mousePosition)){
-                    button.clicked();
-                }
-            }
-            break;
-    }
+    for(TextButton& button:buttonVector)
+        button.handleEvent(event);
 } 
 
 void MainScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{

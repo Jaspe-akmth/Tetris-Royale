@@ -10,7 +10,8 @@ class ScreenManager{
 
         enum class TypeScreen{
             MainScreen,
-            AccountScreen
+            AccountScreen,
+            GameScreen,
         };
 
         Screen& getCurrentScreen();
