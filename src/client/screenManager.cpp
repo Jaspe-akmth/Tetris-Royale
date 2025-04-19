@@ -7,8 +7,9 @@ ScreenManager::ScreenManager(): currentScreen(TypeScreen::MainScreen){
     dictionaryScreen[TypeScreen::FriendsScreen] = std::make_shared<FriendsScreen>(this);
     dictionaryScreen[TypeScreen::AddFriendsScreen] = std::make_shared<AddFriendsScreen>(this);     
     dictionaryScreen[TypeScreen::ListFriendsScreen] = std::make_shared<ListFriendsScreen>(this);   
-
     dictionaryScreen[TypeScreen::DeleteFriendsScreen] = std::make_shared<DeleteFriendsScreen>(this);  
+    dictionaryScreen[TypeScreen::ManageChatScreen] = std::make_shared<ManageChatScreen>(this);  
+    dictionaryScreen[TypeScreen::SendChatMenuScreen] = std::make_shared<SendChatMenuScreen>(this);  
 
 }
 
