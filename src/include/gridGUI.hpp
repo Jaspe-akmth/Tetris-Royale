@@ -4,17 +4,18 @@
 #include "grid.hpp"
 #include <unordered_map>
 
+constexpr int CELL_SIZE = 30;
+
 class GridGUI {
 
     private:
         Grid& grid;
         int cellSize;
-        sf::Vector2f origin;   //sert pour le positionne de la grille. Modif en fct de ce qu'on veut
+        sf::Vector2f origin;
 
-        sf::Color CouleurEnStr(const std::string& color);
+        sf::Color getColor(const std::string& color);
     public:
-        GridGUI(Grid& grid, int cellSize = 30, sf::Vector2f origin = {0, 0});   //Modif ici pour emplacement
+        GridGUI(Grid& grid, sf::Vector2f origin, int cellSize = CELL_SIZE);
 
-        // Fonction d'affichage principale
-        void draw(sf::RenderWindow& window);
+        void draw(sf::RenderTarget& target, sf::RenderStates states);
 };
