@@ -1,7 +1,7 @@
 #include "../include/gameScreen.hpp"
 #include <iostream>
 
-GameScreen::GameScreen(ScreenManager* screenManager) {
+GameScreen::GameScreen(ScreenManager* screenManager): Screen(screenManager){
     if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")) {}
     // test
     message.setFont(font);

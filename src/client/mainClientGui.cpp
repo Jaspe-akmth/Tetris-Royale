@@ -2,7 +2,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "../include/serverConst.hpp"
-#include "../include/screenInclude.hpp"
+//#include "../include/screenInclude.hpp"
 #include "../include/screenManager.hpp"
 #include "../include/resourceManager.hpp"
 

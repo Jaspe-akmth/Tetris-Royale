@@ -1,7 +1,7 @@
 #include "../include/mainScreen.hpp"
 
 
-MainScreen::MainScreen(ScreenManager* screenManager): Screen(screenManager){
+MainScreen::MainScreen(ScreenManager* screenManager){
     //TODO Should be delete an be handle by a ressourceManager
     if (!getFont().loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")){}
 
@@ -13,7 +13,7 @@ MainScreen::MainScreen(ScreenManager* screenManager): Screen(screenManager){
             .position = sf::Vector2f(620, 150),
             .size= sf::Vector2f(350,60),
             .color = sf::Color(173, 216, 230),
-            .callback = [getScreenManager()](){getScreenManager()->setCurrentScreen(ScreenManager::TypeScreen::GameScreen);}
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameScreen);}
         },
         .string = "Games",
         .font = &getFont(),
@@ -27,7 +27,7 @@ MainScreen::MainScreen(ScreenManager* screenManager): Screen(screenManager){
             .position = sf::Vector2f(620, 250),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(152, 251, 152),
-            .callback = [getScreenManager()](){getScreenManager()->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);}
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);}
         },
         .string = "Friends",
         .font = &getFont(),
@@ -41,7 +41,7 @@ MainScreen::MainScreen(ScreenManager* screenManager): Screen(screenManager){
             .position = sf::Vector2f(620, 350),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 255, 204),
-            .callback = [getScreenManager()](){getScreenManager()->setCurrentScreen(ScreenManager::TypeScreen::SendChatMenuScreen);}
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::SendChatMenuScreen);}
         },
         .string = "Send Chat",
         .font = &getFont(),
@@ -55,7 +55,7 @@ MainScreen::MainScreen(ScreenManager* screenManager): Screen(screenManager){
             .position = sf::Vector2f(620, 450),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 182, 193),
-            .callback = [getScreenManager()](){getScreenManager()->setCurrentScreen(ScreenManager::TypeScreen::LeaderboardScreen);}
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::LeaderboardScreen);}
         },
         .string = "Leaderboard",
         .font = &getFont(),
@@ -69,7 +69,7 @@ MainScreen::MainScreen(ScreenManager* screenManager): Screen(screenManager){
             .position = sf::Vector2f(620, 550),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 105, 97),
-            .callback = [getScreenManager()](){/*screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);*/}
+            .callback = [screenManager](){/*screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);*/}
         },
         .string = "Exit",
         .font = &getFont(),
@@ -95,7 +95,7 @@ void MainScreen::handleEvent(const sf::Event& event){
             sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
             for(TextButton& button:getButtonVector()){
                 if(button.hovering(mousePosition)){
-                    button.clicked();
+                    button.handleEvent(event);
                 }
             }
             break;

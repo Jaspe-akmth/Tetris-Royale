@@ -1,12 +1,11 @@
 #pragma once
-#include "screen.hpp"
-#include "textButton.hpp"
 #include "inputBox.hpp"
 #include "screenManager.hpp"
 
 #include <vector>
 #include <string>
 
+class ScreenManager;
 
 class AccountScreen: public Screen{
     private:
