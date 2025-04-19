@@ -1,3 +1,4 @@
+#pragma once
 #include "screenInclude.hpp"
 
 class FriendsScreen: public Screen{
