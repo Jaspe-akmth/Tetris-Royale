@@ -1,4 +1,4 @@
-#include "../include/gameScreen.hpp"
+#include "../include/gameMenuScreen.hpp"
 
 GameScreen::GameScreen(ScreenManager* screenManager){
     
@@ -100,11 +100,11 @@ GameScreen::GameScreen(ScreenManager* screenManager){
 GameScreen::~GameScreen() {}
 
 void GameScreen::handleEvent(const sf::Event& event) {
-    for(const TextButton& button:buttonVector)
+    for(TextButton button:buttonVector)
         button.handleEvent(event);
 }
 
 void GameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
-    for(const TextButton& button:buttonVector)
+    for(TextButton button:buttonVector)
         target.draw(button, states);
 }
