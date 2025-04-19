@@ -1,7 +1,7 @@
-// #pragma once
+#pragma once
 
-// #include "screen.hpp"
-// #include "mainScreen.hpp"
-// #include "accountScreen.hpp"
-// //#include "friendsScreen.hpp"
+#include "screen.hpp"
+#include "mainScreen.hpp"
+#include "accountScreen.hpp"
+#include "friendsScreen.hpp"
 
