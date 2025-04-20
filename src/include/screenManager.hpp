@@ -6,7 +6,7 @@
 
 class ScreenManager{
     public:
-        ScreenManager();
+        ScreenManager(sf::RenderWindow& window);
         ~ScreenManager();
 
         enum class TypeScreen{
@@ -19,7 +19,8 @@ class ScreenManager{
             ListFriendsScreen,
             FriendsScreen,
             ManageChatScreen,
-            SendChatMenuScreen
+            SendChatMenuScreen,
+            LeaderboardScreen
         };
 
         Screen& getCurrentScreen();

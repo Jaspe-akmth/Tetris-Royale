@@ -40,8 +40,8 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(835, 550),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 105, 97),
-            .callback = [screenManager](){
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+            .callback = [](){
+                exit(0);
             }
         },
         .string = "Exit",
