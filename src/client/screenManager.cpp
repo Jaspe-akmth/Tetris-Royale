@@ -13,7 +13,6 @@ ScreenManager::ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, 
     dictionaryScreen[TypeScreen::ListFriendsScreen] = std::make_shared<ListFriendsScreen>(this, currentUsername, dbSocket, window);
     dictionaryScreen[TypeScreen::DeleteFriendsScreen] = std::make_shared<DeleteFriendsScreen>(this);
     //dictionaryScreen[TypeScreen::ManageChatScreen] = std::make_shared<ManageChatScreen>(this); //TODO
-    dictionaryScreen[TypeScreen::SendChatMenuScreen] = std::make_shared<SendChatMenuScreen>(this);
     dictionaryScreen[TypeScreen::LeaderboardScreen] = std::make_shared<LeaderboardScreen>(this, window);
 
 }

@@ -25,7 +25,6 @@ public:
         ListFriendsScreen,
         FriendsScreen,
         ManageChatScreen,
-        SendChatMenuScreen,
         LeaderboardScreen
     };
     Screen& getCurrentScreen();
