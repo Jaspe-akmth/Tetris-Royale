@@ -542,26 +542,19 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     friendsText.setFillColor(sf::Color::Black);
     friendsText.setPosition(730, 260);
 
-    sf::RectangleShape sendChatButton(sf::Vector2f(350, 60));
-    sendChatButton.setFillColor(sf::Color(255, 255, 204));
-    sendChatButton.setPosition(620, 350);
-    sf::Text sendChatText("Send Chat", font, 30);
-    sendChatText.setFillColor(sf::Color::Black);
-    sendChatText.setPosition(708, 363);
-
     sf::RectangleShape leaderboardButton(sf::Vector2f(350, 60));
     leaderboardButton.setFillColor(sf::Color(255, 182, 193));
-    leaderboardButton.setPosition(620, 450);
+    leaderboardButton.setPosition(620, 350);
     sf::Text leaderboardText("Leaderboard", font, 30);
     leaderboardText.setFillColor(sf::Color::Black);
-    leaderboardText.setPosition(690, 460);
+    leaderboardText.setPosition(690, 360);
 
     sf::RectangleShape exitButton(sf::Vector2f(350, 60));
     exitButton.setFillColor(sf::Color(255, 105, 97));
-    exitButton.setPosition(620, 550);
+    exitButton.setPosition(620, 450);
     sf::Text exitText("Exit", font, 30);
     exitText.setFillColor(sf::Color::Black);
-    exitText.setPosition(750, 560);
+    exitText.setPosition(750, 460);
 
     // Boutons "Back"
     sf::RectangleShape backButton(sf::Vector2f(200, 50));
@@ -640,7 +633,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     bool inFriendsMenu = false;
     bool inGamesMenu = false;
     bool inLeaderboardMenu = false;
-    bool inSendChatMenu = false;
     bool inCreateGameMenu = false;
 
     std::string chatMessage;
@@ -706,15 +698,12 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     }
                 }
 
-                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu && !inSendChatMenu) {
+                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
                     if (gamesButton.getGlobalBounds().contains(mousePos)) {
                         inGamesMenu = true;
                     }
                     if (friendsButton.getGlobalBounds().contains(mousePos)) {
                         inFriendsMenu = true;
-                    }
-                    if (sendChatButton.getGlobalBounds().contains(mousePos)) {
-                        inSendChatMenu = true;
                     }
                     if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
                         inLeaderboardMenu = true;
@@ -724,7 +713,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     }
                 } else {
                     if (backButton.getGlobalBounds().contains(mousePos)) {
-                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = inSendChatMenu = false;
+                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = false;
                     }
 
                     if (inFriendsMenu) {
@@ -806,27 +795,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             // TODO: handleJoinGame()
                         }
                     }
-                    if (inSendChatMenu) {
-                        if (sendChatButton.getGlobalBounds().contains(mousePos)) {
-                            std::string message = manageChatForm(window, font); // Récupérer le message à envoyer
-                            if (!message.empty()) {
-                                sf::Packet sendPacket;
-                                sendPacket << "Send Chat" << message << currentUsername;
-                                serverDB.send(sendPacket);
-
-                                sf::Packet receivePacket;
-                                if (serverDB.receive(receivePacket) == sf::Socket::Done) {
-                                    StatusInternetCode status;
-                                    receivePacket >> status;
-                                    if (status == StatusInternetCode::SUCCESS_OK) {
-                                        displayMessage(window, "Message successfully sent!", font);
-                                    } else {
-                                        displayMessage(window, "An error occurred.", font);
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -837,7 +805,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
         if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
             window.draw(gamesButton); window.draw(gamesText);
             window.draw(friendsButton); window.draw(friendsText);
-            window.draw(sendChatButton); window.draw(sendChatText);
             window.draw(leaderboardButton); window.draw(leaderboardText);
             window.draw(exitButton); window.draw(exitText);
 
