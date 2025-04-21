@@ -165,7 +165,6 @@ std::string manageChatForm(sf::RenderWindow& window, sf::Font& font) {
     std::string message;
     bool isSubmitted = false;
 
-    // Création du champ de texte
     sf::RectangleShape inputBox(sf::Vector2f(300, 40));
     inputBox.setFillColor(sf::Color(220, 220, 220));
     inputBox.setPosition(650, 300);
@@ -178,7 +177,6 @@ std::string manageChatForm(sf::RenderWindow& window, sf::Font& font) {
     label.setFillColor(sf::Color::White);
     label.setPosition(650, 260);
 
-    // Création du bouton pour envoyer le message
     sf::RectangleShape sendButton(sf::Vector2f(200, 50));
     sendButton.setFillColor(sf::Color(152, 251, 152));
     sendButton.setPosition(650, 380);
@@ -225,7 +223,7 @@ std::string manageChatForm(sf::RenderWindow& window, sf::Font& font) {
         window.display();
     }
 
-    return message; // Renvoie le message entrée
+    return message;
 }
 
 void displayFriendsList(const std::vector<std::string>& friendUsernames, sf::RenderWindow& window, sf::Font& font) {
@@ -260,7 +258,7 @@ void displayFriendsList(const std::vector<std::string>& friendUsernames, sf::Ren
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
                 if (backButton.getGlobalBounds().contains(mousePos)) {
-                    running = false; // Quitter l'affichage de la liste
+                    running = false;
                 }
             }
         }
@@ -298,7 +296,6 @@ std::string manageFriendsForm(sf::RenderWindow& window, sf::Font& font) {
     std::string username;
     bool isSubmitted = false;
 
-    // Création du champ de texte
     sf::RectangleShape inputBox(sf::Vector2f(300, 40));
     inputBox.setFillColor(sf::Color(220, 220, 220));
     inputBox.setPosition(650, 300);
@@ -311,7 +308,6 @@ std::string manageFriendsForm(sf::RenderWindow& window, sf::Font& font) {
     label.setFillColor(sf::Color::White);
     label.setPosition(650, 260);
 
-    // Création du bouton pour soumettre
     sf::RectangleShape submitButton(sf::Vector2f(200, 50));
     submitButton.setFillColor(sf::Color(152, 251, 152));
     submitButton.setPosition(650, 380);
@@ -333,23 +329,22 @@ std::string manageFriendsForm(sf::RenderWindow& window, sf::Font& font) {
                     if (enteredChar == '\b' && !username.empty()) {
                         username.pop_back(); // Backspace
                     } else if (enteredChar != '\b') {
-                        username += enteredChar; // Ajout des caractères
+                        username += enteredChar;
                     }
-                    inputText.setString(username); // Met à jour le texte affiché
+                    inputText.setString(username);
                 }
             }
 
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2i mousePos = sf::Mouse::getPosition(window);
                 if (submitButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
-                    isSubmitted = true; // Soumettre le nom d'ami
+                    isSubmitted = true;
                 }
             }
         }
 
         window.clear(sf::Color::Black);
 
-        // Dessiner le formulaire
         window.draw(label);
         window.draw(inputBox);
         window.draw(inputText);
@@ -359,11 +354,10 @@ std::string manageFriendsForm(sf::RenderWindow& window, sf::Font& font) {
         window.display();
     }
 
-    return username; // Renvoie le nom d'utilisateur entré
+    return username;
 }
 
 void displayMessage(sf::RenderWindow& window, const std::string& message, sf::Font& font) {
-    // Création de la fenêtre de message
     int maxX = window.getSize().x;
     int maxY = window.getSize().y;
     int width = std::min(400, maxX - 50);
@@ -373,20 +367,18 @@ void displayMessage(sf::RenderWindow& window, const std::string& message, sf::Fo
     int startY = (maxY - height) / 2;
 
     sf::RectangleShape messageBox(sf::Vector2f(width, height));
-    messageBox.setFillColor(sf::Color(0, 0, 0, 150)); // Fenêtre semi-transparente
+    messageBox.setFillColor(sf::Color(0, 0, 0, 150));
     messageBox.setPosition(startX, startY);
 
     sf::Text messageText(message, font, 24);
     messageText.setFillColor(sf::Color::White);
     messageText.setPosition(startX + 20, startY + 20);
 
-    // Affichage du message
     window.clear(sf::Color::Black);
     window.draw(messageBox);
     window.draw(messageText);
     window.display();
 
-    // Attendre quelques secondes avant de fermer le message
     sf::Clock clock;
     while (clock.getElapsedTime().asSeconds() < 3) {
         sf::Event event;
@@ -864,6 +856,10 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     leaderboard.emplace_back(username, score);
                 }
                 displayLeaderboardGUI(window, font, leaderboard);
+
+
+                inLeaderboardMenu = false;
+
             }
         }
     }
