@@ -4,6 +4,7 @@
 #include<SFML/Network.hpp>
 #include "../include/endlessGame.hpp"
 #include "../include/serverConst.hpp"
+#include "../include/chatManager.hpp"
 #include <SFML/Graphics.hpp>
 #include <sstream>
 #include <chrono>
@@ -154,38 +155,6 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector
 	window.draw(sendText);
 
 	sendButtonBounds = sendButton.getGlobalBounds();
-}
-
-void fetchChatMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running, std::vector<std::pair<std::string, std::string>>& chatHistory){
-    while (running)
-    {
-        sf::Packet getPacket;
-        getPacket << "Get Chat";
-        serverDB.send(getPacket);
-
-        sf::Packet responsePacket;
-        if (serverDB.receive(responsePacket) == sf::Socket::Done)
-        {
-            sf::Uint32 messageCount;
-            responsePacket >> messageCount;
-
-            std::vector<std::pair<std::string, std::string>> newHistory;
-            for (sf::Uint32 i = 0; i < messageCount; ++i)
-            {
-                std::string username, message;
-                responsePacket >> username >> message;
-                newHistory.emplace_back(username, message);
-            }
-
-            // Update chat history only if there are new messages
-            if (newHistory != chatHistory)
-            {
-                chatHistory = newHistory;
-            }
-        }
-
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Fetch messages every second
-    }
 }
 
 bool isMouseOver(const sf::RectangleShape& button, const sf::Vector2f& mousePos) {
@@ -1005,7 +974,7 @@ int main() {
     std::atomic<bool> runningChat(true);
 
     // Start fetching messages in background
-    std::thread chatThread(fetchChatMessages, std::ref(serverDB), std::ref(runningChat), std::ref(chatHistory));
+    std::thread chatThread(ChatManager::fetchMessages, std::ref(serverDB), std::ref(runningChat), std::ref(chatHistory));
 
     enum class FocusedField { None, Username, Password };
     FocusedField focusedField = FocusedField::None;
