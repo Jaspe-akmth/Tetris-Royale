@@ -1,6 +1,6 @@
-SRCS_TUI= "mainClient menu menuManager displayer"
+SRCS_TUI= "mainClient menu menuManager displayer chatManager"
 
-SRCS_GUI= " menu menuManager displayer mainGui"
+SRCS_GUI= " menu menuManager displayer mainGui chatManager"
 
 
 TUI:
