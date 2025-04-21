@@ -23,6 +23,7 @@ GameGui(sf::RenderTarget& target,sf::RenderStates states);
 ~GameGui();
 
 
-    void drawGrid(sf::RenderTarget& target, sf::RenderStates states, cosnt Grid& grid,sf::Vector2f origin);
+    void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void startGame();
+    sf::Color GameGui::getColor(const std::string& color);
 };

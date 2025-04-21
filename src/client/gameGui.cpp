@@ -45,52 +45,95 @@ sf::Color GameGui::getColor(const std::string& color) {
 }
 
 
-
-void GameGui::startGame(){
-    sf::Font * font  = ResourceManager::getInstance().getFont("default");
-    sf::Vector2f origin ;
-    sf::Text title("Game", font, 50);
+void GameGui::startGame() {
+    sf::Font* font = ResourceManager::getInstance().getFont("default");
+    sf::Text title("Game", *font, 50);
     title.setFillColor(sf::Color::White);
     title.setPosition(target.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
 
-    
-    sf::Event event;
-    sf::RenderWindow temp=dynamic_cast<sf::RenderWindow>(target);
-    while (temp.pollEvent(event)) {
-        
-   
+    sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
+    if (!window) {
+        std::cerr << "Invalid RenderTarget. Not a RenderWindow." << std::endl;
+        return;
+    }
+
+    sf::Clock clock;
+    while (window->isOpen()) {
+        sf::Event event;
+        while (window->pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window->close();
+        }
+
+        // Récupérer l'état du jeu
         sf::Packet packet;
         packet << "Get Game";
         gameServer.send(packet);
+
+        std::vector<Grid> grids;
+        std::vector<int> combos, scores;
 
         if (gameServer.receive(packet) == sf::Socket::Done) {
             StatusInternetCode status;
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
-                std::vector<Grid> grids;
-                std::vector<int> combos, scores;
                 packet >> grids >> combos >> scores;
-                temp.clear(sf::Color::Black);
-                temp.draw(title);
-                for(Grid grid:grids){
-                    drawGrid(temp,states,grid,origin);
-                }
-               
-                for (size_t i = 0; i < scores.size(); ++i) {
-                    sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
-                    scoreText.setFillColor(sf::Color::White);
-                    scoreText.setPosition(10, 100 + i * 30);
-                    temp.draw(scoreText);
+            }
+        }
 
-                    sf::Text comboText("Combo: " + std::to_string(combos[i]), font, 20);
-                    comboText.setFillColor(sf::Color::Cyan);
-                    comboText.setPosition(10, 130 + i * 30);
-                    temp.draw(comboText);
+        window->clear(sf::Color::Black);
+        window->draw(title);
+
+        sf::Vector2f origin(100, 100); // Position d'origine ajustable
+
+        for (size_t i = 0; i < grids.size(); ++i) {
+            drawGrid(*window, states, grids[i], origin + sf::Vector2f(i * 250.f, 0));
+        }
+
+        for (size_t i = 0; i < scores.size(); ++i) {
+            sf::Text scoreText("Score: " + std::to_string(scores[i]), *font, 20);
+            scoreText.setFillColor(sf::Color::White);
+            scoreText.setPosition(10, 100 + i * 50);
+            window->draw(scoreText);
+
+            sf::Text comboText("Combo: " + std::to_string(combos[i]), *font, 20);
+            comboText.setFillColor(sf::Color::Cyan);
+            comboText.setPosition(10, 120 + i * 50);
+            window->draw(comboText);
+        }
+
+        if (isPlayer) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::E)) {
+                window->close();
+                return;
+            }
+
+            char input = '\0';
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::N)) input = 'n';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::P)) input = 'p';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) input = '1';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2)) input = '2';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3)) input = '3';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num4)) input = '4';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num5)) input = '5';
+
+            if (input != '\0') {
+                packet.clear();
+                packet << "Give input" << input;
+                gameServer.send(packet);
+
+                if (gameServer.receive(packet) == sf::Socket::Done) {
+                    StatusInternetCode requestStatus;
+                    packet >> requestStatus;
+                    if (requestStatus == StatusInternetCode::END_OF_GAME) {
+                        window->close();
+                        return;
+                    }
                 }
             }
         }
-        temp.display();
+
+        //window->display();
+        sf::sleep(sf::milliseconds(50)); 
     }
 }
-
-
