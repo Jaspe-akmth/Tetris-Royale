@@ -1,12 +1,13 @@
 #pragma once
 #include <memory>
 #include <map>
+#include "SFML/Network.hpp"
 
 #include "screenInclude.hpp"
 
 class ScreenManager{
     public:
-        ScreenManager(sf::RenderWindow& window);
+        ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController);
         ~ScreenManager();
 
         enum class TypeScreen{
