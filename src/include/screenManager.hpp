@@ -7,7 +7,7 @@
 
 class ScreenManager{
     public:
-        ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController);
+        ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer);
         ~ScreenManager();
 
         enum class TypeScreen{

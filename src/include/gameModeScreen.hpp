@@ -3,11 +3,13 @@
 #include "screenManager.hpp"
 
 #include "textButton.hpp"
+#include "inputBox.hpp"
 
 class GameModeScreen: public Screen{
     std::vector<TextButton> buttonVector;
+    std::vector<InputBox> inputBoxVector;
     public:
-        GameModeScreen(ScreenManager* screenManager);
+        GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer);
         ~GameModeScreen();
 
         void handleEvent(const sf::Event& event);
