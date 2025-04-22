@@ -137,3 +137,180 @@ void GameGui::startGame() {
         sf::sleep(sf::milliseconds(50)); 
     }
 }
+void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
+    
+    // sf::Font font;
+    // if (!font.loadFromFile("../src/resources/Codystar-Regular.ttf")) {
+    //     std::cerr << "Erreur lors du chargement de la police" << std::endl;
+    //     return;
+    // }
+
+    sf::Text invertedText("Controls Inverted!", font, 30);
+    invertedText.setFillColor(sf::Color::Red);
+    invertedText.setPosition(400, 300);
+
+    sf::RectangleShape arrowUp(sf::Vector2f(20, 60));
+    arrowUp.setFillColor(sf::Color::Red);
+    arrowUp.setPosition(500, 200);
+
+    sf::RectangleShape arrowDown(sf::Vector2f(20, 60));
+    arrowDown.setFillColor(sf::Color::Red);
+    arrowDown.setPosition(500, 400);
+
+    sf::RectangleShape arrowLeft(sf::Vector2f(60, 20));
+    arrowLeft.setFillColor(sf::Color::Red);
+    arrowLeft.setPosition(440, 300);
+
+    sf::RectangleShape arrowRight(sf::Vector2f(60, 20));
+    arrowRight.setFillColor(sf::Color::Red);
+    arrowRight.setPosition(520, 300);
+
+ 
+    window.draw(invertedText);
+    window.draw(arrowUp);
+    window.draw(arrowDown);
+    window.draw(arrowLeft);
+    window.draw(arrowRight);
+    window.display();
+
+  
+    sf::sleep(sf::seconds(2));
+}
+void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
+    sf::VertexArray lightning(sf::LinesStrip);
+
+    //trouver le son du tonerre
+    // Charger le son
+    //sf::SoundBuffer buffer;
+    // if (!buffer.loadFromFile("path/to/lightning_sound.wav")) {
+    //     std::cerr << "Erreur lors du chargement du son" << std::endl;
+    //     return;
+    // }
+    //sf::Sound sound;
+    // sound.setBuffer(buffer);
+
+    // // Jouer le son
+    // sound.play();
+
+
+    // Generate lightning effect across the entire grid
+    int width = grid.getWidth();
+    int height = grid.getHeight();
+    int currentX = rand() % width; // Start at a random position
+
+    for (int y = 0; y < height; ++y) {
+        
+        sf::Vertex point(sf::Vector2f(currentX * 20, y * 20), sf::Color::Yellow);
+        lightning.append(point);
+
+        currentX += (rand() % 3) - 1;
+        currentX = std::max(0, std::min(currentX, width - 1));
+    }
+
+    window.draw(lightning);
+
+   
+}
+void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
+    int width = grid.getWidth();
+    int height = grid.getHeight();
+
+    // Secousse légère de la grille
+    for (int shake = 0; shake < 5; ++shake) {
+        sf::View view = window.getView();
+        if (shake % 2 == 0) {
+            view.move(5, 0); // Mouvement horizontal vers la droite
+        } else {
+            view.move(-5, 0); // Mouvement horizontal vers la gauche
+        }
+        window.setView(view);
+        window.display();
+        sf::sleep(sf::milliseconds(50));
+    }
+    window.setView(window.getDefaultView()); // Réinitialiser la vue
+
+   
+    for (int step = 0; step < height; ++step) {
+        
+        for (int y = height - 1; y > 0; --y) {
+            for (int x = 0; x < width; ++x) {
+                grid.getGrid()[y][x] = grid.getGrid()[y - 1][x];
+            }
+        }
+
+       
+        int hole = rand() % width;
+        for (int x = 0; x < width; ++x) {
+            if (x == hole) {
+                grid.getGrid()[0][x].setIsPiece(false);
+            } else {
+                grid.getGrid()[0][x].setIsPiece(true);
+                grid.getGrid()[0][x].setColor("gray");
+            }
+        }
+
+        updateBoardGui({grid}, {}, {});
+        window.display();
+        sf::sleep(sf::milliseconds(100));
+    }
+
+    
+    for (int i = 0; i < 20; ++i) {
+        sf::CircleShape smoke(10);
+        smoke.setFillColor(sf::Color(128, 128, 128, 128)); // Couleur grise semi-transparente
+        smoke.setPosition(rand() % WIDTHWINDOW, HEIGHTWINDOW - (rand() % 50));
+        window.draw(smoke);
+        window.display();
+        sf::sleep(sf::milliseconds(50));
+    }
+}
+void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
+    if (isWindowOpen) {
+        renderWindow.clear();
+        renderWindow.display();
+        renderWindow.clear();
+        displayStatusPanel(currentBonus, currentMalus, effectDuration);
+        renderWindow.display();
+    }
+}
+void GameGui::displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
+    sf::RectangleShape statusPanel(sf::Vector2f(300, HEIGHTWINDOW));
+    statusPanel.setFillColor(sf::Color(50, 50, 50, 200)); // Semi-transparent dark background
+    statusPanel.setPosition(WIDTHWINDOW - 300, 0);
+
+    sf::Text title("Status Panel", font, 24);
+    title.setFillColor(sf::Color::White);
+    title.setPosition(WIDTHWINDOW - 280, 20);
+
+    renderWindow.draw(statusPanel);
+    renderWindow.draw(title);
+
+    int yOffset = 60;
+
+    
+    if (!currentBonus.empty()) {
+        sf::Text bonusText("🧠 Bonus: " + currentBonus, font, 20);
+        bonusText.setFillColor(sf::Color::Green);
+        bonusText.setPosition(WIDTHWINDOW - 280, yOffset);
+        renderWindow.draw(bonusText);
+        yOffset += 30;
+    }
+
+    
+    if (!currentMalus.empty()) {
+        sf::Text malusText("💀 Malus: " + currentMalus, font, 20);
+        malusText.setFillColor(sf::Color::Red);
+        malusText.setPosition(WIDTHWINDOW - 280, yOffset);
+        renderWindow.draw(malusText);
+        yOffset += 30;
+    }
+
+
+    if (effectDuration > 0) {
+        sf::Text durationText("⏱️ Duration: " + std::to_string(effectDuration) + "s", font, 20);
+        durationText.setFillColor(sf::Color::Cyan);
+        durationText.setPosition(WIDTHWINDOW - 280, yOffset);
+        renderWindow.draw(durationText);
+    }
+}
+

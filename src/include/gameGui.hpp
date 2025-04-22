@@ -19,11 +19,16 @@ private:
     TypeGameId typeGame;
 
 public:
-GameGui(sf::RenderTarget& target,sf::RenderStates states);
-~GameGui();
+    GameGui(sf::RenderTarget& target,sf::RenderStates states);
+    ~GameGui();
 
 
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void startGame();
-    sf::Color GameGui::getColor(const std::string& color);
+    sf::Color getColor(const std::string& color);
+    void applyBonusInvertedControls(sf::RenderWindow& window) ;
+    void applyBonusLightning(Grid& grid, sf::RenderWindow& window);
+    void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
+    void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
+    void displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
 };
