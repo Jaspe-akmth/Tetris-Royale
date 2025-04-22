@@ -33,8 +33,18 @@ GameMenuScreen::GameMenuScreen(ScreenManager* screenManager){
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(joinGameButtonConfig);
-    // menu mode de jeu
 
+    TextButtonConfig backButtonConfig = {
+        .baseConfig{
+            .position = sf::Vector2f(650, 480),
+            .size = sf::Vector2f(200, 50),
+            .color = sf::Color(180, 180, 180),
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
+        },
+        .string = "Back",
+        .stringColor = sf::Color::Black
+    };
+    buttonVector.emplace_back(backButtonConfig);
 }
 
 GameMenuScreen::~GameMenuScreen() {}

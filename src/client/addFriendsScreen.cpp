@@ -13,6 +13,18 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager){
     };
     buttonVector.emplace_back(submitAddFriendButtonConfig);
 
+    TextButtonConfig backButtonConfig = {
+        .baseConfig{
+            .position = sf::Vector2f(650, 460),
+            .size = sf::Vector2f(200, 50),
+            .color = sf::Color(180, 180, 180),
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);}
+        },
+        .string = "Back",
+        .stringColor = sf::Color::Black
+    };
+    buttonVector.emplace_back(backButtonConfig);
+
     InputBoxConfig inputBoxAddUsernameFriendConfig{
         .position = sf::Vector2f(650, 300),
         .size = sf::Vector2f(380, 60),
