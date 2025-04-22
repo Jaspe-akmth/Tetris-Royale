@@ -14,6 +14,19 @@ ManageChatScreen::ManageChatScreen(ScreenManager* screenManager){
     };
     buttonVector.emplace_back(submitAddFriendButtonConfig);
 
+
+    TextButtonConfig backButton = {
+        .baseConfig{
+            .position = sf::Vector2f(650, 460),
+            .size = sf::Vector2f(200, 50),
+            .color = sf::Color(180, 180, 180),
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
+        },
+        .string = "Back",
+        .stringColor = sf::Color::Black
+    };
+    buttonVector.emplace_back(backButton);
+
     InputBoxConfig inputChatBoxConfig{
         .position = sf::Vector2f(650, 300),
         .size = sf::Vector2f(300, 40),

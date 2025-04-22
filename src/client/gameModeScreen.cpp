@@ -60,6 +60,18 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager){
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(royalButtonConfig);
+
+    TextButtonConfig backButtonConfig = {
+        .baseConfig{
+            .position = sf::Vector2f(650, 530),
+            .size = sf::Vector2f(200, 50),
+            .color = sf::Color(180, 180, 180),
+            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameMenuScreen);}
+        },
+        .string = "Back",
+        .stringColor = sf::Color::Black
+    };
+    buttonVector.emplace_back(backButtonConfig);
 }
 
 GameModeScreen::~GameModeScreen(){}
