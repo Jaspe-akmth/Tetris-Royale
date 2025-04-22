@@ -49,7 +49,9 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 450),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 182, 193),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
+            .callback = [screenManager](){
+                // need to retrieve the list of leaderboard before!
+                screenManager->setCurrentScreen(ScreenManager::TypeScreen::LeaderboardScreen);},
         },
         .string = "Leaderboard",
         .stringColor = sf::Color::Black,
@@ -67,6 +69,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
         .string = "Exit",
         .stringColor = sf::Color::Black,
     };
+    buttonVector.emplace_back(exitButtonConfig);
 }
 
 MainScreen::~MainScreen(){}

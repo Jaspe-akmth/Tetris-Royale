@@ -13,7 +13,7 @@ int main(){
 
     sf::TcpSocket serverDB, serverGameController;
     sf::Packet packet;
-    ScreenManager screenManager;
+    ScreenManager screenManager(window);
     ResourceManager::getInstance();
 
 

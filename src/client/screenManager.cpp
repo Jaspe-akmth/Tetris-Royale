@@ -1,6 +1,6 @@
 #include "../include/screenManager.hpp"
 
-ScreenManager::ScreenManager(): currentScreen(TypeScreen::MainScreen){
+ScreenManager::ScreenManager(sf::RenderWindow& window): currentScreen(TypeScreen::MainScreen){
     dictionaryScreen[TypeScreen::MainScreen] = std::make_shared<MainScreen>(this);
     dictionaryScreen[TypeScreen::AccountScreen] = std::make_shared<AccountScreen>(this);
     dictionaryScreen[TypeScreen::GameMenuScreen] = std::make_shared<GameMenuScreen>(this);
@@ -10,7 +10,8 @@ ScreenManager::ScreenManager(): currentScreen(TypeScreen::MainScreen){
     dictionaryScreen[TypeScreen::ListFriendsScreen] = std::make_shared<ListFriendsScreen>(this);   
     dictionaryScreen[TypeScreen::DeleteFriendsScreen] = std::make_shared<DeleteFriendsScreen>(this);  
     dictionaryScreen[TypeScreen::ManageChatScreen] = std::make_shared<ManageChatScreen>(this);  
-    dictionaryScreen[TypeScreen::SendChatMenuScreen] = std::make_shared<SendChatMenuScreen>(this);  
+    dictionaryScreen[TypeScreen::SendChatMenuScreen] = std::make_shared<SendChatMenuScreen>(this);
+    dictionaryScreen[TypeScreen::LeaderboardScreen] = std::make_shared<LeaderboardScreen>(this, window);
 
 }
 
