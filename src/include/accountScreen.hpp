@@ -20,7 +20,7 @@ class AccountScreen: public Screen{
         sf::Font font;
 
     public:
-        AccountScreen(ScreenManager* screenManager, sf::TcpSocket* serverDB, sf::TcpSocket* serverGameController);
+        AccountScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController);
         virtual ~AccountScreen();
 
         void handleEvent(const sf::Event& event);

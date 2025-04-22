@@ -1,7 +1,7 @@
 #include "../include/accountScreen.hpp"
 
 
-AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket* serverDB, sf::TcpSocket* serverGameController){
+AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController){
 
     //init InputBox
     //Username Box
@@ -31,16 +31,16 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket* server
             .position = sf::Vector2f(835, 450),
             .size = sf::Vector2f(170, 60),
             .color = sf::Color(173, 216, 220),
-            .callback = [this, screenManager, serverDB](){
+            .callback = [this, screenManager, &serverDB](){
                 sf::Socket::Status status;
-                while((status = serverDB -> connect("127.0.0.1", DB_SERVER_PORT)) != sf::Socket::Done){}
+                while((status = serverDB.connect("127.0.0.1", DB_SERVER_PORT)) != sf::Socket::Done){}
 
                 sf::Packet packet;
-                packet << "New Account" << this -> inputBoxVector[0].getString() << this -> inputBoxVector[1].getString();
+                packet << "New Account" << this->inputBoxVector[0].getString() << this->inputBoxVector[1].getString();
                 // packet << request << username << password
-                serverDB->send(packet);
+                serverDB.send(packet);
                 packet.clear();
-                if(serverDB->receive(packet) == sf::Socket::Done){
+                if(serverDB.receive(packet) == sf::Socket::Done){
                     StatusInternetCode statusCode;
                     packet >> statusCode;
                     if(statusCode == StatusInternetCode::SUCCESS_OK){
@@ -48,7 +48,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket* server
                         this->inputBoxVector[1].setString("");
                     }
                 }
-                serverDB->disconnect();
+                serverDB.disconnect();
             }
         },
         .string = "Create",
@@ -62,22 +62,23 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket* server
             .position = sf::Vector2f(1010, 450),
             .size = sf::Vector2f(170, 60),
             .color = sf::Color(230, 200, 255),
-            .callback = [this, screenManager, serverDB, serverGameController](){
+            .callback = [this, screenManager, &serverDB, &serverGameController](){
 
                 sf::Socket::Status status;
-                while((status = serverDB -> connect("127.0.0.1", DB_SERVER_PORT)) != sf::Socket::Done){}
+                while((status = serverDB.connect("127.0.0.1", DB_SERVER_PORT)) != sf::Socket::Done){}
                 sf::Packet packet;
                 packet << "Get Account" << this -> inputBoxVector[0].getString() << this -> inputBoxVector[1].getString();
                 // packet << request << username << password
 
-                serverDB->send(packet);
+                serverDB.send(packet);
                 packet.clear();
-                if(serverDB->receive(packet) == sf::Socket::Done){
+                if(serverDB.receive(packet) == sf::Socket::Done){
+
                     std::cout << "Received info" << std::endl;
                     StatusInternetCode statusCode;
                     packet >> statusCode;
                     if(statusCode == StatusInternetCode::SUCCESS_OK){
-                        while((status = serverGameController->connect("127.0.0.1", GAME_CTRL_PORT)) != sf::Socket::Done){}
+                        while((status = serverGameController.connect("127.0.0.1", GAME_CTRL_PORT)) != sf::Socket::Done){}
                         screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
                         this->inputBoxVector[0].setString("");
                         this->inputBoxVector[1].setString("");
