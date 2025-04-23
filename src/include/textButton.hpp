@@ -1,7 +1,10 @@
 #pragma once
+#include <SFML/Graphics.hpp>
 #include "button.hpp"
 #include "resourceManager.hpp"
 #include <string>
+#include <thread>
+#include <chrono>
 
 enum class Alignment{
     Left,
@@ -35,8 +38,10 @@ class TextButton: public Button{
         void setStringColor(const sf::Color& newColor);
         void setPosition(const sf::Vector2f& newPosition) override;
         void setAlignment(const Alignment& newAlignment);
+        static void showTemporaryMessage(sf::RenderWindow& window, const std::string& message, const sf::Font& font, sf::Color color = sf::Color::White, int durationMs = 1500);
 
-    private:
+
+private:
         sf::Text text;
         Alignment alignment;
 };

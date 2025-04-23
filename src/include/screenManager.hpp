@@ -12,8 +12,10 @@ class ScreenManager{
     public:
         ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username);
         ~ScreenManager();
+        sf::RenderWindow& getWindow() { return window; }  // Ajoute ça aussi
 
-        enum class TypeScreen{
+
+    enum class TypeScreen{
             MainScreen,
             AccountScreen,
             GameMenuScreen,
@@ -30,6 +32,7 @@ class ScreenManager{
         Screen& getCurrentScreen();
         void setCurrentScreen(TypeScreen newScreen);
     private:
+        sf::RenderWindow& window;
         sf::TcpSocket& dbSocket;
         sf::TcpSocket& gameSocket;
         std::string currentUsername;

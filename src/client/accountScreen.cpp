@@ -1,21 +1,54 @@
 #include "../include/accountScreen.hpp"
+#include "../include/textButton.hpp"
 
 
 AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username)
         : serverDB(dbSocket), serverGameController(gameSocket), currentUsername(username){    //init Button
-    
-    //CreateAccount Button
-    TextButtonConfig createAccountButtonConfig ={
-        .baseConfig = {
-            .position = sf::Vector2f(835, 450),
-            .size = sf::Vector2f(170, 60),
-            .color = sf::Color(173, 216, 220),
-            .callback = [screenManager](){
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
-            }
-        },
-        .string = "Create",
-        .stringColor = sf::Color::Black,
+
+    // CreateAccount Button
+    TextButtonConfig createAccountButtonConfig = {
+            .baseConfig = {
+                    .position = sf::Vector2f(835, 450),
+                    .size = sf::Vector2f(170, 60),
+                    .color = sf::Color(173, 216, 220),
+                    .callback = [screenManager, this]() {
+                        std::string username = inputBoxVector[0].getString();
+                        std::string password = inputBoxVector[1].getString();
+
+                        auto sendCreateAccountRequest = [&](const std::string& username, const std::string& password) -> bool {
+                            if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+                                std::cerr << "Erreur de connexion au serveur DB" << std::endl;
+                                return false;
+                            }
+                            sf::Packet packet;
+                            packet << "New Account" << username << password;
+                            serverDB.send(packet);
+                            packet.clear();
+                            StatusInternetCode status;
+                            if (serverDB.receive(packet) == sf::Socket::Done) {
+                                packet >> status;
+                                serverDB.disconnect();
+                                return status == StatusInternetCode::SUCCESS_OK;
+                            }
+                            serverDB.disconnect();
+                            return false;
+                        };
+
+                        bool success = sendCreateAccountRequest(username, password);
+                        auto& font = ResourceManager::getInstance().getFont("font");
+                        TextButton::showTemporaryMessage(
+                                screenManager->getWindow(),
+                                success ? "Account created!" : "Account creation failed!",
+                                font,
+                                success ? sf::Color::Green : sf::Color::Red
+                        );
+
+
+                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
+                    }
+            },
+            .string = "Create",
+            .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(createAccountButtonConfig);
 
@@ -55,8 +88,16 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
                         serverDB.disconnect();
                         return false;
                     };
+                    bool success = sendLoginRequest(username, password);
+                    auto& font = ResourceManager::getInstance().getFont("font");
+                    TextButton::showTemporaryMessage(
+                            screenManager->getWindow(),
+                            success ? "Login successful!" : "Login failed!",
+                            font,
+                            success ? sf::Color::Green : sf::Color::Red
+                    );
 
-                    if (sendLoginRequest(username, password)) {
+                    if (success) {
                         screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
                     }
                 }
