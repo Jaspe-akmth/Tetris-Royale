@@ -4,6 +4,8 @@
 
 #include "screenInclude.hpp"
 #include "accountScreen.hpp"
+#include <SFML/Network.hpp>
+
 
 
 class ScreenManager{

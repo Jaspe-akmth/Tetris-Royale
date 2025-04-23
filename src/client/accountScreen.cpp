@@ -30,7 +30,6 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
                     std::string password = inputBoxVector[1].getString();
 
 
-
                     auto sendLoginRequest = [&](const std::string& username, const std::string& password) -> bool {
                         if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
                             std::cerr << "Erreur de connexion au serveur DB" << std::endl;
