@@ -1,8 +1,8 @@
 #include "../include/accountScreen.hpp"
 
 
-AccountScreen::AccountScreen(ScreenManager* screenManager){
-    //init Button
+AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username)
+        : serverDB(dbSocket), serverGameController(gameSocket), currentUsername(username){    //init Button
     
     //CreateAccount Button
     TextButtonConfig createAccountButtonConfig ={
@@ -25,9 +25,42 @@ AccountScreen::AccountScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(1010, 450),
             .size = sf::Vector2f(170, 60),
             .color = sf::Color(230, 200, 255),
-            .callback = [screenManager](){
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
-            }
+                .callback = [screenManager, this]() {
+                    std::string username = inputBoxVector[0].getString();
+                    std::string password = inputBoxVector[1].getString();
+
+
+
+                    auto sendLoginRequest = [&](const std::string& username, const std::string& password) -> bool {
+                        if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+                            std::cerr << "Erreur de connexion au serveur DB" << std::endl;
+                            return false;
+                        }
+                        sf::Packet packet;
+                        packet << "Get Account" << username << password;
+                        serverDB.send(packet);
+                        packet.clear();
+                        if (serverDB.receive(packet) == sf::Socket::Done) {
+                            StatusInternetCode statusCode;
+                            packet >> statusCode;
+                            if (statusCode == StatusInternetCode::SUCCESS_OK) {
+                                serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
+                                std::cout << "Login successful!" << std::endl;
+                                currentUsername = username;
+                                return true;
+                            } else {
+                                std::cout << "Login failed." << std::endl;
+                                return false;
+                            }
+                        }
+                        serverDB.disconnect();
+                        return false;
+                    };
+
+                    if (sendLoginRequest(username, password)) {
+                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+                    }
+                }
         },
         .string = "Login",
         .stringColor = sf::Color::Black,

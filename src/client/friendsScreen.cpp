@@ -30,7 +30,7 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(650, 470),
             .size = sf::Vector2f(300, 50),
             .color = sf::Color(220, 255, 220),
-            .callback = [screenManager](){ 
+            .callback = [screenManager](){
                 // function to send a message to db and receive the list of friends
                 screenManager->setCurrentScreen(ScreenManager::TypeScreen::ListFriendsScreen);}
         },

@@ -5,7 +5,7 @@
 class ListFriendsScreen: public Screen{
     private:
     std::vector<TextButton> buttonVector;
-    std::vector<sf::Text> friendsText;     
+    std::vector<sf::Text> friendsText;
     public:
         ListFriendsScreen(ScreenManager* screenManager);
         ~ListFriendsScreen();

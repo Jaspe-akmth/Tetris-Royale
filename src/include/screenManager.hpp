@@ -3,10 +3,12 @@
 #include <map>
 
 #include "screenInclude.hpp"
+#include "accountScreen.hpp"
+
 
 class ScreenManager{
     public:
-        ScreenManager(sf::RenderWindow& window);
+        ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username);
         ~ScreenManager();
 
         enum class TypeScreen{
@@ -26,6 +28,9 @@ class ScreenManager{
         Screen& getCurrentScreen();
         void setCurrentScreen(TypeScreen newScreen);
     private:
+        sf::TcpSocket& dbSocket;
+        sf::TcpSocket& gameSocket;
+        std::string currentUsername;
         TypeScreen currentScreen;
         std::map<TypeScreen, std::shared_ptr<Screen>> dictionaryScreen;
 };
