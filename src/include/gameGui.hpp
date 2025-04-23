@@ -5,6 +5,7 @@
 #include "serverConst.hpp"
 #include "gameConst.hpp"
 #include "resourceManager.hpp"
+#include <unordered_map>
 
 class GameGui {
 private:
@@ -12,12 +13,12 @@ private:
     sf::RenderStates states;
     sf::TcpSocket gameServer;
     
-    
     int idPlayer;
     int nbPlayer;
     bool isPlayer;
     TypeGameId typeGame;
 
+    int cellSize = 50;
 public:
     GameGui(sf::RenderTarget& target,sf::RenderStates states);
     ~GameGui();

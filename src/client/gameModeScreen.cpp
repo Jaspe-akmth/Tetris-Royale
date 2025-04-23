@@ -6,8 +6,9 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 150),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
-            .callback = [](){
+            .callback = [this](){
                 std::cout << "Endless has been clicked" << std::endl;
+                setLaunchGame(true);
             }
         },
         .string = "Endless",

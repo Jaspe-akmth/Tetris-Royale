@@ -46,8 +46,9 @@ sf::Color GameGui::getColor(const std::string& color) {
 
 
 void GameGui::startGame() {
-    sf::Font* font = ResourceManager::getInstance().getFont("default");
-    sf::Text title("Game", *font, 50);
+    std::cout<<"Starting game..."<<std::endl;
+    const sf::Font& font = ResourceManager::getInstance().getFont("default");
+    sf::Text title("Game", font, 50);
     title.setFillColor(sf::Color::White);
     title.setPosition(target.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
 
@@ -91,12 +92,12 @@ void GameGui::startGame() {
         }
 
         for (size_t i = 0; i < scores.size(); ++i) {
-            sf::Text scoreText("Score: " + std::to_string(scores[i]), *font, 20);
+            sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
             scoreText.setFillColor(sf::Color::White);
             scoreText.setPosition(10, 100 + i * 50);
             window->draw(scoreText);
 
-            sf::Text comboText("Combo: " + std::to_string(combos[i]), *font, 20);
+            sf::Text comboText("Combo: " + std::to_string(combos[i]), font, 20);
             comboText.setFillColor(sf::Color::Cyan);
             comboText.setPosition(10, 120 + i * 50);
             window->draw(comboText);
@@ -133,7 +134,7 @@ void GameGui::startGame() {
             }
         }
 
-        //window->display();
+        window->display();
         sf::sleep(sf::milliseconds(50)); 
     }
 }
@@ -145,9 +146,9 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
     //     return;
     // }
 
-    sf::Text invertedText("Controls Inverted!", font, 30);
-    invertedText.setFillColor(sf::Color::Red);
-    invertedText.setPosition(400, 300);
+    //sf::Text invertedText("Controls Inverted!", font, 30);
+    //invertedText.setFillColor(sf::Color::Red);
+    //invertedText.setPosition(400, 300);
 
     sf::RectangleShape arrowUp(sf::Vector2f(20, 60));
     arrowUp.setFillColor(sf::Color::Red);
@@ -166,7 +167,7 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
     arrowRight.setPosition(520, 300);
 
  
-    window.draw(invertedText);
+    //window.draw(invertedText);
     window.draw(arrowUp);
     window.draw(arrowDown);
     window.draw(arrowLeft);
@@ -249,7 +250,7 @@ void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
             }
         }
 
-        updateBoardGui({grid}, {}, {});
+        //updateBoardGui({grid}, {}, {});
         window.display();
         sf::sleep(sf::milliseconds(100));
     }
@@ -258,7 +259,7 @@ void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
     for (int i = 0; i < 20; ++i) {
         sf::CircleShape smoke(10);
         smoke.setFillColor(sf::Color(128, 128, 128, 128)); // Couleur grise semi-transparente
-        smoke.setPosition(rand() % WIDTHWINDOW, HEIGHTWINDOW - (rand() % 50));
+        //smoke.setPosition(rand() % WIDTHWINDOW, HEIGHTWINDOW - (rand() % 50));
         window.draw(smoke);
         window.display();
         sf::sleep(sf::milliseconds(50));
@@ -266,29 +267,29 @@ void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
 }
 void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
     if (isWindowOpen) {
-        renderWindow.clear();
+        /*renderWindow.clear();
         renderWindow.display();
         renderWindow.clear();
         displayStatusPanel(currentBonus, currentMalus, effectDuration);
-        renderWindow.display();
+        renderWindow.display();*/
     }
 }
 void GameGui::displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
-    sf::RectangleShape statusPanel(sf::Vector2f(300, HEIGHTWINDOW));
-    statusPanel.setFillColor(sf::Color(50, 50, 50, 200)); // Semi-transparent dark background
-    statusPanel.setPosition(WIDTHWINDOW - 300, 0);
+    //sf::RectangleShape statusPanel(sf::Vector2f(300, HEIGHTWINDOW));
+    //statusPanel.setFillColor(sf::Color(50, 50, 50, 200)); // Semi-transparent dark background
+    //statusPanel.setPosition(WIDTHWINDOW - 300, 0);
 
-    sf::Text title("Status Panel", font, 24);
-    title.setFillColor(sf::Color::White);
-    title.setPosition(WIDTHWINDOW - 280, 20);
+    //sf::Text title("Status Panel", font, 24);
+    //title.setFillColor(sf::Color::White);
+    //title.setPosition(WIDTHWINDOW - 280, 20);
 
-    renderWindow.draw(statusPanel);
-    renderWindow.draw(title);
+    //renderWindow.draw(statusPanel);
+    //renderWindow.draw(title);
 
     int yOffset = 60;
 
     
-    if (!currentBonus.empty()) {
+    /*if (!currentBonus.empty()) {
         sf::Text bonusText("🧠 Bonus: " + currentBonus, font, 20);
         bonusText.setFillColor(sf::Color::Green);
         bonusText.setPosition(WIDTHWINDOW - 280, yOffset);
@@ -311,6 +312,6 @@ void GameGui::displayStatusPanel(const std::string& currentBonus, const std::str
         durationText.setFillColor(sf::Color::Cyan);
         durationText.setPosition(WIDTHWINDOW - 280, yOffset);
         renderWindow.draw(durationText);
-    }
+    }*/
 }
 
