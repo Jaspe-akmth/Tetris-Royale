@@ -6,6 +6,7 @@
 #include "gameConst.hpp"
 #include "resourceManager.hpp"
 #include <unordered_map>
+#include "grid.hpp"
 
 class GameGui {
 private:

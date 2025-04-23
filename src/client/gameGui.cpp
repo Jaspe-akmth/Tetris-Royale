@@ -85,12 +85,31 @@ void GameGui::startGame() {
         window->clear(sf::Color::Black);
         window->draw(title);
 
-        sf::Vector2f origin(100, 100); // Position d'origine ajustable
+        //test affichage
+        scores = {100, 200, 300};
+        combos = {1, 2, 3};
+        grids = {Grid(), Grid(), Grid()}; //grille pour tester
+
+        sf::Vector2f playerOrigin(150, 100); // Position de la grille du joueur
+        sf::Vector2f adversOrigin(2000, 100); // Position grilles adverses
+        float adverScale = 0.5f; // Échelle des grilles adverses
 
         for (size_t i = 0; i < grids.size(); ++i) {
-            drawGrid(*window, states, grids[i], origin + sf::Vector2f(i * 250.f, 0));
-        }
+            if (i == 0) {
+                // Grille du joueur
+                drawGrid(*window, states, grids[i], playerOrigin);
+            } else {
+                // Grilles adverses
+                sf::Transform transform;
+                transform.scale(adverScale, adverScale);
+                sf::Vector2f adversPos = adversOrigin + sf::Vector2f((i - 1) * 200, 0); // Décaler les grilles adverses
+                transform.translate(adversPos);
 
+                sf::RenderStates transformedStates = states;
+                transformedStates.transform *= transform;
+                drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
+            }
+        }
         for (size_t i = 0; i < scores.size(); ++i) {
             sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
             scoreText.setFillColor(sf::Color::White);
