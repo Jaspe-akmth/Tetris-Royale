@@ -5,17 +5,6 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
     const sf::Font& font = ResourceManager::getInstance().getFont("font");
     sf::TcpSocket& serverDB = screenManager->getDBSocket();
     
-    TextButtonConfig leaderboardTitleButtonConfig = {
-        .baseConfig{
-            .position = sf::Vector2f(window.getSize().x / 2.f - 400 / 2.f, 50),
-            .size = sf::Vector2f(400, 50),
-            .color = sf::Color(173, 216, 230),
-        },
-        .string = "=== Leaderboard ===",
-        .stringColor = sf::Color::White
-    };
-    buttonVector.emplace_back(leaderboardTitleButtonConfig);
-    //buttonVector.back().setPosition(sf::Vector2f(window.getSize().x / 2.f - buttonVector.getLocalBounds().width / 2.f, 50)); 
 
     float yOffset = 150;
     int rank = 1;
@@ -25,7 +14,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
     // --- Fetch Leaderboard Button ---
     TextButtonConfig fetchLeaderboardButtonConfig = {
             .baseConfig = {
-                    .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset),
+                    .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset + 40),
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 255, 200),
                     .callback = [screenManager,this,  &font, &window, &serverDB]() {
@@ -61,7 +50,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                         displayLeaderboardGUI(window, font, leaderboard);
                     }
             },
-            .string = "Fetch Leaderboard",
+            .string = "Leaderboard",
             .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(fetchLeaderboardButtonConfig);
@@ -69,11 +58,11 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
     
     TextButtonConfig backButtonConfig = {
             .baseConfig{
-                .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset + 40),
-                .size = sf::Vector2f(200, 50),
-                .color = sf::Color(200, 200, 200),
-                .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
-            },
+                    .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset + 120),
+                    .size = sf::Vector2f(200, 50),
+                    .color = sf::Color(200, 200, 200),
+                    .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
+                },
             .string = "Back",
             .stringColor = sf::Color::Black
         };
