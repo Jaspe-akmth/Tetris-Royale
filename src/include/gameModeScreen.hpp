@@ -8,10 +8,12 @@
 class GameModeScreen: public Screen{
     std::vector<TextButton> buttonVector;
     std::vector<InputBox> inputBoxVector;
+    void launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet);
     public:
         GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer);
         ~GameModeScreen();
 
         void handleEvent(const sf::Event& event);
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
 };
