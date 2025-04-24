@@ -1,7 +1,6 @@
 #pragma once
 #include "textButton.hpp"
 #include "inputBox.hpp"
-
 #include "screenManager.hpp"
 #include "../include/endlessGame.hpp"
 #include "../include/serverConst.hpp"
@@ -9,7 +8,6 @@
 #include <vector>
 #include <string>
 
-#include "../include/screenInclude.hpp"
 
 
 class AccountScreen: public Screen{

@@ -12,5 +12,3 @@
 #include "manageChatScreen.hpp"
 #include "sendChatMenuScreen.hpp"
 #include "leaderboardScreen.hpp"
-#include "../include/endlessGame.hpp"
-#include "../include/serverConst.hpp"

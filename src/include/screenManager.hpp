@@ -3,6 +3,8 @@
 #include <map>
 
 #include "screenInclude.hpp"
+#include "../include/endlessGame.hpp"
+#include "../include/serverConst.hpp"
 #include <SFML/Network.hpp>
 
 

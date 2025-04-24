@@ -1,6 +1,6 @@
 #pragma once
-#include "screenInclude.hpp"
-
+#include "screen.hpp"
+#include "screenManager.hpp"
 
 class AddFriendsScreen: public Screen{
     private:

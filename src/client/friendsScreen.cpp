@@ -3,31 +3,31 @@
 FriendsScreen::FriendsScreen(ScreenManager* screenManager){
 
     TextButtonConfig addFriendsButtonConfig = {
-        .baseConfig{
-            .position = sf::Vector2f(650, 330),
-            .size = sf::Vector2f(300, 50),
-            .color = sf::Color(200, 230, 255),
-                .callback = [screenManager]() {
-                    screenManager->setCurrentScreen(ScreenManager::TypeScreen::AddFriendsScreen);
-                }
-        },
-        .string = "Add Friend",
-        .stringColor = sf::Color::Black
+            .baseConfig{
+                    .position = sf::Vector2f(650, 330),
+                    .size = sf::Vector2f(300, 50),
+                    .color = sf::Color(200, 230, 255),
+                    .callback = [screenManager]() {
+                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::AddFriendsScreen);
+                    }
+            },
+            .string = "Add Friend",
+            .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(addFriendsButtonConfig);
 
     TextButtonConfig deleteFriendsButtonConfig = {
-        .baseConfig{
-            .position = sf::Vector2f(650, 400),
-            .size = sf::Vector2f(300, 50),
-            .color = sf::Color(255, 200, 200),
-                .callback = [screenManager]() {
-                    screenManager->setCurrentScreen(ScreenManager::TypeScreen::DeleteFriendsScreen);
-                }
-        },
+            .baseConfig{
+                    .position = sf::Vector2f(650, 400),
+                    .size = sf::Vector2f(300, 50),
+                    .color = sf::Color(255, 200, 200),
+                    .callback = [screenManager]() {
+                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::DeleteFriendsScreen);
+                    }
+            },
 
-        .string = "Delete Friend",
-        .stringColor = sf::Color::Black
+            .string = "Delete Friend",
+            .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(deleteFriendsButtonConfig);
 
@@ -75,3 +75,4 @@ void FriendsScreen::draw(sf::RenderTarget& target, sf::RenderStates states) cons
         target.draw(button, states);
     }
 }
+

@@ -1,7 +1,5 @@
 #include "../include/accountScreen.hpp"
 
-
-
 AccountScreen::AccountScreen(ScreenManager* screenManager){
     const sf::Font& font = ResourceManager::getInstance().getFont("font");
     sf::TcpSocket& serverDB = screenManager->getDBSocket();
@@ -168,4 +166,7 @@ void AccountScreen::draw(sf::RenderTarget& target, sf::RenderStates states) cons
         target.draw(inputBox, states);
     }
 }
+
+
+
 
