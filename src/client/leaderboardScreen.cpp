@@ -1,6 +1,6 @@
 #include "../include/leaderboardScreen.hpp"
 
-LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window){
+LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB): serverDB(serverDB){
     
     TextButtonConfig leaderboardTitleButtonConfig = {
         .baseConfig{
@@ -32,8 +32,55 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
         };
     buttonVector.emplace_back(backButtonConfig);
 }
-LeaderboardScreen::~LeaderboardScreen(){
+LeaderboardScreen::~LeaderboardScreen(){}
 
+void LeaderboardScreen::fetchLD(){
+    sf::Packet packet;
+    packet << "Get LB";
+    serverDB.send(packet);
+
+    sf::Packet responsePacket;
+
+    int attempts = 3; 
+    while (attempts-- > 0) { 
+        if (serverDB.receive(responsePacket) == sf::Socket::Done &&
+                responsePacket.getDataSize() > 0) { 
+            break;
+        }    
+    }    
+
+    sf::Uint32 count;
+    responsePacket >> count;
+
+    for (sf::Uint32 i = 0; i < count; ++i) {
+        std::string username;
+        int score;
+
+        if (!(responsePacket >> username >> score)) {
+            break;
+        }    
+        leaderboard.emplace_back(username, score);
+    }    
+}
+
+void LeaderboardScreen::displayLD(sf::RenderTarget& target, sf::RenderStates states, const std::vector<std::pair<std::string, int>>& leaderboard) const{
+    float yOffset = 150;
+    int rank = 1;
+
+    for (const auto& entry : leaderboard) {
+        sf::Text line;
+        line.setFont(ResourceManager::getInstance().getFont("default"));
+        line.setCharacterSize(28);
+        line.setFillColor(sf::Color(255, 255, 204));
+
+        std::ostringstream oss;
+        oss << rank++ << ". " << entry.first << " : " << entry.second;
+        line.setString(oss.str());
+        line.setPosition(target.getSize().x / 2.f - line.getLocalBounds().width / 2.f, yOffset);
+        yOffset += 40;
+
+        target.draw(line, states);
+    }
 }
 
 void LeaderboardScreen::handleEvent(const sf::Event& event){
@@ -43,6 +90,7 @@ void LeaderboardScreen::handleEvent(const sf::Event& event){
 } 
 
 void LeaderboardScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
+    displayLD(target, states, leaderboard);
     for(TextButton button:buttonVector){
         target.draw(button, states);
     }
