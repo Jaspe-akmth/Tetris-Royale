@@ -15,10 +15,6 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
     //buttonVector.back().setPosition(sf::Vector2f(window.getSize().x / 2.f - buttonVector.getLocalBounds().width / 2.f, 50)); 
 
     float yOffset = 150;
-    int rank = 1;
-
-    //need to add inputBox for to show the leaderboard  
-
     
     TextButtonConfig backButtonConfig = {
             .baseConfig{
@@ -64,14 +60,14 @@ void LeaderboardScreen::fetchLD(){
 }
 
 void LeaderboardScreen::displayLD(sf::RenderTarget& target, sf::RenderStates states, const std::vector<std::pair<std::string, int>>& leaderboard) const{
-    float yOffset = 150;
+    float yOffset = 0;
     int rank = 1;
 
     for (const auto& entry : leaderboard) {
         sf::Text line;
         line.setFont(ResourceManager::getInstance().getFont("default"));
         line.setCharacterSize(28);
-        line.setFillColor(sf::Color(255, 255, 204));
+        line.setFillColor(sf::Color::White);
 
         std::ostringstream oss;
         oss << rank++ << ". " << entry.first << " : " << entry.second;
