@@ -58,9 +58,10 @@ FriendsScreen::~FriendsScreen(){
 }
 
 void FriendsScreen::handleEvent(const sf::Event& event){
-    for(TextButton& button:buttonVector)
+    for(TextButton& button:buttonVector) {
         button.handleEvent(event);
-} 
+    }
+}
 
 void FriendsScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
     for(TextButton button:buttonVector){
