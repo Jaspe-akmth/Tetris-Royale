@@ -32,29 +32,31 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
     buttonVector.emplace_back(deleteFriendsButtonConfig);
 
     TextButtonConfig listFriendsButtonConfig = {
-        .baseConfig{
-            .position = sf::Vector2f(650, 470),
-            .size = sf::Vector2f(300, 50),
-            .color = sf::Color(220, 255, 220),
-                .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
-        },
-
-        .string = "Friends List",
-        .stringColor = sf::Color::Black
+            .baseConfig{
+                    .position = sf::Vector2f(650, 470),
+                    .size = sf::Vector2f(300, 50),
+                    .color = sf::Color(220, 255, 220),
+                    .callback = [screenManager](){
+                        // function to send a message to db and receive the list of friends
+                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::ListFriendsScreen);}
+            },
+            .string = "Friends List",
+            .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(listFriendsButtonConfig);
 
     TextButtonConfig backButtonConfig = {
-        .baseConfig{
-            .position = sf::Vector2f(650, 540),
-            .size = sf::Vector2f(300, 50),
-            .color = sf::Color(200, 200, 200),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
-        },
-        .string = "Back",
-        .stringColor = sf::Color::Black
+            .baseConfig{
+                    .position = sf::Vector2f(650, 540),
+                    .size = sf::Vector2f(300, 50),
+                    .color = sf::Color(200, 200, 200),
+                    .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
+            },
+            .string = "Back",
+            .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(backButtonConfig);
+
 
 }
 
