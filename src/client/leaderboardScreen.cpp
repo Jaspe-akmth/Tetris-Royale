@@ -9,9 +9,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
     float yOffset = 150;
     int rank = 1;
 
-    //need to add inputBox for to show the leaderboard
 
-    // --- Fetch Leaderboard Button ---
     TextButtonConfig fetchLeaderboardButtonConfig = {
             .baseConfig = {
                     .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset + 40),
@@ -87,7 +85,7 @@ void LeaderboardScreen::draw(sf::RenderTarget& target, sf::RenderStates states) 
 void LeaderboardScreen::displayLeaderboardGUI(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard) {
     window.clear(sf::Color::Black);
 
-    sf::Text title("Top Players", font, 40);
+    sf::Text title("== Leaderboard ==", font, 40);
     title.setFillColor(sf::Color::White);
     title.setPosition(window.getSize().x / 2.f - title.getGlobalBounds().width / 2.f, 30);
     window.draw(title);
@@ -100,7 +98,7 @@ void LeaderboardScreen::displayLeaderboardGUI(sf::RenderWindow& window, const sf
         ss << rank << ". " << entry.first << " - " << entry.second;
 
         sf::Text line(ss.str(), font, 24);
-        line.setFillColor(sf::Color::Green);
+        line.setFillColor(sf::Color(255, 255, 204));
         line.setPosition(100.f, yOffset);
         window.draw(line);
 
@@ -108,12 +106,17 @@ void LeaderboardScreen::displayLeaderboardGUI(sf::RenderWindow& window, const sf
         ++rank;
 
         if (yOffset > window.getSize().y - 50)
-            break; // Prevent drawing off-screen
+            break;
     }
+
+    sf::Text exitText("Press any key to leave...", font, 24);
+    exitText.setFillColor(sf::Color(200, 200, 200));
+    exitText.setPosition(window.getSize().x / 2.f - exitText.getLocalBounds().width / 2.f, yOffset + 40);
+    window.draw(exitText);
 
     window.display();
 
-    // Wait for user to press a key or click to continue
+
     bool waiting = true;
     while (waiting) {
         sf::Event event;
