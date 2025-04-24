@@ -5,8 +5,6 @@
 #include "screenManager.hpp"
 #include "../include/endlessGame.hpp"
 #include "../include/serverConst.hpp"
-#include "../include/endlessGame.hpp"
-#include "../include/serverConst.hpp"
 
 #include <vector>
 #include <string>

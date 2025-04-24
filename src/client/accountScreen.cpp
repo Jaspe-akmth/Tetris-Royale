@@ -1,11 +1,11 @@
 #include "../include/accountScreen.hpp"
-#include "../include/textButton.hpp"
+
 
 
 AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username)
         : serverDB(dbSocket), serverGameController(gameSocket), currentUsername(username){    //init Button
 
-    // CreateAccount Button
+
     TextButtonConfig createAccountButtonConfig = {
             .baseConfig = {
                     .position = sf::Vector2f(835, 450),
@@ -13,7 +13,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
                     .color = sf::Color(173, 216, 220),
                     .callback = [screenManager, this]() {
                         std::string username = inputBoxVector[0].getString();
-                        std::string password = inputBoxVector[1].getString();
+                        std::string password = inputBoxVector[1].getPassword();
 
                         auto sendCreateAccountRequest = [&](const std::string& username, const std::string& password) -> bool {
                             if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
@@ -52,7 +52,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
     };
     buttonVector.emplace_back(createAccountButtonConfig);
 
-    //LogginAccount Button
+
     TextButtonConfig loginAccountButtonConfig{
         .baseConfig = {
             .position = sf::Vector2f(1010, 450),
@@ -60,7 +60,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
             .color = sf::Color(230, 200, 255),
                 .callback = [screenManager, this]() {
                     std::string username = inputBoxVector[0].getString();
-                    std::string password = inputBoxVector[1].getString();
+                    std::string password = inputBoxVector[1].getPassword();
 
 
                     auto sendLoginRequest = [&](const std::string& username, const std::string& password) -> bool {
@@ -122,8 +122,8 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
     };
     buttonVector.emplace_back(configExitButton);
 
-    //init InputBox
-    //Username Box
+
+
     InputBoxConfig usernameBoxConfig{
         .position = sf::Vector2f(835, 250),
         .size = sf::Vector2f(300, 40),
@@ -133,7 +133,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
     };
     inputBoxVector.emplace_back(usernameBoxConfig);
     
-    //Password Box
+
     InputBoxConfig passwordBoxConfig{
         .position = sf::Vector2f(835, 350),
         .size = sf::Vector2f(350, 60),
@@ -142,6 +142,8 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
         .stringColor = sf::Color::Black,
     };
     inputBoxVector.emplace_back(passwordBoxConfig);
+
+    inputBoxVector.back().setIsPassword(true);
 }
 
 AccountScreen::~AccountScreen(){}
