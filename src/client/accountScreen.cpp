@@ -1,9 +1,11 @@
 #include "../include/accountScreen.hpp"
-#include "../include/textButton.hpp"
 
 
-AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username)
-        : serverDB(dbSocket), serverGameController(gameSocket), currentUsername(username){    //init Button
+AccountScreen::AccountScreen(ScreenManager* screenManager){
+    const sf::Font& font = ResourceManager::getInstance().getFont("font");
+    sf::TcpSocket& serverDB = screenManager->getDBSocket();
+    sf::TcpSocket& serverGameController = screenManager->getGameSocket();
+    std::string& currentUsername = screenManager->getUsername();
 
     // CreateAccount Button
     TextButtonConfig createAccountButtonConfig = {
@@ -11,7 +13,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
                     .position = sf::Vector2f(835, 450),
                     .size = sf::Vector2f(170, 60),
                     .color = sf::Color(173, 216, 220),
-                    .callback = [screenManager, this]() {
+                    .callback = [screenManager, this, &serverDB, &serverGameController, &currentUsername, &font]() {
                         std::string username = inputBoxVector[0].getString();
                         std::string password = inputBoxVector[1].getString();
 
@@ -58,7 +60,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& dbSock
             .position = sf::Vector2f(1010, 450),
             .size = sf::Vector2f(170, 60),
             .color = sf::Color(230, 200, 255),
-                .callback = [screenManager, this]() {
+                .callback = [screenManager, this, &serverDB, &serverGameController, &currentUsername, &font]() {
                     std::string username = inputBoxVector[0].getString();
                     std::string password = inputBoxVector[1].getString();
 

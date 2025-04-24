@@ -3,7 +3,6 @@
 #include <map>
 
 #include "screenInclude.hpp"
-#include "accountScreen.hpp"
 #include <SFML/Network.hpp>
 
 
@@ -12,7 +11,11 @@ class ScreenManager{
     public:
         ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username);
         ~ScreenManager();
-        sf::RenderWindow& getWindow() { return window; }  // Ajoute ça aussi
+        sf::RenderWindow& getWindow() { return window; }
+        sf::TcpSocket& getDBSocket() { return dbSocket; }
+        sf::TcpSocket& getGameSocket() { return gameSocket; }
+        std::string& getUsername() { return currentUsername; }
+
 
 
     enum class TypeScreen{

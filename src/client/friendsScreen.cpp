@@ -1,12 +1,15 @@
 #include "../include/friendsScreen.hpp"
 
 FriendsScreen::FriendsScreen(ScreenManager* screenManager){
+
     TextButtonConfig addFriendsButtonConfig = {
         .baseConfig{
             .position = sf::Vector2f(650, 330),
             .size = sf::Vector2f(300, 50),
             .color = sf::Color(200, 230, 255),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AddFriendsScreen);}
+                .callback = [screenManager]() {
+                    screenManager->setCurrentScreen(ScreenManager::TypeScreen::AddFriendsScreen);
+                }
         },
         .string = "Add Friend",
         .stringColor = sf::Color::Black
@@ -18,8 +21,11 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(650, 400),
             .size = sf::Vector2f(300, 50),
             .color = sf::Color(255, 200, 200),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::DeleteFriendsScreen);}
+                .callback = [screenManager]() {
+                    screenManager->setCurrentScreen(ScreenManager::TypeScreen::DeleteFriendsScreen);
+                }
         },
+
         .string = "Delete Friend",
         .stringColor = sf::Color::Black
     };
@@ -30,10 +36,9 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(650, 470),
             .size = sf::Vector2f(300, 50),
             .color = sf::Color(220, 255, 220),
-            .callback = [screenManager](){
-                // function to send a message to db and receive the list of friends
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::ListFriendsScreen);}
+                .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
         },
+
         .string = "Friends List",
         .stringColor = sf::Color::Black
     };
