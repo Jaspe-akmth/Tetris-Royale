@@ -88,12 +88,15 @@ void GameGui::startGame() {
         //test affichage
         scores = {100, 200, 300};
         combos = {1, 2, 3};
-        grids = {Grid(), Grid(), Grid()}; //grille pour tester
+        grids = {Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid()}; //grille pour tester
 
-        sf::Vector2f playerOrigin(150, 100); // Position de la grille du joueur
-        sf::Vector2f adversOrigin(2000, 100); // Position grilles adverses
-        float adverScale = 0.5f; // Échelle des grilles adverses
-
+        sf::Vector2f playerOrigin(150, 50);
+        sf::Vector2f adversOrigin(2200, 400);
+        float adversScale = 0.4f; // Échelle des grilles adverses
+        int maxGrillesPerRow = 4;
+        float adversSpacing = 600.f; // Espacement horizontal  les grilles adverses
+        float rowSpacing = 1200.f; // Espacement ligne grilles adverses
+        
         for (size_t i = 0; i < grids.size(); ++i) {
             if (i == 0) {
                 // Grille du joueur
@@ -101,15 +104,19 @@ void GameGui::startGame() {
             } else {
                 // Grilles adverses
                 sf::Transform transform;
-                transform.scale(adverScale, adverScale);
-                sf::Vector2f adversPos = adversOrigin + sf::Vector2f((i - 1) * 200, 0); // Décaler les grilles adverses
+                transform.scale(adversScale, adversScale);
+        
+                int row = (i - 1) / maxGrillesPerRow;
+                int col = (i - 1) % maxGrillesPerRow;
+                sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
+        
                 transform.translate(adversPos);
-
                 sf::RenderStates transformedStates = states;
                 transformedStates.transform *= transform;
                 drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
             }
         }
+
         for (size_t i = 0; i < scores.size(); ++i) {
             sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
             scoreText.setFillColor(sf::Color::White);
