@@ -1,9 +1,10 @@
 #pragma once
 #include "screenInclude.hpp"
 
+
 class FriendsScreen: public Screen{
     private:
-        std::vector<TextButton> buttonVector;
+    std::vector<TextButton> buttonVector;
     public:
         FriendsScreen(ScreenManager* screenManager);
         ~FriendsScreen();
