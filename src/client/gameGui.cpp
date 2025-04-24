@@ -59,6 +59,12 @@ void GameGui::startGame() {
     }
 
     sf::Clock clock;
+    sf::Text chronoText;
+    chronoText.setFont(font);
+    chronoText.setCharacterSize(30);
+    chronoText.setFillColor(sf::Color::White);
+    chronoText.setPosition(10, 10);
+
     while (window->isOpen()) {
         sf::Event event;
         while (window->pollEvent(event)) {
@@ -82,15 +88,22 @@ void GameGui::startGame() {
             }
         }
 
+        sf::Time elapsed = clock.getElapsedTime();
+        int seconds = static_cast<int>(elapsed.asSeconds());
+        int minutes = seconds / 60;
+        seconds %= 60;
+        chronoText.setString("Time: " + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds));
+
+
         window->clear(sf::Color::Black);
         window->draw(title);
-
+        window->draw(chronoText);
         //test affichage
         scores = {100, 200, 300};
         combos = {1, 2, 3};
         grids = {Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid()}; //grille pour tester
 
-        sf::Vector2f playerOrigin(150, 50);
+        sf::Vector2f playerOrigin(200, 50);
         sf::Vector2f adversOrigin(2200, 400);
         float adversScale = 0.4f; // Échelle des grilles adverses
         int maxGrillesPerRow = 4;
@@ -109,10 +122,11 @@ void GameGui::startGame() {
                 int row = (i - 1) / maxGrillesPerRow;
                 int col = (i - 1) % maxGrillesPerRow;
                 sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
-        
+                                
                 transform.translate(adversPos);
                 sf::RenderStates transformedStates = states;
                 transformedStates.transform *= transform;
+
                 drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
             }
         }
