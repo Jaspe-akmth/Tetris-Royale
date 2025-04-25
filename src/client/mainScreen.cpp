@@ -58,13 +58,13 @@ MainScreen::MainScreen(ScreenManager* screenManager){
     };
     buttonVector.emplace_back(leaderboardButtonConfig);
 
-    //Exit Button
+
     TextButtonConfig exitButtonConfig = {
         .baseConfig = {
             .position = sf::Vector2f(620, 550),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 105, 97),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);},
+            .callback = [screenManager](){ exit(0);},
         },
         .string = "Exit",
         .stringColor = sf::Color::Black,

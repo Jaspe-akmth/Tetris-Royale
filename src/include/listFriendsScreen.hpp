@@ -1,15 +1,27 @@
 #pragma once
-#include "screenInclude.hpp"
+#include "screen.hpp"
+#include "screenManager.hpp"
+#include "button.hpp"
+#include "TextButton.hpp"
+#include <SFML/Network.hpp>
+#include <iostream>
 
+class ListFriendsScreen : public Screen {
+public:
+    ListFriendsScreen(ScreenManager* screenManager, const std::string& username, sf::TcpSocket& socket);
+    ~ListFriendsScreen();
 
-class ListFriendsScreen: public Screen{
-    private:
+    void handleEvent(const sf::Event& event) override;
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+private:
+    ScreenManager* screenManager;
+    std::string currentUsername;
+    sf::TcpSocket& serverDB;
+
+    std::vector<sf::Text> friendTexts;
     std::vector<TextButton> buttonVector;
-    std::vector<sf::Text> friendsText;     
-    public:
-        ListFriendsScreen(ScreenManager* screenManager);
-        ~ListFriendsScreen();
-        void handleEvent(const sf::Event& event) override;
-        //    void update() override;
-        void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    sf::Font font;
+
+    void fetchFriendsList();
 };

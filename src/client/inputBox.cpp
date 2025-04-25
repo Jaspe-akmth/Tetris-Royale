@@ -46,12 +46,19 @@ void InputBox::handleEvent(const sf::Event& event){
                 break;
             }
         case sf::Event::TextEntered:
-            if(getFocused()){
-                if(event.text.unicode == '\b'){
-                    removeLastChar();
-                }
-                else{
-                    addChar(event.text.unicode);
+            if (getFocused()) {
+                if (event.text.unicode == '\b') {
+                    if (isPassword) {
+                        removePasswordChar();
+                    } else {
+                        removeLastChar();
+                    }
+                } else {
+                    if (isPassword) {
+                        addPasswordChar(static_cast<char>(event.text.unicode));
+                    } else {
+                        addChar(static_cast<char>(event.text.unicode));
+                    }
                 }
             }
             break;
@@ -93,4 +100,26 @@ void InputBox::setIsFocused(bool newFocused){
         shape.setFillColor(sf::Color::Yellow);
     else
         shape.setFillColor(sf::Color::White);
+}
+
+void InputBox::setIsPassword(bool value) {
+    isPassword = value;
+}
+
+std::string InputBox::getPassword() const {
+    return passwordText;
+}
+
+void InputBox::addPasswordChar(char charToAdd) {
+    if (std::isprint(static_cast<unsigned char>(charToAdd))) {
+        passwordText += charToAdd;
+        text.setString(std::string(passwordText.length(), '*'));
+    }
+}
+
+void InputBox::removePasswordChar() {
+    if (!passwordText.empty()) {
+        passwordText.pop_back();
+        text.setString(std::string(passwordText.length(), '*'));
+    }
 }
