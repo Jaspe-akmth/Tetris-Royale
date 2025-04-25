@@ -7,6 +7,7 @@
 #include <sstream>
 #include <typeinfo>
 #include <chrono>
+#include <mutex>
 #include "../include/endlessGame.hpp"
 #include "../include/displayer.hpp"
 #include "../include/serverConst.hpp"

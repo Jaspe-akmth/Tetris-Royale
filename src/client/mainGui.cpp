@@ -1,7 +1,7 @@
 #include <locale.h>
 #include <iostream>
 #include <memory>
-#include<SFML/Network.hpp>
+#include <SFML/Network.hpp>
 #include "../include/endlessGame.hpp"
 #include "../include/serverConst.hpp"
 #include "../include/chatManager.hpp"
@@ -10,6 +10,8 @@
 #include <chrono>
 #include <thread>
 #include <atomic>
+
+#include "../include/textButton.hpp"
 
 int chatScrollOffset = 0;
 const int chatMaxLines = 12;
@@ -522,19 +524,30 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     title.setPosition(610, 50);
 
     // Boutons principaux
-    sf::RectangleShape gamesButton(sf::Vector2f(350, 60));
-    gamesButton.setFillColor(sf::Color(173, 216, 230));
-    gamesButton.setPosition(620, 150);
-    sf::Text gamesText("Games", font, 30);
-    gamesText.setFillColor(sf::Color::Black);
-    gamesText.setPosition(730, 160);
+    //    sf::RectangleShape gamesButton(sf::Vector2f(350, 60));
+    //    gamesButton.setFillColor(sf::Color(173, 216, 230));
+    //    gamesButton.setPosition(620, 150);
+    //    sf::Text gamesText("Games", font, 30);
+    //    gamesText.setFillColor(sf::Color::Black);
+    //    gamesText.setPosition(730, 160);
 
-    sf::RectangleShape friendsButton(sf::Vector2f(350, 60));
-    friendsButton.setFillColor(sf::Color(152, 251, 152));
-    friendsButton.setPosition(620, 250);
-    sf::Text friendsText("Friends", font, 30);
-    friendsText.setFillColor(sf::Color::Black);
-    friendsText.setPosition(730, 260);
+    TextButtonConfig configGamesButton; //Should use {.arg1 \n .arg2 \n ... } but don't work TODO
+    configGamesButton.position = sf::Vector2f(620, 150);
+    configGamesButton.size= sf::Vector2f(350,60);
+    configGamesButton.color = sf::Color(173, 216, 230);
+    configGamesButton.string = "Games";
+    configGamesButton.stringColor = sf::Color::Black;
+    configGamesButton.font = &font;
+    TextButton gamesButton(configGamesButton);
+
+    TextButtonConfig configFriendsButton;
+    configFriendsButton.position = sf::Vector2f(620, 250);
+    configFriendsButton.size = sf::Vector2f(350, 60);
+    configFriendsButton.color = sf::Color(152, 251, 152);
+    configFriendsButton.string = "Friends";
+    configFriendsButton.stringColor = sf::Color::Black;
+    configFriendsButton.font = &font;
+    TextButton friendsButton(configFriendsButton);
 
     sf::RectangleShape sendChatButton(sf::Vector2f(350, 60));
     sendChatButton.setFillColor(sf::Color(255, 255, 204));
@@ -661,10 +674,10 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                 }
 
                 if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu && !inSendChatMenu) {
-                    if (gamesButton.getGlobalBounds().contains(mousePos)) {
+                    if (gamesButton.hovering(mousePos)) {
                         inGamesMenu = true;
                     }
-                    if (friendsButton.getGlobalBounds().contains(mousePos)) {
+                    if (friendsButton.hovering(mousePos)) {
                         inFriendsMenu = true;
                     }
                     if (sendChatButton.getGlobalBounds().contains(mousePos)) {
@@ -791,8 +804,9 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
         window.draw(title);
 
         if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
-            window.draw(gamesButton); window.draw(gamesText);
-            window.draw(friendsButton); window.draw(friendsText);
+            //            window.draw(gamesButton); window.draw(gamesText);
+            window.draw(gamesButton);
+            window.draw(friendsButton);
             window.draw(sendChatButton); window.draw(sendChatText);
             window.draw(leaderboardButton); window.draw(leaderboardText);
             window.draw(exitButton); window.draw(exitText);
@@ -833,7 +847,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                 int attempts = 3;
                 while (attempts-- > 0) {
                     if (serverDB.receive(responsePacket) == sf::Socket::Done &&
-                        responsePacket.getDataSize() > 0) {
+                            responsePacket.getDataSize() > 0) {
                         break;
                     }
                 }
