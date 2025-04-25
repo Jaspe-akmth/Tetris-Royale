@@ -22,9 +22,7 @@ class InputBox:public sf::Drawable{
         sf::Text text;
         sf::Text placeholderText;
         bool focused;
-        bool isPassword = false;
-        std::string passwordText;
-
+        bool isConfidential = false;
 
 public:
         InputBox(InputBoxConfig config);
@@ -42,9 +40,5 @@ public:
 
         void setString(std::string newString);
         void setIsFocused(bool newFocused);
-
-        void setIsPassword(bool value);
-        std::string getPassword() const;
-        void addPasswordChar(char charToAdd);
-        void removePasswordChar();
+        void setIsConfidential(bool value);
 };

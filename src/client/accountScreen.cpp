@@ -30,8 +30,8 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
             .size = sf::Vector2f(170, 60),
             .color = sf::Color(173, 216, 220),
             .callback = [this, screenManager, &serverDB](){
-                std::string username = inputBoxVector[0].getString();
-                std::string password = inputBoxVector[1].getPassword();
+                std::string username = this -> inputBoxVector[0].getString();
+                std::string password = this -> inputBoxVector[1].getString();
                 if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
                     std::cerr << "Erreur de connexion au serveur DB" << std::endl;
                 }
@@ -116,8 +116,8 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
             .size = sf::Vector2f(170, 60),
             .color = sf::Color(230, 200, 255),
             .callback = [this, screenManager, &serverDB, &serverGameController]() {
-                    std::string username = inputBoxVector[0].getString();
-                    std::string password = inputBoxVector[1].getPassword();
+                    std::string username = this -> inputBoxVector[0].getString();
+                    std::string password = this -> inputBoxVector[1].getString();
 
                     bool success = false;
                         if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
