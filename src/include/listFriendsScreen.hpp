@@ -8,7 +8,7 @@
 
 class ListFriendsScreen : public Screen {
 public:
-    ListFriendsScreen(ScreenManager* screenManager, const std::string& username, sf::TcpSocket& socket);
+    ListFriendsScreen(ScreenManager* screenManager, const std::string& username, sf::TcpSocket& serverDB);
     ~ListFriendsScreen();
 
     void handleEvent(const sf::Event& event) override;

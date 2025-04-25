@@ -21,6 +21,6 @@ class LeaderboardScreen: public Screen{
         ~LeaderboardScreen();
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-        static void displayLeaderboardGUI(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard);
+        static void displayLeaderboardGUI(sf::RenderWindow& window, const std::vector<std::pair<std::string, int>>& leaderboard);
 
     };

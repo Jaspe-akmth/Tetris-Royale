@@ -8,7 +8,7 @@ class DeleteFriendsScreen: public Screen{
         std::vector<TextButton> buttonVector;
         std::vector<InputBox> inputBoxVector; 
     public:
-        DeleteFriendsScreen(ScreenManager* screenManager);
+        DeleteFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, std::string& currentUsername);
         ~DeleteFriendsScreen();
         void handleEvent(const sf::Event& event) override;
         //    void update() override;

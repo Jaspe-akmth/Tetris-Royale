@@ -1,10 +1,6 @@
 #include "../include/leaderboardScreen.hpp"
 
-LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window){
-
-    const sf::Font& font = ResourceManager::getInstance().getFont("font");
-    sf::TcpSocket& serverDB = screenManager->getDBSocket();
-    
+LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB): serverDB(serverDB){
 
     float yOffset = 150;
     int rank = 1;
@@ -15,7 +11,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                     .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset + 40),
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 255, 200),
-                    .callback = [screenManager,this,  &font, &window, &serverDB]() {
+                    .callback = [screenManager,this, &window, &serverDB]() {
                         sf::Packet packet;
                         packet << "Get LB";
                         serverDB.send(packet);
@@ -45,7 +41,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                             leaderboard.emplace_back(username, score);
                         }
 
-                        displayLeaderboardGUI(window, font, leaderboard);
+                        displayLeaderboardGUI(window, leaderboard);
                     }
             },
             .string = "Leaderboard",
@@ -130,7 +126,9 @@ void LeaderboardScreen::draw(sf::RenderTarget& target, sf::RenderStates states) 
     }
 }
 
-void LeaderboardScreen::displayLeaderboardGUI(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard) {
+void LeaderboardScreen::displayLeaderboardGUI(sf::RenderWindow& window, const std::vector<std::pair<std::string, int>>& leaderboard) {
+    auto font = ResourceManager::getInstance().getFont("default");
+
     window.clear(sf::Color::Black);
 
     sf::Text title("== Leaderboard ==", font, 40);
