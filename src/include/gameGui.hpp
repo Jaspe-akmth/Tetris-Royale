@@ -12,7 +12,7 @@ class GameGui {
 private:
     sf::RenderTarget& target;
     sf::RenderStates states;
-    sf::TcpSocket gameServer;
+    sf::TcpSocket& gameServer;
     
     int idPlayer;
     int nbPlayer;
@@ -21,7 +21,7 @@ private:
 
     int cellSize = 50;
 public:
-    GameGui(sf::RenderTarget& target,sf::RenderStates states);
+    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states);
     ~GameGui();
 
 

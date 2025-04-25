@@ -1,8 +1,8 @@
 #include "../include/gameGui.hpp"
 #include <iostream>
 
-GameGui::GameGui(sf::RenderTarget& target,sf::RenderStates states) 
-    : target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(false), typeGame(TypeGameId::Classic) {}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states) 
+    : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(false), typeGame(TypeGameId::Classic) {}
 
 GameGui::~GameGui() {
     gameServer.disconnect();
@@ -85,6 +85,7 @@ void GameGui::startGame() {
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
+                packet.clear();
             }
         }
 
@@ -99,9 +100,9 @@ void GameGui::startGame() {
         window->draw(title);
         window->draw(chronoText);
         //test affichage
-        scores = {100, 200, 300};
-        combos = {1, 2, 3};
-        grids = {Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid()}; //grille pour tester
+        //scores = {100, 200, 300};
+        //combos = {1, 2, 3};
+        //grids = {Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid()}; //grille pour tester
 
         sf::Vector2f playerOrigin(200, 50);
         sf::Vector2f adversOrigin(2200, 400);

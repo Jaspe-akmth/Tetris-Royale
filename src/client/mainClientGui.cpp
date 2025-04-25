@@ -26,7 +26,7 @@ int main(){
         GameModeScreen* gameModeScreen = dynamic_cast<GameModeScreen*>(&screenManager.getCurrentScreen());
         if (gameModeScreen && gameModeScreen->getLaunchGame()) {
             // En jeu : utiliser pollEvent dans startGame()   
-            GameGui gameGui(window, sf::RenderStates::Default);
+            GameGui gameGui(gameServer, window, sf::RenderStates::Default);
             gameGui.startGame();
             gameModeScreen->setLaunchGame(false);
         } else {
