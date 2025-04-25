@@ -19,15 +19,25 @@ int main(){
     ScreenManager screenManager(window, serverDB, serverGameController, gameServer, currentUsername);
     ResourceManager::getInstance();
 
-
-    while(window.isOpen()){
+    
+    
+    while (window.isOpen()) {
         sf::Event event;
-        window.waitEvent(event); //a Blocking event handling
-        if(event.type == sf::Event::Closed)
-            window.close();
-        screenManager.getCurrentScreen().handleEvent(event);
-        // For the game we could check if it's the GameScreen then call pollEvent instead of waitEvent
-
+        GameModeScreen* gameModeScreen = dynamic_cast<GameModeScreen*>(&screenManager.getCurrentScreen());
+        if (gameModeScreen && gameModeScreen->getLaunchGame()) {
+            // En jeu : utiliser pollEvent dans startGame()   
+            GameGui gameGui(window, sf::RenderStates::Default);
+            gameGui.startGame();
+            gameModeScreen->setLaunchGame(false);
+        } else {
+            // Hors jeu : utiliser waitEvent
+            window.waitEvent(event);
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+            screenManager.getCurrentScreen().handleEvent(event);
+        }
+    
         window.clear(sf::Color::Black);
         window.draw(screenManager.getCurrentScreen());
         window.display();

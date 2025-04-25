@@ -14,10 +14,12 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
             .position = sf::Vector2f(620, 150),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
+
             .callback = [this, &serverGameController, &gameServer](){
                 std::cout << "Endless has been clicked" << std::endl;
                 sf::Packet packet;
                 packet << "New Game" << 1 << "Endless";
+                setLaunchGame(true);
                 this->launchMatchmaking(serverGameController, gameServer, packet);
             }
         },
