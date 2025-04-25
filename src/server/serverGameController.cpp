@@ -80,6 +80,7 @@ StatusInternetCode ServerGameController::handleRequest(std::string request, sf::
 
 template <typename GameType>
 void ServerGameController::launchGameServer(int nbPlayer, std::string typeGame){
+	std::cout << "Launching game server " << std::endl;
 	int port = getPort();
 	threads[port] = std::thread([&, nbPlayer, typeGame]{ServerGame<GameType>(allocatePort(), nbPlayer, typeGame).main();});
 	threads[port].join();

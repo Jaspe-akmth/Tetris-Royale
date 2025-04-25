@@ -19,7 +19,6 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
                 std::cout << "Endless has been clicked" << std::endl;
                 sf::Packet packet;
                 packet << "New Game" << 1 << "Endless";
-                setLaunchGame(true);
                 this->launchMatchmaking(serverGameController, gameServer, packet);
             }
         },
@@ -99,6 +98,7 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 GameModeScreen::~GameModeScreen(){}
 
 void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet){
+    
     serverGameController.send(packet);
     packet.clear();
     if (serverGameController.receive(packet) == sf::Socket::Done)
@@ -109,15 +109,20 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
         {
             int gamePort, idPlayer;
             packet >> gamePort >> idPlayer;
-
+            
             sf::Socket::Status status;
             while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done); //Tries to connect to GameServ in a loop
-
+            
+            packet.clear();
+            packet << "Be Player";
+            gameServer.send(packet);
             //running = false; //TODO should be stopped when the game is launch not at matchmaking
             // matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
         }
     }
     packet.clear();
+
+    setLaunchGame(true);
 }
 
 void GameModeScreen::handleEvent(const sf::Event& event){

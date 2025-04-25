@@ -105,6 +105,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         {
             playerName.push_back(name);
             games.push_back(TypeGame());
+            std::cout << "Added new game. Total games: " << games.size() << std::endl;
             //Good idea check implementation due to changes
             if (games.size() != 1)
             {
@@ -158,6 +159,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         std::vector<Grid> grids;
         std::vector<int> combos, scores;
         getGameData(grids, combos, scores);
+        std::cout << "Server Grids size: " << grids.size()<< std::endl;
         data << StatusInternetCode::SUCCESS_OK << grids << combos << scores;
         return StatusInternetCode::SUCCESS_OK;
     }
