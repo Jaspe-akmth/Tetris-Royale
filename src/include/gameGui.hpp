@@ -18,7 +18,7 @@ private:
     int nbPlayer;
     bool isPlayer;
     TypeGameId typeGame;
-
+    //std::vector<Grid>& grids;
     int cellSize = 50;
 public:
     GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states);

@@ -71,7 +71,7 @@ void GameGui::startGame() {
             if (event.type == sf::Event::Closed)
                 window->close();
         }
-
+        window->clear(sf::Color::Black);
         // Récupérer l'état du jeu
         sf::Packet packet;
         packet << "Get Game";
@@ -85,8 +85,18 @@ void GameGui::startGame() {
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
-                packet.clear();
+                std::cout << "Grids size: " << grids.size() << std::endl;
+                std::cout << "Combos: ";
+                for (int combo : combos) std::cout << combo << " ";
+                std::cout << std::endl;
+                std::cout << "Scores: ";
+                for (int score : scores) std::cout << score << " ";
+                std::cout << std::endl;
+            } else {
+                std::cerr << "Error: Status code not SUCCESS_OK" << std::endl;
             }
+        } else {
+            std::cerr << "Error: Failed to receive packet from server" << std::endl;
         }
 
         sf::Time elapsed = clock.getElapsedTime();
@@ -96,21 +106,14 @@ void GameGui::startGame() {
         chronoText.setString("Time: " + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds));
 
 
-        window->clear(sf::Color::Black);
-        window->draw(title);
-        window->draw(chronoText);
-        //test affichage
-        //scores = {100, 200, 300};
-        //combos = {1, 2, 3};
-        //grids = {Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid(), Grid()}; //grille pour tester
 
         sf::Vector2f playerOrigin(200, 50);
         sf::Vector2f adversOrigin(2200, 400);
         float adversScale = 0.4f; // Échelle des grilles adverses
         int maxGrillesPerRow = 4;
-        float adversSpacing = 600.f; // Espacement horizontal  les grilles adverses
+        float adversSpacing = 600.f; // Espacement horizontal des grilles adverses
         float rowSpacing = 1200.f; // Espacement ligne grilles adverses
-        
+
         for (size_t i = 0; i < grids.size(); ++i) {
             if (i == 0) {
                 // Grille du joueur
@@ -119,11 +122,11 @@ void GameGui::startGame() {
                 // Grilles adverses
                 sf::Transform transform;
                 transform.scale(adversScale, adversScale);
-        
+
                 int row = (i - 1) / maxGrillesPerRow;
                 int col = (i - 1) % maxGrillesPerRow;
                 sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
-                                
+
                 transform.translate(adversPos);
                 sf::RenderStates transformedStates = states;
                 transformedStates.transform *= transform;
@@ -131,6 +134,14 @@ void GameGui::startGame() {
                 drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
             }
         }
+
+        
+        //test affichage
+       
+        window->draw(title);
+        window->draw(chronoText);
+        scores = {100, 200, 300};
+        combos = {1, 2, 3};
 
         for (size_t i = 0; i < scores.size(); ++i) {
             sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
@@ -327,7 +338,7 @@ void GameGui::displayStatusPanel(const std::string& currentBonus, const std::str
     //renderWindow.draw(statusPanel);
     //renderWindow.draw(title);
 
-    int yOffset = 60;
+    //int yOffset = 60;
 
     
     /*if (!currentBonus.empty()) {
