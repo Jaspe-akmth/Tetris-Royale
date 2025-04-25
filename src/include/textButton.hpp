@@ -38,8 +38,6 @@ class TextButton: public Button{
         void setStringColor(const sf::Color& newColor);
         void setPosition(const sf::Vector2f& newPosition) override;
         void setAlignment(const Alignment& newAlignment);
-        static void showTemporaryMessage(sf::RenderWindow& window, const std::string& message, const sf::Font& font, sf::Color color = sf::Color::White, int durationMs = 1500);
-
 
 private:
         sf::Text text;

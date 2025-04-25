@@ -3,7 +3,6 @@
 
 MainScreen::MainScreen(ScreenManager* screenManager){
     //init Button
-
     //Games Button 
     TextButtonConfig configGamesButton = {
         .baseConfig = {
@@ -50,7 +49,6 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 182, 193),
             .callback = [screenManager](){
-                // need to retrieve the list of leaderboard before!
                 screenManager->setCurrentScreen(ScreenManager::TypeScreen::LeaderboardScreen);},
         },
         .string = "Leaderboard",
@@ -64,7 +62,9 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 550),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 105, 97),
-            .callback = [screenManager](){ exit(0);},
+            .callback = [screenManager](){
+                exit(0);
+            },
         },
         .string = "Exit",
         .stringColor = sf::Color::Black,
