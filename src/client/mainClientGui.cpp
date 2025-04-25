@@ -9,11 +9,14 @@
 #include <memory>
 
 int main(){
+    std::string currentUsername;
+
     sf::RenderWindow window(sf::VideoMode(1920, 1080), "Tetris Royal 99");
 
-    sf::TcpSocket serverDB, serverGameController;
+
+    sf::TcpSocket serverDB, serverGameController, gameServer;
     sf::Packet packet;
-    ScreenManager screenManager;
+    ScreenManager screenManager(window, serverDB, serverGameController, gameServer, currentUsername);
     ResourceManager::getInstance();
 
     

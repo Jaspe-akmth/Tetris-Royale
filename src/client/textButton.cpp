@@ -1,7 +1,5 @@
 #include "../include/textButton.hpp"
 
-
-
 TextButton::TextButton(const TextButtonConfig& config): Button(config.baseConfig){
     text.setFont(*config.font);
     setString(config.string);

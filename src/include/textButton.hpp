@@ -1,7 +1,10 @@
 #pragma once
+#include <SFML/Graphics.hpp>
 #include "button.hpp"
 #include "resourceManager.hpp"
 #include <string>
+#include <thread>
+#include <chrono>
 
 enum class Alignment{
     Left,
@@ -36,7 +39,7 @@ class TextButton: public Button{
         void setPosition(const sf::Vector2f& newPosition) override;
         void setAlignment(const Alignment& newAlignment);
 
-    private:
+private:
         sf::Text text;
         Alignment alignment;
 };
