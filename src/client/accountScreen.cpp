@@ -56,14 +56,14 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                 bool success = sendCreateAccountRequest(username, password);
                 auto& font = ResourceManager::getInstance().getFont("font");
                 TextButton::showTemporaryMessage(
-                        screenManager->getWindow(),
+                        screenManager -> getWindow(),
                         success ? "Account created!" : "Account creation failed!",
                         font,
                         success ? sf::Color::Green : sf::Color::Red
                 );
 
 
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
+                screenManager -> setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
             }
         },
         .string = "Create",

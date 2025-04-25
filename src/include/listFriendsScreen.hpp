@@ -2,7 +2,7 @@
 #include "screen.hpp"
 #include "screenManager.hpp"
 #include "button.hpp"
-#include "TextButton.hpp"
+#include "textButton.hpp"
 #include <SFML/Network.hpp>
 #include <iostream>
 

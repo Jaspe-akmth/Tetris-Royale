@@ -13,17 +13,11 @@
 class ScreenManager{
     public:
 //<<<<<<< src/include/screenManager.hpp
-        ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& username);
+    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& username);
 //=======
 //        ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username);
 //>>>>>>> src/include/screenManager.hpp
-        ~ScreenManager();
-        sf::RenderWindow& getWindow() { return window; }
-        sf::TcpSocket& getDBSocket() { return dbSocket; }
-        sf::TcpSocket& getGameSocket() { return gameSocket; }
-        std::string& getUsername() { return currentUsername; }
-
-
+    ~ScreenManager();
 
     enum class TypeScreen{
             MainScreen,
