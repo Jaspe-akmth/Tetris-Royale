@@ -1,6 +1,14 @@
 #include "../include/gameModeScreen.hpp"
 
-GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer){
+GameModeScreen::GameModeScreen(ScreenManager* screenManager)
+{
+    const sf::Font& font = ResourceManager::getInstance().getFont("default");
+
+    sf::TcpSocket& serverDB = screenManager->getDBSocket();
+    sf::TcpSocket& serverGameController = screenManager->getGameSocket();
+    sf::TcpSocket& gameServer = screenManager->getGameServerSocket();
+    std::string& currentUsername = screenManager->getUsername();
+
     InputBoxConfig nbPlayerConfig = {
             .position = sf::Vector2f(620, 70),
             .size = sf::Vector2f(350, 60),

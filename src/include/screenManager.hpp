@@ -8,9 +8,10 @@
 #include <SFML/Network.hpp>
 class ScreenManager{
 public:
-    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, std::string& username);
+    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, sf::TcpSocket& gameServer, std::string& username);
     ~ScreenManager();
     sf::RenderWindow& getWindow() { return window; }
+    sf::TcpSocket& getGameServerSocket() { return gameServer; }
     sf::TcpSocket& getDBSocket() { return dbSocket; }
     sf::TcpSocket& getGameSocket() { return gameSocket; }
     std::string& getUsername() { return currentUsername; }
@@ -32,6 +33,7 @@ public:
 private:
     sf::RenderWindow& window;
     sf::TcpSocket& dbSocket;
+    sf::TcpSocket& gameServer;
     sf::TcpSocket& gameSocket;
     std::string currentUsername;
     TypeScreen currentScreen;

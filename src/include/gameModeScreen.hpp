@@ -12,7 +12,7 @@ class GameModeScreen: public Screen{
     std::vector<InputBox> inputBoxVector;
     void launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet);
     public:
-        GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer);
+        GameModeScreen(ScreenManager* screenManager);
         ~GameModeScreen();
 
         void handleEvent(const sf::Event& event);
