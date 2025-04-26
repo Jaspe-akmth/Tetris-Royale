@@ -84,6 +84,30 @@ void GameGui::startGame() {
         while (window->pollEvent(event)) {
             if (event.type == sf::Event::Closed)
                 window->close();
+            else if (event.type == sf::Event::KeyPressed) {
+                char input = '\0';
+                if (event.key.code == sf::Keyboard::Z) input = 'z';
+                else if (event.key.code == sf::Keyboard::S) input = 's';
+                else if (event.key.code == sf::Keyboard::A) input = 'a';
+                else if (event.key.code == sf::Keyboard::D) input = 'd';
+                else if (event.key.code == sf::Keyboard::Space) input = ' ';
+        
+                if (input != '\0') {
+                    sf::Packet packet;
+                    packet << "Give input" << input;
+                    gameServer.send(packet);
+        
+                    if (gameServer.receive(packet) == sf::Socket::Done) {
+                        StatusInternetCode status;
+                        packet >> status;
+                        if (status == StatusInternetCode::END_OF_GAME) {
+                            gameServer.disconnect();
+                            window->close();
+                            return;
+                        }
+                    }
+                }
+            }
         }
         window->clear(sf::Color::Black);
         // Récupérer l'état du jeu
@@ -94,16 +118,12 @@ void GameGui::startGame() {
         std::vector<Grid> grids;
         std::vector<int> combos, scores;
 
+        StatusInternetCode status;
         if (gameServer.receive(packet) == sf::Socket::Done) {
-            StatusInternetCode status;
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
-            } else {
-                std::cerr << "Error: Status code not SUCCESS_OK" << std::endl;
             }
-        } else {
-            std::cerr << "Error: Failed to receive packet from server" << std::endl;
         }
 
         sf::Time elapsed = clock.getElapsedTime();
@@ -154,45 +174,9 @@ void GameGui::startGame() {
         
 
 
-        if (isPlayer) {
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::E)) {
-                window->close();
-                return;
-            }
-
-            char input = '\0';
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) input = 'z';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) input = 's';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A)) input = 'a';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) input = 'd';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) input = ' ';
-
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::N)) input = 'n';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::P)) input = 'p';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) input = '1';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2)) input = '2';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3)) input = '3';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num4)) input = '4';
-            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num5)) input = '5';
-
-            if (input != '\0') {
-                packet.clear();
-                packet << "Give input" << input;
-                gameServer.send(packet);
-
-                if (gameServer.receive(packet) == sf::Socket::Done) {
-                    StatusInternetCode requestStatus;
-                    packet >> requestStatus;
-                    if (requestStatus == StatusInternetCode::END_OF_GAME) {
-                        window->close();
-                        return;
-                    }
-                }
-            }
-        }
-
+        
         window->display();
-        sf::sleep(sf::milliseconds(50)); 
+        //sf::sleep(sf::milliseconds(50)); 
     }
 }
 void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
