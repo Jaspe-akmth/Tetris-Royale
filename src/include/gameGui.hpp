@@ -17,15 +17,18 @@ private:
     int idPlayer;
     int nbPlayer;
     bool isPlayer;
-    TypeGameId typeGame;
-    //std::vector<Grid>& grids;
+
     int cellSize = 50;
+    sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
+    const sf::Font& font = ResourceManager::getInstance().getFont("default");
+
 public:
     GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states);
     ~GameGui();
 
 
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
+    void drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos);
     void startGame();
     sf::Color getColor(const std::string& color);
     void applyBonusInvertedControls(sf::RenderWindow& window) ;

@@ -2,7 +2,7 @@
 #include <iostream>
 
 GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states) 
-    : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(false), typeGame(TypeGameId::Classic) {}
+    : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
 
 GameGui::~GameGui() {
     gameServer.disconnect();
@@ -15,9 +15,12 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
             const Cell& cell = grid[y][x];
-
             rect.setPosition(origin.x + x * cellSize, origin.y + y * cellSize);
-            rect.setFillColor(getColor(cell.getColor()));
+            if (!cell.getIsPiece()) {
+                rect.setFillColor(sf::Color::Black);
+            } else {
+                rect.setFillColor(getColor(cell.getColor()));
+            }
             rect.setOutlineThickness(1);
             rect.setOutlineColor(sf::Color(50, 50, 50));
 
@@ -26,6 +29,19 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
     }
 }
 
+void GameGui::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos) {
+    for (size_t i = 0; i < scores.size(); ++i) {
+        sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
+        scoreText.setFillColor(sf::Color::White);
+        scoreText.setPosition(10, 100 + i * 50);
+        window->draw(scoreText);
+
+        sf::Text comboText("Combo: " + std::to_string(combos[i]), font, 20);
+        comboText.setFillColor(sf::Color::Cyan);
+        comboText.setPosition(10, 120 + i * 50);
+        window->draw(comboText);
+    }
+}
 
 sf::Color GameGui::getColor(const std::string& color) {
 
@@ -47,12 +63,10 @@ sf::Color GameGui::getColor(const std::string& color) {
 
 void GameGui::startGame() {
     std::cout<<"Starting game..."<<std::endl;
-    const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Text title("Game", font, 50);
     title.setFillColor(sf::Color::White);
     title.setPosition(target.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
 
-    sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     if (!window) {
         std::cerr << "Invalid RenderTarget. Not a RenderWindow." << std::endl;
         return;
@@ -85,13 +99,6 @@ void GameGui::startGame() {
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
-                std::cout << "Grids size: " << grids.size() << std::endl;
-                std::cout << "Combos: ";
-                for (int combo : combos) std::cout << combo << " ";
-                std::cout << std::endl;
-                std::cout << "Scores: ";
-                for (int score : scores) std::cout << score << " ";
-                std::cout << std::endl;
             } else {
                 std::cerr << "Error: Status code not SUCCESS_OK" << std::endl;
             }
@@ -105,6 +112,9 @@ void GameGui::startGame() {
         seconds %= 60;
         chronoText.setString("Time: " + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds));
 
+        // Afficher titre et chrono
+        window->draw(title);
+        window->draw(chronoText);
 
 
         sf::Vector2f playerOrigin(200, 50);
@@ -135,25 +145,14 @@ void GameGui::startGame() {
             }
         }
 
-        
         //test affichage
-       
-        window->draw(title);
-        window->draw(chronoText);
         scores = {100, 200, 300};
         combos = {1, 2, 3};
 
-        for (size_t i = 0; i < scores.size(); ++i) {
-            sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
-            scoreText.setFillColor(sf::Color::White);
-            scoreText.setPosition(10, 100 + i * 50);
-            window->draw(scoreText);
+        // Afficher les scores et combos
+        drawHUD(*window, states, scores, combos);
+        
 
-            sf::Text comboText("Combo: " + std::to_string(combos[i]), font, 20);
-            comboText.setFillColor(sf::Color::Cyan);
-            comboText.setPosition(10, 120 + i * 50);
-            window->draw(comboText);
-        }
 
         if (isPlayer) {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::E)) {
@@ -162,7 +161,13 @@ void GameGui::startGame() {
             }
 
             char input = '\0';
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::N)) input = 'n';
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) input = 'z';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) input = 's';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A)) input = 'a';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) input = 'd';
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) input = ' ';
+
+            else if (sf::Keyboard::isKeyPressed(sf::Keyboard::N)) input = 'n';
             else if (sf::Keyboard::isKeyPressed(sf::Keyboard::P)) input = 'p';
             else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1)) input = '1';
             else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2)) input = '2';
