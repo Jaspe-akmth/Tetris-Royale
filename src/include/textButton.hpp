@@ -20,27 +20,31 @@ struct TextButtonConfig{
 };
 
 class TextButton: public Button{
-    public:
-        TextButton(const TextButtonConfig& config);
-        ~TextButton();
+public:
+    TextButton(const TextButtonConfig& config);
+    ~TextButton();
 
-        void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-        void updateStringPosition(); 
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    void updateStringPosition();
 
 
-        //Getter
-        std::string getString() const;
-        sf::Color getStringColor() const;
-        Alignment getAlignment() const;
+    //Getter
+    std::string getString() const;
+    sf::Color getStringColor() const;
+    Alignment getAlignment() const;
 
-        //Setter
-        void setString(const std::string& newString);
-        void setStringColor(const sf::Color& newColor);
-        void setPosition(const sf::Vector2f& newPosition) override;
-        void setAlignment(const Alignment& newAlignment);
+    //Setter
+    void setString(const std::string& newString);
+    void setStringColor(const sf::Color& newColor);
+    void setPosition(const sf::Vector2f& newPosition) override;
+    void setAlignment(const Alignment& newAlignment);
+    static void showTemporaryMessage(sf::RenderWindow& window, const std::string& message, const sf::Font& font, sf::Color color = sf::Color::White, int durationMs = 1500);
+
 
 private:
-        sf::Text text;
-        Alignment alignment;
+    sf::Text text;
+    Alignment alignment;
 };
+
+
 

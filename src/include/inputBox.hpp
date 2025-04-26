@@ -17,28 +17,35 @@ struct InputBoxConfig{
 
 //Should inherits from Box(not implemented now) so no duplicate between here && Button TODO
 class InputBox:public sf::Drawable{
-    private:
-        sf::RectangleShape shape;
-        sf::Text text;
-        sf::Text placeholderText;
-        bool focused;
-        bool isConfidential = false;
+private:
+    sf::RectangleShape shape;
+    sf::Text text;
+    sf::Text placeholderText;
+    bool focused;
+    bool isPassword = false;
+    std::string passwordText;
+
 
 public:
-        InputBox(InputBoxConfig config);
-        ~InputBox();
+    InputBox(InputBoxConfig config);
+    ~InputBox();
 
-        void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-        bool hovering(sf::Vector2f mousePos) const;
-        void handleEvent(const sf::Event& event);
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    bool hovering(sf::Vector2f mousePos) const;
+    void handleEvent(const sf::Event& event);
 
-        void addChar(char charToAdd);
-        void removeLastChar();
+    void addChar(char charToAdd);
+    void removeLastChar();
 
-        std::string getString() const;
-        bool getFocused() const;
+    std::string getString() const;
+    bool getFocused() const;
 
-        void setString(std::string newString);
-        void setIsFocused(bool newFocused);
-        void setIsConfidential(bool value);
+    void setString(std::string newString);
+    void setIsFocused(bool newFocused);
+
+    void setIsPassword(bool value);
+    std::string getPassword() const;
+    void addPasswordChar(char charToAdd);
+    void removePasswordChar();
 };
+

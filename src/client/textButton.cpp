@@ -1,5 +1,27 @@
 #include "../include/textButton.hpp"
 
+void TextButton::showTemporaryMessage(sf::RenderWindow& window, const std::string& message, const sf::Font& font, sf::Color color, int durationMs) {
+    sf::Text text;
+    text.setFont(font);
+    text.setString(message);
+    text.setCharacterSize(40);
+    text.setFillColor(sf::Color::Red);
+
+    sf::FloatRect textBounds = text.getLocalBounds();
+    text.setOrigin(textBounds.width / 2, textBounds.height / 2);
+    text.setPosition(window.getSize().x / 2.f, window.getSize().y / 4.f);
+
+    window.clear();
+    window.draw(text);
+    window.display();
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(durationMs));
+}
+
+
+
+
+
 TextButton::TextButton(const TextButtonConfig& config): Button(config.baseConfig){
     text.setFont(*config.font);
     setString(config.string);
@@ -51,7 +73,7 @@ void TextButton::setString(const std::string& newString){
 }
 
 void TextButton::setStringColor(const sf::Color& newColor){
-    text.setFillColor(newColor);    
+    text.setFillColor(newColor);
 }
 
 void TextButton::setPosition(const sf::Vector2f& newPosition){
@@ -62,3 +84,4 @@ void TextButton::setPosition(const sf::Vector2f& newPosition){
 void TextButton::setAlignment(const Alignment& newAlignment){
     alignment = newAlignment;
 }
+

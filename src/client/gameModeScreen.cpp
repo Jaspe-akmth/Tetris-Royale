@@ -98,7 +98,7 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 GameModeScreen::~GameModeScreen(){}
 
 void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet){
-    
+
     serverGameController.send(packet);
     packet.clear();
     if (serverGameController.receive(packet) == sf::Socket::Done)

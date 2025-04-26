@@ -8,19 +8,15 @@
 
 
 class LeaderboardScreen: public Screen{
-    private:
+private:
     std::vector<TextButton> buttonVector;
     std::vector<InputBox> inputBoxVector;
-    std::vector<std::pair<std::string, int>> leaderboard;
+public:
+    LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window);
+    ~LeaderboardScreen();
+    void handleEvent(const sf::Event& event) override;
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    static void displayLeaderboardGUI(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard);
 
-    sf::TcpSocket& serverDB; //Have to store it since it's not a button
-    void fetchLD();
-    void displayLD(sf::RenderTarget& target, sf::RenderStates states, const std::vector<std::pair<std::string, int>>& leaderboard) const;
-    public:
-        LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB);
-        ~LeaderboardScreen();
-        void handleEvent(const sf::Event& event) override;
-        void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-        static void displayLeaderboardGUI(sf::RenderWindow& window, const std::vector<std::pair<std::string, int>>& leaderboard);
+};
 
-    };

@@ -16,7 +16,8 @@ int main(){
 
     sf::TcpSocket serverDB, serverGameController, gameServer;
     sf::Packet packet;
-    ScreenManager screenManager(window, serverDB, serverGameController, gameServer, currentUsername);
+    ScreenManager screenManager(window, serverDB, serverGameController, currentUsername);
+
     ResourceManager::getInstance();
 
     
