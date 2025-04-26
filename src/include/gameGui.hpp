@@ -28,8 +28,10 @@ public:
 
 
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
+    void drawGrids(std::vector<Grid> grids);
     void drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos);
     void startGame();
+    void sendInputToServer(char input);
     sf::Color getColor(const std::string& color);
     void applyBonusInvertedControls(sf::RenderWindow& window) ;
     void applyBonusLightning(Grid& grid, sf::RenderWindow& window);
