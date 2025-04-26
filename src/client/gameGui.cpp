@@ -29,6 +29,37 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
     }
 }
 
+void GameGui::drawGrids(std::vector<Grid> grids){
+    sf::Vector2f playerOrigin(200, 50);
+    sf::Vector2f adversOrigin(2200, 400);
+    float adversScale = 0.4f; // Échelle des grilles adverses
+    int maxGrillesPerRow = 4;
+    float adversSpacing = 600.f; // Espacement horizontal des grilles adverses
+    float rowSpacing = 1200.f; // Espacement ligne grilles adverses
+
+    for (size_t i = 0; i < grids.size(); ++i) {
+        if (i == 0) {
+            // Grille du joueur
+            drawGrid(*window, states, grids[i], playerOrigin);
+        } else {
+            // Grilles adverses
+            sf::Transform transform;
+            transform.scale(adversScale, adversScale);
+
+            int row = (i - 1) / maxGrillesPerRow;
+            int col = (i - 1) % maxGrillesPerRow;
+            sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
+
+            transform.translate(adversPos);
+            sf::RenderStates transformedStates = states;
+            transformedStates.transform *= transform;
+
+            drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
+        }
+    }
+
+}
+
 void GameGui::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos) {
     for (size_t i = 0; i < scores.size(); ++i) {
         sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
@@ -60,6 +91,21 @@ sf::Color GameGui::getColor(const std::string& color) {
     return colorMap[color];
 }
 
+void GameGui::sendInputToServer(char input) {
+    sf::Packet packet;
+    packet << "Give input" << input;
+    gameServer.send(packet);
+
+    if (gameServer.receive(packet) == sf::Socket::Done) {
+        StatusInternetCode status;
+        packet >> status;
+        if (status == StatusInternetCode::END_OF_GAME) {
+            gameServer.disconnect();
+            window->close();
+            return;
+        }
+    }
+}
 
 void GameGui::startGame() {
     std::cout<<"Starting game..."<<std::endl;
@@ -71,6 +117,8 @@ void GameGui::startGame() {
         std::cerr << "Invalid RenderTarget. Not a RenderWindow." << std::endl;
         return;
     }
+    sf::Clock dropPieceClock;
+    sf::Time dropPieceInterval = sf::seconds(1);
 
     sf::Clock clock;
     sf::Text chronoText;
@@ -93,22 +141,18 @@ void GameGui::startGame() {
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
         
                 if (input != '\0') {
-                    sf::Packet packet;
-                    packet << "Give input" << input;
-                    gameServer.send(packet);
-        
-                    if (gameServer.receive(packet) == sf::Socket::Done) {
-                        StatusInternetCode status;
-                        packet >> status;
-                        if (status == StatusInternetCode::END_OF_GAME) {
-                            gameServer.disconnect();
-                            window->close();
-                            return;
-                        }
-                    }
+                    sendInputToServer(input);
                 }
             }
+            sf::sleep(sf::milliseconds(10));
         }
+
+        //chute pieces
+        if (dropPieceClock.getElapsedTime() >= dropPieceInterval) {
+            sendInputToServer('s');
+            dropPieceClock.restart();
+        }
+
         window->clear(sf::Color::Black);
         // Récupérer l'état du jeu
         sf::Packet packet;
@@ -123,6 +167,8 @@ void GameGui::startGame() {
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
+                drawGrids(grids);
+                drawHUD(*window, states, scores, combos);
             }
         }
 
@@ -136,47 +182,8 @@ void GameGui::startGame() {
         window->draw(title);
         window->draw(chronoText);
 
-
-        sf::Vector2f playerOrigin(200, 50);
-        sf::Vector2f adversOrigin(2200, 400);
-        float adversScale = 0.4f; // Échelle des grilles adverses
-        int maxGrillesPerRow = 4;
-        float adversSpacing = 600.f; // Espacement horizontal des grilles adverses
-        float rowSpacing = 1200.f; // Espacement ligne grilles adverses
-
-        for (size_t i = 0; i < grids.size(); ++i) {
-            if (i == 0) {
-                // Grille du joueur
-                drawGrid(*window, states, grids[i], playerOrigin);
-            } else {
-                // Grilles adverses
-                sf::Transform transform;
-                transform.scale(adversScale, adversScale);
-
-                int row = (i - 1) / maxGrillesPerRow;
-                int col = (i - 1) % maxGrillesPerRow;
-                sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
-
-                transform.translate(adversPos);
-                sf::RenderStates transformedStates = states;
-                transformedStates.transform *= transform;
-
-                drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
-            }
-        }
-
-        //test affichage
-        scores = {100, 200, 300};
-        combos = {1, 2, 3};
-
-        // Afficher les scores et combos
-        drawHUD(*window, states, scores, combos);
-        
-
-
-        
         window->display();
-        //sf::sleep(sf::milliseconds(50)); 
+        //sf::sleep(sf::milliseconds(10)); 
     }
 }
 void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
