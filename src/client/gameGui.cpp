@@ -20,6 +20,7 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
                 rect.setFillColor(sf::Color::Black);
             } else {
                 rect.setFillColor(getColor(cell.getColor()));
+                //std::cout << "Color: " << cell.getColor() << std::endl;
             }
             rect.setOutlineThickness(1);
             rect.setOutlineColor(sf::Color(50, 50, 50));
@@ -143,22 +144,25 @@ void GameGui::startGame() {
 
     while (window->isOpen()) {
         sf::Event event;
-        while (window->pollEvent(event)) {
+        if (window->pollEvent(event)) {
             if (event.type == sf::Event::Closed)
                 window->close();
             else if (event.type == sf::Event::KeyPressed) {
                 char input = '\0';
                 if (event.key.code == sf::Keyboard::Z) input = 'z';
+                else if (event.key.code == sf::Keyboard::J) input = 'j';
+                else if (event.key.code == sf::Keyboard::K) input = 'k';
+                else if (event.key.code == sf::Keyboard::W) input = 'w';
                 else if (event.key.code == sf::Keyboard::S) input = 's';
                 else if (event.key.code == sf::Keyboard::A) input = 'a';
+                else if (event.key.code == sf::Keyboard::Q) input = 'q';
                 else if (event.key.code == sf::Keyboard::D) input = 'd';
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
-        
-                if (input != '\0') {
+                
+                if (input != '\0'){
                     sendInputToServer(input);
                 }
             }
-            sf::sleep(sf::milliseconds(10));
         }
 
         //chute pieces
@@ -202,7 +206,7 @@ void GameGui::startGame() {
         window->draw(chronoText);
 
         window->display();
-        //sf::sleep(sf::milliseconds(10)); 
+        sf::sleep(sf::milliseconds(10)); 
     }
 }
 void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
