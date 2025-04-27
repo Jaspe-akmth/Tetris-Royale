@@ -74,6 +74,19 @@ void GameGui::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::ve
     }
 }
 
+void GameGui::drawGameOver() {
+    window->clear(sf::Color::Black);
+
+    sf::Text gameOverText("Game Over", font, 80);
+    gameOverText.setFillColor(sf::Color::Red);
+    gameOverText.setPosition(window->getSize().x / 2.f - gameOverText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - gameOverText.getLocalBounds().height / 2.f);
+
+    window->draw(gameOverText);
+    window->display();
+
+    sf::sleep(sf::seconds(3));
+}
+
 sf::Color GameGui::getColor(const std::string& color) {
 
     static std::unordered_map<std::string, sf::Color> colorMap = {
@@ -100,6 +113,7 @@ void GameGui::sendInputToServer(char input) {
         StatusInternetCode status;
         packet >> status;
         if (status == StatusInternetCode::END_OF_GAME) {
+            drawGameOver();
             gameServer.disconnect();
             window->close();
             return;
@@ -169,6 +183,12 @@ void GameGui::startGame() {
                 packet >> grids >> combos >> scores;
                 drawGrids(grids);
                 drawHUD(*window, states, scores, combos);
+            }
+            else if(status == StatusInternetCode::END_OF_GAME) {
+                drawGameOver();
+                gameServer.disconnect();
+                window->close();
+                return;
             }
         }
 
