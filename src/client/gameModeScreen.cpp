@@ -16,6 +16,37 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager)
     };
     inputBoxVector.emplace_back(nbPlayerConfig);
 
+    TextButtonConfig bePlayerButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(300, 700),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(100, 223, 186),
+            .callback = [this](){
+                std::cout << "Be Player has been clicked" << std::endl;
+                isPlayer = true;    
+            }
+        },
+        .string = "Be Player",
+        .font  = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(bePlayerButtonConfig);
+
+    TextButtonConfig beObserverButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(900, 700),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(100, 223, 186),
+            .callback = [this](){
+                std::cout << "Be Observer has been clicked" << std::endl;
+                isPlayer = false;    
+            }
+        },
+        .string = "Be Observer",
+        .font  = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(beObserverButtonConfig);
 
     TextButtonConfig endlessButtonConfig = {
         .baseConfig = {
@@ -121,9 +152,18 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
             sf::Socket::Status status;
             while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done); //Tries to connect to GameServ in a loop
             
-            packet.clear();
-            packet << "Be Player";
-            gameServer.send(packet);
+            if(isPlayer)
+            {
+                packet.clear();
+                packet << "Be Player" << idPlayer;
+                gameServer.send(packet);
+            }
+            else
+            {
+                packet.clear();
+                packet << "Be Observer" << idPlayer;
+                gameServer.send(packet);
+            }
             //running = false; //TODO should be stopped when the game is launch not at matchmaking
             // matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
         }

@@ -187,7 +187,6 @@ void GameGui::startGame() {
             else if(status == StatusInternetCode::END_OF_GAME) {
                 drawGameOver();
                 gameServer.disconnect();
-                window->close();
                 return;
             }
         }

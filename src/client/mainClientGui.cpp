@@ -30,6 +30,7 @@ int main(){
             GameGui gameGui(gameServer, window, sf::RenderStates::Default);
             gameGui.startGame();
             gameModeScreen->setLaunchGame(false);
+            screenManager.setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
         } else {
             // Hors jeu : utiliser waitEvent
             window.waitEvent(event);

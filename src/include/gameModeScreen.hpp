@@ -8,8 +8,10 @@
 
 class GameModeScreen: public Screen{
     std::vector<TextButton> buttonVector;
-    bool launchGame = false;
     std::vector<InputBox> inputBoxVector;
+    
+    bool launchGame = false;
+    bool isPlayer = true;
     void launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet);
     public:
         GameModeScreen(ScreenManager* screenManager);
