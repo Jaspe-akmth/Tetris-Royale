@@ -8,7 +8,7 @@ ListFriendsScreen::ListFriendsScreen(ScreenManager* screenManager, const std::st
 
     float yOffset = 150.f;
 
-    /// Bouton "Friends List"
+
     TextButtonConfig fetchFriendsButtonConfig = {
             .baseConfig = {
                     .position = sf::Vector2f(window.getSize().x / 2.f - 200.f / 2.f, yOffset + 40),
@@ -23,7 +23,7 @@ ListFriendsScreen::ListFriendsScreen(ScreenManager* screenManager, const std::st
     };
     buttonVector.emplace_back(fetchFriendsButtonConfig);
 
-    // Bouton "Back"
+
     TextButtonConfig backButtonConfig = {
             .baseConfig = {
                     .position = sf::Vector2f(window.getSize().x / 2.f - 200.f / 2.f, yOffset + 120),
@@ -72,7 +72,7 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
     window.clear(sf::Color::Black);
 
     sf::Text title("== Friends List ==", font, 40);
-    title.setFillColor(sf::Color::White);
+    title.setFillColor(sf::Color::Cyan);
     title.setPosition(window.getSize().x / 2.f - title.getGlobalBounds().width / 2.f, 30);
     window.draw(title);
 

@@ -31,7 +31,6 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager){
                             }
                         }
 
-                        // Return to main Friends screen after submit
                         screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);
                     }
             },
