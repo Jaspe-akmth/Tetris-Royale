@@ -1,4 +1,4 @@
-#include "../include/matchmaking.hpp"
+#include "../include/matchmakingGUI.hpp"
 
 // bool connectToServer(const std::string& ip, unsigned short port) {
 //     if (gameServer.connect(ip, port) != sf::Socket::Done) {
