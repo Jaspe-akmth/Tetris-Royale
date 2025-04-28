@@ -19,7 +19,8 @@ public:
         ListFriendsScreen,
         FriendsScreen,
         ManageChatScreen,
-        LeaderboardScreen
+        LeaderboardScreen,
+        MatchmakingScreen
     };
     Screen& getCurrentScreen();
     void setCurrentScreen(TypeScreen newScreen);
