@@ -31,3 +31,10 @@ void ChatManager::fetchMessages(sf::TcpSocket& serverDB, std::atomic<bool>& runn
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Fetch messages every second
     }
 }
+
+void ChatManager::sendMessage(sf::TcpSocket& serverDB, std::string message, std::string username)
+{
+    sf::Packet sendPacket;
+    sendPacket << "Send Chat" << message << username;
+    serverDB.send(sendPacket);
+}

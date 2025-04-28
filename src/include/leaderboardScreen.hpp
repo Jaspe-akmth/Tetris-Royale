@@ -12,7 +12,7 @@ private:
     std::vector<TextButton> buttonVector;
     std::vector<InputBox> inputBoxVector;
 public:
-    LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window);
+    LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB);
     ~LeaderboardScreen();
     void handleEvent(const sf::Event& event) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

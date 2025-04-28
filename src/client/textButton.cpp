@@ -1,22 +1,22 @@
 #include "../include/textButton.hpp"
 
-void TextButton::showTemporaryMessage(sf::RenderWindow& window, const std::string& message, const sf::Font& font, sf::Color color, int durationMs) {
-    sf::Text text;
-    text.setFont(font);
-    text.setString(message);
-    text.setCharacterSize(40);
-    text.setFillColor(sf::Color::Red);
-
-    sf::FloatRect textBounds = text.getLocalBounds();
-    text.setOrigin(textBounds.width / 2, textBounds.height / 2);
-    text.setPosition(window.getSize().x / 2.f, window.getSize().y / 4.f);
-
-    window.clear();
-    window.draw(text);
-    window.display();
-
-    std::this_thread::sleep_for(std::chrono::milliseconds(durationMs));
-}
+//void TextButton::showTemporaryMessage(sf::RenderWindow& window, const std::string& message, const sf::Font& font, sf::Color color, int durationMs) {
+//    sf::Text text;
+//    text.setFont(font);
+//    text.setString(message);
+//    text.setCharacterSize(40);
+//    text.setFillColor(sf::Color::Red);
+//
+//    sf::FloatRect textBounds = text.getLocalBounds();
+//    text.setOrigin(textBounds.width / 2, textBounds.height / 2);
+//    text.setPosition(window.getSize().x / 2.f, window.getSize().y / 4.f);
+//
+//    window.clear();
+//    window.draw(text);
+//    window.display();
+//
+//    std::this_thread::sleep_for(std::chrono::milliseconds(durationMs));
+//}
 
 
 
@@ -65,6 +65,10 @@ sf::Color TextButton::getStringColor() const{
 
 Alignment TextButton::getAlignment() const{
     return alignment;
+}
+
+void TextButton::setFontSize(int fontSize) {
+    text.setCharacterSize(fontSize);
 }
 
 void TextButton::setString(const std::string& newString){

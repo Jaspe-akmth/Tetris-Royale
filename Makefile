@@ -1,17 +1,12 @@
 SRCS_TUI= "mainClient menu menuManager displayer chatManager"
 
 
-SRCS_GUI= "menu menuManager displayer mainClientGui button textButton inputBox screen accountScreen mainScreen friendsScreen addFriendsScreen deleteFriendsScreen  gameMenuScreen gameModeScreen listFriendsScreen sendChatMenuScreen leaderboardScreen screenManager  resourceManager gameGui "
-
-
-
+SRCS_GUI= "menu menuManager chatManager miniChat displayer mainClientGui button textButton inputBox screen accountScreen mainScreen friendsScreen addFriendsScreen deleteFriendsScreen  gameMenuScreen gameModeScreen listFriendsScreen leaderboardScreen screenManager resourceManager gameGui "
 
 TUI:
 	make -f Makefile.JeSaisPasQuoiMettre SRCS_CLIENT_TEMP=$(SRCS_TUI)
 GUI:
 	make -f Makefile.JeSaisPasQuoiMettre SRCS_CLIENT_TEMP=$(SRCS_GUI)
-
-
 
 .PHONY: clean
 

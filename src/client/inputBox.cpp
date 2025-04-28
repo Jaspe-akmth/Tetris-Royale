@@ -4,14 +4,17 @@ InputBox::InputBox(InputBoxConfig config): focused(false){
     shape.setPosition(config.position);
     shape.setSize(config.size);
     shape.setFillColor(config.color);
+
     text.setPosition(config.position.x, config.position.y);
     setString(config.string);
     text.setFont(*config.font);
     text.setFillColor(config.stringColor);
 
+    isConfidential = config.isConfidential;
+
     placeholderText.setFont(*config.font);
     placeholderText.setFillColor(sf::Color(150, 150, 150));
-    placeholderText.setCharacterSize(20);
+//    placeholderText.setCharacterSize(20);
     placeholderText.setString(config.placeholder);
     placeholderText.setPosition(config.position);
 
@@ -34,7 +37,7 @@ bool InputBox::hovering(sf::Vector2f mousePos) const{
 
 void InputBox::handleEvent(const sf::Event& event){
     switch(event.type){
-        case sf::Event::MouseButtonPressed:
+    case sf::Event::MouseButtonPressed:
         {
             sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
             if(hovering(mousePosition)){
@@ -45,44 +48,44 @@ void InputBox::handleEvent(const sf::Event& event){
             }
             break;
         }
-        case sf::Event::TextEntered:
-            if (getFocused()) {
-                if (event.text.unicode == '\b') {
-                    if (isPassword) {
-                        removePasswordChar();
-                    } else {
-                        removeLastChar();
-                    }
-                } else {
-                    if (isPassword) {
-                        addPasswordChar(static_cast<char>(event.text.unicode));
-                    } else {
-                        addChar(static_cast<char>(event.text.unicode));
-                    }
-                }
+    case sf::Event::TextEntered:
+        if (getFocused()){
+            if (event.text.unicode == '\b') {
+                removeLastChar();
             }
-            break;
+            else{
+                addChar(static_cast<char>(event.text.unicode));
+            }
+        }
+        break;
     }
 }
 
 void InputBox::addChar(char charToAdd){
-    if (std::isprint(static_cast<unsigned char>(charToAdd))){
-        std::string current = text.getString();
-        current += charToAdd;
-        text.setString(current);
+    if(std::isprint(static_cast<unsigned char>(charToAdd))){
+        currentInput += charToAdd;
+        setString(currentInput);
     }
 }
 
 void InputBox::removeLastChar() {
-    std::string current = text.getString();
-    if (!current.empty()) {
-        current.pop_back();
-        text.setString(current);
+    if(!currentInput.empty()){
+        currentInput.pop_back();
+        setString(currentInput);
     }
 }
 
+void InputBox::clear() {
+  text.setString("");
+}
+
+void InputBox::setFontSize(int fontSize) {
+    text.setCharacterSize(fontSize);
+    placeholderText.setCharacterSize(fontSize);
+}
+
 std::string InputBox::getString() const{
-    return text.getString().toAnsiString();
+    return currentInput;
 }
 
 bool InputBox::getFocused() const{
@@ -90,7 +93,12 @@ bool InputBox::getFocused() const{
 }
 
 void InputBox::setString(std::string newString){
-    text.setString(newString);
+    if(!isConfidential){
+        text.setString(newString);
+    }
+    else{
+        text.setString(std::string(newString.length(), '*'));
+    }
 }
 
 void InputBox::setIsFocused(bool newFocused){
@@ -102,24 +110,6 @@ void InputBox::setIsFocused(bool newFocused){
         shape.setFillColor(sf::Color::White);
 }
 
-void InputBox::setIsPassword(bool value) {
-    isPassword = value;
-}
-
-std::string InputBox::getPassword() const {
-    return passwordText;
-}
-
-void InputBox::addPasswordChar(char charToAdd) {
-    if (std::isprint(static_cast<unsigned char>(charToAdd))) {
-        passwordText += charToAdd;
-        text.setString(std::string(passwordText.length(), '*'));
-    }
-}
-
-void InputBox::removePasswordChar() {
-    if (!passwordText.empty()) {
-        passwordText.pop_back();
-        text.setString(std::string(passwordText.length(), '*'));
-    }
+void InputBox::setIsConfidential(bool value) {
+    isConfidential = value;
 }

@@ -441,7 +441,7 @@ void matchmaking(sf::RenderWindow& window, const std::string& gameMode, const st
 }
 void matchmaking(sf::RenderWindow& window) {
     sf::Font font;
-    if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")) {
+    if (!font.loadFromFile("res/fonts/Wallpoet-Regular.ttf")) {
         std::cerr << "Failed to load font." << std::endl;
         return;
     }
