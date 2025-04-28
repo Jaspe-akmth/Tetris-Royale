@@ -27,8 +27,6 @@ void InputBox::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     if (text.getString().isEmpty()) {
         target.draw(placeholderText, states);
     } else {
-        std::cout << std::string(text.getString()) << std::endl;
-        std::cout << isConfidential << std::endl;
         target.draw(text, states);
     }
 }
