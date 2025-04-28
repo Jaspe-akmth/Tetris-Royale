@@ -27,6 +27,8 @@ void InputBox::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     if (text.getString().isEmpty()) {
         target.draw(placeholderText, states);
     } else {
+        std::cout << std::string(text.getString()) << std::endl;
+        std::cout << isConfidential << std::endl;
         target.draw(text, states);
     }
 }
@@ -41,40 +43,37 @@ void InputBox::handleEvent(const sf::Event& event){
         {
             sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
             if(hovering(mousePosition)){
-                setIsFocused(true);  // Set focus on this input box
+                setIsFocused(true);
             }
             else{
-                if (focused) {
-                    setIsFocused(false);  // Unfocus if click is outside the box
-                }
+                setIsFocused(false);
             }
             break;
         }
-
     case sf::Event::TextEntered:
-        if (getFocused()) {
-            if (event.text.unicode == '\b') { // Backspace
-                removeLastChar();  // Remove character if backspace is pressed
-            } else if (event.text.unicode != '\r' && event.text.unicode != '\n') { // Ignore Enter keys
-                addChar(static_cast<char>(event.text.unicode));  // Add characters if focused
+        if (getFocused()){
+            if (event.text.unicode == '\b') {
+                removeLastChar();
+            }
+            else{
+                addChar(static_cast<char>(event.text.unicode));
             }
         }
         break;
     }
 }
 
-
 void InputBox::addChar(char charToAdd){
-    if (std::isprint(static_cast<unsigned char>(charToAdd))){
+    if(std::isprint(static_cast<unsigned char>(charToAdd))){
         currentInput += charToAdd;
-        text.setString(currentInput);
+        setString(currentInput);
     }
 }
 
 void InputBox::removeLastChar() {
-    if (!currentInput.empty()){
+    if(!currentInput.empty()){
         currentInput.pop_back();
-        text.setString(currentInput);
+        setString(currentInput);
     }
 }
 
@@ -96,10 +95,12 @@ bool InputBox::getFocused() const{
 }
 
 void InputBox::setString(std::string newString){
-    if(!isConfidential)
+    if(!isConfidential){
         text.setString(newString);
-    else
-        text.setString(std::string('*', newString.length()));
+    }
+    else{
+        text.setString(std::string(newString.length(), '*'));
+    }
 }
 
 void InputBox::setIsFocused(bool newFocused){
