@@ -29,7 +29,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
             .callback = [screenManager, this, &serverDB]() {
 
                 std::string username = this -> inputBoxVector[0].getString();
-                std::string password = this -> inputBoxVector[0].getString();
+                std::string password = this -> inputBoxVector[1].getString();
 
 
                 if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
