@@ -14,7 +14,7 @@
 
 class MiniChat : public sf::Drawable {
 public:
-    MiniChat(sf::TcpSocket& serverDB, std::string currentUsername);
+    MiniChat(sf::TcpSocket& serverDB, std::string& currentUsername);
     ~MiniChat();
 
     void handleEvent(const sf::Event& event);
@@ -22,7 +22,7 @@ public:
 private:
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
-    std::string currentUsername;
+    std::string& currentUsername;
 
     sf::Font font;
     sf::Text title;

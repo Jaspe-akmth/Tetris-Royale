@@ -38,13 +38,13 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector
 
     // Load up and down arrosw
     sf::Texture upArrowTexture;
-    if (!upArrowTexture.loadFromFile("src/resources/icons/up_arrow.png")) {
+    if (!upArrowTexture.loadFromFile("res/icons/up_arrow.png")) {
         std::cerr << "Error loading up arrow texture!" << std::endl;
         return;
     }
 
     sf::Texture downArrowTexture;
-    if (!downArrowTexture.loadFromFile("src/resources/icons/down_arrow.png")) {
+    if (!downArrowTexture.loadFromFile("res/icons/down_arrow.png")) {
         std::cerr << "Error loading down arrow texture!" << std::endl;
         return;
     }

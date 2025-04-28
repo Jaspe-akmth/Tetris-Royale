@@ -1,21 +1,16 @@
 #include "../include/leaderboardScreen.hpp"
 
-LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window){
-
-    const sf::Font& font = ResourceManager::getInstance().getFont("font");
-    sf::TcpSocket& serverDB = screenManager->getDBSocket();
-
+LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB){
 
     float yOffset = 150;
     int rank = 1;
-
 
     TextButtonConfig fetchLeaderboardButtonConfig = {
             .baseConfig = {
                     .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset + 40),
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 255, 200),
-                    .callback = [screenManager,this,  &font, &window, &serverDB]() {
+                    .callback = [screenManager,this, &window, &serverDB]() {
                         sf::Packet packet;
                         packet << "Get LB";
                         serverDB.send(packet);
@@ -45,7 +40,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                             leaderboard.emplace_back(username, score);
                         }
 
-                        displayLeaderboardGUI(window, font, leaderboard);
+                        displayLeaderboardGUI(window, ResourceManager::getInstance().getFont("default"), leaderboard);
                     }
             },
             .string = "Leaderboard",
@@ -59,16 +54,16 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                     .position = sf::Vector2f(window.getSize().x / 2.f - 200 / 2.f, yOffset + 120),
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 200, 200),
-                    .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
+                    .callback = [screenManager](){
+                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+                    }
             },
             .string = "Back",
             .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(backButtonConfig);
 }
-LeaderboardScreen::~LeaderboardScreen(){
-
-}
+LeaderboardScreen::~LeaderboardScreen(){}
 
 void LeaderboardScreen::handleEvent(const sf::Event& event){
     for(TextButton& button:buttonVector){

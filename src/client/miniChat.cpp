@@ -1,8 +1,8 @@
 #include "../include/miniChat.hpp"
 
-MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string currentUsername)
+MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
     : serverDB(serverDBRef),
-      currentUsername(currentUsername),
+      currentUsername(currentUsernameRef),
       isFocused(false),
       inputBox(InputBoxConfig{
           .position = sf::Vector2f(30, 470),
@@ -49,7 +49,7 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string currentUsername)
     sendButton.setFontSize(fontSize);
 
     // Send button callback
-    sendButton.setCallback([this, currentUsername]() {
+    sendButton.setCallback([this]() {
     std::string message = inputBox.getString();
     if (!message.empty()) {
         ChatManager::sendMessage(serverDB, message, this->currentUsername);

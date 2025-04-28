@@ -12,6 +12,7 @@ struct InputBoxConfig{
     const sf::Font* font = &ResourceManager::getInstance().getFont("default");
     sf::Color stringColor = sf::Color::Black;
     std::string string = "";
+    bool isConfidential = false;
 };
 
 
@@ -19,12 +20,11 @@ struct InputBoxConfig{
 class InputBox:public sf::Drawable{
 private:
     sf::RectangleShape shape;
-    sf::Text text;
+    sf::Text text;//For Display
     sf::Text placeholderText;
     bool focused;
-    bool isPassword = false;
-    std::string passwordText;
-
+    bool isConfidential;
+    std::string currentInput; //For Logic
 
 public:
     InputBox(InputBoxConfig config);
@@ -45,10 +45,6 @@ public:
 
     void setString(std::string newString);
     void setIsFocused(bool newFocused);
-
-    void setIsPassword(bool value);
-    std::string getPassword() const;
-    void addPasswordChar(char charToAdd);
-    void removePasswordChar();
+    void setIsConfidential(bool value);
 };
 

@@ -21,7 +21,7 @@ int main(){
 
     ResourceManager::getInstance();
 
-    MiniChat miniChat(serverDB, screenManager.getUsername());
+    MiniChat miniChat(serverDB, currentUsername);
 
     while (window.isOpen()) {
         sf::Event event;
