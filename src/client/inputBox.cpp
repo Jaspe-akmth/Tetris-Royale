@@ -81,6 +81,20 @@ void InputBox::removeLastChar() {
     }
 }
 
+void InputBox::clear() {
+    if (isPassword) {
+        passwordText.clear();
+        text.setString("");
+    } else {
+        text.setString("");
+    }
+}
+
+void InputBox::setFontSize(int fontSize) {
+    text.setCharacterSize(fontSize);
+    placeholderText.setCharacterSize(fontSize);
+}
+
 std::string InputBox::getString() const{
     return text.getString().toAnsiString();
 }

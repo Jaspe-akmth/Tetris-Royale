@@ -884,7 +884,7 @@ int main() {
     sf::RenderWindow window(sf::VideoMode(1600, 1200), "Menu");
 
     sf::Font font;
-    if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")) {
+    if (!font.loadFromFile("res/fonts/Wallpoet-Regular.ttf")) {
         std::cerr << "Erreur chargement police" << std::endl;
         return 1;
     }

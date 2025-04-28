@@ -34,6 +34,7 @@ public:
     Alignment getAlignment() const;
 
     //Setter
+    void setFontSize(int fontSize);
     void setString(const std::string& newString);
     void setStringColor(const sf::Color& newColor);
     void setPosition(const sf::Vector2f& newPosition) override;

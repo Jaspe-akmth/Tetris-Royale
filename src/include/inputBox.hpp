@@ -34,8 +34,11 @@ public:
     bool hovering(sf::Vector2f mousePos) const;
     void handleEvent(const sf::Event& event);
 
+    void setFontSize(int fontSize);
+
     void addChar(char charToAdd);
     void removeLastChar();
+    void clear();
 
     std::string getString() const;
     bool getFocused() const;
