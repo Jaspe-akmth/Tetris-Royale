@@ -72,30 +72,6 @@ MiniChat::~MiniChat() {
 void MiniChat::handleEvent(const sf::Event& event) {
     sendButton.handleEvent(event);
     inputBox.handleEvent(event);
-
-    if (event.type == sf::Event::MouseButtonPressed) {
-        sf::Vector2f mousePos(event.mouseButton.x, event.mouseButton.y);
-        if (inputBox.hovering(mousePos)) {
-            inputBox.setIsFocused(true);
-        } else {
-            inputBox.setIsFocused(false);
-        }
-    }
-
-    if (event.type == sf::Event::TextEntered) {
-        if (inputBox.getFocused()) {
-            if (event.text.unicode == '\b') {
-                inputBox.removeLastChar();
-            } else if (event.text.unicode == '\r' || event.text.unicode == '\n') {
-                if (!inputBox.getString().empty()) {
-                    ChatManager::sendMessage(serverDB, inputBox.getString(), this->currentUsername);
-                    inputBox.clear();
-                }
-            } else if (event.text.unicode < 128) {
-                inputBox.addChar(static_cast<char>(event.text.unicode));
-            }
-        }
-    }
 }
 
 void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {

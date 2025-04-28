@@ -37,28 +37,32 @@ bool InputBox::hovering(sf::Vector2f mousePos) const{
 
 void InputBox::handleEvent(const sf::Event& event){
     switch(event.type){
-        case sf::Event::MouseButtonPressed:
-            {
-                sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
-                if(hovering(mousePosition)){
-                    setIsFocused(true);
-                }
-                else{
-                    setIsFocused(false);
-                }
-                break;
+    case sf::Event::MouseButtonPressed:
+        {
+            sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
+            if(hovering(mousePosition)){
+                setIsFocused(true);  // Set focus on this input box
             }
-        case sf::Event::TextEntered:
-            if (getFocused()) {
-                if (event.text.unicode == '\b') {
-                    removeLastChar();
+            else{
+                if (focused) {
+                    setIsFocused(false);  // Unfocus if click is outside the box
                 }
-            } else {
-                addChar(static_cast<char>(event.text.unicode));
             }
             break;
+        }
+
+    case sf::Event::TextEntered:
+        if (getFocused()) {
+            if (event.text.unicode == '\b') { // Backspace
+                removeLastChar();  // Remove character if backspace is pressed
+            } else if (event.text.unicode != '\r' && event.text.unicode != '\n') { // Ignore Enter keys
+                addChar(static_cast<char>(event.text.unicode));  // Add characters if focused
+            }
+        }
+        break;
     }
 }
+
 
 void InputBox::addChar(char charToAdd){
     if (std::isprint(static_cast<unsigned char>(charToAdd))){
