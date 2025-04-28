@@ -9,5 +9,4 @@
 #include "addFriendsScreen.hpp"
 #include "deleteFriendsScreen.hpp"
 #include "listFriendsScreen.hpp"
-#include "sendChatMenuScreen.hpp"
 #include "leaderboardScreen.hpp"

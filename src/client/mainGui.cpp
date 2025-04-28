@@ -16,10 +16,8 @@
 int chatScrollOffset = 0;
 const int chatMaxLines = 12;
 
-void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector<std::pair<std::string, std::string>>& chatHistory)
+void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector<std::pair<std::string, std::string>>& chatHistory, std::string& chatMessage, sf::FloatRect& sendButtonBounds)
 {
-  	sf::FloatRect sendButtonBounds;
-  	std::string message;
 
     sf::Vector2f chatPos(20, 150);
     sf::Vector2f chatSize(250, 300);
@@ -40,13 +38,13 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector
 
     // Load up and down arrosw
     sf::Texture upArrowTexture;
-    if (!upArrowTexture.loadFromFile("src/resources/icons/up_arrow.png")) {
+    if (!upArrowTexture.loadFromFile("res/icons/up_arrow.png")) {
         std::cerr << "Error loading up arrow texture!" << std::endl;
         return;
     }
 
     sf::Texture downArrowTexture;
-    if (!downArrowTexture.loadFromFile("src/resources/icons/down_arrow.png")) {
+    if (!downArrowTexture.loadFromFile("res/icons/down_arrow.png")) {
         std::cerr << "Error loading down arrow texture!" << std::endl;
         return;
     }
@@ -140,7 +138,7 @@ void displayMiniChat(sf::RenderWindow& window, sf::Font& font, const std::vector
 	inputBox.setFillColor(sf::Color(220, 220, 220));
 	inputBox.setPosition(inputBoxPos);
 
-	sf::Text inputText(message, font, 16);
+	sf::Text inputText(chatMessage, font, 16);
 	inputText.setFillColor(sf::Color::Black);
 	inputText.setPosition(inputBoxPos.x + 5, inputBoxPos.y + 5);
 
@@ -549,26 +547,19 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     configFriendsButton.font = &font;
     TextButton friendsButton(configFriendsButton);
 
-    sf::RectangleShape sendChatButton(sf::Vector2f(350, 60));
-    sendChatButton.setFillColor(sf::Color(255, 255, 204));
-    sendChatButton.setPosition(620, 350);
-    sf::Text sendChatText("Send Chat", font, 30);
-    sendChatText.setFillColor(sf::Color::Black);
-    sendChatText.setPosition(708, 363);
-
     sf::RectangleShape leaderboardButton(sf::Vector2f(350, 60));
     leaderboardButton.setFillColor(sf::Color(255, 182, 193));
-    leaderboardButton.setPosition(620, 450);
+    leaderboardButton.setPosition(620, 350);
     sf::Text leaderboardText("Leaderboard", font, 30);
     leaderboardText.setFillColor(sf::Color::Black);
-    leaderboardText.setPosition(690, 460);
+    leaderboardText.setPosition(690, 360);
 
     sf::RectangleShape exitButton(sf::Vector2f(350, 60));
     exitButton.setFillColor(sf::Color(255, 105, 97));
-    exitButton.setPosition(620, 550);
+    exitButton.setPosition(620, 450);
     sf::Text exitText("Exit", font, 30);
     exitText.setFillColor(sf::Color::Black);
-    exitText.setPosition(750, 560);
+    exitText.setPosition(750, 460);
 
     // Boutons "Back"
     sf::RectangleShape backButton(sf::Vector2f(200, 50));
@@ -647,14 +638,53 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
     bool inFriendsMenu = false;
     bool inGamesMenu = false;
     bool inLeaderboardMenu = false;
-    bool inSendChatMenu = false;
     bool inCreateGameMenu = false;
+
+    std::string chatMessage;
+    sf::FloatRect sendButtonBounds;
 
     while (window.isOpen()) {
         sf::Event event;
+
         while (window.pollEvent(event)) {
             if (event.type == sf::Event::Closed)
                 window.close();
+
+            if (event.type == sf::Event::TextEntered)
+        	{
+            	if (event.text.unicode == 8) { // Backspace
+                	if (!chatMessage.empty()) chatMessage.pop_back();
+            	}
+            	else if (event.text.unicode < 128 && event.text.unicode != '\r') {
+                	chatMessage += static_cast<char>(event.text.unicode);
+            	}
+        	}
+
+            if (event.type == sf::Event::MouseButtonPressed &&
+            	event.mouseButton.button == sf::Mouse::Left)
+        	{
+            	sf::Vector2f mousePos(static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y));
+            	if (sendButtonBounds.contains(mousePos))
+            	{
+                  if (!chatMessage.empty()) {
+                  	sf::Packet sendPacket;
+                    sendPacket << "Send Chat" << chatMessage << currentUsername;
+                    serverDB.send(sendPacket);
+
+                    sf::Packet receivePacket;
+                    if (serverDB.receive(receivePacket) == sf::Socket::Done) {
+                    	StatusInternetCode status;
+                        receivePacket >> status;
+                        if (status == StatusInternetCode::SUCCESS_OK) {
+                          	std::cerr << "Message successfully sent!" << std::endl;
+                        } else {
+                          	std::cerr << "An error occurred. Message could not be sent" << std::endl;
+                          }
+                        }
+                    }
+                	chatMessage.clear();
+            	}
+        	}
 
             if (event.type == sf::Event::MouseButtonPressed) {
                 sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
@@ -673,15 +703,12 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     }
                 }
 
-                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu && !inSendChatMenu) {
+                if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
                     if (gamesButton.hovering(mousePos)) {
                         inGamesMenu = true;
                     }
                     if (friendsButton.hovering(mousePos)) {
                         inFriendsMenu = true;
-                    }
-                    if (sendChatButton.getGlobalBounds().contains(mousePos)) {
-                        inSendChatMenu = true;
                     }
                     if (leaderboardButton.getGlobalBounds().contains(mousePos)) {
                         inLeaderboardMenu = true;
@@ -691,7 +718,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                     }
                 } else {
                     if (backButton.getGlobalBounds().contains(mousePos)) {
-                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = inSendChatMenu = false;
+                        inFriendsMenu = inGamesMenu = inLeaderboardMenu = false;
                     }
 
                     if (inFriendsMenu) {
@@ -773,29 +800,6 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                             // TODO: handleJoinGame()
                         }
                     }
-                    if (inSendChatMenu) {
-                        if (sendChatButton.getGlobalBounds().contains(mousePos)) {
-                            std::string message = manageChatForm(window, font); // Récupérer le message à envoyer
-                            if (!message.empty()) {
-                                sf::Packet sendPacket;
-                                sendPacket << "Send Chat" << message << currentUsername;
-                                serverDB.send(sendPacket);
-
-                                sf::Packet FriendPacket;
-
-                                if (serverDB.receive(FriendPacket) == sf::Socket::Done) {
-                                    StatusInternetCode status;
-                                    FriendPacket >> status;
-                                    if (status == StatusInternetCode::SUCCESS_OK) {
-                                        displayMessage(window, "Message successfully sent!", font);
-                                    } else {
-                                        displayMessage(window, "An error occurred.", font);
-                                    }
-                                }
-                            }
-                        }
-                        inSendChatMenu = false;
-                    }
                 }
             }
         }
@@ -804,14 +808,12 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
         window.draw(title);
 
         if (!inFriendsMenu && !inGamesMenu && !inLeaderboardMenu) {
-            //            window.draw(gamesButton); window.draw(gamesText);
             window.draw(gamesButton);
             window.draw(friendsButton);
-            window.draw(sendChatButton); window.draw(sendChatText);
             window.draw(leaderboardButton); window.draw(leaderboardText);
             window.draw(exitButton); window.draw(exitText);
 
-            displayMiniChat(window, font, chatHistory);
+            displayMiniChat(window, font, chatHistory, chatMessage, sendButtonBounds);
             window.display();
         } else {
             if (inFriendsMenu) {
@@ -820,7 +822,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                 window.draw(listFriendsButton); window.draw(listFriendsText);
                 window.draw(backButton); window.draw(backText);
 
-                displayMiniChat(window, font, chatHistory);
+                displayMiniChat(window, font, chatHistory, chatMessage, sendButtonBounds);
                 window.display();
             } else if (inGamesMenu) {
                 if (!inCreateGameMenu) {
@@ -835,7 +837,7 @@ void showMainMenu(sf::RenderWindow& window, const std::string& currentUsername, 
                 }
                 window.draw(backButton); window.draw(backText);
 
-                displayMiniChat(window, font, chatHistory);
+                displayMiniChat(window, font, chatHistory, chatMessage, sendButtonBounds);
                 window.display();
             } else if (inLeaderboardMenu){
                 sf::Packet packet;
@@ -882,7 +884,7 @@ int main() {
     sf::RenderWindow window(sf::VideoMode(1600, 1200), "Menu");
 
     sf::Font font;
-    if (!font.loadFromFile("src/resources/fonts/Wallpoet-Regular.ttf")) {
+    if (!font.loadFromFile("res/fonts/Wallpoet-Regular.ttf")) {
         std::cerr << "Erreur chargement police" << std::endl;
         return 1;
     }

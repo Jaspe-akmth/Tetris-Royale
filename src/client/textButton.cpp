@@ -67,6 +67,10 @@ Alignment TextButton::getAlignment() const{
     return alignment;
 }
 
+void TextButton::setFontSize(int fontSize) {
+    text.setCharacterSize(fontSize);
+}
+
 void TextButton::setString(const std::string& newString){
     text.setString(newString);
     updateStringPosition();
