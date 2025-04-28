@@ -7,7 +7,7 @@ private:
     std::vector<TextButton> buttonVector;
     std::vector<InputBox> inputBoxVector;
 public:
-    AddFriendsScreen(ScreenManager* screenManager);
+    AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, std::string& currentUsername);
     ~AddFriendsScreen();
     void handleEvent(const sf::Event& event) override;
     //    void update() override;

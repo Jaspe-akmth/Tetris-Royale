@@ -1,21 +1,16 @@
 #include "../include/listFriendsScreen.hpp"
 
-ListFriendsScreen::ListFriendsScreen(ScreenManager* screenManager, const std::string& username, sf::TcpSocket& dbSocket, sf::RenderWindow& window)
+ListFriendsScreen::ListFriendsScreen(ScreenManager* screenManager, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::RenderWindow& window)
 {
-    const sf::Font& font = ResourceManager::getInstance().getFont("font");
-    sf::TcpSocket& serverDB = screenManager->getDBSocket();
-    std::string& currentUsername = screenManager->getUsername();
 
     float yOffset = 150.f;
-
-
     TextButtonConfig fetchFriendsButtonConfig = {
             .baseConfig = {
                     .position = sf::Vector2f(window.getSize().x / 2.f - 200.f / 2.f, yOffset + 40),
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 255, 200),
-                    .callback = [this, &window, &font, &serverDB, &currentUsername]() {
-                        displayFriendsList(window, font, currentUsername, serverDB);
+                    .callback = [this, &window, &serverDB, &currentUsername]() {
+                        displayFriendsList(window, ResourceManager::getInstance().getFont("default"), currentUsername, serverDB);
                     }
             },
             .string = "Friends List",

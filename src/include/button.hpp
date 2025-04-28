@@ -1,6 +1,5 @@
 #pragma once
 #include "SFML/Graphics.hpp"
-
 #include <functional>
 #include <iostream>
 
@@ -11,7 +10,7 @@ struct ButtonConfig{
     std::function<void()> callback = [](){std::cout << "Button is cliked" << std::endl;};
 };
 
-class Button : public sf::Drawable{
+class Button :public sf::Drawable{
 
     sf::RectangleShape shape;
     protected:
