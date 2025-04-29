@@ -44,6 +44,10 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             drawGrid(*window, states, grids[i], playerOrigin);
         } else {
             // Grilles adverses
+            if (grids.size() == 2){
+                drawGrid(*window, states, grids[i], playerOrigin + sf::Vector2f(1000, 0));
+            }
+            else{
             sf::Transform transform;
             transform.scale(adversScale, adversScale);
 
@@ -56,6 +60,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             transformedStates.transform *= transform;
 
             drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
+            }
         }
     }
 
