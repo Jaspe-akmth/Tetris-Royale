@@ -28,6 +28,9 @@ private:
     sf::Text title;
     sf::RectangleShape background;
 
+    TextButton scrollUpButton;
+    TextButton scrollDownButton;
+
     bool isFocused;
     InputBox inputBox;
 
@@ -35,7 +38,8 @@ private:
 
     std::vector<std::pair<std::string, std::string>> chatHistory;
     mutable sf::Text chatLine;
-    int chatScrollOffset;
+    int chatScrollOffset = 0;
+    int chatMaxLines = 20;
 
     sf::TcpSocket& serverDB;
     std::thread fetchThread;
