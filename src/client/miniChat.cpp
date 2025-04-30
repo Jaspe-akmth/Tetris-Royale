@@ -38,10 +38,10 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
           .string = "Down",
           .stringColor = sf::Color::White
       }),
-      running(true),
-      chatScrollOffset(0),
-      chatMaxLines(20)
+      running(true)
 {
+    //chatScrollOffset = std::max(0, (int)chatHistory.size() - chatMaxLines);
+
     const sf::Font& font = ResourceManager::getInstance().getFont("font");
 
     const int fontSize = 16;
@@ -114,8 +114,11 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
 
-    int y = 60;
+    if (chatHistory.size() > chatMaxLines && chatScrollOffset == 0) {
+        const_cast<int&>(chatScrollOffset) = (int)chatHistory.size() - chatMaxLines;
+    }
 
+    int y = 60;
     int startIndex = chatScrollOffset;
     int endIndex = std::min(startIndex + chatMaxLines, (int)chatHistory.size());
 
@@ -131,4 +134,5 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(scrollUpButton, states);
     target.draw(scrollDownButton, states);
 }
+
 
