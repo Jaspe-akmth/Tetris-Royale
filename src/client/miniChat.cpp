@@ -24,7 +24,7 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
           .baseConfig = {
               .position = sf::Vector2f(370, 60),
               .size = sf::Vector2f(30, 30),
-              .color = sf::Color(128, 204, 98)
+              .color = sf::Color(69, 69, 69)
           },
           .iconPath = "res/icons/up_arrow.png",
           .iconScale = {0.025f, 0.025f}
@@ -33,7 +33,7 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
           .baseConfig = {
               .position = sf::Vector2f(370, 430),
               .size = sf::Vector2f(30, 30),
-              .color = sf::Color(128, 204, 98)
+              .color = sf::Color(69, 69, 69)
           },
           .iconPath = "res/icons/down_arrow.png",
           .iconScale = {0.025f, 0.025f}
