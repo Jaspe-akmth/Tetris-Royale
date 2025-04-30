@@ -40,7 +40,6 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
       }),
       running(true)
 {
-    //chatScrollOffset = std::max(0, (int)chatHistory.size() - chatMaxLines);
 
     const sf::Font& font = ResourceManager::getInstance().getFont("font");
 
