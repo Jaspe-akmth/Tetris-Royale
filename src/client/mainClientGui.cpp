@@ -38,12 +38,16 @@ int main(){
                 window.close();
             }
             screenManager.getCurrentScreen().handleEvent(event);
-            miniChat.handleEvent(event);
+            if (!currentUsername.empty()) {
+                miniChat.handleEvent(event);
+            }
         }
 
         window.clear(sf::Color::Black);
         window.draw(screenManager.getCurrentScreen());
-        window.draw(miniChat);
+        if (!currentUsername.empty()) {
+            window.draw(miniChat);
+        }
         window.display();
     }
 };
