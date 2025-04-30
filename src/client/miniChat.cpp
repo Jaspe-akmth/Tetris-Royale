@@ -20,23 +20,23 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
           .string = "Send",
           .stringColor = sf::Color::White
       }),
-      scrollUpButton(TextButtonConfig{
+      scrollUpButton(IconButtonConfig{
           .baseConfig = {
-              .position = sf::Vector2f(330, 60),
-              .size = sf::Vector2f(40, 30),
+              .position = sf::Vector2f(370, 60),
+              .size = sf::Vector2f(30, 30),
               .color = sf::Color(128, 204, 98)
           },
-          .string = "Up",
-          .stringColor = sf::Color::White
+          .iconPath = "res/icons/up_arrow.png",
+          .iconScale = {0.025f, 0.025f}
       }),
-      scrollDownButton(TextButtonConfig{
+      scrollDownButton(IconButtonConfig{
           .baseConfig = {
-              .position = sf::Vector2f(330, 430),
-              .size = sf::Vector2f(50, 30),
+              .position = sf::Vector2f(370, 430),
+              .size = sf::Vector2f(30, 30),
               .color = sf::Color(128, 204, 98)
           },
-          .string = "Down",
-          .stringColor = sf::Color::White
+          .iconPath = "res/icons/down_arrow.png",
+          .iconScale = {0.025f, 0.025f}
       }),
       running(true)
 {
@@ -65,8 +65,6 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
     // Set font size for input box and send button
     inputBox.setFontSize(fontSize);
     sendButton.setFontSize(fontSize);
-    scrollUpButton.setFontSize(fontSize);
-    scrollDownButton.setFontSize(fontSize);
 
     // Send button callback
     sendButton.setCallback([this]() {
