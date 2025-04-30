@@ -1,6 +1,7 @@
 #pragma once
 
 #include "textButton.hpp"
+#include "iconButton.hpp"
 #include "inputBox.hpp"
 #include "chatManager.hpp"
 #include "resourceManager.hpp"
@@ -28,8 +29,8 @@ private:
     sf::Text title;
     sf::RectangleShape background;
 
-    TextButton scrollUpButton;
-    TextButton scrollDownButton;
+    IconButton scrollUpButton;
+    IconButton scrollDownButton;
 
     bool isFocused;
     InputBox inputBox;
