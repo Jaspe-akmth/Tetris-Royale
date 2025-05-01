@@ -8,21 +8,22 @@ GameGui::~GameGui() {
     gameServer.disconnect();
 }
 //overload Draw pour faire: target.draw(grid,states)
-void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin){
+void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid, sf::Vector2f origin) {
 
-    sf::RectangleShape rect(sf::Vector2f(cellSize - 2, cellSize - 2));
-
+    // Réduire la taille des carrés en ajustant les dimensions
+    float reducedCellSize = cellSize * 0.8f; // Réduction à 80% de la taille originale
+    sf::RectangleShape rect(sf::Vector2f(reducedCellSize - 2, reducedCellSize - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
             const Cell& cell = grid[y][x];
-            rect.setPosition(origin.x + x * cellSize, origin.y + y * cellSize);
+            rect.setPosition(origin.x + x * reducedCellSize, origin.y + y * reducedCellSize);
             if (!cell.getIsPiece()) {
                 rect.setFillColor(sf::Color::Black);
             } else {
                 rect.setFillColor(getColor(cell.getColor()));
-                //std::cout << "Color: " << cell.getColor() << std::endl;
             }
             rect.setOutlineThickness(1);
+
             rect.setOutlineColor(sf::Color(50, 50, 50));
 
             target.draw(rect, states);
@@ -63,6 +64,9 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             }
         }
     }
+    applyBonusInvertedControls(*window, playerOrigin, 'w'); // Exemple d'utilisation de la fonction
+    
+
 
 }
 
@@ -214,44 +218,54 @@ void GameGui::startGame() {
         sf::sleep(sf::milliseconds(10)); 
     }
 }
-void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
+void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f playerOrigin, char pressedKey) {
+    // Taille réduite pour les flèches
+    float arrowSize = 20.0f;
+
+    // Calcul de la position en bas à gauche de la grille du joueur
+    sf::Vector2f basePosition = playerOrigin + sf::Vector2f(-50, 400); // Ajustez les valeurs selon votre grille
+
+    // Texte pour indiquer les contrôles inversés
+    sf::Font font;
+    if (!font.loadFromFile("./res/fonts/Codystar-Regular.ttf")) {
+        std::cerr << "Erreur lors du chargement de la police" << std::endl;
+        return;
+    }
     
-    // sf::Font font;
-    // if (!font.loadFromFile("../src/resources/Codystar-Regular.ttf")) {
-    //     std::cerr << "Erreur lors du chargement de la police" << std::endl;
-    //     return;
-    // }
+    sf::Text invertedText("Inverted Controls!", font, 200);
+    invertedText.setFillColor(sf::Color::Red);
+    invertedText.setPosition(basePosition.x, basePosition.y - 50);
 
-    //sf::Text invertedText("Controls Inverted!", font, 30);
-    //invertedText.setFillColor(sf::Color::Red);
-    //invertedText.setPosition(400, 300);
+    // Création des flèches
+    sf::RectangleShape arrowUp(sf::Vector2f(arrowSize, arrowSize * 3));
+    sf::RectangleShape arrowDown(sf::Vector2f(arrowSize, arrowSize * 3));
+    sf::RectangleShape arrowLeft(sf::Vector2f(arrowSize * 3, arrowSize));
+    sf::RectangleShape arrowRight(sf::Vector2f(arrowSize * 3, arrowSize));
 
-    sf::RectangleShape arrowUp(sf::Vector2f(20, 60));
-    arrowUp.setFillColor(sf::Color::Red);
-    arrowUp.setPosition(500, 200);
+    // Positionnement des flèches
+    arrowUp.setPosition(basePosition.x + 400, basePosition.y + 20);    // Décalage vers la droite
+    arrowDown.setPosition(basePosition.x + 400, basePosition.y + 80); // Décalage vers la droite
+    arrowLeft.setPosition(basePosition.x + 370, basePosition.y + 50); // Décalage vers la droite
+    arrowRight.setPosition(basePosition.x + 430, basePosition.y + 50); // Décalage vers la droite
 
-    sf::RectangleShape arrowDown(sf::Vector2f(20, 60));
-    arrowDown.setFillColor(sf::Color::Red);
-    arrowDown.setPosition(500, 400);
+    // Couleur par défaut
+    arrowUp.setFillColor(sf::Color::White);
+    arrowDown.setFillColor(sf::Color::White);
+    arrowLeft.setFillColor(sf::Color::White);
+    arrowRight.setFillColor(sf::Color::White);
 
-    sf::RectangleShape arrowLeft(sf::Vector2f(60, 20));
-    arrowLeft.setFillColor(sf::Color::Red);
-    arrowLeft.setPosition(440, 300);
+    // Déterminer la touche opposée et la mettre en rouge
+    if (pressedKey == 'w') arrowDown.setFillColor(sf::Color::Red);       // Haut -> Bas
+    else if (pressedKey == 's') arrowUp.setFillColor(sf::Color::Red);    // Bas -> Haut
+    else if (pressedKey == 'a') arrowRight.setFillColor(sf::Color::Red); // Gauche -> Droite
+    else if (pressedKey == 'd') arrowLeft.setFillColor(sf::Color::Red);  // Droite -> Gauche
 
-    sf::RectangleShape arrowRight(sf::Vector2f(60, 20));
-    arrowRight.setFillColor(sf::Color::Red);
-    arrowRight.setPosition(520, 300);
-
- 
-    //window.draw(invertedText);
+    // Dessiner les éléments
+    window.draw(invertedText);
     window.draw(arrowUp);
     window.draw(arrowDown);
     window.draw(arrowLeft);
     window.draw(arrowRight);
-    window.display();
-
-  
-    sf::sleep(sf::seconds(2));
 }
 void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     sf::VertexArray lightning(sf::LinesStrip);

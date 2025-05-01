@@ -34,7 +34,7 @@ public:
     void startGame();
     void sendInputToServer(char input);
     sf::Color getColor(const std::string& color);
-    void applyBonusInvertedControls(sf::RenderWindow& window) ;
+    void applyBonusInvertedControls(sf::RenderWindow& window ,sf::Vector2f playerOrigin, char pressedKey) ;
     void applyBonusLightning(Grid& grid, sf::RenderWindow& window);
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
