@@ -46,7 +46,12 @@ int main(){
         window.clear(sf::Color::Black);
         window.draw(screenManager.getCurrentScreen());
         if (!currentUsername.empty()) {
-            window.draw(miniChat);
+            Screen& currentScreen = screenManager.getCurrentScreen();
+
+            if (!dynamic_cast<ListFriendsScreen*>(&currentScreen) &&
+                !dynamic_cast<LeaderboardScreen*>(&currentScreen)) {
+                window.draw(miniChat);
+                }
         }
         window.display();
     }

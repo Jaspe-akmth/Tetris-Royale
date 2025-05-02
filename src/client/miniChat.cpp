@@ -70,8 +70,6 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
         if (!message.empty()) {
             ChatManager::sendMessage(serverDB, message, this->currentUsername);
             inputBox.clear();
-            const_cast<bool&>(firstDrawDone) = false;
-            chatHistory.clear();
         }
     });
 
@@ -139,12 +137,28 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
 
-    // Precompute wrapped lines for all chat history messages
-    std::vector<std::string> allWrappedLines;
-    for (const auto& msg : chatHistory) {
+    if(allWrappedLines.empty()) {
+      for (const auto& msg : chatHistory) {
         std::string fullMessage = msg.first + ": " + msg.second;
         auto wrapped = wrapText(fullMessage, 340, *chatLine.getFont(), chatLine.getCharacterSize());
-        allWrappedLines.insert(allWrappedLines.end(), wrapped.begin(), wrapped.end());
+        const_cast<std::vector<std::string>&>(allWrappedLines).insert(allWrappedLines.end(), wrapped.begin(), wrapped.end());
+      }
+      const_cast<std::vector<std::pair<std::string, std::string>>&>(cachedChatHistory) = chatHistory;
+    }
+
+    if(chatHistory.size() > cachedChatHistory.size()) {
+      auto newMessagesBegin = chatHistory.begin() + cachedChatHistory.size();
+      int newLinesAdded = 0;
+
+      for (auto it = newMessagesBegin; it != chatHistory.end(); ++it) {
+        std::string fullMessage = it->first + ": " + it->second;
+        auto wrapped = wrapText(fullMessage, 340, *chatLine.getFont(), chatLine.getCharacterSize());
+        newLinesAdded += wrapped.size();
+        const_cast<std::vector<std::string>&>(allWrappedLines).insert(allWrappedLines.end(), wrapped.begin(), wrapped.end());
+      }
+
+      const_cast<int&>(chatScrollOffset) += newLinesAdded;
+      const_cast<std::vector<std::pair<std::string, std::string>>&>(cachedChatHistory) = chatHistory;
     }
 
     if (!firstDrawDone && !allWrappedLines.empty()) {
