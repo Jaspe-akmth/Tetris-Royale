@@ -40,9 +40,7 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
       }),
       running(true)
 {
-
     const sf::Font& font = ResourceManager::getInstance().getFont("font");
-
     const int fontSize = 16;
 
     // Background
@@ -68,11 +66,13 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
 
     // Send button callback
     sendButton.setCallback([this]() {
-    std::string message = inputBox.getString();
-    if (!message.empty()) {
-        ChatManager::sendMessage(serverDB, message, this->currentUsername);
-        inputBox.clear();
-    }
+        std::string message = inputBox.getString();
+        if (!message.empty()) {
+            ChatManager::sendMessage(serverDB, message, this->currentUsername);
+            inputBox.clear();
+            const_cast<bool&>(firstDrawDone) = false;
+            chatHistory.clear();
+        }
     });
 
     // Scroll button callbacks
@@ -83,7 +83,7 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
     });
 
     scrollDownButton.setCallback([this]() {
-        if (chatScrollOffset < (int)chatHistory.size() - chatMaxLines) {
+        if (chatScrollOffset < (int)allWrappedLines.size() - maxVisibleLines) {
             chatScrollOffset++;
         }
     });
@@ -92,12 +92,40 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
     fetchThread = std::thread(ChatManager::fetchMessages, std::ref(serverDB), std::ref(running), std::ref(chatHistory));
 }
 
-
 MiniChat::~MiniChat() {
     running = false;
     if (fetchThread.joinable()) {
         fetchThread.join();
     }
+}
+
+std::vector<std::string> MiniChat::wrapText(const std::string& text, unsigned maxWidth, const sf::Font& font, unsigned fontSize) const {
+    std::vector<std::string> lines;
+    std::string currentLine, word;
+    std::istringstream stream(text);
+
+    while (stream >> word) {
+        std::string testLine = currentLine.empty() ? word : currentLine + " " + word;
+        sf::Text testText(testLine, font, fontSize);
+
+        if (testText.getLocalBounds().width > maxWidth) {
+            if (!currentLine.empty()) {
+                lines.push_back(currentLine);
+                currentLine = word;
+            } else {
+                lines.push_back(word);
+                currentLine.clear();
+            }
+        } else {
+            currentLine = testLine;
+        }
+    }
+
+    if (!currentLine.empty()) {
+        lines.push_back(currentLine);
+    }
+
+    return lines;
 }
 
 void MiniChat::handleEvent(const sf::Event& event) {
@@ -111,17 +139,38 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
 
-    const_cast<int&>(chatScrollOffset) = std::max(0, (int)chatHistory.size() - chatMaxLines);
+    // Precompute wrapped lines for all chat history messages
+    std::vector<std::string> allWrappedLines;
+    for (const auto& msg : chatHistory) {
+        std::string fullMessage = msg.first + ": " + msg.second;
+        auto wrapped = wrapText(fullMessage, 340, *chatLine.getFont(), chatLine.getCharacterSize());
+        allWrappedLines.insert(allWrappedLines.end(), wrapped.begin(), wrapped.end());
+    }
 
-    int y = 60;
-    int startIndex = chatScrollOffset;
-    int endIndex = std::min(startIndex + chatMaxLines, (int)chatHistory.size());
+    if (!firstDrawDone && !allWrappedLines.empty()) {
+        int totalLines = (int)allWrappedLines.size();
+        const_cast<int&>(chatScrollOffset) = std::max(0, totalLines - maxVisibleLines);
+        const_cast<bool&>(firstDrawDone) = true;
+    }
 
-    for (int i = startIndex; i < endIndex; ++i) {
-        chatLine.setString(chatHistory[i].first + ": " + chatHistory[i].second);
-        chatLine.setPosition(30, y);
-        target.draw(chatLine, states);
-        y += 20;
+    // If no messages, show loading text
+    if (chatHistory.empty()) {
+        sf::Text loadingText;
+        loadingText.setFont(ResourceManager::getInstance().getFont("font"));
+        loadingText.setCharacterSize(16);
+        loadingText.setFillColor(sf::Color::White);
+        loadingText.setString("Loading...");
+        loadingText.setPosition(170, 250);
+        target.draw(loadingText, states);
+    } else {
+        int y = 60;
+        int endLine = std::min(chatScrollOffset + maxVisibleLines, (int)allWrappedLines.size());
+        for (int i = chatScrollOffset; i < endLine; ++i) {
+            chatLine.setString(allWrappedLines[i]);
+            chatLine.setPosition(30, y);
+            target.draw(chatLine, states);
+            y += 20;
+        }
     }
 
     target.draw(inputBox, states);
@@ -129,5 +178,3 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(scrollUpButton, states);
     target.draw(scrollDownButton, states);
 }
-
-
