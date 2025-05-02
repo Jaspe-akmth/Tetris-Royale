@@ -11,6 +11,7 @@
 #include <string>
 #include <thread>
 #include <atomic>
+#include <sstream>
 #include <iostream>
 
 class MiniChat : public sf::Drawable {
@@ -22,6 +23,8 @@ public:
     void update();
 private:
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+    std::vector<std::string> wrapText(const std::string& text, unsigned maxWidth, const sf::Font& font, unsigned fontSize) const;
 
     std::string& currentUsername;
 
@@ -40,9 +43,12 @@ private:
     std::vector<std::pair<std::string, std::string>> chatHistory;
     mutable sf::Text chatLine;
     int chatScrollOffset = 0;
-    int chatMaxLines = 20;
+    std::vector<std::string> allWrappedLines;
+    int maxVisibleLines = 20;
 
     sf::TcpSocket& serverDB;
     std::thread fetchThread;
     std::atomic<bool> running;
+
+    bool firstDrawDone = false;
 };
