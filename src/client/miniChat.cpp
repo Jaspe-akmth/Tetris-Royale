@@ -111,9 +111,7 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
 
-    if (chatHistory.size() > chatMaxLines && chatScrollOffset == 0) {
-        const_cast<int&>(chatScrollOffset) = (int)chatHistory.size() - chatMaxLines;
-    }
+    const_cast<int&>(chatScrollOffset) = std::max(0, (int)chatHistory.size() - chatMaxLines);
 
     int y = 60;
     int startIndex = chatScrollOffset;
