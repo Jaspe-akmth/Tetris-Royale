@@ -22,9 +22,10 @@ class MatchmakingScreen: public Screen{
         //int nbPlayer;
         
     public: 
-        MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame);
+        MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window);
         ~MatchmakingScreen();
         void retrieveListOfPlayersAndObserversNames(sf::TcpSocket& serverGame, sf::Packet& packet);
+        void connectToServerGame(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, ScreenManager* screenManager, sf::Packet& packet, bool isPlayer);
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 

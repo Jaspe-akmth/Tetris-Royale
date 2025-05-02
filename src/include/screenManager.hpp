@@ -7,7 +7,7 @@
 #include <SFML/Network.hpp>
 class ScreenManager{
 public:
-    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, sf::TcpSocket& gameServer, std::string& currentUsername);
+    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername);
     ~ScreenManager();
     enum class TypeScreen{
         MainScreen,

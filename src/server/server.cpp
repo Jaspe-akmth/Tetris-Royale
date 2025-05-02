@@ -22,6 +22,7 @@ int Server::main(){
 				for(size_t i=0 ; i < clients.size(); i++){
 					std::string preLogs = "Client " + std::to_string(i) + " : "; //LOGGER
 					if (selector.isReady(*clients[i])) {
+						std::cout << "j'ai reçu le paquet dans le server game" << std::endl; 
 						sf::Packet receivedPacket;
 						receivedPacket.clear();
 						if (clients[i]->receive(receivedPacket) == sf::Socket::Done){

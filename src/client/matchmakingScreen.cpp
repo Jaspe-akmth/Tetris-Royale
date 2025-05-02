@@ -11,7 +11,7 @@
 
 // Déclaration des variables globales (si elles ne sont pas déjà dans matchmaking.hpp)
 
-MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame) { //TODO add the indexPlayer
+MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window) { //TODO add the indexPlayer
     sf::Packet packet;
     TextButtonConfig playerButton = {
         .baseConfig{   .position = sf::Vector2f(620, 150),
@@ -37,16 +37,17 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
 
     TextButtonConfig waitingForPlayersButton = {
         .baseConfig{
-            .position = sf::Vector2f(screenManager->getWindow().getSize().x/2 - buttonVector[2].getSize().x /2, 400)
+            .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 400),
+            .size = sf::Vector2f(500.f, 100.f)
         },
         .string = "waiting for Players...",
         .stringColor = sf::Color::Black
     }; 
     buttonVector.emplace_back(waitingForPlayersButton);
-
+    
     TextButtonConfig startGameButton = {
         .baseConfig{   
-            .position = sf::Vector2f(960, 500),
+            .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 500),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [&serverGame, &packet](){
@@ -59,24 +60,25 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
         .string = "Lauch of the game",
         .stringColor = sf::Color::Black
     };
+    buttonVector.emplace_back(startGameButton);
 
     TextButtonConfig reloadButton = {
         .baseConfig{   
-            .position = sf::Vector2f(960, 650),
+            .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 650),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [&serverGame, &packet, this](){
                 this->retrieveListOfPlayersAndObserversNames(serverGame, packet);
-            }
+            },
         },
         .string = "Reload",
         .stringColor = sf::Color::Black
     };
-
-    buttonVector.emplace_back(waitingForPlayersButton);
+    buttonVector.emplace_back(reloadButton);
+    
     TextButtonConfig backButton = {
         .baseConfig{   
-            .position = sf::Vector2f(960, 800),
+            .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 800),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [screenManager](){
@@ -88,7 +90,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
         .string = "Back",
         .stringColor = sf::Color::Black
     };
-    buttonVector.emplace_back(waitingForPlayersButton);
+    buttonVector.emplace_back(backButton);
 }
 
 void MatchmakingScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
@@ -104,28 +106,42 @@ void MatchmakingScreen::handleEvent(const sf::Event& event){
 }
 
 void MatchmakingScreen::retrieveListOfPlayersAndObserversNames(sf::TcpSocket& serverGame, sf::Packet& packet){
+    std::cout <<"je suis dans retrieveListOfPlayersAndObserversNames" << std::endl;
     packet << "Get Matchmaking";
+    std::cout <<"je suis après get matchmaking" << std::endl;
     serverGame.send(packet);
+    std::cout <<"je suis après l'envoie vers le serveur" << std::endl;
     packet.clear();
+    std::cout <<"je suis après le nettoyage du paquet" << std::endl;
     serverGame.receive(packet);
-    listNameOfPlayers = "";
-    listNameOfObservers = "";
-    std::vector<std::string> playersName;
-    std::vector<std::string> observersName;
-    packet >> playersName;
-    packet >> observersName;
-    for(std::string playerName: playersName){
-        listNameOfPlayers += playerName;
-        listNameOfPlayers += ", ";
+    StatusInternetCode status;
+    packet >> status;
+    if (status == StatusInternetCode::SUCCESS_OK){
+        std::cout <<"je suis après que le paquet ait été reçu" << std::endl;
+        listNameOfPlayers = "";
+        listNameOfObservers = "";
+        std::vector<std::string> playersName;
+        std::vector<std::string> observersName;
+        std::cout <<"je suis avant de recevoir playersName" << std::endl;
+        packet >> playersName;
+        std::cout <<"je suis après de recevoir playersNames et avant de recevoir observerName" << std::endl;
+        packet >> observersName;
+
+        for(std::string playerName: playersName){
+            listNameOfPlayers += playerName;
+            listNameOfPlayers += ", ";
+        } 
+        // TODO remove the last 2 char of listNameOfPlayers
+        std::cout <<"je suis avant de décortiquer observersName" << std::endl;
+        for(std::string observerName: observersName){
+            listNameOfObservers += observerName;
+            listNameOfObservers += ", ";
+        }
+        std::cout <<"je suis après de décortiquer observersName" << std::endl;
+        // TODO remove the last 2 char of listNameOfObservers
+        buttonVector[0].setString(listNameOfPlayers);
+        buttonVector[1].setString(listNameOfObservers);
     } 
-    // TODO remove the last 2 char of listNameOfPlayers
-    for(std::string observerName: observersName){
-        listNameOfObservers += observerName;
-        listNameOfObservers += ", ";
-    }
-    // TODO remove the last 2 char of listNameOfObservers
-    buttonVector[0].setString(listNameOfPlayers);
-    buttonVector[1].setString(listNameOfObservers);
 }
 
 MatchmakingScreen::~MatchmakingScreen(){}

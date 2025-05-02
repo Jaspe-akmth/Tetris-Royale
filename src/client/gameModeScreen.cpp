@@ -145,7 +145,7 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
             
             sf::Socket::Status status;
             while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done); //Tries to connect to GameServ in a loop
-            
+            std::cout<<"je suis connecté à gameServer au port "<< gamePort<< std::endl;
             if(isPlayer)
             {
                 packet.clear();

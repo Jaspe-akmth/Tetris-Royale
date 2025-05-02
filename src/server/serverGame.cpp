@@ -16,6 +16,7 @@ ServerGame<TypeGame>::~ServerGame()
     template<typename TypeGame>
 StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index)
 {
+    std::cout << "je suis dans handleRequest" << std::endl;
     if(request == "Give input")
     {
         int input;
@@ -83,12 +84,16 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
     }
     else if (request == "Get Matchmaking")
     {
+        std::cout <<"je suis dans get Matchmaking" << std::endl; 
         if (gameLaunched)
         {
+            std::cout <<"je ne peux pas rentrer dans gameLaunched" << std::endl; 
             return launch(data, index);
         }
+        std::cout<<"j'emmagasine dans les data"<<std::endl; 
         data << StatusInternetCode::SUCCESS_OK;
         data << playerName << observerName;
+        std::cout<<"on a emmagasiné dans les data"<<std::endl; 
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Launch")
@@ -119,7 +124,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 
         }
         else
-
         {
             observerName.push_back(name);
             data << "Observer";
