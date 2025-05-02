@@ -64,7 +64,8 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             }
         }
     }
-    applyBonusInvertedControls(*window, playerOrigin, 'w'); // Exemple d'utilisation de la fonction
+    //test pas beau rajouté peut etre des images
+    applyBonusInvertedControls(*window, playerOrigin, 's'); // Exemple d'utilisation de la fonction
     
 
 
@@ -231,10 +232,10 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f 
         std::cerr << "Erreur lors du chargement de la police" << std::endl;
         return;
     }
-    
-    sf::Text invertedText("Inverted Controls!", font, 200);
+
+    sf::Text invertedText("Inverted Controls!", font, 20);
     invertedText.setFillColor(sf::Color::Red);
-    invertedText.setPosition(basePosition.x, basePosition.y - 50);
+    invertedText.setPosition(basePosition.x + 450, basePosition.y - 50);
 
     // Création des flèches
     sf::RectangleShape arrowUp(sf::Vector2f(arrowSize, arrowSize * 3));
@@ -243,10 +244,10 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f 
     sf::RectangleShape arrowRight(sf::Vector2f(arrowSize * 3, arrowSize));
 
     // Positionnement des flèches
-    arrowUp.setPosition(basePosition.x + 400, basePosition.y + 20);    // Décalage vers la droite
-    arrowDown.setPosition(basePosition.x + 400, basePosition.y + 80); // Décalage vers la droite
-    arrowLeft.setPosition(basePosition.x + 370, basePosition.y + 50); // Décalage vers la droite
-    arrowRight.setPosition(basePosition.x + 430, basePosition.y + 50); // Décalage vers la droite
+    arrowUp.setPosition(basePosition.x + 400, basePosition.y + 20);
+    arrowDown.setPosition(basePosition.x + 400, basePosition.y + 80);
+    arrowLeft.setPosition(basePosition.x + 370, basePosition.y + 50);
+    arrowRight.setPosition(basePosition.x + 430, basePosition.y + 50);
 
     // Couleur par défaut
     arrowUp.setFillColor(sf::Color::White);
@@ -255,17 +256,60 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f 
     arrowRight.setFillColor(sf::Color::White);
 
     // Déterminer la touche opposée et la mettre en rouge
-    if (pressedKey == 'w') arrowDown.setFillColor(sf::Color::Red);       // Haut -> Bas
-    else if (pressedKey == 's') arrowUp.setFillColor(sf::Color::Red);    // Bas -> Haut
-    else if (pressedKey == 'a') arrowRight.setFillColor(sf::Color::Red); // Gauche -> Droite
-    else if (pressedKey == 'd') arrowLeft.setFillColor(sf::Color::Red);  // Droite -> Gauche
+    std::string direction = "up"; // Par défaut, triangle pointant vers le haut
+    if (pressedKey == 'w') {
+        arrowDown.setFillColor(sf::Color::Red); // Haut -> Bas
+        direction = "down";
+    } else if (pressedKey == 's') {
+        arrowUp.setFillColor(sf::Color::Red); // Bas -> Haut
+        direction = "up";
+    } else if (pressedKey == 'a') {
+        arrowRight.setFillColor(sf::Color::Red); // Gauche -> Droite
+        direction = "right";
+    } else if (pressedKey == 'd') {
+        arrowLeft.setFillColor(sf::Color::Red); // Droite -> Gauche
+        direction = "left";
+    }
+    // Dessiner le triangle dans la direction correspondante
+    drawRedTriangle(window, basePosition + sf::Vector2f(0, 0), direction);
+    displayStatusPanel(window, "Inverted Controls", "kksksks", 45); // Afficher le texte d'inversion des contrôles
+    // displayStatusPanel(window, "", "", 0); // Afficher le texte d'inversion des contrôles
+    
+}
+void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) {
+    // Création d'un tableau de sommets pour un triangle
+    position.x = window.getSize().x - 100; 
+    sf::VertexArray triangle(sf::Triangles, 3);
 
-    // Dessiner les éléments
-    window.draw(invertedText);
-    window.draw(arrowUp);
-    window.draw(arrowDown);
-    window.draw(arrowLeft);
-    window.draw(arrowRight);
+    if (direction == "up") {
+        // Triangle pointant vers le haut
+        triangle[0].position = position;                          // Sommet en haut
+        triangle[1].position = position + sf::Vector2f(-50, 100); // Bas gauche
+        triangle[2].position = position + sf::Vector2f(50, 100);  // Bas droite
+    } else if (direction == "left") {
+        // Triangle pointant vers la gauche
+        triangle[0].position = position;                          // Sommet à gauche
+        triangle[1].position = position + sf::Vector2f(100, -50); // Haut droite
+        triangle[2].position = position + sf::Vector2f(100, 50);  // Bas droite
+    } else if (direction == "right") {
+        // Triangle pointant vers la droite
+        triangle[0].position = position;                          // Sommet à droite
+        triangle[1].position = position + sf::Vector2f(-100, -50); // Haut gauche
+        triangle[2].position = position + sf::Vector2f(-100, 50);  // Bas gauche
+    } else {
+        // Par défaut, triangle pointant vers le bas
+        triangle[0].position = position;                          // Sommet en bas
+        triangle[1].position = position + sf::Vector2f(-50, -100); // Haut gauche
+        triangle[2].position = position + sf::Vector2f(50, -100);  // Haut droite
+    }
+
+    // Définir la couleur rouge pour chaque sommet
+    triangle[0].color = sf::Color::Red;
+    triangle[1].color = sf::Color::Red;
+    triangle[2].color = sf::Color::Red;
+
+    // Dessiner le triangle
+    window.draw(triangle);
 }
 void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     sf::VertexArray lightning(sf::LinesStrip);
@@ -364,44 +408,82 @@ void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const 
         renderWindow.display();*/
     }
 }
-void GameGui::displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
-    //sf::RectangleShape statusPanel(sf::Vector2f(300, HEIGHTWINDOW));
-    //statusPanel.setFillColor(sf::Color(50, 50, 50, 200)); // Semi-transparent dark background
-    //statusPanel.setPosition(WIDTHWINDOW - 300, 0);
+void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
+    sf::Font textFont;
+    if (!textFont.loadFromFile("./res/fonts/Codystar-Regular.ttf")) {
+        std::cerr << "Erreur lors du chargement de la police texte" << std::endl;
+        return;
+    }
 
-    //sf::Text title("Status Panel", font, 24);
-    //title.setFillColor(sf::Color::White);
-    //title.setPosition(WIDTHWINDOW - 280, 20);
+    // Chargement unique des textures
+    static sf::Texture brainTexture, skullTexture, timerTexture, statusTexture;
+    static bool texturesLoaded = false;
 
-    //renderWindow.draw(statusPanel);
-    //renderWindow.draw(title);
+    if (!texturesLoaded) {
+        if (!brainTexture.loadFromFile("./res/icons/icons8-brain-48.png")) std::cerr << "Erreur brain.png" << std::endl;
+        if (!skullTexture.loadFromFile("./res/icons/icons8-skull-24.png")) std::cerr << "Erreur skull.png" << std::endl;
+        if (!timerTexture.loadFromFile("./res/icons/icons8-stopwatch-48.png")) std::cerr << "Erreur timer.png" << std::endl;
+        if (!statusTexture.loadFromFile("./res/icons/icons8-notebook-48.png")) std::cerr << "Erreur status.png" << std::endl;
+        texturesLoaded = true;
+    }
 
-    //int yOffset = 60;
+    // Panneau de fond
+    sf::RectangleShape statusPanel(sf::Vector2f(300, renderWindow.getSize().y));
+    statusPanel.setFillColor(sf::Color(50, 50, 50, 200));
+    statusPanel.setPosition(renderWindow.getSize().x - 300, 0);
+    renderWindow.draw(statusPanel);
 
-    
-    /*if (!currentBonus.empty()) {
-        sf::Text bonusText("🧠 Bonus: " + currentBonus, font, 20);
+    // Titre avec icône
+    sf::Sprite statusIcon(statusTexture);
+    statusIcon.setScale(0.5f, 0.5f);
+    statusIcon.setPosition(renderWindow.getSize().x - 280, 20);
+    renderWindow.draw(statusIcon);
+
+    sf::Text statusTitle(" Status Panel", textFont, 24);
+    statusTitle.setFillColor(sf::Color::White);
+    statusTitle.setPosition(renderWindow.getSize().x - 240, 20);
+    renderWindow.draw(statusTitle);
+
+    int yOffset = 60;
+
+    // BONUS
+    if (!currentBonus.empty()) {
+        sf::Sprite bonusIcon(brainTexture);
+        bonusIcon.setScale(0.5f, 0.5f);
+        bonusIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
+        renderWindow.draw(bonusIcon);
+
+        sf::Text bonusText(" Bonus: " + currentBonus, textFont, 20);
         bonusText.setFillColor(sf::Color::Green);
-        bonusText.setPosition(WIDTHWINDOW - 280, yOffset);
+        bonusText.setPosition(renderWindow.getSize().x - 250, yOffset);
         renderWindow.draw(bonusText);
-        yOffset += 30;
+        yOffset += 40;
     }
 
-    
+    // MALUS
     if (!currentMalus.empty()) {
-        sf::Text malusText("💀 Malus: " + currentMalus, font, 20);
+        sf::Sprite malusIcon(skullTexture);
+        malusIcon.setScale(0.5f, 0.5f);
+        malusIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
+        renderWindow.draw(malusIcon);
+
+        sf::Text malusText(" Malus: " + currentMalus, textFont, 20);
         malusText.setFillColor(sf::Color::Red);
-        malusText.setPosition(WIDTHWINDOW - 280, yOffset);
+        malusText.setPosition(renderWindow.getSize().x - 250, yOffset);
         renderWindow.draw(malusText);
-        yOffset += 30;
+        yOffset += 40;
     }
 
-
+    // DURÉE
     if (effectDuration > 0) {
-        sf::Text durationText("⏱️ Duration: " + std::to_string(effectDuration) + "s", font, 20);
-        durationText.setFillColor(sf::Color::Cyan);
-        durationText.setPosition(WIDTHWINDOW - 280, yOffset);
-        renderWindow.draw(durationText);
-    }*/
-}
+        sf::Sprite timerIcon(timerTexture);
+        timerIcon.setScale(0.5f, 0.5f);
+        timerIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
+        renderWindow.draw(timerIcon);
 
+        sf::Text durationText(" Duration: " + std::to_string(effectDuration) + "s", textFont, 20);
+        durationText.setFillColor(sf::Color::Cyan);
+        durationText.setPosition(renderWindow.getSize().x - 250, yOffset);
+        renderWindow.draw(durationText);
+    }
+}
