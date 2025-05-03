@@ -70,10 +70,11 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         return StatusInternetCode::NOT_FOUND;
     }
     else if (request == "Get Friends"){
+        std::string responseType = "FRIENDS";
         std::string username;
         args >> username;
         std::vector<std::string> friendsList = db.retrieveFriends(username);
-        data << friendsList;
+        data << responseType << friendsList;
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Send Chat") {
@@ -91,6 +92,8 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         }
     }
     else if (request == "Get Chat") {
+        std::string responseType = "CHAT";
+        data << responseType;
 
         std::vector<std::pair<std::string, std::string>> messages = db.getMessages();
         data << static_cast<sf::Uint32>(messages.size());
@@ -113,6 +116,9 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Get LB") {
+        std::string responseType = "LB";
+        data << responseType;
+
         std::vector<std::pair<std::string, int>> leaderboard = db.getLeaderboardForEndless();
         data << static_cast<sf::Uint32>(leaderboard.size());
         for (const auto& entry : leaderboard) {

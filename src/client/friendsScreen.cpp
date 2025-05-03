@@ -1,7 +1,7 @@
 #include "../include/friendsScreen.hpp"
+#include "../include/globalState.hpp"
 
 FriendsScreen::FriendsScreen(ScreenManager* screenManager){
-
     TextButtonConfig addFriendsButtonConfig = {
             .baseConfig{
                     .position = sf::Vector2f(650, 330),
@@ -50,7 +50,10 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
                     .position = sf::Vector2f(650, 540),
                     .size = sf::Vector2f(300, 50),
                     .color = sf::Color(200, 200, 200),
-                    .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
+                    .callback = [screenManager](){
+              isChatBlocked.store(false);
+              screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+            }
             },
             .string = "Back",
             .stringColor = sf::Color::Black

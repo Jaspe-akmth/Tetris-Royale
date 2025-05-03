@@ -41,6 +41,7 @@ private:
     TextButton sendButton;
 
     std::vector<std::pair<std::string, std::string>> chatHistory;
+    std::vector<std::pair<std::string, std::string>> cachedChatHistory;
     mutable sf::Text chatLine;
     int chatScrollOffset = 0;
     std::vector<std::string> allWrappedLines;
@@ -51,4 +52,7 @@ private:
     std::atomic<bool> running;
 
     bool firstDrawDone = false;
+
+    void updateChatHistory();
+    void fetchMessagesThread();
 };
