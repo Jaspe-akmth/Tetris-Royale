@@ -54,16 +54,18 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
     packet << "Get Friends" << username;
     serverDB.send(packet);
 
-    std::string responseType;
     sf::Packet responsePacket;
+
+    int attempts = 3;
+    while (attempts-- > 0) {
+        if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+            break;
+        }
+    }
+
+    std::string responseType;
     responsePacket >> responseType;
     if (responseType == "FRIENDS") {
-      int attempts = 3;
-      while (attempts-- > 0) {
-        if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-          break;
-        }
-      }
       responsePacket >> friendsList;
     }
 

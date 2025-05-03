@@ -1,4 +1,5 @@
 #include "../include/mainScreen.hpp"
+#include "../include/globalState.hpp"
 
 
 MainScreen::MainScreen(ScreenManager* screenManager){
@@ -22,7 +23,10 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(620, 250),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(152, 251, 152),
-            .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);},
+            .callback = [screenManager](){
+              isChatBlocked.store(true);
+              screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);
+            },
         },
         .string = "Friends",
         .stringColor = sf::Color::Black,
@@ -36,6 +40,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 182, 193),
             .callback = [screenManager](){
+                isChatBlocked.store(true);
                 screenManager->setCurrentScreen(ScreenManager::TypeScreen::LeaderboardScreen);},
         },
         .string = "Leaderboard",

@@ -48,8 +48,11 @@ int main(){
         if (!currentUsername.empty()) {
             Screen& currentScreen = screenManager.getCurrentScreen();
 
-            if (!dynamic_cast<ListFriendsScreen*>(&currentScreen) &&
-                !dynamic_cast<LeaderboardScreen*>(&currentScreen)) {
+            if (!dynamic_cast<FriendsScreen*>(&currentScreen) &&
+                !dynamic_cast<AddFriendsScreen*>(&currentScreen) &&
+                !dynamic_cast<DeleteFriendsScreen*>(&currentScreen) &&
+                !dynamic_cast<ListFriendsScreen*>(&currentScreen)
+                && !dynamic_cast<LeaderboardScreen*>(&currentScreen)) {
                 window.draw(miniChat);
                 }
         }

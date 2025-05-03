@@ -1,4 +1,5 @@
 #include "../include/leaderboardScreen.hpp"
+#include "../include/globalState.hpp"
 
 LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB){
 
@@ -15,18 +16,20 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                         sf::Packet packet;
                         packet << "Get LB";
                         serverDB.send(packet);
-                        std::string responseType;
                         sf::Packet responsePacket;
-                        responsePacket >> responseType;
-                        if (responseType == "LB") {
-                          int attempts = 3;
-                          while (attempts-- > 0) {
+
+                        int attempts = 3;
+                        while (attempts-- > 0) {
                             if (serverDB.receive(responsePacket) == sf::Socket::Done &&
                                 responsePacket.getDataSize() > 0) {
-                              break;
-                            }
-                          }
+                                break;
+                                }
+                        }
 
+                        std::string responseType;
+                        responsePacket >> responseType;
+
+                        if (responseType == "LB") {
                           sf::Uint32 count;
                           responsePacket >> count;
 
@@ -55,6 +58,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 200, 200),
                     .callback = [screenManager](){
+                        isChatBlocked.store(false);
                         screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
                     }
             },

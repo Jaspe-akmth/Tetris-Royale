@@ -71,11 +71,10 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
     }
     else if (request == "Get Friends"){
         std::string responseType = "FRIENDS";
-        data << responseType;
         std::string username;
         args >> username;
         std::vector<std::string> friendsList = db.retrieveFriends(username);
-        data << friendsList;
+        data << responseType << friendsList;
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Send Chat") {
@@ -93,6 +92,8 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         }
     }
     else if (request == "Get Chat") {
+        std::string responseType = "CHAT";
+        data << responseType;
 
         std::vector<std::pair<std::string, std::string>> messages = db.getMessages();
         data << static_cast<sf::Uint32>(messages.size());
