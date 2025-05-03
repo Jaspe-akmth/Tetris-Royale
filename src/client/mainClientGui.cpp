@@ -22,6 +22,16 @@ int main(){
     ResourceManager::getInstance();
 
     MiniChat miniChat(serverDB, currentUsername);
+    sf::Music backgroundMusic;
+    if (!backgroundMusic.openFromFile("./res/sounds/Menu-Intro.wav")) {
+        std::cerr << "Erreur de chargement de la musique" << std::endl;
+    } else {
+        std::cout << "Musique chargée avec succès1" << std::endl;
+        backgroundMusic.setLoop(true); // Joue en boucle
+        std::cout << "Musique chargée avec succès" << std::endl;
+        backgroundMusic.play();
+       
+    }
 
     while (window.isOpen()) {
         sf::Event event;
@@ -29,6 +39,7 @@ int main(){
 
         if (gameModeScreen && gameModeScreen->getLaunchGame()) {
             GameGui gameGui(gameServer, window, sf::RenderStates::Default);
+            backgroundMusic.stop();
             gameGui.startGame();
             gameModeScreen->setLaunchGame(false);
             screenManager.setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
