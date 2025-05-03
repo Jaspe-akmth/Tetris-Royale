@@ -2,7 +2,7 @@
 
 
 ScreenManager::ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername)
-        : currentUsername(currentUsername), currentScreen(TypeScreen::AccountScreen)
+        : window(window), currentUsername(currentUsername), currentScreen(TypeScreen::AccountScreen)
 {
     dictionaryScreen[TypeScreen::MainScreen] = std::make_shared<MainScreen>(this);
     dictionaryScreen[TypeScreen::AccountScreen] = std::make_shared<AccountScreen>(this, serverDB, serverGameController, currentUsername);
@@ -26,3 +26,6 @@ void ScreenManager::setCurrentScreen(TypeScreen newScreen){
     currentScreen = newScreen;
 }
 
+sf::RenderWindow& ScreenManager::getWindow() {
+    return window;
+}
