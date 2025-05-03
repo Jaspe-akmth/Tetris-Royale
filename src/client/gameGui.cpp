@@ -410,7 +410,7 @@ void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const 
 }
 void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
     sf::Font textFont;
-    if (!textFont.loadFromFile("./res/fonts/Codystar-Regular.ttf")) {
+    if (!textFont.loadFromFile("./res/fonts/PressStart2P-Regular.ttf")) {
         std::cerr << "Erreur lors du chargement de la police texte" << std::endl;
         return;
     }
@@ -421,69 +421,82 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
 
     if (!texturesLoaded) {
         if (!brainTexture.loadFromFile("./res/icons/icons8-brain-48.png")) std::cerr << "Erreur brain.png" << std::endl;
-        if (!skullTexture.loadFromFile("./res/icons/icons8-skull-24.png")) std::cerr << "Erreur skull.png" << std::endl;
+        if (!skullTexture.loadFromFile("./res/icons/icons8-skull-26.png")) std::cerr << "Erreur skull.png" << std::endl;
         if (!timerTexture.loadFromFile("./res/icons/icons8-stopwatch-48.png")) std::cerr << "Erreur timer.png" << std::endl;
         if (!statusTexture.loadFromFile("./res/icons/icons8-notebook-48.png")) std::cerr << "Erreur status.png" << std::endl;
         texturesLoaded = true;
     }
 
+    // Paramètres de positionnement
+    float panelWidth = 300;
+    float panelX = renderWindow.getSize().x - panelWidth;
+    int marginLeft = 20;       // Icônes à 20px du bord gauche
+    int textOffset = 55;       // Texte à droite des icônes
+    int yOffset = 20;
+
     // Panneau de fond
-    sf::RectangleShape statusPanel(sf::Vector2f(300, renderWindow.getSize().y));
+    sf::RectangleShape statusPanel(sf::Vector2f(panelWidth, renderWindow.getSize().y));
     statusPanel.setFillColor(sf::Color(50, 50, 50, 200));
-    statusPanel.setPosition(renderWindow.getSize().x - 300, 0);
+    statusPanel.setPosition(panelX, 0);
     renderWindow.draw(statusPanel);
 
-    // Titre avec icône
+    // Icône du titre
     sf::Sprite statusIcon(statusTexture);
-    statusIcon.setScale(0.5f, 0.5f);
-    statusIcon.setPosition(renderWindow.getSize().x - 280, 20);
+    statusIcon.setScale(0.9f, 0.9f);
+    statusIcon.setPosition(panelX + marginLeft, yOffset);
     renderWindow.draw(statusIcon);
 
-    sf::Text statusTitle(" Status Panel", textFont, 24);
+    // Texte du titre (centré verticalement)
+    sf::Text statusTitle("Status Panel", textFont, 16);
     statusTitle.setFillColor(sf::Color::White);
-    statusTitle.setPosition(renderWindow.getSize().x - 240, 20);
+    float iconHeight = statusIcon.getGlobalBounds().height;
+    float textHeight = statusTitle.getLocalBounds().height;
+    float iconY = statusIcon.getPosition().y;
+    statusTitle.setPosition(panelX + textOffset, iconY + (iconHeight - textHeight) / 2 - 4);
     renderWindow.draw(statusTitle);
 
-    int yOffset = 60;
+    yOffset += 50;
 
     // BONUS
     if (!currentBonus.empty()) {
         sf::Sprite bonusIcon(brainTexture);
-        bonusIcon.setScale(0.5f, 0.5f);
-        bonusIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
+        bonusIcon.setScale(0.7f, 0.7f);
+        bonusIcon.setPosition(panelX + marginLeft, yOffset);
         renderWindow.draw(bonusIcon);
 
-        sf::Text bonusText(" Bonus: " + currentBonus, textFont, 20);
+        sf::Text bonusText("Bonus: " + currentBonus, textFont, 10);
         bonusText.setFillColor(sf::Color::Green);
-        bonusText.setPosition(renderWindow.getSize().x - 250, yOffset);
+        bonusText.setPosition(panelX + textOffset, yOffset + 5);
         renderWindow.draw(bonusText);
+
         yOffset += 40;
     }
 
     // MALUS
     if (!currentMalus.empty()) {
         sf::Sprite malusIcon(skullTexture);
-        malusIcon.setScale(0.5f, 0.5f);
-        malusIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
+        malusIcon.setScale(0.7f, 0.7f);
+        malusIcon.setPosition(panelX + marginLeft, yOffset);
         renderWindow.draw(malusIcon);
 
-        sf::Text malusText(" Malus: " + currentMalus, textFont, 20);
+        sf::Text malusText("Malus: " + currentMalus, textFont, 10);
         malusText.setFillColor(sf::Color::Red);
-        malusText.setPosition(renderWindow.getSize().x - 250, yOffset);
+        malusText.setPosition(panelX + textOffset, yOffset + 5);
         renderWindow.draw(malusText);
+
         yOffset += 40;
     }
 
     // DURÉE
     if (effectDuration > 0) {
         sf::Sprite timerIcon(timerTexture);
-        timerIcon.setScale(0.5f, 0.5f);
-        timerIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
+        timerIcon.setScale(0.7f, 0.7f);
+        timerIcon.setPosition(panelX + marginLeft, yOffset);
         renderWindow.draw(timerIcon);
 
-        sf::Text durationText(" Duration: " + std::to_string(effectDuration) + "s", textFont, 20);
+        sf::Text durationText("Duration: " + std::to_string(effectDuration) + "s", textFont, 10);
         durationText.setFillColor(sf::Color::Cyan);
-        durationText.setPosition(renderWindow.getSize().x - 250, yOffset);
+        durationText.setPosition(panelX + textOffset, yOffset + 5);
         renderWindow.draw(durationText);
     }
 }
