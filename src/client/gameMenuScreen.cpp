@@ -25,7 +25,7 @@ GameMenuScreen::GameMenuScreen(ScreenManager* screenManager){
             .size = sf::Vector2f(300, 50),
             .color = sf::Color(255, 255, 220),
             .callback = [screenManager](){
-                std::cout << "Join Game has been clicked" << std::endl;
+                screenManager->setCurrentScreen(ScreenManager::TypeScreen::JoinGameScreen);
             }
         },
         .string = "Join Game",
