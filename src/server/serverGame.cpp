@@ -106,7 +106,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         args >> name;
         data << StatusInternetCode::SUCCESS_OK;
         if(playerName.size() + 1 <= maxNbPlayer)
-
         {
             playerName.push_back(name);
             games.push_back(TypeGame());

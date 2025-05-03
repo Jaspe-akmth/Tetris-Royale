@@ -160,10 +160,20 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
             }
             //running = false; //TODO should be stopped when the game is launch not at matchmaking
             // matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
+            packet.clear();
+            if (gameServer.receive(packet) == sf::Socket::Done){
+                StatusInternetCode status;
+                if (status == StatusInternetCode::SUCCESS_OK){
+                    std::string isPlayer;
+                    TypeGameId typeGameId;
+                    packet >> isPlayer;
+                    packet >> typeGameId;
+                    screenManager -> setCurrentScreen(ScreenManager::TypeScreen::MatchmakingScreen);
+                }
+            }
         }
     }
     packet.clear();
-    screenManager -> setCurrentScreen(ScreenManager::TypeScreen::MatchmakingScreen);
     setLaunchGame(true); //doesn't serves probably?
 }
 
