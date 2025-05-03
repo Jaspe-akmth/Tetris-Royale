@@ -54,7 +54,7 @@ DeleteFriendsScreen::DeleteFriendsScreen(ScreenManager* screenManager, sf::TcpSo
 
     InputBoxConfig inputBoxDeleteUsernameFriendConfig = {
         .position = sf::Vector2f(650, 300),
-        .size = sf::Vector2f(380, 40),
+        .size = sf::Vector2f(600, 60),
         .color = sf::Color(220, 220, 220),
         .placeholder = "Enter the username to delete :",
         .stringColor = sf::Color::Black,

@@ -6,7 +6,7 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
 
     InputBoxConfig inputBoxAddUsernameFriendConfig{
             .position = sf::Vector2f(650, 300),
-            .size = sf::Vector2f(380, 60),
+            .size = sf::Vector2f(600, 60),
             .color = sf::Color(220, 220, 220),
             .placeholder = "Enter your friend's username :",
             .stringColor = sf::Color::Black,
