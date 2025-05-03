@@ -151,7 +151,17 @@ void GameGui::startGame() {
     chronoText.setCharacterSize(30);
     chronoText.setFillColor(sf::Color::White);
     chronoText.setPosition(10, 10);
+    std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
+    if (!backgroundMusic.openFromFile("./res/sounds/tetris-theme-korobeiniki-rearranged-arr-for-strings-185592.wav")) {
+        std::cerr << "Erreur de chargement de la musique" << std::endl;
+    } else {
+        std::cout << "Musique chargée avec succès1" << std::endl;
+        backgroundMusic.setLoop(true); // Joue en boucle
+        std::cout << "Musique chargée avec succès" << std::endl;
+        backgroundMusic.play();
 
+    }
+    
     while (window->isOpen()) {
         sf::Event event;
         if (window->pollEvent(event)) {
@@ -204,7 +214,7 @@ void GameGui::startGame() {
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
                 drawGrids(grids);
-                applyBonusLightning(grids[0], *window);
+                //applyBonusLightning(grids[0], *window);
                 drawHUD(*window, states, scores, combos);
             }
             else if(status == StatusInternetCode::END_OF_GAME) {
