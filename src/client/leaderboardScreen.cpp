@@ -18,31 +18,34 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                         serverDB.send(packet);
                         sf::Packet responsePacket;
 
-                        int attempts = 3;
+                        int attempts = 5;
+                        bool receivedData = false;
+
                         while (attempts-- > 0) {
-                            if (serverDB.receive(responsePacket) == sf::Socket::Done &&
-                                responsePacket.getDataSize() > 0) {
-                                break;
+                            if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                                std::string responseType;
+                                responsePacket >> responseType;
+
+                                if (responseType == "LB") {
+                                    sf::Uint32 count;
+                                    responsePacket >> count;
+
+                                    for (sf::Uint32 i = 0; i < count; ++i) {
+                                        std::string username;
+                                        int score;
+
+                                        if (!(responsePacket >> username >> score)) {
+                                            break;
+                                        }
+                                        leaderboard.emplace_back(username, score);
+                                    }
+                                    receivedData = true;
+                                    break;
                                 }
-                        }
-
-                        std::string responseType;
-                        responsePacket >> responseType;
-
-                        if (responseType == "LB") {
-                          sf::Uint32 count;
-                          responsePacket >> count;
-
-                          for (sf::Uint32 i = 0; i < count; ++i) {
-                            std::string username;
-                            int score;
-
-                            if (!(responsePacket >> username >> score)) {
-                              break;
                             }
-                            leaderboard.emplace_back(username, score);
-                          }
+                            std::this_thread::sleep_for(std::chrono::milliseconds(200));
                         }
+
                         displayLeaderboardGUI(window, ResourceManager::getInstance().getFont("default"), leaderboard);
                     }
             },

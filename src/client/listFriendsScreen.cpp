@@ -56,17 +56,20 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
 
     sf::Packet responsePacket;
 
-    int attempts = 3;
+    int attempts = 5;
+    bool receivedData = false;
+
     while (attempts-- > 0) {
         if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-            break;
+            std::string responseType;
+            responsePacket >> responseType;
+            if (responseType == "FRIENDS") {
+                responsePacket >> friendsList;
+                receivedData = true;
+                break;
+            }
         }
-    }
-
-    std::string responseType;
-    responsePacket >> responseType;
-    if (responseType == "FRIENDS") {
-      responsePacket >> friendsList;
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
 
     window.clear(sf::Color::Black);
