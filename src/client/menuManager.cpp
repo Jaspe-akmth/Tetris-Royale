@@ -1,6 +1,4 @@
 #include "../include/menuManager.hpp"
-
-#include "../include/globalState.hpp"
 #define spaceBetweenNameMenu 12
 
 void trim_trailing_whitespace(std::string& str) {

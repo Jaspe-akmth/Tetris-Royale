@@ -1,5 +1,4 @@
 #include "../include/mainScreen.hpp"
-#include "../include/globalState.hpp"
 
 
 MainScreen::MainScreen(ScreenManager* screenManager){

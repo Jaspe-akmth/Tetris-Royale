@@ -1,5 +1,5 @@
 #include "../include/gameGui.hpp"
-#include <iostream>
+
 
 GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states) 
     : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}

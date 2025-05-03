@@ -1,5 +1,6 @@
 #pragma once
 #include "screenInclude.hpp"
+#include "globalState.hpp"
 
 
 class FriendsScreen: public Screen{

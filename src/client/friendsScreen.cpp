@@ -1,5 +1,5 @@
 #include "../include/friendsScreen.hpp"
-#include "../include/globalState.hpp"
+
 
 FriendsScreen::FriendsScreen(ScreenManager* screenManager){
     TextButtonConfig addFriendsButtonConfig = {
