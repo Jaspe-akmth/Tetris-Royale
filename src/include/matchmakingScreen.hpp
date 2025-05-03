@@ -11,7 +11,7 @@
 // Déclaration de la fonction matchmaking
 class MatchmakingScreen: public Screen{
     private:
-        sf::TcpSocket gameServer;
+        sf::TcpSocket* gameServer = nullptr;
         //sf::TcpSocket serverDB;
         //std::string username;
         std::string listNameOfPlayers;
@@ -24,11 +24,13 @@ class MatchmakingScreen: public Screen{
     public: 
         MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window);
         ~MatchmakingScreen();
-        void retrieveListOfPlayersAndObserversNames(sf::TcpSocket& serverGame, sf::Packet& packet);
-        void connectToServerGame(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, ScreenManager* screenManager, sf::Packet& packet, bool isPlayer);
+        void retrieveListOfPlayersAndObserversNames();
+        //void connectToServerGame(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, ScreenManager* screenManager, sf::Packet& packet, bool isPlayer);
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-
+        void setGameServer(sf::TcpSocket* newGameServer){
+            gameServer = newGameServer;
+        }
 };
 
 //void matchmaking(sf::RenderWindow& window, std::string username, sf::TcpSocket& gameServer, sf::TcpSocket& serverDB);

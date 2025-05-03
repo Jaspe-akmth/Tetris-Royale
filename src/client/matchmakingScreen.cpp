@@ -67,8 +67,8 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 650),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
-            .callback = [&serverGame, &packet, this](){
-                this->retrieveListOfPlayersAndObserversNames(serverGame, packet);
+            .callback = [this](){
+                this->retrieveListOfPlayersAndObserversNames();
             },
         },
         .string = "Reload",
@@ -105,15 +105,17 @@ void MatchmakingScreen::handleEvent(const sf::Event& event){
     }
 }
 
-void MatchmakingScreen::retrieveListOfPlayersAndObserversNames(sf::TcpSocket& serverGame, sf::Packet& packet){
+void MatchmakingScreen::retrieveListOfPlayersAndObserversNames(){
+    sf::Packet packet;
     std::cout <<"je suis dans retrieveListOfPlayersAndObserversNames" << std::endl;
+    //std::cout << gameServer->getRemotePort() << " " << gameServer->getRemoteAddress() << std::endl;
     packet << "Get Matchmaking";
     std::cout <<"je suis après get matchmaking" << std::endl;
-    serverGame.send(packet);
+    gameServer->send(packet);
     std::cout <<"je suis après l'envoie vers le serveur" << std::endl;
     packet.clear();
     std::cout <<"je suis après le nettoyage du paquet" << std::endl;
-    serverGame.receive(packet);
+    gameServer->receive(packet);
     StatusInternetCode status;
     packet >> status;
     if (status == StatusInternetCode::SUCCESS_OK){

@@ -12,7 +12,5 @@ class Screen: public sf::Drawable{
         virtual void handleEvent(const sf::Event& event) = 0;
         virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override=0;
         //        virtual void update() = 0;
-        virtual void retrieveListOfPlayersAndObserversNames(sf::TcpSocket& serverGame, sf::Packet& packet){
-            
-        }
+        virtual void setGameServer(sf::TcpSocket* newGameServer){}
 };
