@@ -26,7 +26,7 @@ private:
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGuiScreen(sf::RenderTarget& target,sf::RenderStates states);
+    GameGuiScreen(sf::RenderWindow& target,const sf::RenderStates states);
     ~GameGuiScreen();
 
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;

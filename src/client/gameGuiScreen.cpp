@@ -1,7 +1,7 @@
 #include "../include/gameGuiScreen.hpp"
 #include <iostream>
 
-GameGuiScreen::GameGuiScreen(sf::RenderTarget& target,sf::RenderStates states) 
+GameGuiScreen::GameGuiScreen(sf::RenderWindow& target,const sf::RenderStates states) 
     : /*gameServer->gameServer),*/ target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
 
 GameGuiScreen::~GameGuiScreen() {
