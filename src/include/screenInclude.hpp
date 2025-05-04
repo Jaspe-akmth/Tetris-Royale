@@ -12,3 +12,4 @@
 #include "leaderboardScreen.hpp"
 #include "matchmakingScreen.hpp"
 #include "joinGameScreen.hpp"
+#include "gameGuiScreen.hpp"

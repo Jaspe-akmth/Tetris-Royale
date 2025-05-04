@@ -1,21 +1,21 @@
-#include "../include/gameGui.hpp"
+#include "../include/gameGuiScreen.hpp"
 #include <iostream>
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states) 
-    : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
+GameGuiScreen::GameGuiScreen(sf::RenderTarget& target,sf::RenderStates states) 
+    : /*gameServer->gameServer),*/ target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
 
-GameGui::~GameGui() {
-    gameServer.disconnect();
+GameGuiScreen::~GameGuiScreen() {
+    gameServer->disconnect();
 }
 //overload Draw pour faire: target.draw(grid,states)
-void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin){
+void GameGuiScreen::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin){
 
-    sf::RectangleShape rect(sf::Vector2f(cellSize - 2, cellSize - 2));
+    sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 2, CELL_SIZE - 2));
 
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
             const Cell& cell = grid[y][x];
-            rect.setPosition(origin.x + x * cellSize, origin.y + y * cellSize);
+            rect.setPosition(origin.x + x * CELL_SIZE, origin.y + y * CELL_SIZE);
             if (!cell.getIsPiece()) {
                 rect.setFillColor(sf::Color::Black);
             } else {
@@ -30,7 +30,7 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
     }
 }
 
-void GameGui::drawGrids(std::vector<Grid> grids){
+void GameGuiScreen::drawGrids(std::vector<Grid> grids){
     sf::Vector2f playerOrigin(200, 50);
     sf::Vector2f adversOrigin(2200, 400);
     float adversScale = 0.4f; // Échelle des grilles adverses
@@ -39,7 +39,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     float rowSpacing = 1200.f; // Espacement ligne grilles adverses
 
     for (size_t i = 0; i < grids.size(); ++i) {
-        if (i == 0) {
+        if (i == idPlayer) {
             // Grille du joueur
             drawGrid(*window, states, grids[i], playerOrigin);
         } else {
@@ -61,7 +61,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
 
 }
 
-void GameGui::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos) {
+void GameGuiScreen::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos) {
     for (size_t i = 0; i < scores.size(); ++i) {
         sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
         scoreText.setFillColor(sf::Color::White);
@@ -75,7 +75,7 @@ void GameGui::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::ve
     }
 }
 
-void GameGui::drawGameOver() {
+void GameGuiScreen::drawGameOver() {
     window->clear(sf::Color::Black);
 
     sf::Text gameOverText("Game Over", font, 80);
@@ -88,7 +88,7 @@ void GameGui::drawGameOver() {
     sf::sleep(sf::seconds(3));
 }
 
-sf::Color GameGui::getColor(const std::string& color) {
+sf::Color GameGuiScreen::getColor(const std::string& color) {
 
     static std::unordered_map<std::string, sf::Color> colorMap = {
         {"red", sf::Color::Red},
@@ -105,24 +105,24 @@ sf::Color GameGui::getColor(const std::string& color) {
     return colorMap[color];
 }
 
-void GameGui::sendInputToServer(char input) {
+void GameGuiScreen::sendInputToServer(char input) {
     sf::Packet packet;
     packet << "Give input" << input;
-    gameServer.send(packet);
+    gameServer->send(packet);
 
-    if (gameServer.receive(packet) == sf::Socket::Done) {
+    if (gameServer->receive(packet) == sf::Socket::Done) {
         StatusInternetCode status;
         packet >> status;
         if (status == StatusInternetCode::END_OF_GAME) {
             drawGameOver();
-            gameServer.disconnect();
+            gameServer->disconnect();
             window->close();
             return;
         }
     }
 }
 
-void GameGui::startGame() {
+void GameGuiScreen::startGame() {
     std::cout<<"Starting game..."<<std::endl;
     sf::Text title("Game", font, 50);
     title.setFillColor(sf::Color::White);
@@ -175,13 +175,13 @@ void GameGui::startGame() {
         // Récupérer l'état du jeu
         sf::Packet packet;
         packet << "Get Game";
-        gameServer.send(packet);
+        gameServer->send(packet);
 
         std::vector<Grid> grids;
         std::vector<int> combos, scores;
 
         StatusInternetCode status;
-        if (gameServer.receive(packet) == sf::Socket::Done) {
+        if (gameServer->receive(packet) == sf::Socket::Done) {
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
@@ -190,7 +190,7 @@ void GameGui::startGame() {
             }
             else if(status == StatusInternetCode::END_OF_GAME) {
                 drawGameOver();
-                gameServer.disconnect();
+                gameServer->disconnect();
                 return;
             }
         }
@@ -209,7 +209,7 @@ void GameGui::startGame() {
         sf::sleep(sf::milliseconds(10)); 
     }
 }
-void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
+void GameGuiScreen::applyBonusInvertedControls(sf::RenderWindow& window) {
     
     // sf::Font font;
     // if (!font.loadFromFile("../src/resources/Codystar-Regular.ttf")) {
@@ -248,7 +248,7 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window) {
   
     sf::sleep(sf::seconds(2));
 }
-void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
+void GameGuiScreen::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     sf::VertexArray lightning(sf::LinesStrip);
 
     //trouver le son du tonerre
@@ -283,7 +283,7 @@ void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
 
    
 }
-void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
+void GameGuiScreen::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
     int width = grid.getWidth();
     int height = grid.getHeight();
 
@@ -336,7 +336,7 @@ void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
         sf::sleep(sf::milliseconds(50));
     }
 }
-void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
+void GameGuiScreen::render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
     if (isWindowOpen) {
         /*renderWindow.clear();
         renderWindow.display();
@@ -345,7 +345,7 @@ void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const 
         renderWindow.display();*/
     }
 }
-void GameGui::displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
+void GameGuiScreen::displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
     //sf::RectangleShape statusPanel(sf::Vector2f(300, HEIGHTWINDOW));
     //statusPanel.setFillColor(sf::Color(50, 50, 50, 200)); // Semi-transparent dark background
     //statusPanel.setPosition(WIDTHWINDOW - 300, 0);

@@ -21,7 +21,8 @@ public:
         ManageChatScreen,
         LeaderboardScreen,
         MatchmakingScreen,
-        JoinGameScreen
+        JoinGameScreen,
+        GameGuiScreen
     };
     Screen& getCurrentScreen();
     void setCurrentScreen(TypeScreen newScreen);

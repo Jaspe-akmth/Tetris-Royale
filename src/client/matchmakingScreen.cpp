@@ -50,11 +50,24 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 500),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
-            .callback = [&serverGame, &packet](){
+            .callback = [this, screenManager](){
                 std::cout<<"Lancement du jeu"<<std::endl;
                 //TODO make 
-                //packet << "Launch" << indexOfPlayer;
-                serverGame.send(packet);
+                sf::Packet packet;
+                packet << "Launch";
+                gameServer->send(packet);
+                packet.clear();
+                gameServer->receive(packet);
+                StatusInternetCode statusInternetCode;
+                packet >> statusInternetCode;
+                if (statusInternetCode == StatusInternetCode::LAUNCH){
+                    int idPlayer;
+                    screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameGuiScreen);
+                    screenManager->getCurrentScreen().setGameServer(gameServer);
+                    packet >> idPlayer;
+                    screenManager->getCurrentScreen().setIdPlayer(idPlayer); 
+                    screenManager->getCurrentScreen().startGame();
+                }
             }
         },
         .string = "Lauch of the game",
@@ -67,8 +80,8 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 650),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
-            .callback = [this](){
-                this->retrieveListOfPlayersAndObserversNames();
+            .callback = [this, screenManager](){
+                this->retrieveListOfPlayersAndObserversNames(screenManager);
             },
         },
         .string = "Reload",
@@ -105,7 +118,7 @@ void MatchmakingScreen::handleEvent(const sf::Event& event){
     }
 }
 
-void MatchmakingScreen::retrieveListOfPlayersAndObserversNames(){
+void MatchmakingScreen::retrieveListOfPlayersAndObserversNames(ScreenManager* screenManager){
     sf::Packet packet;
     std::cout <<"je suis dans retrieveListOfPlayersAndObserversNames" << std::endl;
     //std::cout << gameServer->getRemotePort() << " " << gameServer->getRemoteAddress() << std::endl;
@@ -143,6 +156,14 @@ void MatchmakingScreen::retrieveListOfPlayersAndObserversNames(){
         // TODO remove the last 2 char of listNameOfObservers
         buttonVector[0].setString(listNameOfPlayers);
         buttonVector[1].setString(listNameOfObservers);
+    }
+    else if (status == StatusInternetCode::LAUNCH){
+        int idPlayer;
+        screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameGuiScreen);
+        screenManager->getCurrentScreen().setGameServer(gameServer);
+        packet >> idPlayer;
+        screenManager->getCurrentScreen().setIdPlayer(idPlayer); 
+        screenManager->getCurrentScreen().startGame();
     } 
 }
 

@@ -7,24 +7,26 @@
 #include "resourceManager.hpp"
 #include <unordered_map>
 #include "grid.hpp"
+#include "screen.hpp"
 
-class GameGui {
+const int CELL_SIZE = 50;
+
+class GameGuiScreen: public Screen{
 private:
     sf::RenderTarget& target;
     sf::RenderStates states;
-    sf::TcpSocket& gameServer;
+    sf::TcpSocket* gameServer = nullptr;
     
     int idPlayer;
     int nbPlayer;
     bool isPlayer;
 
-    int cellSize = 50;
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
 
 public:
-    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states);
-    ~GameGui();
+    GameGuiScreen(sf::RenderTarget& target,sf::RenderStates states);
+    ~GameGuiScreen();
 
 
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
@@ -39,4 +41,10 @@ public:
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
     void displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
+    void setGameServer(sf::TcpSocket* newGameServer){
+        gameServer = newGameServer;
+    }
+    void setIdPlayer(int newIdPlayer){
+        idPlayer = newIdPlayer;
+    }
 };

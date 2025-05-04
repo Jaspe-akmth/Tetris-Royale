@@ -28,10 +28,12 @@ int main(){
         GameModeScreen* gameModeScreen = dynamic_cast<GameModeScreen*>(&screenManager.getCurrentScreen());
 
         if (gameModeScreen && gameModeScreen->getLaunchGame()) {
+            /*
             GameGui gameGui(gameServer, window, sf::RenderStates::Default);
             gameGui.startGame();
             gameModeScreen->setLaunchGame(false);
             screenManager.setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+            */
         } else {
             window.waitEvent(event);
             if (event.type == sf::Event::Closed) {
