@@ -22,6 +22,16 @@ int main(){
     ResourceManager::getInstance();
 
     MiniChat miniChat(serverDB, currentUsername);
+    sf::Music backgroundMusic;
+    if (!backgroundMusic.openFromFile("./res/sounds/Menu-Intro.wav")) {
+        std::cerr << "Erreur de chargement de la musique" << std::endl;
+    } else {
+        std::cout << "Musique chargée avec succès1" << std::endl;
+        backgroundMusic.setLoop(true); // Joue en boucle
+        std::cout << "Musique chargée avec succès" << std::endl;
+        backgroundMusic.play();
+       
+    }
 
     while (window.isOpen()) {
         sf::Event event;
@@ -30,6 +40,7 @@ int main(){
         if (gameModeScreen && gameModeScreen->getLaunchGame()) {
             /*
             GameGui gameGui(gameServer, window, sf::RenderStates::Default);
+            backgroundMusic.stop();
             gameGui.startGame();
             gameModeScreen->setLaunchGame(false);
             screenManager.setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
@@ -40,12 +51,24 @@ int main(){
                 window.close();
             }
             screenManager.getCurrentScreen().handleEvent(event);
-            miniChat.handleEvent(event);
+            if (!currentUsername.empty()) {
+                miniChat.handleEvent(event);
+            }
         }
 
         window.clear(sf::Color::Black);
         window.draw(screenManager.getCurrentScreen());
-        window.draw(miniChat);
+        if (!currentUsername.empty()) {
+            Screen& currentScreen = screenManager.getCurrentScreen();
+
+            if (!dynamic_cast<FriendsScreen*>(&currentScreen) &&
+                !dynamic_cast<AddFriendsScreen*>(&currentScreen) &&
+                !dynamic_cast<DeleteFriendsScreen*>(&currentScreen) &&
+                !dynamic_cast<ListFriendsScreen*>(&currentScreen)
+                && !dynamic_cast<LeaderboardScreen*>(&currentScreen)) {
+                window.draw(miniChat);
+                }
+        }
         window.display();
     }
 };

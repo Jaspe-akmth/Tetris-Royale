@@ -1,5 +1,6 @@
 #include "../include/leaderboardScreen.hpp"
 
+
 LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB){
 
     float yOffset = 150;
@@ -11,33 +12,38 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 255, 200),
                     .callback = [screenManager,this, &window, &serverDB]() {
+                        std::vector<std::pair<std::string, int>> leaderboard;
                         sf::Packet packet;
                         packet << "Get LB";
                         serverDB.send(packet);
-
                         sf::Packet responsePacket;
 
-                        int attempts = 3;
+                        int attempts = 5;
+                        bool receivedData = false;
+
                         while (attempts-- > 0) {
-                            if (serverDB.receive(responsePacket) == sf::Socket::Done &&
-                                responsePacket.getDataSize() > 0) {
-                                break;
+                            if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
+                                std::string responseType;
+                                responsePacket >> responseType;
+
+                                if (responseType == "LB") {
+                                    sf::Uint32 count;
+                                    responsePacket >> count;
+
+                                    for (sf::Uint32 i = 0; i < count; ++i) {
+                                        std::string username;
+                                        int score;
+
+                                        if (!(responsePacket >> username >> score)) {
+                                            break;
+                                        }
+                                        leaderboard.emplace_back(username, score);
+                                    }
+                                    receivedData = true;
+                                    break;
+                                }
                             }
-                        }
-
-                        std::vector<std::pair<std::string, int>> leaderboard;
-
-                        sf::Uint32 count;
-                        responsePacket >> count;
-
-                        for (sf::Uint32 i = 0; i < count; ++i) {
-                            std::string username;
-                            int score;
-
-                            if (!(responsePacket >> username >> score)) {
-                                break;
-                            }
-                            leaderboard.emplace_back(username, score);
+                            std::this_thread::sleep_for(std::chrono::milliseconds(200));
                         }
 
                         displayLeaderboardGUI(window, ResourceManager::getInstance().getFont("default"), leaderboard);
@@ -55,6 +61,7 @@ LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWin
                     .size = sf::Vector2f(200, 50),
                     .color = sf::Color(200, 200, 200),
                     .callback = [screenManager](){
+                        isChatBlocked.store(false);
                         screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
                     }
             },

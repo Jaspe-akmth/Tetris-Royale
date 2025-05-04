@@ -20,11 +20,27 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
           .string = "Send",
           .stringColor = sf::Color::White
       }),
-      running(true),
-      chatScrollOffset(0)
+      scrollUpButton(IconButtonConfig{
+          .baseConfig = {
+              .position = sf::Vector2f(370, 60),
+              .size = sf::Vector2f(30, 30),
+              .color = sf::Color(69, 69, 69)
+          },
+          .iconPath = "res/icons/up_arrow.png",
+          .iconScale = {0.025f, 0.025f}
+      }),
+      scrollDownButton(IconButtonConfig{
+          .baseConfig = {
+              .position = sf::Vector2f(370, 430),
+              .size = sf::Vector2f(30, 30),
+              .color = sf::Color(69, 69, 69)
+          },
+          .iconPath = "res/icons/down_arrow.png",
+          .iconScale = {0.025f, 0.025f}
+      }),
+      running(true)
 {
     const sf::Font& font = ResourceManager::getInstance().getFont("font");
-
     const int fontSize = 16;
 
     // Background
@@ -50,17 +66,29 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
 
     // Send button callback
     sendButton.setCallback([this]() {
-    std::string message = inputBox.getString();
-    if (!message.empty()) {
-        ChatManager::sendMessage(serverDB, message, this->currentUsername);
-        inputBox.clear();
-    }
+        std::string message = inputBox.getString();
+        if (!message.empty()) {
+            ChatManager::sendMessage(serverDB, message, this->currentUsername);
+            inputBox.clear();
+        }
+    });
+
+    // Scroll button callbacks
+    scrollUpButton.setCallback([this]() {
+        if (chatScrollOffset > 0) {
+            chatScrollOffset--;
+        }
+    });
+
+    scrollDownButton.setCallback([this]() {
+        if (chatScrollOffset < (int)allWrappedLines.size() - maxVisibleLines) {
+            chatScrollOffset++;
+        }
     });
 
     // Fetching msgs thread
     fetchThread = std::thread(ChatManager::fetchMessages, std::ref(serverDB), std::ref(running), std::ref(chatHistory));
 }
-
 
 MiniChat::~MiniChat() {
     running = false;
@@ -69,23 +97,98 @@ MiniChat::~MiniChat() {
     }
 }
 
+std::vector<std::string> MiniChat::wrapText(const std::string& text, unsigned maxWidth, const sf::Font& font, unsigned fontSize) const {
+    std::vector<std::string> lines;
+    std::string currentLine, word;
+    std::istringstream stream(text);
+
+    while (stream >> word) {
+        std::string testLine = currentLine.empty() ? word : currentLine + " " + word;
+        sf::Text testText(testLine, font, fontSize);
+
+        if (testText.getLocalBounds().width > maxWidth) {
+            if (!currentLine.empty()) {
+                lines.push_back(currentLine);
+                currentLine = word;
+            } else {
+                lines.push_back(word);
+                currentLine.clear();
+            }
+        } else {
+            currentLine = testLine;
+        }
+    }
+
+    if (!currentLine.empty()) {
+        lines.push_back(currentLine);
+    }
+
+    return lines;
+}
+
 void MiniChat::handleEvent(const sf::Event& event) {
     sendButton.handleEvent(event);
     inputBox.handleEvent(event);
+    scrollUpButton.handleEvent(event);
+    scrollDownButton.handleEvent(event);
 }
 
 void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
 
-    int y = 60;
-    for (size_t i = std::max(0, (int)chatHistory.size() - 20); i < chatHistory.size(); ++i) {
-        chatLine.setString(chatHistory[i].first + ": " + chatHistory[i].second);
-        chatLine.setPosition(30, y);
-        target.draw(chatLine, states);
-        y += 20;
+    if(allWrappedLines.empty()) {
+      for (const auto& msg : chatHistory) {
+        std::string fullMessage = msg.first + ": " + msg.second;
+        auto wrapped = wrapText(fullMessage, 340, *chatLine.getFont(), chatLine.getCharacterSize());
+        const_cast<std::vector<std::string>&>(allWrappedLines).insert(allWrappedLines.end(), wrapped.begin(), wrapped.end());
+      }
+      const_cast<std::vector<std::pair<std::string, std::string>>&>(cachedChatHistory) = chatHistory;
+    }
+
+    if(chatHistory.size() > cachedChatHistory.size()) {
+      auto newMessagesBegin = chatHistory.begin() + cachedChatHistory.size();
+      int newLinesAdded = 0;
+
+      for (auto it = newMessagesBegin; it != chatHistory.end(); ++it) {
+        std::string fullMessage = it->first + ": " + it->second;
+        auto wrapped = wrapText(fullMessage, 340, *chatLine.getFont(), chatLine.getCharacterSize());
+        newLinesAdded += wrapped.size();
+        const_cast<std::vector<std::string>&>(allWrappedLines).insert(allWrappedLines.end(), wrapped.begin(), wrapped.end());
+      }
+
+      const_cast<int&>(chatScrollOffset) += newLinesAdded;
+      const_cast<std::vector<std::pair<std::string, std::string>>&>(cachedChatHistory) = chatHistory;
+    }
+
+    if (!firstDrawDone && !allWrappedLines.empty()) {
+        int totalLines = (int)allWrappedLines.size();
+        const_cast<int&>(chatScrollOffset) = std::max(0, totalLines - maxVisibleLines);
+        const_cast<bool&>(firstDrawDone) = true;
+    }
+
+    // If no messages, show loading text
+    if (chatHistory.empty()) {
+        sf::Text loadingText;
+        loadingText.setFont(ResourceManager::getInstance().getFont("font"));
+        loadingText.setCharacterSize(16);
+        loadingText.setFillColor(sf::Color::White);
+        loadingText.setString("Loading...");
+        loadingText.setPosition(170, 250);
+        target.draw(loadingText, states);
+    } else {
+        int y = 60;
+        int endLine = std::min(chatScrollOffset + maxVisibleLines, (int)allWrappedLines.size());
+        for (int i = chatScrollOffset; i < endLine; ++i) {
+            chatLine.setString(allWrappedLines[i]);
+            chatLine.setPosition(30, y);
+            target.draw(chatLine, states);
+            y += 20;
+        }
     }
 
     target.draw(inputBox, states);
     target.draw(sendButton, states);
+    target.draw(scrollUpButton, states);
+    target.draw(scrollDownButton, states);
 }

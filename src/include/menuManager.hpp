@@ -8,9 +8,10 @@
 #include <typeinfo>
 #include <chrono>
 #include <mutex>
-#include "../include/endlessGame.hpp"
-#include "../include/displayer.hpp"
-#include "../include/serverConst.hpp"
+#include "endlessGame.hpp"
+#include "displayer.hpp"
+#include "serverConst.hpp"
+#include "globalState.hpp"
 #include <iostream>
 #include <ncurses.h>
 #include <string>

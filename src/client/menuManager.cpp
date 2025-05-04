@@ -444,6 +444,7 @@ std::string MenuManager::manageChat() {
         }
     }
 
+    isChatBlocked.store(false);
     unpost_form(form);
     free_form(form);
     for (int i = 0; i < 2; i++) free_field(fields[i]);
@@ -463,6 +464,7 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     printw("\nPress any key to leave...");
     refresh();
     wgetch(stdscr);
+	isChatBlocked.store(false);
     clear();
 }
 

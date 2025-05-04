@@ -3,6 +3,8 @@
 #include "screen.hpp"
 #include "screenManager.hpp"
 #include "textButton.hpp"
+#include "globalState.hpp"
+
 
 class MainScreen:public Screen{
     std::vector<TextButton> buttonVector;

@@ -76,7 +76,8 @@ void InputBox::removeLastChar() {
 }
 
 void InputBox::clear() {
-  text.setString("");
+    currentInput.clear();
+    setString("");
 }
 
 void InputBox::setFontSize(int fontSize) {

@@ -49,20 +49,28 @@ void ListFriendsScreen::draw(sf::RenderTarget& target, sf::RenderStates states) 
 }
 
 void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::Font& font, const std::string& username, sf::TcpSocket& serverDB) {
+    std::vector<std::string> friendsList;
     sf::Packet packet;
     packet << "Get Friends" << username;
     serverDB.send(packet);
 
     sf::Packet responsePacket;
-    int attempts = 3;
+
+    int attempts = 5;
+    bool receivedData = false;
+
     while (attempts-- > 0) {
         if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
-            break;
+            std::string responseType;
+            responsePacket >> responseType;
+            if (responseType == "FRIENDS") {
+                responsePacket >> friendsList;
+                receivedData = true;
+                break;
+            }
         }
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
-
-    std::vector<std::string> friendsList;
-    responsePacket >> friendsList;
 
     window.clear(sf::Color::Black);
 

@@ -99,12 +99,13 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                     }
                 }
 
-                //                        TextButton::showTemporaryMessage(
-                //                                screenManager->getWindow(),
-                //                                success ? "Login successful!" : "Login failed!",
-                //                                font,
-                //                                success ? sf::Color::Green : sf::Color::Red
-                //                        );
+                auto& font = ResourceManager::getInstance().getFont("font");
+                TextButton::showTemporaryMessage(
+                        screenManager->getWindow(),
+                        success ? "Login successful!" : "Login failed!",
+                        font,
+                        success ? sf::Color::Green : sf::Color::Red
+                );
 
                 if (success) {
                     screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
@@ -116,7 +117,7 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
     };
     buttonVector.emplace_back(loginAccountButtonConfig);
 
-    //Exit Button
+
     TextButtonConfig configExitButton{
         .baseConfig = {
             .position = sf::Vector2f(835, 550),
