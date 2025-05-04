@@ -13,7 +13,7 @@ void GameGuiScreen::drawGrid(sf::RenderTarget& target, sf::RenderStates states, 
     sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 2, CELL_SIZE - 2));
 
     // Réduire la taille des carrés en ajustant les dimensions
-    float reducedCellSize = cellSize * 0.8f; // Réduction à 80% de la taille originale
+    float reducedCellSize = CELL_SIZE * 0.8f; // Réduction à 80% de la taille originale
     sf::RectangleShape rect(sf::Vector2f(reducedCellSize - 2, reducedCellSize - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
@@ -240,7 +240,7 @@ void GameGuiScreen::startGame() {
         sf::sleep(sf::milliseconds(10)); 
     }
 }
-void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f playerOrigin, char pressedKey) {
+void GameGuiScreen::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f playerOrigin, char pressedKey) {
     // Taille réduite pour les flèches
     float arrowSize = 20.0f;
 
@@ -298,7 +298,7 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f 
    
     
 }
-void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) {
+void GameGuiScreen::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) {
     // Création d'un tableau de sommets pour un triangle
     position.x = window.getSize().x - 100; 
     sf::VertexArray triangle(sf::Triangles, 3);
@@ -334,7 +334,7 @@ void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, c
     window.draw(triangle);
 }
 
-void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
+void GameGuiScreen::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     sf::VertexArray lightning(sf::LinesStrip);
 
     // --- Son de tonnerre ---
@@ -438,7 +438,7 @@ void GameGuiScreen::render(bool& isWindowOpen, const std::string& currentBonus, 
         renderWindow.display();*/
     }
 }
-void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
+void GameGuiScreen::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
     sf::Font textFont;
     if (!textFont.loadFromFile("./res/fonts/PressStart2P-Regular.ttf")) {
         std::cerr << "Erreur police texte" << std::endl;

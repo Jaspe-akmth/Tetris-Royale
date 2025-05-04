@@ -41,7 +41,7 @@ public:
     void applyBonusLightning(Grid& grid, sf::RenderWindow& window);
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
-    void displayStatusPanel(const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
+    void displayStatusPanel(sf::RenderWindow& window, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
     void setGameServer(sf::TcpSocket* newGameServer){
         gameServer = newGameServer;
     }
