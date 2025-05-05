@@ -14,7 +14,7 @@ public:
 
     void handleEvent(const sf::Event& event) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-    void onEnter();
+    void onEnter() override;
 
 private:
     std::vector<std::string> fetchFriendsList(const std::string& username, sf::TcpSocket& serverDB);

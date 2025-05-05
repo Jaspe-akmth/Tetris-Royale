@@ -83,6 +83,7 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
         sf::Event event;
         while (window.pollEvent(event)) {
             if (event.type == sf::Event::KeyPressed || event.type == sf::Event::MouseButtonPressed) {
+                isChatBlocked.store(false);
                 screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);
                 return;
             }
