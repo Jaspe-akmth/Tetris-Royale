@@ -47,9 +47,9 @@ std::vector<std::string> ListFriendsScreen::fetchFriendsList(const std::string& 
 void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::Font& font, std::vector<std::string> friendsList) {
     window.clear(sf::Color::Black);
 
-    sf::Text title("== Friends List ==", font, 40);
+    sf::Text title("~ Friends List ~", font, 40);
     title.setFillColor(sf::Color::Cyan);
-    title.setPosition(window.getSize().x / 2.f - title.getGlobalBounds().width / 2.f, 30);
+    title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 30);
     window.draw(title);
 
     float yOffset = 100.f;
@@ -61,7 +61,7 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
 
         sf::Text line(ss.str(), font, 24);
         line.setFillColor(sf::Color(255, 255, 204));
-        line.setPosition(100.f, yOffset);
+        line.setPosition(window.getSize().x / 2.f - line.getLocalBounds().width / 2.f, yOffset);
         window.draw(line);
 
         yOffset += 35.f;
