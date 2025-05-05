@@ -133,6 +133,9 @@ void MiniChat::handleEvent(const sf::Event& event) {
     scrollDownButton.handleEvent(event);
 }
 
+
+
+
 void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
@@ -188,7 +191,7 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
                 sf::Text nameText;
                 nameText.setFont(*chatLine.getFont());
                 nameText.setCharacterSize(chatLine.getCharacterSize());
-                nameText.setFillColor(sf::Color::Cyan); // ← couleur différente
+                nameText.setFillColor(getColorForUsername(line.substr(0, colonPos)));
                 nameText.setString(line.substr(0, colonPos + 1)); // inclut ':'
                 nameText.setPosition(30, y);
 
@@ -218,3 +221,35 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(scrollUpButton, states);
     target.draw(scrollDownButton, states);
 }
+
+const std::vector<sf::Color> predefinedColors = {
+        sf::Color(255, 105, 97),   // rouge clair
+        sf::Color(135, 206, 250),  // bleu clair
+        sf::Color(144, 238, 144),  // vert clair
+        sf::Color(221, 160, 221),  // violet pâle
+        sf::Color(255, 182, 193),  // rose clair
+        sf::Color(255, 165, 0),    // orange
+        sf::Color(175, 238, 238),  // turquoise clair
+        sf::Color(255, 228, 181),  // beige clair
+        sf::Color(240, 128, 128)   // saumon
+};
+
+
+
+sf::Color MiniChat::getColorForUsername(const std::string& username) const {
+    if (username == currentUsername) {
+        return sf::Color::Green; // Couleur spéciale pour soi-même
+    }
+
+    auto it = usernameColorMap.find(username);
+    if (it != usernameColorMap.end()) {
+        return it->second;
+    }
+
+    std::hash<std::string> hasher;
+    size_t index = hasher(username) % predefinedColors.size();
+
+    return usernameColorMap[username] = predefinedColors[index];
+}
+
+
