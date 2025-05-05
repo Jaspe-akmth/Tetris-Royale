@@ -24,6 +24,9 @@ Screen& ScreenManager::getCurrentScreen(){
 
 void ScreenManager::setCurrentScreen(TypeScreen newScreen){
     currentScreen = newScreen;
+
+    auto screenPtr = dictionaryScreen[currentScreen];
+    screenPtr->onEnter();
 }
 
 sf::RenderWindow& ScreenManager::getWindow() {
