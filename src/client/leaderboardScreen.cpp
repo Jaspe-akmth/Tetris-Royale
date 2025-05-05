@@ -58,8 +58,9 @@ std::vector<std::pair<std::string, int>> LeaderboardScreen::fetchLeaderboard(sf:
 void LeaderboardScreen::displayLeaderboard(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard) {
     window.clear(sf::Color::Black);
 
+
     sf::Text title("== Leaderboard ==", font, 40);
-    title.setFillColor(sf::Color::Cyan);
+    title.setFillColor(sf::Color(173, 216, 230));
     title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 30);
     window.draw(title);
 
@@ -71,7 +72,7 @@ void LeaderboardScreen::displayLeaderboard(sf::RenderWindow& window, const sf::F
         ss << rank << ". " << entry.first << " - " << entry.second;
 
         sf::Text line(ss.str(), font, 24);
-        line.setFillColor(sf::Color(255, 255, 204));
+        line.setFillColor(sf::Color::White);
         line.setPosition(window.getSize().x / 2.f - line.getLocalBounds().width / 2.f, yOffset);
         window.draw(line);
 

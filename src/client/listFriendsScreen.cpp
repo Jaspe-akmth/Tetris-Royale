@@ -60,7 +60,7 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
         ss << rank << ". " << name;
 
         sf::Text line(ss.str(), font, 24);
-        line.setFillColor(sf::Color(255, 255, 204));
+        line.setFillColor(sf::Color::White);
         line.setPosition(window.getSize().x / 2.f - line.getLocalBounds().width / 2.f, yOffset);
         window.draw(line);
 

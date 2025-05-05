@@ -187,26 +187,23 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
             std::size_t colonPos = line.find(':');
 
             if (colonPos != std::string::npos) {
-                // Texte pour l'username
                 sf::Text nameText;
                 nameText.setFont(*chatLine.getFont());
                 nameText.setCharacterSize(chatLine.getCharacterSize());
                 nameText.setFillColor(getColorForUsername(line.substr(0, colonPos)));
-                nameText.setString(line.substr(0, colonPos + 1)); // inclut ':'
+                nameText.setString(line.substr(0, colonPos + 1));
                 nameText.setPosition(30, y);
 
-                // Texte pour le message
                 sf::Text msgText;
                 msgText.setFont(*chatLine.getFont());
                 msgText.setCharacterSize(chatLine.getCharacterSize());
-                msgText.setFillColor(sf::Color::White); // message standard
+                msgText.setFillColor(sf::Color::White);
                 msgText.setString(line.substr(colonPos + 1));
                 msgText.setPosition(nameText.getGlobalBounds().left + nameText.getGlobalBounds().width + 5.f, y);
 
                 target.draw(nameText, states);
                 target.draw(msgText, states);
             } else {
-                // ligne sans username (fallback)
                 chatLine.setString(line);
                 chatLine.setPosition(30, y);
                 target.draw(chatLine, states);
@@ -223,22 +220,22 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
 }
 
 const std::vector<sf::Color> predefinedColors = {
-        sf::Color(255, 105, 97),   // rouge clair
-        sf::Color(135, 206, 250),  // bleu clair
-        sf::Color(144, 238, 144),  // vert clair
-        sf::Color(221, 160, 221),  // violet pâle
-        sf::Color(255, 182, 193),  // rose clair
-        sf::Color(255, 165, 0),    // orange
-        sf::Color(175, 238, 238),  // turquoise clair
-        sf::Color(255, 228, 181),  // beige clair
-        sf::Color(240, 128, 128)   // saumon
+        sf::Color(255, 105, 97),
+        sf::Color(135, 206, 250),
+        sf::Color(144, 238, 144),
+        sf::Color(221, 160, 221),
+        sf::Color(255, 182, 193),
+        sf::Color(255, 165, 0),
+        sf::Color(175, 238, 238),
+        sf::Color(255, 228, 181),
+        sf::Color(240, 128, 128)
 };
 
 
 
 sf::Color MiniChat::getColorForUsername(const std::string& username) const {
     if (username == currentUsername) {
-        return sf::Color::Green; // Couleur spéciale pour soi-même
+        return sf::Color::Green;
     }
 
     auto it = usernameColorMap.find(username);
