@@ -13,6 +13,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
                 gameServer.send(packet);
                 packet.clear();
                 gameServer.receive(packet);
+                setLaunchGame(true);
             }
         },
         .string = "Launch of the game",
@@ -85,16 +86,11 @@ void MatchmakingScreen::drawPlayerObserver(sf::RenderTarget& target, sf::RenderS
     target.draw(observerText, states);
 }
 
-void MatchmakingScreen::launchGame(){
-}
-
 void MatchmakingScreen::handleEvent(const sf::Event& event){
     for(TextButton& button:buttonVector){
         button.handleEvent(event);
     }
     retrieveMatchmaking();
-    //Launch Game ??
-
 }
 
 void MatchmakingScreen::retrieveMatchmaking(){

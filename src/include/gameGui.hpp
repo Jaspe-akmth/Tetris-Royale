@@ -12,11 +12,11 @@
 
 const int CELL_SIZE = 50;
 
-class GameGuiScreen: public Screen {
+class GameGui{
 private:
     sf::RenderTarget& target;
     sf::RenderStates states;
-    sf::TcpSocket* gameServer = nullptr;
+    sf::TcpSocket& gameServer;
     
     int idPlayer;
     int nbPlayer;
@@ -26,22 +26,15 @@ private:
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGuiScreen(sf::RenderWindow& target,const sf::RenderStates states);
-    ~GameGuiScreen();
-
-    void handleEvent(const sf::Event& event) override{
-        //handleEvent
-    };
-    void draw(sf::RenderTarget& target, sf::RenderStates states) const override{
-        //draw
-    };
+    GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target,const sf::RenderStates states);
+    ~GameGui();
 
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void drawGrids(std::vector<Grid> grids);
     void drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos);
     void drawGameOver();
-    void startGame() override;
+    void startGame();
     void sendInputToServer(char input);
     sf::Color getColor(const std::string& color);
     void applyBonusInvertedControls(sf::RenderWindow& window ,sf::Vector2f playerOrigin, char pressedKey) ;
@@ -49,10 +42,5 @@ public:
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
     void displayStatusPanel(sf::RenderWindow& window, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
-    void setGameServer(sf::TcpSocket* newGameServer) override{
-        gameServer = newGameServer;
-    }
-    void setIdPlayer(int newIdPlayer) override{
-        idPlayer = newIdPlayer;
-    }
+
 };

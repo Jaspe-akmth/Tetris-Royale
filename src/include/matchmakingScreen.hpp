@@ -11,6 +11,8 @@
 // Déclaration de la fonction matchmaking
 class MatchmakingScreen: public Screen{
     private:
+        bool launchGame = false;
+
         sf::TcpSocket& gameServer;
         std::vector<std::string> listPlayers;
         std::vector<std::string> listObservers;
@@ -20,8 +22,10 @@ class MatchmakingScreen: public Screen{
         ~MatchmakingScreen();
 
         void drawPlayerObserver(sf::RenderTarget& target, sf::RenderStates states) const;
-        void launchGame();
         void retrieveMatchmaking();
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+        void setLaunchGame(bool launch){launchGame = launch;};
+        bool getLaunchGame(){return launchGame;};
 };

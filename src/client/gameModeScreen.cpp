@@ -191,13 +191,11 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
                 std::cout<< "je vais allumer le matchmakingScreen" << std::endl;
                 screenManager -> setCurrentScreen(ScreenManager::TypeScreen::MatchmakingScreen);
                 std::cout <<"je suis après setCurrentScreen"<<std::endl;
-                screenManager->getCurrentScreen().setGameServer(&gameServer);
                 std::cout <<"je suis après setGameServer"<<std::endl;
             }
         }
     }
     packet.clear();
-    setLaunchGame(true); //doesn't serves probably?
 }
 
 void GameModeScreen::handleEvent(const sf::Event& event){
