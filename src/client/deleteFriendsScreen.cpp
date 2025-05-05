@@ -7,7 +7,7 @@ DeleteFriendsScreen::DeleteFriendsScreen(ScreenManager* screenManager, sf::TcpSo
     TextButtonConfig submitDeleteFriendButtonConfig = {
         .baseConfig{
             .position = sf::Vector2f(650, 380),
-            .size = sf::Vector2f(200, 50),
+                .size = sf::Vector2f(600, 60),
             .color = sf::Color(255, 165, 0),
             .callback = [screenManager, this, &serverDB, &currentUsername, &font]() {
                 std::string friendUsername = inputBoxVector[0].getString();
@@ -41,7 +41,7 @@ DeleteFriendsScreen::DeleteFriendsScreen(ScreenManager* screenManager, sf::TcpSo
     TextButtonConfig backButtonConfig = {
         .baseConfig{
             .position = sf::Vector2f(650, 460),
-            .size = sf::Vector2f(200, 50),
+                .size = sf::Vector2f(600, 60),
             .color = sf::Color(180, 180, 180),
             .callback = [screenManager](){
                 screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);

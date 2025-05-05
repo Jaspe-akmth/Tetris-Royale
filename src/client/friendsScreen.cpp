@@ -4,7 +4,7 @@
 FriendsScreen::FriendsScreen(ScreenManager* screenManager){
     TextButtonConfig addFriendsButtonConfig = {
             .baseConfig{
-                    .position = sf::Vector2f(650, 330),
+                    .position = sf::Vector2f(790, 230),
                     .size = sf::Vector2f(300, 50),
                     .color = sf::Color(200, 230, 255),
                     .callback = [screenManager]() {
@@ -18,7 +18,7 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
 
     TextButtonConfig deleteFriendsButtonConfig = {
             .baseConfig{
-                    .position = sf::Vector2f(650, 400),
+                    .position = sf::Vector2f(790, 300),
                     .size = sf::Vector2f(300, 50),
                     .color = sf::Color(255, 200, 200),
                     .callback = [screenManager]() {
@@ -33,7 +33,7 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
 
     TextButtonConfig listFriendsButtonConfig = {
             .baseConfig{
-                    .position = sf::Vector2f(650, 470),
+                    .position = sf::Vector2f(790, 370),
                     .size = sf::Vector2f(300, 50),
                     .color = sf::Color(220, 255, 220),
                     .callback = [screenManager](){
@@ -47,7 +47,7 @@ FriendsScreen::FriendsScreen(ScreenManager* screenManager){
 
     TextButtonConfig backButtonConfig = {
             .baseConfig{
-                    .position = sf::Vector2f(650, 540),
+                    .position = sf::Vector2f(790, 440),
                     .size = sf::Vector2f(300, 50),
                     .color = sf::Color(200, 200, 200),
                     .callback = [screenManager](){

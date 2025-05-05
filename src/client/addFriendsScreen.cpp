@@ -16,7 +16,7 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
     TextButtonConfig submitAddFriendButtonConfig = {
             .baseConfig{
                     .position = sf::Vector2f(650, 380),
-                    .size = sf::Vector2f(200, 50),
+                    .size = sf::Vector2f(600, 60),
                     .color = sf::Color(152, 251, 152),
                     .callback = [screenManager, this, &serverDB, &currentUsername, &font]() {
 
@@ -52,7 +52,7 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
     TextButtonConfig backButtonConfig = {
             .baseConfig{
                     .position = sf::Vector2f(650, 460),
-                    .size = sf::Vector2f(200, 50),
+                    .size = sf::Vector2f(600, 60),
                     .color = sf::Color(180, 180, 180),
                     .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);}
             },
