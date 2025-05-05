@@ -5,7 +5,7 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 
     InputBoxConfig nbPlayerConfig = {
             .position = sf::Vector2f(620, 70),
-            .size = sf::Vector2f(350, 60),
+            .size = sf::Vector2f(400, 60),
             .placeholder = "Number of Max player",
     };
     inputBoxVector.emplace_back(nbPlayerConfig);

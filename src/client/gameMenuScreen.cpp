@@ -1,11 +1,10 @@
 #include "../include/gameMenuScreen.hpp"
 
 GameMenuScreen::GameMenuScreen(ScreenManager* screenManager){
-    
-    // Sous-menu Games
+
     TextButtonConfig createGameButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(650, 330),
+            .position = sf::Vector2f(800, 300),
             .size = sf::Vector2f(300, 50),
             .color = sf::Color(220, 220, 255),
             .callback = [screenManager](){
@@ -21,7 +20,7 @@ GameMenuScreen::GameMenuScreen(ScreenManager* screenManager){
 
     TextButtonConfig joinGameButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(650, 400),
+            .position = sf::Vector2f(800, 370),
             .size = sf::Vector2f(300, 50),
             .color = sf::Color(255, 255, 220),
             .callback = [screenManager](){
@@ -36,8 +35,8 @@ GameMenuScreen::GameMenuScreen(ScreenManager* screenManager){
 
     TextButtonConfig backButtonConfig = {
         .baseConfig{
-            .position = sf::Vector2f(650, 480),
-            .size = sf::Vector2f(200, 50),
+            .position = sf::Vector2f(800, 450),
+            .size = sf::Vector2f(300, 50),
             .color = sf::Color(180, 180, 180),
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);}
         },
