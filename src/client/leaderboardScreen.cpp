@@ -60,7 +60,7 @@ void LeaderboardScreen::displayLeaderboard(sf::RenderWindow& window, const sf::F
 
 
     sf::Text title("== Leaderboard ==", font, 40);
-    title.setFillColor(sf::Color(173, 216, 230));
+    title.setFillColor(sf::Color::Cyan);
     title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 30);
     window.draw(title);
 
