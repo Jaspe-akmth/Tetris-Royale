@@ -1,7 +1,5 @@
 #include "../include/chatManager.hpp"
-#include "../include/globalState.hpp"
 
-#include <iostream>
 
 void ChatManager::fetchMessages(sf::TcpSocket& serverDB, std::atomic<bool>& running, std::vector<std::pair<std::string, std::string>>& chatHistory){
     while (running)

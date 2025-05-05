@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iostream>
 #include <SFML/Network.hpp>
 #include <SFML/Graphics.hpp>
 #include "serverConst.hpp"
@@ -21,7 +22,7 @@ private:
     int cellSize = 50;
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
-
+    sf::Music backgroundMusic;
 public:
     GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states);
     ~GameGui();

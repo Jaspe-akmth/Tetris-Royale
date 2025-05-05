@@ -1,5 +1,5 @@
 #include "../include/gameGui.hpp"
-#include <iostream>
+
 
 GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states) 
     : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
@@ -151,7 +151,17 @@ void GameGui::startGame() {
     chronoText.setCharacterSize(30);
     chronoText.setFillColor(sf::Color::White);
     chronoText.setPosition(10, 10);
+    std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
+    if (!backgroundMusic.openFromFile("./res/sounds/tetris-theme-korobeiniki-rearranged-arr-for-strings-185592.wav")) {
+        std::cerr << "Erreur de chargement de la musique" << std::endl;
+    } else {
+        std::cout << "Musique chargée avec succès1" << std::endl;
+        backgroundMusic.setLoop(true); // Joue en boucle
+        std::cout << "Musique chargée avec succès" << std::endl;
+        backgroundMusic.play();
 
+    }
+    
     while (window->isOpen()) {
         sf::Event event;
         if (window->pollEvent(event)) {
@@ -162,12 +172,20 @@ void GameGui::startGame() {
                 if (event.key.code == sf::Keyboard::Z) input = 'z';
                 else if (event.key.code == sf::Keyboard::J) input = 'j';
                 else if (event.key.code == sf::Keyboard::K) input = 'k';
-                else if (event.key.code == sf::Keyboard::W) input = 'w';
+                else if (event.key.code == sf::Keyboard::W) input = 'w' ;
+                else if (event.key.code == sf::Keyboard::Up) input = 'w';
+                else if (event.key.code == sf::Keyboard::Down) input = 's';
+                else if (event.key.code == sf::Keyboard::Left) input = 'a';
+                else if (event.key.code == sf::Keyboard::Right) input = 'd';
+                else if (event.key.code == sf::Keyboard::Escape) window->close();
+                else if (event.key.code == sf::Keyboard::X) input = 'x';
+                else if (event.key.code == sf::Keyboard::C) input = 'c';
                 else if (event.key.code == sf::Keyboard::S) input = 's';
                 else if (event.key.code == sf::Keyboard::A) input = 'a';
                 else if (event.key.code == sf::Keyboard::Q) input = 'q';
                 else if (event.key.code == sf::Keyboard::D) input = 'd';
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
+                
                 
                 if (input != '\0'){
                     sendInputToServer(input);
@@ -196,6 +214,7 @@ void GameGui::startGame() {
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
                 drawGrids(grids);
+                //applyBonusLightning(grids[0], *window);
                 drawHUD(*window, states, scores, combos);
             }
             else if(status == StatusInternetCode::END_OF_GAME) {
@@ -272,8 +291,9 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f 
     }
     // Dessiner le triangle dans la direction correspondante
     drawRedTriangle(window, basePosition + sf::Vector2f(0, 0), direction);
-    displayStatusPanel(window, "Inverted Controls", "kksksks", 45); // Afficher le texte d'inversion des contrôles
-    // displayStatusPanel(window, "", "", 0); // Afficher le texte d'inversion des contrôles
+    displayStatusPanel(window, "", "", 0); // Afficher le texte d'inversion des contrôles
+     // Appliquer l'effet de foudre
+   
     
 }
 void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) {
@@ -311,41 +331,50 @@ void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, c
     // Dessiner le triangle
     window.draw(triangle);
 }
+
 void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     sf::VertexArray lightning(sf::LinesStrip);
 
-    //trouver le son du tonerre
-    // Charger le son
-    //sf::SoundBuffer buffer;
-    // if (!buffer.loadFromFile("path/to/lightning_sound.wav")) {
-    //     std::cerr << "Erreur lors du chargement du son" << std::endl;
-    //     return;
-    // }
-    //sf::Sound sound;
-    // sound.setBuffer(buffer);
+    // --- Son de tonnerre ---
+    static sf::SoundBuffer buffer;
+    static sf::Sound sound;
+    static bool loaded = false;
+    if (!loaded) {
+        if (!buffer.loadFromFile("./res/sounds/thunder-245174.wav")) {
+            std::cerr << "Erreur lors du chargement du son lightning.wav" << std::endl;
+        } else {
+            sound.setBuffer(buffer);
+            loaded = true;
+        }
+    }
+    if (loaded) sound.play();
 
-    // // Jouer le son
-    // sound.play();
-
-
-    // Generate lightning effect across the entire grid
+    // --- Génération de l'effet de foudre ---
     int width = grid.getWidth();
     int height = grid.getHeight();
-    int currentX = rand() % width; // Start at a random position
+    int currentX = rand() % width;
 
     for (int y = 0; y < height; ++y) {
-        
         sf::Vertex point(sf::Vector2f(currentX * 20, y * 20), sf::Color::Yellow);
         lightning.append(point);
-
         currentX += (rand() % 3) - 1;
         currentX = std::max(0, std::min(currentX, width - 1));
     }
 
     window.draw(lightning);
+    window.display(); // Affiche l'éclair
 
-   
+    // --- Effet de flash blanc rapide ---
+    sf::RectangleShape flash(sf::Vector2f(window.getSize()));
+    flash.setFillColor(sf::Color(255, 255, 255, 150)); // Flash semi-transparent blanc
+    window.draw(flash);
+    window.display();
+    sf::sleep(sf::milliseconds(80)); // Durée du flash
+
+    // Facultatif : attendre légèrement avant la suite
+    sf::sleep(sf::milliseconds(150));
 }
+
 void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
     int width = grid.getWidth();
     int height = grid.getHeight();
@@ -410,80 +439,68 @@ void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const 
 }
 void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
     sf::Font textFont;
-    if (!textFont.loadFromFile("./res/fonts/Codystar-Regular.ttf")) {
-        std::cerr << "Erreur lors du chargement de la police texte" << std::endl;
+    if (!textFont.loadFromFile("./res/fonts/PressStart2P-Regular.ttf")) {
+        std::cerr << "Erreur police texte" << std::endl;
         return;
     }
 
-    // Chargement unique des textures
     static sf::Texture brainTexture, skullTexture, timerTexture, statusTexture;
     static bool texturesLoaded = false;
-
     if (!texturesLoaded) {
         if (!brainTexture.loadFromFile("./res/icons/icons8-brain-48.png")) std::cerr << "Erreur brain.png" << std::endl;
-        if (!skullTexture.loadFromFile("./res/icons/icons8-skull-24.png")) std::cerr << "Erreur skull.png" << std::endl;
+        if (!skullTexture.loadFromFile("./res/icons/icons8-skull-26.png")) std::cerr << "Erreur skull.png" << std::endl;
         if (!timerTexture.loadFromFile("./res/icons/icons8-stopwatch-48.png")) std::cerr << "Erreur timer.png" << std::endl;
         if (!statusTexture.loadFromFile("./res/icons/icons8-notebook-48.png")) std::cerr << "Erreur status.png" << std::endl;
         texturesLoaded = true;
     }
 
-    // Panneau de fond
-    sf::RectangleShape statusPanel(sf::Vector2f(300, renderWindow.getSize().y));
-    statusPanel.setFillColor(sf::Color(50, 50, 50, 200));
-    statusPanel.setPosition(renderWindow.getSize().x - 300, 0);
-    renderWindow.draw(statusPanel);
+    float panelWidth = 300;  // tu peux aussi tester 340 ici
+    float panelX = renderWindow.getSize().x - panelWidth - 50;  // ✅ décalage de 50px vers la gauche
+    float marginLeft = 20;
+    float yOffset = 20;
+    float lineHeight = 45;
 
-    // Titre avec icône
-    sf::Sprite statusIcon(statusTexture);
-    statusIcon.setScale(0.5f, 0.5f);
-    statusIcon.setPosition(renderWindow.getSize().x - 280, 20);
-    renderWindow.draw(statusIcon);
+    // Nombre de lignes affichées
+    int lines = 1;
+    if (!currentBonus.empty()) lines++;
+    if (!currentMalus.empty()) lines++;
+    if (effectDuration > 0) lines++;
+    float panelHeight = lines * lineHeight + 20;
 
-    sf::Text statusTitle(" Status Panel", textFont, 24);
-    statusTitle.setFillColor(sf::Color::White);
-    statusTitle.setPosition(renderWindow.getSize().x - 240, 20);
-    renderWindow.draw(statusTitle);
+    // Fond du panneau
+    sf::RectangleShape panel(sf::Vector2f(panelWidth, panelHeight));
+    panel.setFillColor(sf::Color(50, 50, 50, 200));
+    panel.setPosition(panelX, 0);
+    renderWindow.draw(panel);
+    
 
-    int yOffset = 60;
+    auto drawLine = [&](sf::Texture& iconTex, const std::string& text, sf::Color color, unsigned int charSize) {
+        sf::Sprite icon(iconTex);
+        if (&iconTex == &skullTexture) {
+            icon.setScale(1.2f, 1.2f); // Augmente la taille du crâne (par exemple, 120%)
+        } else {
+            icon.setScale(0.6f, 0.6f); // Taille par défaut pour les autres icônes
+        }
+    
+        float verticalOffset = -10.0f; // Décalage vers le haut (ajustez cette valeur selon vos besoins)
+        icon.setPosition(panelX + marginLeft, yOffset + verticalOffset);
+        renderWindow.draw(icon);
 
-    // BONUS
-    if (!currentBonus.empty()) {
-        sf::Sprite bonusIcon(brainTexture);
-        bonusIcon.setScale(0.5f, 0.5f);
-        bonusIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
-        renderWindow.draw(bonusIcon);
+        sf::Text label(text, textFont, charSize);  
+        label.setFillColor(color);
 
-        sf::Text bonusText(" Bonus: " + currentBonus, textFont, 20);
-        bonusText.setFillColor(sf::Color::Green);
-        bonusText.setPosition(renderWindow.getSize().x - 250, yOffset);
-        renderWindow.draw(bonusText);
-        yOffset += 40;
-    }
+        float iconH = icon.getGlobalBounds().height;
+        float textH = label.getLocalBounds().height;
+        float textY = yOffset + (iconH - textH) / 2 - 4;
+        label.setPosition(panelX + marginLeft + 40, textY);
+        renderWindow.draw(label);
 
-    // MALUS
-    if (!currentMalus.empty()) {
-        sf::Sprite malusIcon(skullTexture);
-        malusIcon.setScale(0.5f, 0.5f);
-        malusIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
-        renderWindow.draw(malusIcon);
+        yOffset += lineHeight;
+    };
 
-        sf::Text malusText(" Malus: " + currentMalus, textFont, 20);
-        malusText.setFillColor(sf::Color::Red);
-        malusText.setPosition(renderWindow.getSize().x - 250, yOffset);
-        renderWindow.draw(malusText);
-        yOffset += 40;
-    }
-
-    // DURÉE
-    if (effectDuration > 0) {
-        sf::Sprite timerIcon(timerTexture);
-        timerIcon.setScale(0.5f, 0.5f);
-        timerIcon.setPosition(renderWindow.getSize().x - 280, yOffset);
-        renderWindow.draw(timerIcon);
-
-        sf::Text durationText(" Duration: " + std::to_string(effectDuration) + "s", textFont, 20);
-        durationText.setFillColor(sf::Color::Cyan);
-        durationText.setPosition(renderWindow.getSize().x - 250, yOffset);
-        renderWindow.draw(durationText);
-    }
+    // Ligne titre
+    drawLine(statusTexture, "Status Panel", sf::Color::White, 14);
+    if (!currentBonus.empty()) drawLine(brainTexture, "Bonus: " + currentBonus, sf::Color::Green, 10);
+    if (!currentMalus.empty()) drawLine(skullTexture, "Malus: " + currentMalus, sf::Color::Red, 10);
+    if (effectDuration > 0) drawLine(timerTexture, "Duration: " + std::to_string(effectDuration) + "s", sf::Color::Cyan, 10);
 }

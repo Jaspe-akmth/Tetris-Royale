@@ -1,5 +1,5 @@
 #include "../include/leaderboardScreen.hpp"
-#include "../include/globalState.hpp"
+
 
 LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB){
 

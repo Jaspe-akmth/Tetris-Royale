@@ -1,8 +1,9 @@
 #pragma once
 #include "screenInclude.hpp"
 #include "screenManager.hpp"
-#include "../include/endlessGame.hpp"
-#include "../include/serverConst.hpp"
+#include "endlessGame.hpp"
+#include "serverConst.hpp"
+#include "globalState.hpp"
 #include <sstream>
 
 

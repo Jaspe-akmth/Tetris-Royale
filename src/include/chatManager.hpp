@@ -5,6 +5,9 @@
 #include <atomic>
 #include <utility>
 #include <thread>
+#include <iostream>
+#include "globalState.hpp"
+
 
 class ChatManager {
 public:
