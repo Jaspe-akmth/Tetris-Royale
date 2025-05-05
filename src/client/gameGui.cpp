@@ -99,7 +99,6 @@ void GameGui::drawGameOver() {
 }
 
 sf::Color GameGui::getColor(const std::string& color) {
-
     static std::unordered_map<std::string, sf::Color> colorMap = {
         {"red", sf::Color::Red},
         {"green", sf::Color::Green},

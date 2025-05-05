@@ -23,15 +23,14 @@ int main(){
 
     MiniChat miniChat(serverDB, currentUsername);
     sf::Music backgroundMusic;
-    if (!backgroundMusic.openFromFile("./res/sounds/Menu-Intro.wav")) {
-        std::cerr << "Erreur de chargement de la musique" << std::endl;
-    } else {
-        std::cout << "Musique chargée avec succès1" << std::endl;
-        backgroundMusic.setLoop(true); // Joue en boucle
-        std::cout << "Musique chargée avec succès" << std::endl;
-        backgroundMusic.play();
-       
-    }
+//    if (!backgroundMusic.openFromFile("./res/sounds/Menu-Intro.wav")) {
+//        std::cerr << "Erreur de chargement de la musique" << std::endl;
+//    } else {
+//        std::cout << "Musique chargée avec succès1" << std::endl;
+//        backgroundMusic.setLoop(true);
+//        std::cout << "Musique chargée avec succès" << std::endl;
+//        backgroundMusic.play();
+//    }
 
     while (window.isOpen()) {
         sf::Event event;

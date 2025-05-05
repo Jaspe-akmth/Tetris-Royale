@@ -31,7 +31,6 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                 std::string username = this -> inputBoxVector[0].getString();
                 std::string password = this -> inputBoxVector[1].getString();
 
-
                 if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
                     std::cerr << "Erreur de connexion au serveur DB" << std::endl;
                 }
@@ -44,18 +43,12 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                 StatusInternetCode status;
 
                 if (serverDB.receive(packet) == sf::Socket::Done) {
+                    ResourceManager::getInstance().playSound("right");
                     packet >> status;
                     serverDB.disconnect();
                 }
-                serverDB.disconnect();
 
-                //                        auto& font = ResourceManager::getInstance().getFont("font");
-                //                        TextButton::showTemporaryMessage(
-                //                                screenManager->getWindow(),
-                //                                success ? "Account created!" : "Account creation failed!",
-                //                                font,
-                //                                success ? sf::Color::Green : sf::Color::Red
-                //                        );
+                serverDB.disconnect();
                 screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
             }
         },
@@ -90,23 +83,16 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                     packet >> statusCode;
                     if (statusCode == StatusInternetCode::SUCCESS_OK){
                         success = true;
+                        ResourceManager::getInstance().playSound("right");
                         currentUsername = username;
                         serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
                         std::cout << "Login successful!" << std::endl;
                     } else {
+                        ResourceManager::getInstance().playSound("wrong");
                         std::cout << "Login failed." << std::endl;
                         serverDB.disconnect();
                     }
                 }
-
-                auto& font = ResourceManager::getInstance().getFont("font");
-                TextButton::showTemporaryMessage(
-                        screenManager->getWindow(),
-                        success ? "Login successful!" : "Login failed!",
-                        font,
-                        success ? sf::Color::Green : sf::Color::Red
-                );
-
                 if (success) {
                     screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
                 }

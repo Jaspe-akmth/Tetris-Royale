@@ -3,8 +3,6 @@
 #include "button.hpp"
 #include "resourceManager.hpp"
 #include <string>
-#include <thread>
-#include <chrono>
 
 enum class Alignment{
     Left,
@@ -27,7 +25,6 @@ public:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     void updateStringPosition();
 
-
     //Getter
     std::string getString() const;
     sf::Color getStringColor() const;
@@ -39,13 +36,8 @@ public:
     void setStringColor(const sf::Color& newColor);
     void setPosition(const sf::Vector2f& newPosition) override;
     void setAlignment(const Alignment& newAlignment);
-    static void showTemporaryMessage(sf::RenderWindow& window, const std::string& message, const sf::Font& font, sf::Color color = sf::Color::White, int durationMs = 1500);
-
 
 private:
     sf::Text text;
     Alignment alignment;
 };
-
-
-

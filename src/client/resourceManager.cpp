@@ -1,23 +1,14 @@
 #include "../include/resourceManager.hpp"
 
 ResourceManager::ResourceManager(){
-    sf::Font font;
-    if (!font.loadFromFile("res/fonts/Wallpoet-Regular.ttf")){
-        std::cerr << "Error loading font!" << std::endl;
-    } 
-    else {
-        fontMap["default"] = std::move(font);
-    }
+    //Font Loading
+    loadFont("default", "res/fonts/Wallpoet-Regular.ttf");
 
-    //We can reuse font for loading other font;
+    //Sound Loading
+    loadSound("right", "res/sounds/right.wav");
+    loadSound("wrong", "res/sounds/wrong.wav");
 
-    SoundResource rightSound;
-    rightSound.loadFromFile("res/sounds/right.wav");
-    soundMap["right"] = rightSound;
-
-    SoundResource wrongSound;
-    wrongSound.loadFromFile("res/sounds/wrong.wav");
-    soundMap["wrong"] = wrongSound;
+    //Music Loading
 }
 
 ResourceManager::~ResourceManager(){}
@@ -35,5 +26,31 @@ const sf::Font& ResourceManager::getFont(const std::string& nameOfFont) const{
 }
 
 void ResourceManager::playSound(const std::string& soundName){
-    soundMap[soundName].play();
+    if(soundMap.find(soundName) != soundMap.end())
+        soundMap[soundName].sound.play();
+    else
+        soundMap["wrong"].sound.play();
+}
+
+void ResourceManager::loadSound(const std::string& name, const std::string& file){
+    SoundResource sound;
+    if (!sound.buffer.loadFromFile(file)){
+        std::cerr << "Error loading sound:\n" << file << std::endl;
+    } 
+    else {
+        soundMap[name] = std::move(sound);
+        soundMap[name].sound.setBuffer(soundMap[name].buffer);
+        std::cout << "Sound successfully loaded:\n" << file << std::endl;
+    }
+}
+
+void ResourceManager::loadFont(const std::string& name, const std::string& file){
+    sf::Font font;
+    if (!font.loadFromFile(file)){
+        std::cerr << "Error loading font:\n" << file << std::endl;
+    } 
+    else {
+        fontMap[name] = std::move(font);
+        std::cout << "Font sucessfully loaded:\n" << file << std::endl;
+    }
 }

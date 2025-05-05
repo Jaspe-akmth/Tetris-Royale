@@ -32,11 +32,11 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
                                 StatusInternetCode status;
                                 friendPacket >> status;
                                 if (status == StatusInternetCode::SUCCESS_OK) {
-                                    TextButton::showTemporaryMessage(screenManager->getWindow(), "Successfully added " + friendUsername + "!", font, sf::Color::Green);
+                                    ResourceManager::getInstance().playSound("right");
                                 } else if (status == StatusInternetCode::BAD_REQUEST) {
-                                    TextButton::showTemporaryMessage(screenManager->getWindow(), "Already in friends list!", font, sf::Color::Red);
+                                    ResourceManager::getInstance().playSound("right");
                                 } else {
-                                    TextButton::showTemporaryMessage(screenManager->getWindow(), "Username doesn't exist!", font, sf::Color::Red);
+                                    ResourceManager::getInstance().playSound("wrong");
                                 }
                             }
                         }
