@@ -1,6 +1,6 @@
 #include "../include/matchmakingScreen.hpp"
 
-MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window) { //TODO add the indexPlayer
+MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window): gameServer(serverGame) { //TODO add the indexPlayer
     TextButtonConfig startGameButton = {
         .baseConfig{   
             .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 500),
@@ -10,13 +10,12 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
                 std::cout<<"Lancement du jeu"<<std::endl;
                 sf::Packet packet;
                 packet << "Launch";
-                gameServer->send(packet);
+                gameServer.send(packet);
                 packet.clear();
-                gameServer->receive(packet);
-                }
+                gameServer.receive(packet);
             }
         },
-        .string = "Lauch of the game",
+        .string = "Launch of the game",
         .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(startGameButton);
@@ -27,7 +26,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [this, screenManager](){
-                this->retrieveListOfPlayersAndObserversNames(screenManager);
+                //this->retrieveListOfPlayersAndObserversNames(screenManager);
             },
         },
         .string = "Reload",
@@ -40,7 +39,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 800),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
-            .callback = [screenManager](){
+            .callback = [this, screenManager](){
                 gameServer.disconnect();
                 screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameModeScreen);
             }
@@ -55,7 +54,38 @@ void MatchmakingScreen::draw(sf::RenderTarget& target, sf::RenderStates states) 
     for(TextButton button:buttonVector){
         target.draw(button, states);
     }
-    //Draw the name of player/obeserver
+}
+
+void MatchmakingScreen::drawPlayerObserver(sf::RenderTarget& target, sf::RenderStates states) const {
+    sf::Text playerText;
+    playerText.setFont(ResourceManager::getInstance().getFont("default"));
+    playerText.setCharacterSize(30);
+    playerText.setFillColor(sf::Color::White);
+    playerText.setPosition(100, 100);
+
+    std::string playerList = "Players: ";
+    for (const std::string& player : listPlayers) {
+        playerList += player + " ";
+    }
+    playerText.setString(playerList);
+
+    sf::Text observerText;
+    observerText.setFont(ResourceManager::getInstance().getFont("default"));
+    observerText.setCharacterSize(30);
+    observerText.setFillColor(sf::Color::White);
+    observerText.setPosition(100, 150);
+
+    std::string observerList = "Observers: ";
+    for (const std::string& observer : listObservers) {
+        observerList += observer + " ";
+    }
+    observerText.setString(observerList);
+
+    target.draw(playerText, states);
+    target.draw(observerText, states);
+}
+
+void MatchmakingScreen::launchGame(){
 }
 
 void MatchmakingScreen::handleEvent(const sf::Event& event){
@@ -64,14 +94,15 @@ void MatchmakingScreen::handleEvent(const sf::Event& event){
     }
     retrieveMatchmaking();
     //Launch Game ??
+
 }
 
 void MatchmakingScreen::retrieveMatchmaking(){
     sf::Packet packet;
     packet << "Get Matchmaking";
-    gameServer->send(packet);
+    gameServer.send(packet);
     packet.clear();
-    gameServer->receive(packet);
+    gameServer.receive(packet);
     StatusInternetCode status;
     packet >> status;
 

@@ -1,4 +1,4 @@
-#include "../include/gameGuiScreen.hpp"
+#include "../include/gameGui.hpp"
 #include <iostream>
 
 GameGuiScreen::GameGuiScreen(sf::RenderWindow& target,const sf::RenderStates states) 
@@ -13,12 +13,10 @@ void GameGuiScreen::drawGrid(sf::RenderTarget& target, sf::RenderStates states, 
     sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 2, CELL_SIZE - 2));
 
     // Réduire la taille des carrés en ajustant les dimensions
-    float reducedCellSize = CELL_SIZE * 0.8f; // Réduction à 80% de la taille originale
-    sf::RectangleShape rect(sf::Vector2f(reducedCellSize - 2, reducedCellSize - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
             const Cell& cell = grid[y][x];
-            rect.setPosition(origin.x + x * reducedCellSize, origin.y + y * reducedCellSize);
+            rect.setPosition(origin.x + x * CELL_SIZE, origin.y + y * CELL_SIZE);
             if (!cell.getIsPiece()) {
                 rect.setFillColor(sf::Color::Black);
             } else {

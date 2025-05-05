@@ -14,7 +14,6 @@ int main(){
 
     sf::RenderWindow window(sf::VideoMode(1920, 1080), "Tetris Royal 99");
 
-
     sf::TcpSocket serverDB, serverGameController, gameServer;
     sf::Packet packet;
     ScreenManager screenManager(window, serverDB, serverGameController, gameServer, currentUsername);
@@ -22,6 +21,7 @@ int main(){
     ResourceManager::getInstance();
 
     MiniChat miniChat(serverDB, currentUsername);
+
     sf::Music backgroundMusic;
     if (!backgroundMusic.openFromFile("./res/sounds/Menu-Intro.wav")) {
         std::cerr << "Erreur de chargement de la musique" << std::endl;
@@ -39,7 +39,7 @@ int main(){
 
         if (gameModeScreen && gameModeScreen->getLaunchGame()) {
             /*
-            GameGui gameGui(gameServer, window, sf::RenderStates::Default);
+            GameGuiScreen gameGui(gameServer, window, sf::RenderStates::Default);
             backgroundMusic.stop();
             gameGui.startGame();
             gameModeScreen->setLaunchGame(false);

@@ -18,6 +18,9 @@ class MatchmakingScreen: public Screen{
     public: 
         MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window);
         ~MatchmakingScreen();
+
+        void drawPlayerObserver(sf::RenderTarget& target, sf::RenderStates states) const;
+        void launchGame();
         void retrieveMatchmaking();
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
