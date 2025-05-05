@@ -13,25 +13,22 @@ void TextButton::draw(sf::RenderTarget& target, sf::RenderStates states) const{
     target.draw(text, states);
 }
 
-void TextButton::updateStringPosition(){
+void TextButton::updateStringPosition() {
     sf::FloatRect buttonBounds = getShape().getGlobalBounds();
     sf::FloatRect textBounds = text.getLocalBounds();
 
-    float textX = buttonBounds.left;
-    float textY = buttonBounds.top;
+    // Correction : centrage visuel exact
+    text.setOrigin(
+            textBounds.left + textBounds.width / 2.f,
+            textBounds.top + textBounds.height / 2.f
+    );
 
-    switch (alignment){
-        case Alignment::Center:
-            textX = buttonBounds.left + (buttonBounds.width - textBounds.width) / 2.f;
-            textY = buttonBounds.top + (buttonBounds.height - textBounds.height) / 2.f;
-            break;
-        case Alignment::Left:
-            textY = buttonBounds.top + (buttonBounds.height - textBounds.height) / 2.f;
-            break;
-    }
-
-    text.setPosition(textX, textY);
+    text.setPosition(
+            buttonBounds.left + buttonBounds.width / 2.f,
+            buttonBounds.top + buttonBounds.height / 2.f
+    );
 }
+
 
 std::string TextButton::getString() const{
     return text.getString();
