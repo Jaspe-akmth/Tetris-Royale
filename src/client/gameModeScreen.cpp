@@ -2,7 +2,7 @@
 
 GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername)
 {
-
+    
     InputBoxConfig nbPlayerConfig = {
             .position = sf::Vector2f(620, 70),
             .size = sf::Vector2f(350, 60),
@@ -99,7 +99,6 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 GameModeScreen::~GameModeScreen(){}
 
 void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet, ScreenManager* screenManager, std::string& currentUsername){
-    screenManager->setCurrentScreen(ScreenManager::TypeScreen::PlayerOrObserverScreen);
     serverGameController.send(packet);
     packet.clear();
     if (serverGameController.receive(packet) == sf::Socket::Done)

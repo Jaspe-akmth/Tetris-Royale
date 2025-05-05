@@ -15,7 +15,6 @@ ScreenManager::ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, 
     dictionaryScreen[TypeScreen::LeaderboardScreen] = std::make_shared<LeaderboardScreen>(this, window, serverDB);
     dictionaryScreen[TypeScreen::MatchmakingScreen] = std::make_shared<MatchmakingScreen>(this, gameServer, window);
     dictionaryScreen[TypeScreen::JoinGameScreen] = std::make_shared<JoinGameScreen>(this, serverGameController, gameServer, currentUsername);
-    dictionaryScreen[TypeScreen::PlayerOrObserverScreen] = std::make_shared<PlayerOrObserverScreen>(this);
 
 }
 

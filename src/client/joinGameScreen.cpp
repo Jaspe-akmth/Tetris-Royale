@@ -1,6 +1,40 @@
 #include "../include/joinGameScreen.hpp"
 
 JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& serverGame, std::string& currentUsername){
+    TextButtonConfig bePlayerButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(300, 300),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(100, 223, 186),
+            .callback = [this, screenManager]() {
+                std::cout << "Be Player has been clicked" << std::endl;
+                isPlayer = true;
+                hasChosenRole = true;
+            }
+        },
+        .string = "Be Player",
+        .font = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(bePlayerButtonConfig);
+
+    TextButtonConfig beObserverButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(900, 300),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(100, 223, 186),
+            .callback = [this, screenManager]() {
+                std::cout << "Be Observer has been clicked" << std::endl;
+                isPlayer = false;
+                hasChosenRole = true;
+            }
+        },
+        .string = "Be Observer",
+        .font = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(beObserverButtonConfig);
+    
     InputBoxConfig numberOfPortBoxConfig = {
         .position = sf::Vector2f(550, 400),
         .size = sf::Vector2f(350, 60),
@@ -43,21 +77,36 @@ JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 JoinGameScreen::~JoinGameScreen(){}
 
 void JoinGameScreen::handleEvent(const sf::Event& event){
-    for(TextButton& button:buttonVector)
-        button.handleEvent(event);
-    for(InputBox& box:inputBoxVector)
-        box.handleEvent(event);
+    if (!hasChosenRole) {
+        for (size_t i = 0; i < 2; ++i) {
+            buttonVector[i].handleEvent(event);
+        }
+    } else {
+        for (TextButton& button : buttonVector) {
+            button.handleEvent(event);
+        }
+        for (InputBox& box : inputBoxVector) {
+            box.handleEvent(event);
+        }
+    }
 }
 
-void JoinGameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
-    for(const TextButton& button:buttonVector)
-        target.draw(button, states);
-    for(const InputBox& box:inputBoxVector)
-        target.draw(box, states);
+void JoinGameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
+    if (!hasChosenRole) {
+        for (size_t i = 0; i < 2; ++i) {
+            target.draw(buttonVector[i], states);
+        }
+    } else {
+        for (const TextButton& button : buttonVector) {
+            target.draw(button, states);
+        }
+        for (const InputBox& box : inputBoxVector) {
+            target.draw(box, states);
+        }
+    }
 }
 
 void JoinGameScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet, ScreenManager* screenManager, bool isPlayer, std::string& currentUsername){
-    screenManager->setCurrentScreen(ScreenManager::TypeScreen::PlayerOrObserverScreen);
     std::cout <<"je suis dans launchMatchmaking"<<std::endl;
     serverGameController.send(packet);
     packet.clear();
