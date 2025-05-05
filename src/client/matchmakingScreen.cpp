@@ -3,7 +3,7 @@
 MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window): gameServer(serverGame) { //TODO add the indexPlayer
     TextButtonConfig startGameButton = {
         .baseConfig{   
-            .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 500),
+            .position = sf::Vector2f(window.getSize().x/2 - window.getSize().y/2, 500),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [this, screenManager](){
@@ -22,7 +22,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
 
     TextButtonConfig reloadButton = {
         .baseConfig{   
-            .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 650),
+            .position = sf::Vector2f(window.getSize().x/2 - window.getSize().y/2 , 650),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [this, screenManager](){
@@ -36,7 +36,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
     
     TextButtonConfig backButton = {
         .baseConfig{   
-            .position = sf::Vector2f(window.getSize().x/2 - buttonVector[2].getSize().x /2, 800),
+            .position = sf::Vector2f(window.getSize().x/2 - window.getSize().y/2 , 800),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [this, screenManager](){
