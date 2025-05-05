@@ -25,13 +25,13 @@ public:
         ManageChatScreen,
         LeaderboardScreen,
         MatchmakingScreen,
-        JoinGameScreen
-        //GameGuiScreen
+        JoinGameScreen,
+        PlayerOrObserverScreen
     };
     Screen& getCurrentScreen();
     void setCurrentScreen(TypeScreen newScreen);
 
-private:
+    private:
     std::string currentUsername;
     TypeScreen currentScreen;
     std::map<TypeScreen, std::shared_ptr<Screen>> dictionaryScreen;

@@ -12,4 +12,5 @@
 #include "leaderboardScreen.hpp"
 #include "matchmakingScreen.hpp"
 #include "joinGameScreen.hpp"
+#include "playerOrObserver.hpp"
 #include "gameGui.hpp"
