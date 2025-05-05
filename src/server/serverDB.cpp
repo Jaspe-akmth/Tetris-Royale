@@ -73,6 +73,7 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         std::string responseType = "FRIENDS";
         std::string username;
         args >> username;
+        std::cout << "USERNAME: " << username << std::endl;
         std::vector<std::string> friendsList = db.retrieveFriends(username);
         data << responseType << friendsList;
         return StatusInternetCode::SUCCESS_OK;

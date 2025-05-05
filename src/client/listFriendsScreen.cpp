@@ -1,6 +1,6 @@
 #include "../include/listFriendsScreen.hpp"
 
-ListFriendsScreen::ListFriendsScreen(ScreenManager* screenManager, const std::string& currentUsername, sf::TcpSocket& serverDB, sf::RenderWindow& window)
+ListFriendsScreen::ListFriendsScreen(ScreenManager* screenManager, std::string& currentUsername, sf::TcpSocket& serverDB, sf::RenderWindow& window)
 : screenManager(screenManager),
   currentUsername(currentUsername),
   serverDB(serverDB),
@@ -14,10 +14,11 @@ void ListFriendsScreen::handleEvent(const sf::Event& event) {}
 void ListFriendsScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {}
 
 void ListFriendsScreen::onEnter() {
-    displayFriendsList(window, ResourceManager::getInstance().getFont("default"), currentUsername, serverDB);
+    std::vector<std::string> friendsList = fetchFriendsList(currentUsername, serverDB);
+    displayFriendsList(window, ResourceManager::getInstance().getFont("default"), friendsList);
 }
 
-void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::Font& font, const std::string& username, sf::TcpSocket& serverDB) {
+std::vector<std::string> ListFriendsScreen::fetchFriendsList(const std::string& username, sf::TcpSocket& serverDB) {
     std::vector<std::string> friendsList;
     sf::Packet packet;
     packet << "Get Friends" << username;
@@ -40,7 +41,10 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
+    return friendsList;
+}
 
+void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::Font& font, std::vector<std::string> friendsList) {
     window.clear(sf::Color::Black);
 
     sf::Text title("== Friends List ==", font, 40);
@@ -74,7 +78,7 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
 
     window.display();
 
-        bool waiting = true;
+    bool waiting = true;
     while (waiting) {
         sf::Event event;
         while (window.pollEvent(event)) {
