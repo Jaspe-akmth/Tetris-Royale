@@ -14,12 +14,14 @@ public:
 
     void handleEvent(const sf::Event& event) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    void onEnter();
 
 private:
     void displayFriendsList(sf::RenderWindow& window, const sf::Font& font, const std::string& username, sf::TcpSocket& serverDB);
 
-
-    std::vector<sf::Text> friendTexts;
-    std::vector<TextButton> buttonVector;
+    sf::RenderWindow& window;
+    sf::TcpSocket& serverDB;
+    std::string currentUsername;
+    ScreenManager* screenManager;
 
 };

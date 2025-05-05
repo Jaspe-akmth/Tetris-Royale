@@ -24,6 +24,11 @@ Screen& ScreenManager::getCurrentScreen(){
 
 void ScreenManager::setCurrentScreen(TypeScreen newScreen){
     currentScreen = newScreen;
+
+    auto screenPtr = dictionaryScreen[currentScreen];
+    if (auto* listScreen = dynamic_cast<ListFriendsScreen*>(screenPtr.get())) {
+        listScreen->onEnter();
+    }
 }
 
 sf::RenderWindow& ScreenManager::getWindow() {
