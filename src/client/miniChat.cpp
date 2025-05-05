@@ -180,9 +180,35 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
         int y = 60;
         int endLine = std::min(chatScrollOffset + maxVisibleLines, (int)allWrappedLines.size());
         for (int i = chatScrollOffset; i < endLine; ++i) {
-            chatLine.setString(allWrappedLines[i]);
-            chatLine.setPosition(30, y);
-            target.draw(chatLine, states);
+            std::string line = allWrappedLines[i];
+            std::size_t colonPos = line.find(':');
+
+            if (colonPos != std::string::npos) {
+                // Texte pour l'username
+                sf::Text nameText;
+                nameText.setFont(*chatLine.getFont());
+                nameText.setCharacterSize(chatLine.getCharacterSize());
+                nameText.setFillColor(sf::Color::Cyan); // ← couleur différente
+                nameText.setString(line.substr(0, colonPos + 1)); // inclut ':'
+                nameText.setPosition(30, y);
+
+                // Texte pour le message
+                sf::Text msgText;
+                msgText.setFont(*chatLine.getFont());
+                msgText.setCharacterSize(chatLine.getCharacterSize());
+                msgText.setFillColor(sf::Color::White); // message standard
+                msgText.setString(line.substr(colonPos + 1));
+                msgText.setPosition(nameText.getGlobalBounds().left + nameText.getGlobalBounds().width + 5.f, y);
+
+                target.draw(nameText, states);
+                target.draw(msgText, states);
+            } else {
+                // ligne sans username (fallback)
+                chatLine.setString(line);
+                chatLine.setPosition(30, y);
+                target.draw(chatLine, states);
+            }
+
             y += 20;
         }
     }
