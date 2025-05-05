@@ -9,6 +9,11 @@ ResourceManager::ResourceManager(){
     loadFont("statusPanel", dir + "PressStart2P-Regular.ttf");
 
     //Texture Loading
+    dir = "res/icons/";
+    loadTexture("brain", dir + "icons8-brain-48.png");
+    loadTexture("skull", dir + "icons8-skull-26.png");
+    loadTexture("timer", dir + "icons8-stopwatch-48.png");
+    loadTexture("status", dir + "icons8-notebook-48.png");
 
     //Sound Loading
     dir = "res/sounds/";
@@ -36,6 +41,11 @@ const sf::Font& ResourceManager::getFont(const std::string& nameOfFont) const{
         return fontMap.at(nameOfFont);
     else
         return fontMap.at("default"); 
+}
+
+const sf::Texture& ResourceManager::getTexture(const std::string& nameOfTexture) const{
+    if(textureMap.find(nameOfTexture) != textureMap.end())
+        return textureMap.at(nameOfTexture);
 }
 
 void ResourceManager::playSound(const std::string& soundName){
@@ -93,4 +103,14 @@ void ResourceManager::loadMusic(const std::string& name, const std::string& file
         musicMap[name] = std::move(music);
         std::cout << "Music sucessfully loaded:\n" << file << std::endl;
     }
+}
+
+void ResourceManager::loadTexture(const std::string& name, const std::string& file){
+    sf::Texture texture;
+        if (!texture.loadFromFile(file)) 
+            std::cerr << "Error loading texture:\n" << file << std::endl;
+        else{
+            textureMap[name] = std::move(texture);
+            std::cout << "Texture sucessfully loaded:\n" << file << std::endl;
+        }
 }

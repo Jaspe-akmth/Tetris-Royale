@@ -407,16 +407,6 @@ void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const 
 
 void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
 
-    static sf::Texture brainTexture, skullTexture, timerTexture, statusTexture;
-    static bool texturesLoaded = false;
-    if (!texturesLoaded) {
-        if (!brainTexture.loadFromFile("./res/icons/icons8-brain-48.png")) std::cerr << "Erreur brain.png" << std::endl;
-        if (!skullTexture.loadFromFile("./res/icons/icons8-skull-26.png")) std::cerr << "Erreur skull.png" << std::endl;
-        if (!timerTexture.loadFromFile("./res/icons/icons8-stopwatch-48.png")) std::cerr << "Erreur timer.png" << std::endl;
-        if (!statusTexture.loadFromFile("./res/icons/icons8-notebook-48.png")) std::cerr << "Erreur status.png" << std::endl;
-        texturesLoaded = true;
-    }
-
     float panelWidth = 300;  // tu peux aussi tester 340 ici
     float panelX = renderWindow.getSize().x - panelWidth - 50;  // ✅ décalage de 50px vers la gauche
     float marginLeft = 20;
@@ -437,9 +427,9 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
     renderWindow.draw(panel);
     
 
-    auto drawLine = [&](sf::Texture& iconTex, const std::string& text, sf::Color color, unsigned int charSize) {
+    auto drawLine = [&](const sf::Texture& iconTex, const std::string& text, sf::Color color, unsigned int charSize) {
         sf::Sprite icon(iconTex);
-        if (&iconTex == &skullTexture) {
+        if (&iconTex == &ResourceManager::getInstance().getTexture("skull")) {
             icon.setScale(1.2f, 1.2f); // Augmente la taille du crâne (par exemple, 120%)
         } else {
             icon.setScale(0.6f, 0.6f); // Taille par défaut pour les autres icônes
@@ -462,11 +452,11 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
     };
 
     // Ligne titre
-    drawLine(statusTexture, "Status Panel", sf::Color::White, 14);
+    drawLine(ResourceManager::getInstance().getTexture("status"), "Status Panel", sf::Color::White, 14);
     if (!currentBonus.empty()) 
-        drawLine(brainTexture, "Bonus: " + currentBonus, sf::Color::Green, 10);
+        drawLine(ResourceManager::getInstance().getTexture("brain"), "Bonus: " + currentBonus, sf::Color::Green, 10);
     if (!currentMalus.empty()) 
-        drawLine(skullTexture, "Malus: " + currentMalus, sf::Color::Red, 10);
+        drawLine(ResourceManager::getInstance().getTexture("skull"), "Malus: " + currentMalus, sf::Color::Red, 10);
     if (effectDuration > 0) 
-        drawLine(timerTexture, "Duration: " + std::to_string(effectDuration) + "s", sf::Color::Cyan, 10);
+        drawLine(ResourceManager::getInstance().getTexture("timer"), "Duration: " + std::to_string(effectDuration) + "s", sf::Color::Cyan, 10);
 }
