@@ -3,9 +3,11 @@
 #include "screenManager.hpp"
 #include "button.hpp"
 #include "textButton.hpp"
+
 #include <SFML/Network.hpp>
 #include <iostream>
 
+#include <thread>
 
 class ListFriendsScreen : public Screen {
 public:

@@ -3,10 +3,15 @@
 ResourceManager::ResourceManager(){
     //Font Loading
     loadFont("default", "res/fonts/Wallpoet-Regular.ttf");
+    loadFont("Inversion", "res/fonts/Codystar-Regular.ttf");
+    loadFont("statusPanel", "res/fonts/PressStart2P-Regular.ttf");
+
+    //Texture Loading
 
     //Sound Loading
     loadSound("right", "res/sounds/right.wav");
     loadSound("wrong", "res/sounds/wrong.wav");
+    loadSound("thunder", "res/sounds/thunder-245174.wav");
 
     //Music Loading
 }
