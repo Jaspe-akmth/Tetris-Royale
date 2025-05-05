@@ -1,19 +1,27 @@
 #include "../include/resourceManager.hpp"
 
 ResourceManager::ResourceManager(){
+    std::string dir;
     //Font Loading
-    loadFont("default", "res/fonts/Wallpoet-Regular.ttf");
-    loadFont("Inversion", "res/fonts/Codystar-Regular.ttf");
-    loadFont("statusPanel", "res/fonts/PressStart2P-Regular.ttf");
+    dir = "res/fonts/";
+    loadFont("default", dir + "Wallpoet-Regular.ttf");
+    loadFont("Inversion", dir + "Codystar-Regular.ttf");
+    loadFont("statusPanel", dir + "PressStart2P-Regular.ttf");
 
     //Texture Loading
 
     //Sound Loading
-    loadSound("right", "res/sounds/right.wav");
-    loadSound("wrong", "res/sounds/wrong.wav");
-    loadSound("thunder", "res/sounds/thunder-245174.wav");
+    dir = "res/sounds/";
+    loadSound("right", dir + "right.wav");
+    loadSound("wrong", dir + "wrong.wav");
+    loadSound("thunder", dir + "thunder-245174.wav");
 
     //Music Loading
+    dir = "res/musics/";
+    loadMusic("menu", dir + "menu-intro.wav");
+    musicMap["menu"]->setLoop(true);
+    loadMusic("in-game", dir + "tetris-theme-korobeiniki.wav");
+    musicMap["in-game"]->setLoop(true);
 }
 
 ResourceManager::~ResourceManager(){}
@@ -37,6 +45,22 @@ void ResourceManager::playSound(const std::string& soundName){
         soundMap["wrong"].sound.play();
 }
 
+
+void ResourceManager::playMusic(const std::string& musicName){
+    if(musicMap.find(musicName) != musicMap.end())
+        musicMap[musicName]->play();
+}
+
+void ResourceManager::stopMusic(){
+    for(auto& [_, music]:musicMap)
+        music->stop();
+}
+
+void ResourceManager::stopMusic(const std::string& musicName){
+    if(musicMap.find(musicName) != musicMap.end())
+        musicMap[musicName]->stop();
+}
+
 void ResourceManager::loadSound(const std::string& name, const std::string& file){
     SoundResource sound;
     if (!sound.buffer.loadFromFile(file)){
@@ -57,5 +81,16 @@ void ResourceManager::loadFont(const std::string& name, const std::string& file)
     else {
         fontMap[name] = std::move(font);
         std::cout << "Font sucessfully loaded:\n" << file << std::endl;
+    }
+}
+
+void ResourceManager::loadMusic(const std::string& name, const std::string& file){
+    std::unique_ptr<sf::Music> music = std::make_unique<sf::Music>();
+
+    if(!music->openFromFile(file))
+        std::cerr << "Error loading music:\n" << file << std::endl;
+    else {
+        musicMap[name] = std::move(music);
+        std::cout << "Music sucessfully loaded:\n" << file << std::endl;
     }
 }

@@ -147,16 +147,9 @@ void GameGui::startGame() {
     chronoText.setFillColor(sf::Color::White);
     chronoText.setPosition(10, 10);
     std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
-    if (!backgroundMusic.openFromFile("./res/sounds/tetris-theme-korobeiniki-rearranged-arr-for-strings-185592.wav")) {
-        std::cerr << "Erreur de chargement de la musique" << std::endl;
-    } else {
-        std::cout << "Musique chargée avec succès1" << std::endl;
-        backgroundMusic.setLoop(true); // Joue en boucle
-        std::cout << "Musique chargée avec succès" << std::endl;
-        backgroundMusic.play();
-
-    }
     
+    ResourceManager::getInstance().playMusic("in-game");
+
     while (window->isOpen()) {
         sf::Event event;
         if (window->pollEvent(event)) {
