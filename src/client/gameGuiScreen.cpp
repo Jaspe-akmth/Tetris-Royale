@@ -135,7 +135,7 @@ void GameGuiScreen::sendInputToServer(char input) {
 }
 
 void GameGuiScreen::startGame() {
-    std::cout<<"Starting game..."<<std::endl;
+    std::cout << "Starting game..." << std::endl;
     sf::Text title("Game", font, 50);
     title.setFillColor(sf::Color::White);
     title.setPosition(target.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
@@ -153,6 +153,7 @@ void GameGuiScreen::startGame() {
     chronoText.setCharacterSize(30);
     chronoText.setFillColor(sf::Color::White);
     chronoText.setPosition(10, 10);
+
     std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
     if (!backgroundMusic.openFromFile("./res/sounds/tetris-theme-korobeiniki-rearranged-arr-for-strings-185592.wav")) {
         std::cerr << "Erreur de chargement de la musique" << std::endl;
@@ -240,6 +241,7 @@ void GameGuiScreen::startGame() {
         sf::sleep(sf::milliseconds(10)); 
     }
 }
+
 void GameGuiScreen::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f playerOrigin, char pressedKey) {
     // Taille réduite pour les flèches
     float arrowSize = 20.0f;
@@ -295,9 +297,8 @@ void GameGuiScreen::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vec
     drawRedTriangle(window, basePosition + sf::Vector2f(0, 0), direction);
     displayStatusPanel(window, "", "", 0); // Afficher le texte d'inversion des contrôles
      // Appliquer l'effet de foudre
-   
-    
 }
+
 void GameGuiScreen::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) {
     // Création d'un tableau de sommets pour un triangle
     position.x = window.getSize().x - 100; 
