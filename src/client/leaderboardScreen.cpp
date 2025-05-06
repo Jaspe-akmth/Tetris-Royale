@@ -26,7 +26,7 @@ std::vector<std::pair<std::string, int>> LeaderboardScreen::fetchLeaderboard(sf:
     sf::Packet responsePacket;
 
     int attempts = 5;
-    bool receivedData = false;
+
 
     while (attempts-- > 0) {
         if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
@@ -46,7 +46,7 @@ std::vector<std::pair<std::string, int>> LeaderboardScreen::fetchLeaderboard(sf:
                     }
                     leaderboard.emplace_back(username, score);
                 }
-                receivedData = true;
+
                 break;
             }
         }

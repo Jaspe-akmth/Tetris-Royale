@@ -27,7 +27,7 @@ std::vector<std::string> ListFriendsScreen::fetchFriendsList(const std::string& 
     sf::Packet responsePacket;
 
     int attempts = 5;
-    bool receivedData = false;
+
 
     while (attempts-- > 0) {
         if (serverDB.receive(responsePacket) == sf::Socket::Done && responsePacket.getDataSize() > 0) {
@@ -35,7 +35,7 @@ std::vector<std::string> ListFriendsScreen::fetchFriendsList(const std::string& 
             responsePacket >> responseType;
             if (responseType == "FRIENDS") {
                 responsePacket >> friendsList;
-                receivedData = true;
+
                 break;
             }
         }
