@@ -1,18 +1,16 @@
 #include "../include/gameGui.hpp"
 #include <iostream>
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target, const sf::RenderStates states, int idPlayer) 
-    : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target,const sf::RenderStates states, int idPlayer) 
+    : gameServer(gameServer), target(target), states(states), idPlayer(idPlayer) {}
 
 GameGui::~GameGui() {
     gameServer.disconnect();
 }
 
 //overload Draw pour faire: target.draw(grid,states)
-void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid, sf::Vector2f origin) {
-    // Réduire la taille des carrés en ajustant les dimensions
-    float reducedCellSize = CELL_SIZE * 0.8f; // Réduction à 80% de la taille originale
-    sf::RectangleShape rect(sf::Vector2f(reducedCellSize - 2, reducedCellSize - 2));
+void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin){
+    sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 2, CELL_SIZE - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
             const Cell& cell = grid[y][x];

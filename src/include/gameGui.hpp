@@ -10,7 +10,7 @@
 #include "grid.hpp"
 #include "screen.hpp"
 
-const int CELL_SIZE = 50;
+const int CELL_SIZE = 40;
 
 class GameGui{
 private:
@@ -18,15 +18,14 @@ private:
     sf::RenderStates states;
     sf::TcpSocket& gameServer;
 
-    int nbPlayer;
-    bool isPlayer;    
+    
     int idPlayer;
 
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target, const sf::RenderStates states, int idPlayer);
+    GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target,const sf::RenderStates states, int idPlayer);
     ~GameGui();
 
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
