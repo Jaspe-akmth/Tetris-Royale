@@ -213,7 +213,6 @@ void GameGui::startGame() {
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
-                std::cout << "Grids size: " << grids.size() << std::endl;
                 drawGrids(grids);
                 //applyBonusLightning(grids[0], *window);
                 drawHUD(*window, states, scores, combos);

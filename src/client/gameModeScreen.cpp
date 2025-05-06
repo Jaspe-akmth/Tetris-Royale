@@ -36,8 +36,9 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
             .color = sf::Color(173, 216, 230),
             .callback = [this, &serverGameController, &gameServer, screenManager, &currentUsername](){
                 std::cout << "Classic has been clicked" << std::endl;
+                maxPlayersToInt();
                 sf::Packet packet;
-                packet << "New Game" << this -> inputBoxVector[0].getString() << "Classic";
+                packet << "New Game" << this->maxPlayers  << "Classic";
                 this->launchMatchmaking(serverGameController, gameServer, packet, screenManager, currentUsername);
             },
         },
@@ -72,9 +73,10 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
             .color = sf::Color(255, 182, 193),
             .callback = [this, &serverGameController, &gameServer, screenManager, &currentUsername](){
                 std::cout << "Royal has been clicked" << std::endl;
+                maxPlayersToInt();
                 sf::Packet packet;
-                packet << "New Game" << this -> inputBoxVector[0].getString() << "Royal";
-                this->launchMatchmaking(serverGameController, gameServer, packet, screenManager, currentUsername);
+                packet << "New Game" << maxPlayers << "Royal";
+                this->launchMatchmaking(serverGameController, gameServer, packet, screenManager, currentUsername);                
             },
         },
         .string = "Royal",
@@ -97,6 +99,16 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 }
 
 GameModeScreen::~GameModeScreen(){}
+
+void GameModeScreen::maxPlayersToInt(){
+    std::string maxPlayersStr = this->inputBoxVector[0].getString();
+    try {
+        setMaxPlayers(std::stoi(maxPlayersStr));
+    } catch (const std::invalid_argument& e) {
+        std::cout << "Invalid input for max players: " << maxPlayersStr << std::endl;
+        return ;
+    }
+}
 
 void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet, ScreenManager* screenManager, std::string& currentUsername){
     serverGameController.send(packet);

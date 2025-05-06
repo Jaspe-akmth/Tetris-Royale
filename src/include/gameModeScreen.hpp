@@ -12,6 +12,7 @@ class GameModeScreen: public Screen{
     
     bool launchGame = false;
     bool isPlayer = true;
+    int maxPlayers = 0;
     void launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet, ScreenManager* ScreenManager, std::string& currentUsername);
     public:
         GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername);
@@ -20,6 +21,9 @@ class GameModeScreen: public Screen{
         void handleEvent(const sf::Event& event);
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+        void maxPlayersToInt();
+        void setMaxPlayers(int maxPlayers){this->maxPlayers = maxPlayers;};
+        
         void setLaunchGame(bool launch){launchGame = launch;};
         bool getLaunchGame(){return launchGame;};
     };

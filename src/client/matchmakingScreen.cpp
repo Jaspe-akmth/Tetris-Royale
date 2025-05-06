@@ -27,7 +27,8 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [this, screenManager](){
-                //this->retrieveListOfPlayersAndObserversNames(screenManager);
+                this->retrieveMatchmaking();
+                showPlayerObserver = true;
             },
         },
         .string = "Reload",
@@ -51,12 +52,6 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
     buttonVector.emplace_back(backButton);
 }
 
-void MatchmakingScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
-    for(TextButton button:buttonVector){
-        target.draw(button, states);
-    }
-}
-
 void MatchmakingScreen::drawPlayerObserver(sf::RenderTarget& target, sf::RenderStates states) const {
     sf::Text playerText;
     playerText.setFont(ResourceManager::getInstance().getFont("default"));
@@ -75,15 +70,25 @@ void MatchmakingScreen::drawPlayerObserver(sf::RenderTarget& target, sf::RenderS
     observerText.setCharacterSize(30);
     observerText.setFillColor(sf::Color::White);
     observerText.setPosition(100, 150);
-
+    
     std::string observerList = "Observers: ";
     for (const std::string& observer : listObservers) {
         observerList += observer + " ";
     }
     observerText.setString(observerList);
-
+    
     target.draw(playerText, states);
     target.draw(observerText, states);
+}
+
+void MatchmakingScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const{
+    for(TextButton button:buttonVector){
+        target.draw(button, states);
+    }
+    if (showPlayerObserver) {
+        drawPlayerObserver(target, states);
+    }
+
 }
 
 void MatchmakingScreen::handleEvent(const sf::Event& event){

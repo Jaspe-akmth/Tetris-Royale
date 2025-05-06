@@ -125,8 +125,7 @@ void JoinGameScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
                 StatusInternetCode statusInternetCode;
                 std::string isPlayerObserver;
                 TypeGameId typeGameId;
-                if(isPlayer)
-                {
+                if(isPlayer){
                     packet.clear();
                     std::cout << "je vais dire à serverGame que je suis joueur" << std::endl;
                     packet << "Be Player" << currentUsername; 
@@ -141,7 +140,7 @@ void JoinGameScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
                         }
                         if (!packet.endOfPacket()){
                             packet >> isPlayerObserver;
-                            std::cout << "j'ai suis bien un : " << isPlayerObserver <<std::endl;
+                            std::cout << "je suis bien un : " << isPlayerObserver <<std::endl;
                         }
                         if (!packet.endOfPacket()){
                             packet >> typeGameId;

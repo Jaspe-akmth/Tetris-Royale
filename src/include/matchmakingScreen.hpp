@@ -12,6 +12,7 @@
 class MatchmakingScreen: public Screen{
     private:
         bool launchGame = false;
+        bool showPlayerObserver = false;
 
         sf::TcpSocket& gameServer;
         std::vector<std::string> listPlayers;
