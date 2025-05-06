@@ -16,8 +16,8 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
     TextButtonConfig submitAddFriendButtonConfig = {
             .baseConfig{
                     .position = sf::Vector2f(650, 380),
-                    .size = sf::Vector2f(200, 50),
-                    .color = sf::Color(152, 251, 152),
+                    .size = sf::Vector2f(600, 60),
+                    .color = sf::Color(173, 216, 230),
                     .callback = [screenManager, this, &serverDB, &currentUsername, &font]() {
 
                         std::string friendUsername = this -> inputBoxVector[0].getString();
@@ -32,11 +32,11 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
                                 StatusInternetCode status;
                                 friendPacket >> status;
                                 if (status == StatusInternetCode::SUCCESS_OK) {
-                                    TextButton::showTemporaryMessage(screenManager->getWindow(), "Successfully added " + friendUsername + "!", font, sf::Color::Green);
+                                    ResourceManager::getInstance().playSound("right");
                                 } else if (status == StatusInternetCode::BAD_REQUEST) {
-                                    TextButton::showTemporaryMessage(screenManager->getWindow(), "Already in friends list!", font, sf::Color::Red);
+                                    ResourceManager::getInstance().playSound("right");
                                 } else {
-                                    TextButton::showTemporaryMessage(screenManager->getWindow(), "Username doesn't exist!", font, sf::Color::Red);
+                                    ResourceManager::getInstance().playSound("wrong");
                                 }
                             }
                         }
@@ -52,7 +52,7 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
     TextButtonConfig backButtonConfig = {
             .baseConfig{
                     .position = sf::Vector2f(650, 460),
-                    .size = sf::Vector2f(200, 50),
+                    .size = sf::Vector2f(600, 60),
                     .color = sf::Color(180, 180, 180),
                     .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);}
             },

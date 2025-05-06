@@ -3,16 +3,17 @@
 AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, std::string& currentUsername){
 
     InputBoxConfig usernameBoxConfig{
-        .position = sf::Vector2f(835, 250),
-            .size = sf::Vector2f(300, 40),
+            .position = sf::Vector2f(790, 250),
+            .size = sf::Vector2f(350, 60),
             .color = sf::Color::White,
             .placeholder = "Username",
             .stringColor = sf::Color::Black,
+
     };
     inputBoxVector.emplace_back(usernameBoxConfig);
 
     InputBoxConfig passwordBoxConfig{
-        .position = sf::Vector2f(835, 350),
+            .position = sf::Vector2f(790, 350),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color::White,
             .placeholder = "Password",
@@ -22,114 +23,111 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
     inputBoxVector.emplace_back(passwordBoxConfig);
 
     TextButtonConfig createAccountButtonConfig = {
-        .baseConfig = {
-            .position = sf::Vector2f(835, 450),
-            .size = sf::Vector2f(170, 60),
-            .color = sf::Color(173, 216, 220),
-            .callback = [screenManager, this, &serverDB]() {
+            .baseConfig = {
+                    .position = sf::Vector2f(790, 430),
+                    .size = sf::Vector2f(170, 60),
+                    .color = sf::Color(173, 216, 220),
+                    .callback = [screenManager, this, &serverDB]() {
 
-                std::string username = this -> inputBoxVector[0].getString();
-                std::string password = this -> inputBoxVector[1].getString();
+                        std::string username = this -> inputBoxVector[0].getString();
+                        std::string password = this -> inputBoxVector[1].getString();
 
+                        if (username.empty() || password.empty()) {
+                            ResourceManager::getInstance().playSound("wrong");
+                            std::cerr << "Nom d'utilisateur ou mot de passe vide." << std::endl;
+                            return;
+                        }
 
-                if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
-                    std::cerr << "Erreur de connexion au serveur DB" << std::endl;
-                }
+                        if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+                            std::cerr << "Erreur de connexion au serveur DB" << std::endl;
+                        }
 
-                sf::Packet packet;
-                packet << "New Account" << username << password;
+                        sf::Packet packet;
+                        packet << "New Account" << username << password;
+                        serverDB.send(packet);
+                        packet.clear();
+                        StatusInternetCode status;
 
-                serverDB.send(packet);
-                packet.clear();
-                StatusInternetCode status;
+                        if (serverDB.receive(packet) == sf::Socket::Done) {
+                            ResourceManager::getInstance().playSound("right");
+                            packet >> status;
+                            serverDB.disconnect();
+                        }
+                        serverDB.disconnect();
+                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
+                    }
+            },
+            .string = "Create",
+            .stringColor = sf::Color::Black,
 
-                if (serverDB.receive(packet) == sf::Socket::Done) {
-                    packet >> status;
-                    serverDB.disconnect();
-                }
-                serverDB.disconnect();
-
-                //                        auto& font = ResourceManager::getInstance().getFont("font");
-                //                        TextButton::showTemporaryMessage(
-                //                                screenManager->getWindow(),
-                //                                success ? "Account created!" : "Account creation failed!",
-                //                                font,
-                //                                success ? sf::Color::Green : sf::Color::Red
-                //                        );
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
-            }
-        },
-        .string = "Create",
-        .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(createAccountButtonConfig);
 
 
     TextButtonConfig loginAccountButtonConfig{
-        .baseConfig = {
-            .position = sf::Vector2f(1010, 450),
-            .size = sf::Vector2f(170, 60),
-            .color = sf::Color(230, 200, 255),
-            .callback = [screenManager, this, &serverDB, &serverGameController, &currentUsername]() {
-                std::string username = this -> inputBoxVector[0].getString();
-                std::string password = this -> inputBoxVector[1].getString();
+            .baseConfig = {
+                    .position = sf::Vector2f(965, 430),
+                    .size = sf::Vector2f(170, 60),
+                    .color = sf::Color(230, 200, 255),
+                    .callback = [screenManager, this, &serverDB, &serverGameController, &currentUsername]() {
+                        std::string username = this -> inputBoxVector[0].getString();
+                        std::string password = this -> inputBoxVector[1].getString();
 
-                bool success = false;
+                        bool success = false;
 
-                if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
-                    std::cerr << "Erreur de connexion au serveur DB" << std::endl;
-                }
+                        if (username.empty() || password.empty()) {
+                            ResourceManager::getInstance().playSound("wrong");
+                            std::cerr << "Nom d'utilisateur ou mot de passe vide." << std::endl;
+                            return;
+                        }
 
-                sf::Packet packet;
-                packet << "Get Account" << username << password;
-                serverDB.send(packet);
-                packet.clear();
+                        if (serverDB.connect("127.0.0.1", DB_SERVER_PORT) != sf::Socket::Done) {
+                            std::cerr << "Erreur de connexion au serveur DB" << std::endl;
+                        }
 
-                if (serverDB.receive(packet) == sf::Socket::Done) {
-                    StatusInternetCode statusCode;
-                    packet >> statusCode;
-                    if (statusCode == StatusInternetCode::SUCCESS_OK){
-                        success = true;
-                        currentUsername = username;
-                        serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
-                        std::cout << "Login successful!" << std::endl;
-                    } else {
-                        std::cout << "Login failed." << std::endl;
-                        serverDB.disconnect();
+                        sf::Packet packet;
+                        packet << "Get Account" << username << password;
+                        serverDB.send(packet);
+                        packet.clear();
+
+                        if (serverDB.receive(packet) == sf::Socket::Done) {
+                            StatusInternetCode statusCode;
+                            packet >> statusCode;
+                            if (statusCode == StatusInternetCode::SUCCESS_OK){
+                                success = true;
+                                ResourceManager::getInstance().playSound("right");
+                                currentUsername = username;
+                                serverGameController.connect("127.0.0.1", GAME_CTRL_PORT);
+                            } else {
+                                ResourceManager::getInstance().playSound("wrong");
+                                serverDB.disconnect();
+                            }
+                        }
+                        if (success) {
+                            screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+                        }
                     }
-                }
-
-                auto& font = ResourceManager::getInstance().getFont("font");
-                TextButton::showTemporaryMessage(
-                        screenManager->getWindow(),
-                        success ? "Login successful!" : "Login failed!",
-                        font,
-                        success ? sf::Color::Green : sf::Color::Red
-                );
-
-                if (success) {
-                    screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
-                }
-            }
-        },
+            },
             .string = "Login",
             .stringColor = sf::Color::Black,
+
     };
     buttonVector.emplace_back(loginAccountButtonConfig);
 
 
     TextButtonConfig configExitButton{
-        .baseConfig = {
-            .position = sf::Vector2f(835, 550),
-            .size = sf::Vector2f(350, 60),
-            .color = sf::Color(255, 105, 97),
-            .callback = [](){
-                exit(0);
-            }
-        },
+            .baseConfig = {
+                    .position = sf::Vector2f(790, 530),
+                    .size = sf::Vector2f(350, 60),
+                    .color = sf::Color(255, 105, 97),
+                    .callback = [](){
+                        exit(0);
+                    }
+            },
             .string = "Exit",
             .stringColor = sf::Color::Black,
     };
+
     buttonVector.emplace_back(configExitButton);
 }
 

@@ -133,6 +133,9 @@ void MiniChat::handleEvent(const sf::Event& event) {
     scrollDownButton.handleEvent(event);
 }
 
+
+
+
 void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
@@ -180,9 +183,32 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
         int y = 60;
         int endLine = std::min(chatScrollOffset + maxVisibleLines, (int)allWrappedLines.size());
         for (int i = chatScrollOffset; i < endLine; ++i) {
-            chatLine.setString(allWrappedLines[i]);
-            chatLine.setPosition(30, y);
-            target.draw(chatLine, states);
+            std::string line = allWrappedLines[i];
+            std::size_t colonPos = line.find(':');
+
+            if (colonPos != std::string::npos) {
+                sf::Text nameText;
+                nameText.setFont(*chatLine.getFont());
+                nameText.setCharacterSize(chatLine.getCharacterSize());
+                nameText.setFillColor(getColorForUsername(line.substr(0, colonPos)));
+                nameText.setString(line.substr(0, colonPos + 1));
+                nameText.setPosition(30, y);
+
+                sf::Text msgText;
+                msgText.setFont(*chatLine.getFont());
+                msgText.setCharacterSize(chatLine.getCharacterSize());
+                msgText.setFillColor(sf::Color::White);
+                msgText.setString(line.substr(colonPos + 1));
+                msgText.setPosition(nameText.getGlobalBounds().left + nameText.getGlobalBounds().width + 5.f, y);
+
+                target.draw(nameText, states);
+                target.draw(msgText, states);
+            } else {
+                chatLine.setString(line);
+                chatLine.setPosition(30, y);
+                target.draw(chatLine, states);
+            }
+
             y += 20;
         }
     }
@@ -192,3 +218,35 @@ void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(scrollUpButton, states);
     target.draw(scrollDownButton, states);
 }
+
+const std::vector<sf::Color> predefinedColors = {
+        sf::Color(255, 105, 97),
+        sf::Color(135, 206, 250),
+        sf::Color(144, 238, 144),
+        sf::Color(221, 160, 221),
+        sf::Color(255, 182, 193),
+        sf::Color(255, 165, 0),
+        sf::Color(175, 238, 238),
+        sf::Color(255, 228, 181),
+        sf::Color(240, 128, 128)
+};
+
+
+
+sf::Color MiniChat::getColorForUsername(const std::string& username) const {
+    if (username == currentUsername) {
+        return sf::Color(255, 182, 255);
+    }
+
+    auto it = usernameColorMap.find(username);
+    if (it != usernameColorMap.end()) {
+        return it->second;
+    }
+
+    std::hash<std::string> hasher;
+    size_t index = hasher(username) % predefinedColors.size();
+
+    return usernameColorMap[username] = predefinedColors[index];
+}
+
+

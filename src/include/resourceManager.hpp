@@ -2,33 +2,22 @@
 #include <string>
 #include <iostream>
 #include <map>
+#include <memory>
 #include "SFML/Graphics.hpp"
 #include "SFML/Audio.hpp"
 
 struct SoundResource{
     sf::SoundBuffer buffer;
     sf::Sound sound;
-
-    bool loadFromFile(const std::string& filename){
-        if (!buffer.loadFromFile(filename)) {
-            std::cerr << "Failed to load sound: " << filename << std::endl;
-            return false;
-        }
-        sound.setBuffer(buffer);
-        return true;
-    }
-
-    void play(){
-        sound.play();
-    }
 };
 
 class ResourceManager{
     private:
         std::map<std::string, sf::Font> fontMap;
         std::map<std::string, SoundResource> soundMap;
-        //TODO Music map
-        
+        std::map<std::string, std::unique_ptr<sf::Music>> musicMap;
+        std::map<std::string, sf::Texture> textureMap;
+
         ResourceManager();
     public:
         ~ResourceManager();
@@ -36,5 +25,14 @@ class ResourceManager{
         static ResourceManager& getInstance();
 
         const sf::Font& getFont(const std::string& nameOfFont) const;
+        const sf::Texture& getTexture(const std::string& nameOfTexture) const;
         void playSound(const std::string& soundName);
+        void playMusic(const std::string& musicName);
+        void stopMusic();
+        void stopMusic(const std::string& musicName);
+
+        void loadSound(const std::string& name, const std::string& file);
+        void loadFont(const std::string& name, const std::string& file);
+        void loadTexture(const std::string& name, const std::string& file);
+        void loadMusic(const std::string& name, const std::string& file);
 };

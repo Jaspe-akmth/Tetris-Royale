@@ -12,3 +12,4 @@ analysis.txt
 database.sqlite3
 *.txt
 SFML-2.6/
+*.swp

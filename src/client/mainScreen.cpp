@@ -6,7 +6,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
     //Games Button 
     TextButtonConfig configGamesButton = {
         .baseConfig = {
-            .position = sf::Vector2f(620, 150),
+            .position = sf::Vector2f(790, 150),
             .size= sf::Vector2f(350,60),
             .color = sf::Color(173, 216, 230),
             .callback = [screenManager](){screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameMenuScreen);},
@@ -19,7 +19,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
     //Friends Button
     TextButtonConfig configFriendsButton = {
         .baseConfig = {
-            .position = sf::Vector2f(620, 250),
+            .position = sf::Vector2f(790, 250),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(152, 251, 152),
             .callback = [screenManager](){
@@ -35,7 +35,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
     //LD Button
     TextButtonConfig leaderboardButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(620, 350),
+            .position = sf::Vector2f(790, 350),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 182, 193),
             .callback = [screenManager](){
@@ -50,7 +50,7 @@ MainScreen::MainScreen(ScreenManager* screenManager){
 
     TextButtonConfig exitButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(620, 450),
+            .position = sf::Vector2f(790, 450),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 105, 97),
             .callback = [screenManager](){

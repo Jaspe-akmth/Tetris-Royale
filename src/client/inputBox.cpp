@@ -106,7 +106,7 @@ void InputBox::setIsFocused(bool newFocused){
     focused = newFocused;
 
     if(newFocused)
-        shape.setFillColor(sf::Color::Yellow);
+        shape.setFillColor(sf::Color(152, 251, 152));
     else
         shape.setFillColor(sf::Color::White);
 }

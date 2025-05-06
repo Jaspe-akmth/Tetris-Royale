@@ -1,3 +1,11 @@
+ifndef TYPE
+$(error TYPE is not defined. Please invoke make with TYPE=...)
+endif
+ifndef SRCS_CLIENT_TEMP 
+$(error SRCS_CLIENT_TEMP is not defined. Please invoke make with SRCS_CLIENT_TEMP=...)
+endif
+
+
 # Compiler
 CXX = g++
 
@@ -20,7 +28,7 @@ COM_DIR = $(SRCS_DIR)/common
 INCLUDE_DIR = ./include
 
 # Source files (wildcard to find all .cpp files in src/)
-# SRCS_CLIENT_TEMP est passé en argumetn dans le Makefile appeleant celui-ci
+# SRCS_CLIENT_TEMP est passé en argument dans le Makefile appeleant celui-ci
 SRCS_CLIENT = $(SRCS_CLIENT_TEMP:%=$(CLIENT_DIR)/%.cpp)
 SRCS_SERVER = $(wildcard $(SERV_DIR)/*.cpp)
 SRCS_COM = $(wildcard $(COM_DIR)/*.cpp)
@@ -31,7 +39,7 @@ OBJS_SERVER = $(SRCS_SERVER:$(SERV_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 OBJS_COM = $(SRCS_COM:$(COM_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 
 # Executable name client 
-TARGET_CLIENT = $(BIN_DIR)/client
+TARGET_CLIENT = $(BIN_DIR)/client$(TYPE)
 # Executable name server
 TARGET_SERVER = $(BIN_DIR)/server
 

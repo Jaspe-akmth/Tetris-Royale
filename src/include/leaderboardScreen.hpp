@@ -10,14 +10,17 @@
 
 class LeaderboardScreen: public Screen{
 private:
-    std::vector<TextButton> buttonVector;
-    std::vector<InputBox> inputBoxVector;
+    std::vector<std::pair<std::string, int>> fetchLeaderboard(sf::TcpSocket& serverDB);
+    void displayLeaderboard(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard);
+
+    sf::RenderWindow& window;
+    sf::TcpSocket& serverDB;
+    ScreenManager* screenManager;
 public:
     LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB);
     ~LeaderboardScreen();
     void handleEvent(const sf::Event& event) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-    static void displayLeaderboardGUI(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard);
-
+    void onEnter() override;
 };
 

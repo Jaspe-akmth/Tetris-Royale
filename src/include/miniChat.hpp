@@ -21,6 +21,7 @@ public:
 
     void handleEvent(const sf::Event& event);
     void update();
+
 private:
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
@@ -55,4 +56,9 @@ private:
 
     void updateChatHistory();
     void fetchMessagesThread();
+    mutable std::unordered_map<std::string, sf::Color> usernameColorMap;
+
+
+    sf::Color getColorForUsername(const std::string& username) const;
+
 };
