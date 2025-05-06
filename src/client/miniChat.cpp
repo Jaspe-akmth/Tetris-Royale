@@ -235,7 +235,7 @@ const std::vector<sf::Color> predefinedColors = {
 
 sf::Color MiniChat::getColorForUsername(const std::string& username) const {
     if (username == currentUsername) {
-        return sf::Color::Green;
+        return sf::Color(255, 182, 255);
     }
 
     auto it = usernameColorMap.find(username);

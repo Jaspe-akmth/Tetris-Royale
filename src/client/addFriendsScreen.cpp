@@ -17,7 +17,7 @@ AddFriendsScreen::AddFriendsScreen(ScreenManager* screenManager, sf::TcpSocket& 
             .baseConfig{
                     .position = sf::Vector2f(650, 380),
                     .size = sf::Vector2f(600, 60),
-                    .color = sf::Color(152, 251, 152),
+                    .color = sf::Color(173, 216, 230),
                     .callback = [screenManager, this, &serverDB, &currentUsername, &font]() {
 
                         std::string friendUsername = this -> inputBoxVector[0].getString();

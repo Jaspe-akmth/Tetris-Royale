@@ -49,7 +49,7 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
 
 
     sf::Text title("~ Friends List ~", font, 60);
-    title.setFillColor(sf::Color::Cyan);
+    title.setFillColor(sf::Color(153, 255, 255));
     title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
     window.draw(title);
 
@@ -64,26 +64,26 @@ void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::F
 
     sf::RectangleShape frame(sf::Vector2f(frameWidth, frameHeight));
     frame.setPosition(frameX, frameY);
-    frame.setFillColor(sf::Color(50, 50, 50, 150));
-    frame.setOutlineColor(sf::Color::Cyan);
+    frame.setFillColor(sf::Color(50, 50, 50, 90));
+    frame.setOutlineColor(sf::Color(153, 255, 255));
     frame.setOutlineThickness(4.f);
     window.draw(frame);
 
-    int rank = 1;
+
     float lineY = yOffset;
 
     for (const auto& name : friendsList) {
         std::ostringstream ss;
-        ss << rank << ". " << name;
+        ss << "*  " << name;
 
 
         sf::Text line(ss.str(), font, 36);
-        line.setFillColor(sf::Color::White);
+        line.setFillColor(sf::Color(255, 200, 210));
         line.setPosition(window.getSize().x / 2.f - line.getLocalBounds().width / 2.f, lineY);
         window.draw(line);
 
         lineY += lineHeight;
-        ++rank;
+
 
         if (lineY > frameY + frameHeight - 30)
             break;

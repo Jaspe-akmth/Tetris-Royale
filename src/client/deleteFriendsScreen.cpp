@@ -8,7 +8,7 @@ DeleteFriendsScreen::DeleteFriendsScreen(ScreenManager* screenManager, sf::TcpSo
         .baseConfig{
             .position = sf::Vector2f(650, 380),
                 .size = sf::Vector2f(600, 60),
-            .color = sf::Color(255, 165, 0),
+            .color = sf::Color(173, 216, 230),
             .callback = [screenManager, this, &serverDB, &currentUsername, &font]() {
                 std::string friendUsername = inputBoxVector[0].getString();
 

@@ -60,7 +60,7 @@ void LeaderboardScreen::displayLeaderboard(sf::RenderWindow& window, const sf::F
 
 
     sf::Text title("== Leaderboard ==", font, 60);
-    title.setFillColor(sf::Color::Cyan);
+    title.setFillColor(sf::Color(153, 255, 255));
     title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
     window.draw(title);
 
@@ -75,8 +75,8 @@ void LeaderboardScreen::displayLeaderboard(sf::RenderWindow& window, const sf::F
 
     sf::RectangleShape frame(sf::Vector2f(frameWidth, frameHeight));
     frame.setPosition(frameX, frameY);
-    frame.setFillColor(sf::Color(50, 50, 50, 150));
-    frame.setOutlineColor(sf::Color::Cyan);
+    frame.setFillColor(sf::Color(50, 50, 50, 90));
+    frame.setOutlineColor(sf::Color(153, 255, 255));
     frame.setOutlineThickness(4.f);
     window.draw(frame);
 
