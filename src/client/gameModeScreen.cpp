@@ -155,9 +155,8 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
             packet >> gamePort >> idPlayer;
             
             sf::Socket::Status status;
-            while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done); //Tries to connect to GameServ in a loop
-            std::cout<<"je suis connecté à gameServer au port "<< gamePort<< std::endl;
-    
+            while((status = gameServer.connect("127.0.0.1", gamePort)) != sf::Socket::Done); //Tries to connect to GameServ in a infinite loop
+
             StatusInternetCode statusInternetCode;
             std::string isPlayerObserver;
             TypeGameId typeGameId;
@@ -192,7 +191,7 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
             packet.clear();
 
             if (statusInternetCode == StatusInternetCode::SUCCESS_OK) {
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::MatchmakingScreen);
+                screenManager -> setCurrentScreen(ScreenManager::TypeScreen::MatchmakingScreen);
                 MatchmakingScreen* matchmakingScreen = dynamic_cast<MatchmakingScreen*>(&screenManager->getCurrentScreen());
                 if (matchmakingScreen) {
                     matchmakingScreen->setGamePort(gamePort);
