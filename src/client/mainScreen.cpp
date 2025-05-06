@@ -1,7 +1,7 @@
 #include "../include/mainScreen.hpp"
 
 
-MainScreen::MainScreen(ScreenManager* screenManager){
+MainScreen::MainScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& serverDB){
     //init Button
     //Games Button 
     TextButtonConfig configGamesButton = {
@@ -53,7 +53,9 @@ MainScreen::MainScreen(ScreenManager* screenManager){
             .position = sf::Vector2f(790, 450),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 105, 97),
-            .callback = [screenManager](){
+            .callback = [screenManager, &serverGameController, &serverDB](){
+                serverGameController.disconnect();
+                serverDB.disconnect();
                 exit(0);
             },
         },

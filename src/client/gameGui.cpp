@@ -1,7 +1,7 @@
 #include "../include/gameGui.hpp"
 
 GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states, sf::TcpSocket& serverDB, std::string& currentUsername) 
-    : gameServer(gameServer), target(target), states(states), serverDB(serverDB),currentUsername(currentUsername){}
+    : gameServer(gameServer), target(target), states(states), serverDB(serverDB), currentUsername(currentUsername){}
 
 GameGui::~GameGui() {
     gameServer.disconnect();
@@ -124,7 +124,6 @@ void GameGui::sendInputToServer(char input) {
                 packet << "Update score for LB" << currentUsername << scores[0];
                 serverDB.send(packet);
             }
-            serverDB.disconnect();
             drawGameOver();
             gameServer.disconnect();
             window->close();

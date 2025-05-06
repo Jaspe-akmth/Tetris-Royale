@@ -15,14 +15,13 @@ private:
     sf::RenderStates states;
     sf::TcpSocket& gameServer;
     sf::TcpSocket& serverDB;
-    std::string currentUsername;
+    std::string& currentUsername;
     
     // int idPlayer;
     // int nbPlayer;
     // bool isPlayer;
     std::vector<Grid> grids;
-    std::vector<int> scores;
-    std::vector<int> combos;
+    std::vector<int> scores, combos;
 
     int cellSize = 50;
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
