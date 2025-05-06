@@ -14,17 +14,22 @@ private:
     sf::RenderTarget& target;
     sf::RenderStates states;
     sf::TcpSocket& gameServer;
+    sf::TcpSocket& serverDB;
+    std::string currentUsername;
     
-    int idPlayer;
-    int nbPlayer;
-    bool isPlayer;
+    // int idPlayer;
+    // int nbPlayer;
+    // bool isPlayer;
+    std::vector<Grid> grids;
+    std::vector<int> scores;
+    std::vector<int> combos;
 
     int cellSize = 50;
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states);
+    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states, sf::TcpSocket& serverDB, std::string& currentUsername);
     ~GameGui();
 
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;

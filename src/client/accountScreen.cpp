@@ -46,15 +46,15 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                         packet << "New Account" << username << password;
                         serverDB.send(packet);
                         packet.clear();
-                        StatusInternetCode status;
+                        //StatusInternetCode status;
 
                         if (serverDB.receive(packet) == sf::Socket::Done) {
                             ResourceManager::getInstance().playSound("right");
-                            packet >> status;
-                            serverDB.disconnect();
+                            //packet >> status;
+                            //serverDB.disconnect();
                         }
-                        serverDB.disconnect();
-                        screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
+                        //serverDB.disconnect();
+                        //screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
                     }
             },
             .string = "Create",

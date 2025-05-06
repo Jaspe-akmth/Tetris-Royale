@@ -30,7 +30,7 @@ int main(){
         GameModeScreen* gameModeScreen = dynamic_cast<GameModeScreen*>(&screenManager.getCurrentScreen());
 
         if (gameModeScreen && gameModeScreen->getLaunchGame()) {
-            GameGui gameGui(gameServer, window, sf::RenderStates::Default);
+            GameGui gameGui(gameServer, window, sf::RenderStates::Default, serverDB, currentUsername);
             ResourceManager::getInstance().stopMusic();
 
             gameGui.startGame();

@@ -1,7 +1,7 @@
 #include "../include/gameGui.hpp"
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states) 
-    : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states, sf::TcpSocket& serverDB, std::string& currentUsername) 
+    : gameServer(gameServer), target(target), states(states), serverDB(serverDB),currentUsername(currentUsername){}
 
 GameGui::~GameGui() {
     gameServer.disconnect();
@@ -119,6 +119,12 @@ void GameGui::sendInputToServer(char input) {
         StatusInternetCode status;
         packet >> status;
         if (status == StatusInternetCode::END_OF_GAME) {
+            if (grids.size()==1){
+                packet.clear();
+                packet << "Update score for LB" << currentUsername << scores[0];
+                serverDB.send(packet);
+            }
+            serverDB.disconnect();
             drawGameOver();
             gameServer.disconnect();
             window->close();
@@ -193,8 +199,8 @@ void GameGui::startGame() {
         packet << "Get Game";
         gameServer.send(packet);
 
-        std::vector<Grid> grids;
-        std::vector<int> combos, scores;
+        // std::vector<Grid> grids;
+        // std::vector<int> combos, scores;
 
         StatusInternetCode status;
         if (gameServer.receive(packet) == sf::Socket::Done) {
@@ -205,11 +211,11 @@ void GameGui::startGame() {
                 //applyBonusLightning(grids[0], *window);
                 drawHUD(*window, states, scores, combos);
             }
-            else if(status == StatusInternetCode::END_OF_GAME) {
-                drawGameOver();
-                gameServer.disconnect();
-                return;
-            }
+            // else if(status == StatusInternetCode::END_OF_GAME) {
+            //     drawGameOver();
+            //     gameServer.disconnect();
+            //     return;
+            // }
         }
 
         sf::Time elapsed = clock.getElapsedTime();
