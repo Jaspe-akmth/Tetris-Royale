@@ -8,7 +8,7 @@
 
 class ScreenManager{
 public:
-    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, sf::TcpSocket& gameServer, std::string& currentUsername);
+    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername);
     ~ScreenManager();
 
     sf::RenderWindow& getWindow();
@@ -23,7 +23,9 @@ public:
         ListFriendsScreen,
         FriendsScreen,
         ManageChatScreen,
-        LeaderboardScreen
+        LeaderboardScreen,
+        MatchmakingScreen,
+        JoinGameScreen
     };
     Screen& getCurrentScreen();
     void setCurrentScreen(TypeScreen newScreen);

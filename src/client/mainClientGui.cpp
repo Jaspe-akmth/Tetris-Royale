@@ -14,7 +14,6 @@ int main(){
 
     sf::RenderWindow window(sf::VideoMode(1920, 1080), "Tetris Royal 99");
 
-
     sf::TcpSocket serverDB, serverGameController, gameServer;
     sf::Packet packet;
     ScreenManager screenManager(window, serverDB, serverGameController, gameServer, currentUsername);
@@ -27,14 +26,13 @@ int main(){
 
     while (window.isOpen()) {
         sf::Event event;
-        GameModeScreen* gameModeScreen = dynamic_cast<GameModeScreen*>(&screenManager.getCurrentScreen());
+        MatchmakingScreen* matchmakingScreen = dynamic_cast<MatchmakingScreen*>(&screenManager.getCurrentScreen());
 
-        if (gameModeScreen && gameModeScreen->getLaunchGame()) {
-            GameGui gameGui(gameServer, window, sf::RenderStates::Default);
+        if (matchmakingScreen && matchmakingScreen->getLaunchGame()) {
+            GameGui gameGui(gameServer, window, sf::RenderStates::Default, matchmakingScreen->getIdPlayer());
             ResourceManager::getInstance().stopMusic();
-
             gameGui.startGame();
-            gameModeScreen->setLaunchGame(false);
+            matchmakingScreen->setLaunchGame(false);
             screenManager.setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
         } else {
             window.waitEvent(event);

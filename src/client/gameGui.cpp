@@ -1,6 +1,7 @@
 #include "../include/gameGui.hpp"
+#include <iostream>
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states) 
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target, const sf::RenderStates states, int idPlayer) 
     : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
 
 GameGui::~GameGui() {
@@ -10,12 +11,12 @@ GameGui::~GameGui() {
 //overload Draw pour faire: target.draw(grid,states)
 void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid, sf::Vector2f origin) {
     // Réduire la taille des carrés en ajustant les dimensions
-    float reducedCellSize = cellSize * 0.8f; // Réduction à 80% de la taille originale
+    float reducedCellSize = CELL_SIZE * 0.8f; // Réduction à 80% de la taille originale
     sf::RectangleShape rect(sf::Vector2f(reducedCellSize - 2, reducedCellSize - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
             const Cell& cell = grid[y][x];
-            rect.setPosition(origin.x + x * reducedCellSize, origin.y + y * reducedCellSize);
+            rect.setPosition(origin.x + x * CELL_SIZE, origin.y + y * CELL_SIZE);
             if (!cell.getIsPiece()) {
                 rect.setFillColor(sf::Color::Black);
             } else {
@@ -39,7 +40,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     float rowSpacing = 1200.f; // Espacement ligne grilles adverses
 
     for (size_t i = 0; i < grids.size(); ++i) {
-        if (i == 0) {
+        if (i == idPlayer) {
             // Grille du joueur
             drawGrid(*window, states, grids[i], playerOrigin);
         } else {
@@ -128,7 +129,7 @@ void GameGui::sendInputToServer(char input) {
 }
 
 void GameGui::startGame() {
-    std::cout<<"Starting game..."<<std::endl;
+    std::cout << "Starting game..." << std::endl;
     sf::Text title("Game", font, 50);
     title.setFillColor(sf::Color::White);
     title.setPosition(target.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
@@ -146,6 +147,7 @@ void GameGui::startGame() {
     chronoText.setCharacterSize(30);
     chronoText.setFillColor(sf::Color::White);
     chronoText.setPosition(10, 10);
+
     std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
     
     ResourceManager::getInstance().playMusic("in-game");
@@ -344,7 +346,6 @@ void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     // Facultatif : attendre légèrement avant la suite
     sf::sleep(sf::milliseconds(150));
 }
-
 void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
     int width = grid.getWidth();
     int height = grid.getHeight();

@@ -8,23 +8,25 @@
 #include "resourceManager.hpp"
 #include <unordered_map>
 #include "grid.hpp"
+#include "screen.hpp"
 
-class GameGui {
+const int CELL_SIZE = 50;
+
+class GameGui{
 private:
     sf::RenderTarget& target;
     sf::RenderStates states;
     sf::TcpSocket& gameServer;
-    
-    int idPlayer;
-    int nbPlayer;
-    bool isPlayer;
 
-    int cellSize = 50;
+    int nbPlayer;
+    bool isPlayer;    
+    int idPlayer;
+
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states);
+    GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target, const sf::RenderStates states, int idPlayer);
     ~GameGui();
 
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
@@ -39,5 +41,6 @@ public:
     void applyBonusLightning(Grid& grid, sf::RenderWindow& window);
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
-    void displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration);
-    };
+    void displayStatusPanel(sf::RenderWindow& window, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
+
+};
