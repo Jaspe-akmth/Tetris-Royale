@@ -164,29 +164,23 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
             if(isPlayer)
             {
                 packet.clear();
-                std::cout << "je vais dire à serverGame que je suis joueur" << std::endl;
                 packet << "Be Player" << currentUsername; 
                 gameServer.send(packet);
                 packet.clear();
                 if (gameServer.receive(packet) == sf::Socket::Done){
-                    std::cout << "j'ai bien recu de gameServer" << std::endl; 
                     if (!packet.endOfPacket()){
-                        std::cout<< "J'ai bien statusInternetCode" << std::endl;
                         packet >> statusInternetCode;
                     }
                     if (!packet.endOfPacket()){
                         packet >> isPlayerObserver;
-                        std::cout << "j'ai suis bien un : " << isPlayerObserver <<std::endl;
                     }
                     if (!packet.endOfPacket()){
                         packet >> typeGameId;
-                        std::cout<< "il y a bien un typeGameId" << std::endl;
                     }
                 }
             }
             else
             {
-                std::cout << "je ne rentre pas comme un enculé dans observer" << std::endl;
                 packet.clear();
                 packet << "Be Observer" << currentUsername; 
                 gameServer.send(packet);
@@ -195,14 +189,14 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
                     packet >> statusInternetCode;
                 }
             }
-            //running = false; //TODO should be stopped when the game is launch not at matchmaking
-            // matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
             packet.clear();
-            if (statusInternetCode == StatusInternetCode::SUCCESS_OK){
-                std::cout<< "je vais allumer le matchmakingScreen" << std::endl;
-                screenManager -> setCurrentScreen(ScreenManager::TypeScreen::MatchmakingScreen);
-                std::cout <<"je suis après setCurrentScreen"<<std::endl;
-                std::cout <<"je suis après setGameServer"<<std::endl;
+
+            if (statusInternetCode == StatusInternetCode::SUCCESS_OK) {
+                screenManager->setCurrentScreen(ScreenManager::TypeScreen::MatchmakingScreen);
+                MatchmakingScreen* matchmakingScreen = dynamic_cast<MatchmakingScreen*>(&screenManager->getCurrentScreen());
+                if (matchmakingScreen) {
+                    matchmakingScreen->setGamePort(gamePort);
+                }
             }
         }
     }

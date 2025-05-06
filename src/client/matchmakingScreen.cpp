@@ -7,7 +7,6 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(255, 223, 186),
             .callback = [this, screenManager](){
-                std::cout<<"Lancement du jeu"<<std::endl;
                 sf::Packet packet;
                 packet << "Launch";
                 gameServer.send(packet);
@@ -36,6 +35,18 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
     };
     buttonVector.emplace_back(backButton);
 }
+
+void MatchmakingScreen::drawGamePort(sf::RenderTarget& target, sf::RenderStates states) const {
+    sf::Text gamePortText;
+    gamePortText.setFont(ResourceManager::getInstance().getFont("default"));
+    gamePortText.setCharacterSize(30);
+    gamePortText.setFillColor(sf::Color::White);
+    gamePortText.setPosition(600, 200);
+
+    gamePortText.setString("Game Port: " + std::to_string(gamePort)); 
+    target.draw(gamePortText, states);
+}
+
 void MatchmakingScreen::receiveIdPlayer(sf::Packet packet){
     if (gameServer.receive(packet) == sf::Socket::Done) {
         StatusInternetCode status;
@@ -87,6 +98,10 @@ void MatchmakingScreen::draw(sf::RenderTarget& target, sf::RenderStates states) 
         target.draw(button, states);
     }
     drawPlayerObserver(target, states);
+    if (getGamePort() != 0){
+        drawGamePort(target, states);
+    }
+
 
 }
 

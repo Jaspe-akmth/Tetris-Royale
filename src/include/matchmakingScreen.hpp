@@ -13,6 +13,7 @@ class MatchmakingScreen: public Screen{
     private:
         bool launchGame = false;
         int idPlayer = 0;
+        int gamePort = 0;
 
         sf::TcpSocket& gameServer;
         std::vector<std::string> listPlayers;
@@ -32,4 +33,8 @@ class MatchmakingScreen: public Screen{
         int getIdPlayer(){return idPlayer;};
         void setLaunchGame(bool launch){launchGame = launch;};
         bool getLaunchGame(){return launchGame;};
+
+        void drawGamePort(sf::RenderTarget& target, sf::RenderStates states) const;
+        void setGamePort(int port) { gamePort = port; }
+        int getGamePort() const { return gamePort; }   
 };
