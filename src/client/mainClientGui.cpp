@@ -38,7 +38,8 @@ int main(){
         MatchmakingScreen* matchmakingScreen = dynamic_cast<MatchmakingScreen*>(&screenManager.getCurrentScreen());
 
         if (matchmakingScreen && matchmakingScreen->getLaunchGame()) {
-            GameGui gameGui(gameServer, window, sf::RenderStates::Default);
+            std::cout << "idPlayer is : " << matchmakingScreen->getIdPlayer() << std::endl;
+            GameGui gameGui(gameServer, window, sf::RenderStates::Default, matchmakingScreen->getIdPlayer());
             backgroundMusic.stop();
             gameGui.startGame();
             matchmakingScreen->setLaunchGame(false);

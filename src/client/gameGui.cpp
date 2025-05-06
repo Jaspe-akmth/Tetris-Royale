@@ -1,8 +1,8 @@
 #include "../include/gameGui.hpp"
 #include <iostream>
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target,const sf::RenderStates states) 
-    : gameServer(gameServer), target(target), states(states), idPlayer(-1), nbPlayer(0), isPlayer(true) {}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderWindow& target,const sf::RenderStates states, int idPlayer) 
+    : gameServer(gameServer), target(target), states(states), idPlayer(idPlayer) {}
 
 GameGui::~GameGui() {
     gameServer.disconnect();
@@ -39,7 +39,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     float rowSpacing = 1200.f; // Espacement ligne grilles adverses
 
     for (size_t i = 0; i < grids.size(); ++i) {
-        if (i == 0) {
+        if (i == idPlayer) {
             // Grille du joueur
             drawGrid(*window, states, grids[i], playerOrigin);
         } else {

@@ -12,7 +12,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
                 packet << "Launch";
                 gameServer.send(packet);
                 packet.clear();
-                gameServer.receive(packet);
+                receiveIdPlayer(packet);
                 setLaunchGame(true);
             }
         },
@@ -50,6 +50,22 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
         .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(backButton);
+}
+void MatchmakingScreen::receiveIdPlayer(sf::Packet packet){
+    if (gameServer.receive(packet) == sf::Socket::Done) {
+        StatusInternetCode status;
+        packet >> status;
+
+        if (status == StatusInternetCode::LAUNCH) {
+            int idPlayer;
+            packet >> idPlayer;
+            setIdPlayer(idPlayer);
+        } else {
+            std::cout << "Erreur" << std::endl;
+        }
+    } else {
+        std::cout << "Erreur pas de réponse du serveur" << std::endl;
+    }
 }
 
 void MatchmakingScreen::drawPlayerObserver(sf::RenderTarget& target, sf::RenderStates states) const {

@@ -12,6 +12,7 @@
 class MatchmakingScreen: public Screen{
     private:
         bool launchGame = false;
+        int idPlayer = 0;
         bool showPlayerObserver = false;
 
         sf::TcpSocket& gameServer;
@@ -22,11 +23,14 @@ class MatchmakingScreen: public Screen{
         MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket& serverGame, sf::RenderWindow& window);
         ~MatchmakingScreen();
 
+        void receiveIdPlayer(sf::Packet packet);
         void drawPlayerObserver(sf::RenderTarget& target, sf::RenderStates states) const;
         void retrieveMatchmaking();
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+        void setIdPlayer(int id){idPlayer = id;};
+        int getIdPlayer(){return idPlayer;};
         void setLaunchGame(bool launch){launchGame = launch;};
         bool getLaunchGame(){return launchGame;};
 };
