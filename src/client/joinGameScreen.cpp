@@ -3,13 +3,12 @@
 JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& serverGame, std::string& currentUsername){
     TextButtonConfig bePlayerButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(300, 300),
+            .position = sf::Vector2f(1100, 300),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(100, 223, 186),
-            .callback = [this, screenManager]() {
+            .callback = [this]() {
                 std::cout << "Be Player has been clicked" << std::endl;
                 isPlayer = true;
-                hasChosenRole = true;
             }
         },
         .string = "Be Player",
@@ -20,13 +19,12 @@ JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 
     TextButtonConfig beObserverButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(900, 300),
+            .position = sf::Vector2f(1100, 450),
             .size = sf::Vector2f(350, 60),
             .color = sf::Color(100, 223, 186),
-            .callback = [this, screenManager]() {
+            .callback = [this]() {
                 std::cout << "Be Observer has been clicked" << std::endl;
                 isPlayer = false;
-                hasChosenRole = true;
             }
         },
         .string = "Be Observer",
@@ -77,32 +75,20 @@ JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 JoinGameScreen::~JoinGameScreen(){}
 
 void JoinGameScreen::handleEvent(const sf::Event& event){
-    if (!hasChosenRole) {
-        for (size_t i = 0; i < 2; ++i) {
-            buttonVector[i].handleEvent(event);
-        }
-    } else {
-        for (TextButton& button : buttonVector) {
-            button.handleEvent(event);
-        }
-        for (InputBox& box : inputBoxVector) {
-            box.handleEvent(event);
-        }
+    for (TextButton& button : buttonVector) {
+        button.handleEvent(event);
+    }
+    for (InputBox& box : inputBoxVector) {
+        box.handleEvent(event);
     }
 }
 
 void JoinGameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
-    if (!hasChosenRole) {
-        for (size_t i = 0; i < 2; ++i) {
-            target.draw(buttonVector[i], states);
-        }
-    } else {
-        for (const TextButton& button : buttonVector) {
-            target.draw(button, states);
-        }
-        for (const InputBox& box : inputBoxVector) {
-            target.draw(box, states);
-        }
+    for (const TextButton& button : buttonVector) {
+        target.draw(button, states);
+    }
+    for (const InputBox& box : inputBoxVector) {
+        target.draw(box, states);
     }
 }
 

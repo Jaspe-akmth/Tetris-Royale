@@ -20,21 +20,6 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
         .stringColor = sf::Color::Black
     };
     buttonVector.emplace_back(startGameButton);
-
-    TextButtonConfig reloadButton = {
-        .baseConfig{   
-            .position = sf::Vector2f(window.getSize().x/2 - window.getSize().y/2 , 650),
-            .size = sf::Vector2f(350, 60),
-            .color = sf::Color(255, 223, 186),
-            .callback = [this, screenManager](){
-                this->retrieveMatchmaking();
-                showPlayerObserver = true;
-            },
-        },
-        .string = "Reload",
-        .stringColor = sf::Color::Black
-    };
-    buttonVector.emplace_back(reloadButton);
     
     TextButtonConfig backButton = {
         .baseConfig{   
@@ -43,7 +28,7 @@ MatchmakingScreen::MatchmakingScreen(ScreenManager* screenManager, sf::TcpSocket
             .color = sf::Color(255, 223, 186),
             .callback = [this, screenManager](){
                 gameServer.disconnect();
-                screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameModeScreen);
+                screenManager->setCurrentScreen(ScreenManager::TypeScreen::GameMenuScreen);
             }
         },
         .string = "Back",
@@ -73,7 +58,7 @@ void MatchmakingScreen::drawPlayerObserver(sf::RenderTarget& target, sf::RenderS
     playerText.setFont(ResourceManager::getInstance().getFont("default"));
     playerText.setCharacterSize(30);
     playerText.setFillColor(sf::Color::White);
-    playerText.setPosition(100, 100);
+    playerText.setPosition(600, 100);
 
     std::string playerList = "Players: ";
     for (const std::string& player : listPlayers) {
@@ -85,7 +70,7 @@ void MatchmakingScreen::drawPlayerObserver(sf::RenderTarget& target, sf::RenderS
     observerText.setFont(ResourceManager::getInstance().getFont("default"));
     observerText.setCharacterSize(30);
     observerText.setFillColor(sf::Color::White);
-    observerText.setPosition(100, 150);
+    observerText.setPosition(600, 150);
     
     std::string observerList = "Observers: ";
     for (const std::string& observer : listObservers) {
@@ -101,9 +86,7 @@ void MatchmakingScreen::draw(sf::RenderTarget& target, sf::RenderStates states) 
     for(TextButton button:buttonVector){
         target.draw(button, states);
     }
-    if (showPlayerObserver) {
-        drawPlayerObserver(target, states);
-    }
+    drawPlayerObserver(target, states);
 
 }
 

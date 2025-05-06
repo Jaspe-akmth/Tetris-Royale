@@ -10,6 +10,38 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
     };
     inputBoxVector.emplace_back(nbPlayerConfig);
 
+    TextButtonConfig bePlayerButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(1100, 300),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(100, 223, 186),
+            .callback = [this]() {
+                std::cout << "Be Player has been clicked" << std::endl;
+                isPlayer = true;
+            }
+        },
+        .string = "Be Player",
+        .font = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(bePlayerButtonConfig);
+
+    TextButtonConfig beObserverButtonConfig = {
+        .baseConfig = {
+            .position = sf::Vector2f(1100, 450),
+            .size = sf::Vector2f(350, 60),
+            .color = sf::Color(100, 223, 186),
+            .callback = [this]() {
+                std::cout << "Be Observer has been clicked" << std::endl;
+                isPlayer = false;
+            }
+        },
+        .string = "Be Observer",
+        .font = &ResourceManager::getInstance().getFont("default"),
+        .stringColor = sf::Color::Black,
+    };
+    buttonVector.emplace_back(beObserverButtonConfig);
+
     TextButtonConfig endlessButtonConfig = {
         .baseConfig = {
             .position = sf::Vector2f(620, 150),

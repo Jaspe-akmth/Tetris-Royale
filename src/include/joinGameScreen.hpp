@@ -6,7 +6,6 @@ class JoinGameScreen: public Screen{
         std::vector<TextButton> buttonVector;
         std::vector<InputBox> inputBoxVector;
         bool isPlayer = true;
-        bool hasChosenRole = false;
     public:
         JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& serverGame, std::string& currentUsername);
         ~JoinGameScreen();
