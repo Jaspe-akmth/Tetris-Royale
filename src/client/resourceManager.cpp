@@ -46,6 +46,7 @@ const sf::Font& ResourceManager::getFont(const std::string& nameOfFont) const{
 const sf::Texture& ResourceManager::getTexture(const std::string& nameOfTexture) const{
     if(textureMap.find(nameOfTexture) != textureMap.end())
         return textureMap.at(nameOfTexture);
+    //rajouté un else pour ne plus avoir le warning
 }
 
 void ResourceManager::playSound(const std::string& soundName){

@@ -60,7 +60,8 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
             }
             for(size_t i = 0; i < games.size(); ++i)
             {
-                if(i != targetedPlayer)
+                size_t targetedPlayerTransformed =  static_cast<size_t>(targetedPlayer);
+                if(i != targetedPlayerTransformed)
                 {
                     games[i].executePower(effectivePower);
                 }

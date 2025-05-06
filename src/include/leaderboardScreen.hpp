@@ -12,10 +12,10 @@ class LeaderboardScreen: public Screen{
 private:
     std::vector<std::pair<std::string, int>> fetchLeaderboard(sf::TcpSocket& serverDB);
     void displayLeaderboard(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard);
-
+    ScreenManager* screenManager;
     sf::RenderWindow& window;
     sf::TcpSocket& serverDB;
-    ScreenManager* screenManager;
+    
 public:
     LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB);
     ~LeaderboardScreen();

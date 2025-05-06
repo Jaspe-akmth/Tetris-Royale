@@ -1,10 +1,10 @@
 #include "../include/gameGui.hpp"
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states, sf::TcpSocket& serverDB, std::string& currentUsername) 
-    : gameServer(gameServer), target(target), states(states), serverDB(serverDB), currentUsername(currentUsername){}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::RenderStates states) 
+    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), states(states){}
 
 GameGui::~GameGui() {
-    gameServer.disconnect();
+    //gameServer.disconnect();
 }
 
 //overload Draw pour faire: target.draw(grid,states)
@@ -122,7 +122,9 @@ void GameGui::sendInputToServer(char input) {
             if (grids.size()==1){
                 packet.clear();
                 packet << "Update score for LB" << currentUsername << scores[0];
+                serverDB.connect("127.0.0.1", 5000);
                 serverDB.send(packet);
+                serverDB.disconnect();
             }
             drawGameOver();
             gameServer.disconnect();

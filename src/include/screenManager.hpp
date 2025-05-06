@@ -29,8 +29,8 @@ public:
     void setCurrentScreen(TypeScreen newScreen);
 
 private:
-    std::string& currentUsername;
-    TypeScreen currentScreen;
     std::map<TypeScreen, std::shared_ptr<Screen>> dictionaryScreen;
     sf::RenderWindow& window;
+    std::string& currentUsername;
+    TypeScreen currentScreen;
 };

@@ -11,12 +11,12 @@
 
 class GameGui {
 private:
-    sf::RenderTarget& target;
-    sf::RenderStates states;
     sf::TcpSocket& gameServer;
+    sf::RenderTarget& target;
     sf::TcpSocket& serverDB;
     std::string& currentUsername;
-    
+    sf::RenderStates states;   
+
     // int idPlayer;
     // int nbPlayer;
     // bool isPlayer;
@@ -28,7 +28,7 @@ private:
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target,sf::RenderStates states, sf::TcpSocket& serverDB, std::string& currentUsername);
+    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::RenderStates states);
     ~GameGui();
 
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;

@@ -3,8 +3,8 @@
 
 LeaderboardScreen::LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB)
 : screenManager(screenManager),
-  serverDB(serverDB),
-  window(window)
+  window(window),
+  serverDB(serverDB)
 {}
 
 LeaderboardScreen::~LeaderboardScreen(){}
