@@ -4,7 +4,7 @@
 #include "screenManager.hpp"
 #include "textButton.hpp"
 #include "globalState.hpp"
-
+#include <SFML/Network.hpp>
 
 class MainScreen:public Screen{
     std::vector<TextButton> buttonVector;

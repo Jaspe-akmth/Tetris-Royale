@@ -4,7 +4,7 @@
 ScreenManager::ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername)
         : window(window), currentUsername(currentUsername), currentScreen(TypeScreen::AccountScreen)
 {
-    dictionaryScreen[TypeScreen::MainScreen] = std::make_shared<MainScreen>(this, serverGameController);
+    dictionaryScreen[TypeScreen::MainScreen] = std::make_shared<MainScreen>(this, serverGameController, serverDB);
     dictionaryScreen[TypeScreen::AccountScreen] = std::make_shared<AccountScreen>(this, serverDB, serverGameController, currentUsername);
     dictionaryScreen[TypeScreen::GameMenuScreen] = std::make_shared<GameMenuScreen>(this);
     dictionaryScreen[TypeScreen::GameModeScreen] = std::make_shared<GameModeScreen>(this, serverDB, serverGameController, gameServer, currentUsername); //TODO
