@@ -48,7 +48,6 @@ JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serv
                 sf::Packet packet;
                 packet << "Join Game"<< std::stoi(this->inputBoxVector[0].getString());
                 if (typeid(int) == typeid(std::stoi(this->inputBoxVector[0].getString()))){
-                    std::cout<<"j'ai bien tapé un chiffre"<< std::endl;
                 }
                 this->launchMatchmaking(serverGameController, serverGame, packet, screenManager, isPlayer, currentUsername);
             }

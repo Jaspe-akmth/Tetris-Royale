@@ -16,7 +16,6 @@ ServerGame<TypeGame>::~ServerGame()
     template<typename TypeGame>
 StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index)
 {
-    std::cout << "je suis dans handleRequest" << std::endl;
     if(request == "Give input")
     {
         int input;
@@ -84,16 +83,12 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
     }
     else if (request == "Get Matchmaking")
     {
-        std::cout <<"je suis dans get Matchmaking" << std::endl; 
         if (gameLaunched)
         {
-            std::cout <<"je ne peux pas rentrer dans gameLaunched" << std::endl; 
             return launch(data, index);
         }
-        std::cout<<"j'emmagasine dans les data"<<std::endl; 
         data << StatusInternetCode::SUCCESS_OK;
         data << playerName << observerName;
-        std::cout<<"on a emmagasiné dans les data"<<std::endl; 
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Launch")
@@ -104,17 +99,14 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
     {
         std::string name;
         args >> name;
-        std::cout << "je suis comme pseudonyme joueur: " << name <<std::endl;
         data << StatusInternetCode::SUCCESS_OK;
         if(playerName.size() + 1 <= maxNbPlayer)
         {
-            std::cout << "Le nombre max de joueur est:" << maxNbPlayer<<std::endl;
             playerName.push_back(name);
             games.push_back(TypeGame());
             //Good idea check implementation due to changes
             if (games.size() != 1)
             {
-                std::cout<<"ne doit pas rentrer dans l'attribution de ta victime favorite" << std::endl; 
                 games.back().setTargetedPlayerSpell(std::rand() % (games.size() -1));
                 if (games.size() == 2)
                 {
@@ -127,7 +119,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         }
         else
         {
-            std::cout << "ne doit pa rentrer dans observer" << std::endl; 
             observerName.push_back(name);
             data << "Observer";
         }
@@ -143,7 +134,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         }
         else if(typeid(TypeGame) == typeid(DuelGame))
         {
-            std::cout << "je suis duel Game" << std::endl;
             typeGameId = TypeGameId::Duel;
         }
         else if(typeid(TypeGame) == typeid(ClassicGame))
@@ -151,7 +141,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
             typeGameId = TypeGameId::Classic;
         }
         data << typeGameId;
-        std::cout << "j'arrive à la fin de be Player" << std::endl;
         return StatusInternetCode::SUCCESS_OK;
     }
     else if(request == "Be Observer")
