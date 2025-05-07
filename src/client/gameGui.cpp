@@ -66,7 +66,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     applyBonusInvertedControls(*window, playerOrigin, 's'); // Exemple d'utilisation de la fonction
 }
 
-void GameGui::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos) {
+void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) {
     for (size_t i = 0; i < scores.size(); ++i) {
         sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
         scoreText.setFillColor(sf::Color::White);
@@ -203,7 +203,7 @@ void GameGui::startGame() {
                 packet >> grids >> combos >> scores;
                 drawGrids(grids);
                 //applyBonusLightning(grids[0], *window);
-                drawHUD(*window, states, scores, combos);
+                drawHUD(scores, combos);
             }
             else if(status == StatusInternetCode::END_OF_GAME) {
                 drawGameOver();
@@ -405,7 +405,6 @@ void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const 
 }
 
 void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
-
     float panelWidth = 300;  // tu peux aussi tester 340 ici
     float panelX = renderWindow.getSize().x - panelWidth - 50;  // ✅ décalage de 50px vers la gauche
     float marginLeft = 20;

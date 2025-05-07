@@ -16,14 +16,15 @@ public:
 
     void handleEvent(const sf::Event& event) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-    void onEnter() override;
 
 private:
     ScreenManager* screenManager;
     std::string& currentUsername;
     sf::TcpSocket& serverDB;
     sf::RenderWindow& window;
+    
+    std::vector<std::string> friendsList;
 
     std::vector<std::string> fetchFriendsList(const std::string& username, sf::TcpSocket& serverDB);
-    void displayFriendsList(sf::RenderWindow& window, const sf::Font& font, std::vector<std::string> friendsList);
+    void displayFriendsList(sf::RenderTarget& target, sf::RenderStates states, std::vector<std::string> friendsList) const;
 };

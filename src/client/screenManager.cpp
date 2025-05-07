@@ -7,7 +7,7 @@ ScreenManager::ScreenManager(sf::RenderWindow& window, sf::TcpSocket& serverDB, 
     dictionaryScreen[TypeScreen::MainScreen] = std::make_shared<MainScreen>(this);
     dictionaryScreen[TypeScreen::AccountScreen] = std::make_shared<AccountScreen>(this, serverDB, serverGameController, currentUsername);
     dictionaryScreen[TypeScreen::GameMenuScreen] = std::make_shared<GameMenuScreen>(this);
-    dictionaryScreen[TypeScreen::GameModeScreen] = std::make_shared<GameModeScreen>(this, serverDB, serverGameController, gameServer, currentUsername); //TODO
+    dictionaryScreen[TypeScreen::GameModeScreen] = std::make_shared<GameModeScreen>(this, serverGameController, gameServer, currentUsername); //TODO
     dictionaryScreen[TypeScreen::FriendsScreen] = std::make_shared<FriendsScreen>(this);
     dictionaryScreen[TypeScreen::AddFriendsScreen] = std::make_shared<AddFriendsScreen>(this, serverDB, currentUsername);
     dictionaryScreen[TypeScreen::ListFriendsScreen] = std::make_shared<ListFriendsScreen>(this, currentUsername, serverDB, window);
@@ -27,9 +27,6 @@ Screen& ScreenManager::getCurrentScreen(){
 
 void ScreenManager::setCurrentScreen(TypeScreen newScreen){
     currentScreen = newScreen;
-
-    auto screenPtr = dictionaryScreen[currentScreen];
-    screenPtr->onEnter();
 }
 
 

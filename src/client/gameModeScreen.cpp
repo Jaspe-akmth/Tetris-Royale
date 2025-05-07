@@ -1,6 +1,6 @@
 #include "../include/gameModeScreen.hpp"
 
-GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername)
+GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername)
 {
     InputBoxConfig nbPlayerConfig = {
             .position = sf::Vector2f(620, 70),

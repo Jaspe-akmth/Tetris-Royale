@@ -10,6 +10,7 @@ ResourceManager::ResourceManager(){
 
     //Texture Loading
     dir = "res/icons/";
+    loadTexture("notFound", dir + "icons8-404-60.png");
     loadTexture("brain", dir + "icons8-brain-48.png");
     loadTexture("skull", dir + "icons8-skull-26.png");
     loadTexture("timer", dir + "icons8-stopwatch-48.png");
@@ -46,6 +47,8 @@ const sf::Font& ResourceManager::getFont(const std::string& nameOfFont) const{
 const sf::Texture& ResourceManager::getTexture(const std::string& nameOfTexture) const{
     if(textureMap.find(nameOfTexture) != textureMap.end())
         return textureMap.at(nameOfTexture);
+    else
+        return textureMap.at("NotFound");
 }
 
 void ResourceManager::playSound(const std::string& soundName){

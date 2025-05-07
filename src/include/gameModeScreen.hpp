@@ -15,7 +15,7 @@ class GameModeScreen: public Screen{
     int maxPlayers = 0;
     void launchMatchmaking(sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, sf::Packet& packet, ScreenManager* ScreenManager, std::string& currentUsername);
     public:
-    GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverDB, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername);
+    GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername);
     ~GameModeScreen();
 
     void handleEvent(const sf::Event& event);

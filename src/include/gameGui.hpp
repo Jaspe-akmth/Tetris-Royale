@@ -18,7 +18,7 @@ private:
     sf::RenderTarget& target;
     sf::RenderStates states;
 
-    unsigned int idPlayer;
+    int idPlayer;
 
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
@@ -30,7 +30,7 @@ public:
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void drawGrids(std::vector<Grid> grids);
-    void drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos);
+    void drawHUD(std::vector<int> scores, std::vector<int> combos);
     void drawGameOver();
     void startGame();
     void sendInputToServer(char input);
