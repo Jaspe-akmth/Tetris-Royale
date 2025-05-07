@@ -25,13 +25,15 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         Power power;
         if (games[numPlayer].getState() == 1)
         {
+            std::cout << "je suis dans le server et j'ai atteint end_of_game" << std::endl;
             data << StatusInternetCode::END_OF_GAME;
+            return StatusInternetCode::END_OF_GAME;
         }
         else
         {
             data << StatusInternetCode::SUCCESS_OK;
+            return StatusInternetCode::SUCCESS_OK;
         } 
-        return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Execute Power")
     {
@@ -167,8 +169,8 @@ void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int
     for(TypeGame& game:games)
     {
         grids.push_back(game.getGrid());
-        combos.push_back(game.getPlayer().combo); //tocheck the necessity of getPlayer
-        scores.push_back(game.getPlayer().score); 
+        combos.push_back(game.getCombo()); //tocheck the necessity of getPlayer
+        scores.push_back(game.getScore()); 
     }
 }
 

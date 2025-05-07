@@ -21,7 +21,6 @@ private:
 
     mutable std::vector<sf::Text> lines;
     mutable std::vector<sf::FloatRect> bounds;
-
 public:
     LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB);
     ~LeaderboardScreen();

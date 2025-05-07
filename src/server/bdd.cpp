@@ -190,6 +190,7 @@ bool DatabaseManager::sendMessage(const std::string& message, const std::string&
 }
 
 void DatabaseManager::updateLeaderboard(const std::string& username, int score) {
+    std::cout << username << ": " << std::to_string(score);  
     const std::string query =
             "INSERT INTO leaderboard (username, score) "
             "VALUES ('" + username + "', " + std::to_string(score) + ") "

@@ -490,7 +490,8 @@ void MenuManager::displayMessage(std::string message) {
         box(messageWin, 0, 0);
 
         while (std::getline(stream, line)) {
-            while (line.length() > width - textStartX - 2) {
+            size_t endOfLine = static_cast<size_t>(width - textStartX - 2);
+            while (line.length() > endOfLine){
                 std::string part = line.substr(0, width - textStartX - 2);
                 mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
                 wrefresh(messageWin);

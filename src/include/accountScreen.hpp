@@ -3,7 +3,7 @@
 #include "inputBox.hpp"
 #include "screenManager.hpp"
 #include "serverConst.hpp"
-#include "SFML/Network.hpp"
+#include <SFML/Network.hpp>
 
 #include <vector>
 #include <string>

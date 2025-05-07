@@ -26,18 +26,16 @@ private:
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
     std::vector<std::string> wrapText(const std::string& text, unsigned maxWidth, const sf::Font& font, unsigned fontSize) const;
-
     sf::TcpSocket& serverDB;
     std::string& currentUsername;
 
     sf::Font font;
     sf::Text title;
     sf::RectangleShape background;
-
     bool isFocused;
     InputBox inputBox;
-
     TextButton sendButton;
+
 
     IconButton scrollUpButton;
     IconButton scrollDownButton;
