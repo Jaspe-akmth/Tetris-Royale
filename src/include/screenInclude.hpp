@@ -10,3 +10,6 @@
 #include "deleteFriendsScreen.hpp"
 #include "listFriendsScreen.hpp"
 #include "leaderboardScreen.hpp"
+#include "matchmakingScreen.hpp"
+#include "joinGameScreen.hpp"
+#include "gameGui.hpp"

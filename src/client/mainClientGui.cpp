@@ -14,7 +14,6 @@ int main(){
 
     sf::RenderWindow window(sf::VideoMode(1920, 1080), "Tetris Royal 99");
 
-
     sf::TcpSocket serverDB, serverGameController, gameServer;
     sf::Packet packet;
     ScreenManager screenManager(window, serverDB, serverGameController, gameServer, currentUsername);
@@ -27,21 +26,36 @@ int main(){
 
     while (window.isOpen()) {
         sf::Event event;
-        GameModeScreen* gameModeScreen = dynamic_cast<GameModeScreen*>(&screenManager.getCurrentScreen());
+        MatchmakingScreen* matchmakingScreen = dynamic_cast<MatchmakingScreen*>(&screenManager.getCurrentScreen());
 
-        if (gameModeScreen && gameModeScreen->getLaunchGame()) {
-            GameGui gameGui(gameServer, window, serverDB, currentUsername, serverGameController, sf::RenderStates::Default);
+        if (matchmakingScreen && matchmakingScreen->getLaunchGame()) {
+            GameGui gameGui(gameServer, window, serverDB, currentUsername, serverGameController, sf::RenderStates::Default, matchmakingScreen->getIdPlayer());
             ResourceManager::getInstance().stopMusic();
-
             gameGui.startGame();
-            gameModeScreen->setLaunchGame(false);
+            matchmakingScreen->setLaunchGame(false);
             screenManager.setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
         } else {
             window.waitEvent(event);
-            if (event.type == sf::Event::Closed) {
-                window.close();
+            switch(event.type){
+                case sf::Event::Closed:
+                    window.close();
+                    break;
+                case sf::Event::KeyPressed:
+                    {
+                        switch(event.key.code){
+                            case sf::Keyboard::M:
+                                ResourceManager::getInstance().stopMusic();
+                                break;
+                            default:
+                                break;
+                        }
+                        break;
+                    }
+                default:
+                    screenManager.getCurrentScreen().handleEvent(event);
+                    break;
             }
-            screenManager.getCurrentScreen().handleEvent(event);
+
             if (!currentUsername.empty()) {
                 miniChat.handleEvent(event);
             }
@@ -53,12 +67,12 @@ int main(){
             Screen& currentScreen = screenManager.getCurrentScreen();
 
             if (!dynamic_cast<FriendsScreen*>(&currentScreen) &&
-                !dynamic_cast<AddFriendsScreen*>(&currentScreen) &&
-                !dynamic_cast<DeleteFriendsScreen*>(&currentScreen) &&
-                !dynamic_cast<ListFriendsScreen*>(&currentScreen)
-                && !dynamic_cast<LeaderboardScreen*>(&currentScreen)) {
+                    !dynamic_cast<AddFriendsScreen*>(&currentScreen) &&
+                    !dynamic_cast<DeleteFriendsScreen*>(&currentScreen) &&
+                    !dynamic_cast<ListFriendsScreen*>(&currentScreen)
+                    && !dynamic_cast<LeaderboardScreen*>(&currentScreen)) {
                 window.draw(miniChat);
-                }
+            }
         }
         window.display();
     }

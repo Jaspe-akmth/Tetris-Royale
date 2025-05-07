@@ -1,21 +1,20 @@
 #include "../include/gameGui.hpp"
+#include <iostream>
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states) 
-    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states){}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer)
+    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states), idPlayer(idPlayer){}
 
 GameGui::~GameGui() {
     //gameServer.disconnect();
 }
 
 //overload Draw pour faire: target.draw(grid,states)
-void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid, sf::Vector2f origin) {
-    // Réduire la taille des carrés en ajustant les dimensions
-    float reducedCellSize = cellSize * 0.8f; // Réduction à 80% de la taille originale
-    sf::RectangleShape rect(sf::Vector2f(reducedCellSize - 2, reducedCellSize - 2));
+void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin){
+    sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 2, CELL_SIZE - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
         for (int x = 0; x < grid.getWidth(); ++x) {
             const Cell& cell = grid[y][x];
-            rect.setPosition(origin.x + x * reducedCellSize, origin.y + y * reducedCellSize);
+            rect.setPosition(origin.x + x * CELL_SIZE, origin.y + y * CELL_SIZE);
             if (!cell.getIsPiece()) {
                 rect.setFillColor(sf::Color::Black);
             } else {
@@ -39,7 +38,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     float rowSpacing = 1200.f; // Espacement ligne grilles adverses
 
     for (size_t i = 0; i < grids.size(); ++i) {
-        if (i == 0) {
+        if (static_cast<int>(i) == idPlayer) {
             // Grille du joueur
             drawGrid(*window, states, grids[i], playerOrigin);
         } else {
@@ -67,7 +66,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     applyBonusInvertedControls(*window, playerOrigin, 's'); // Exemple d'utilisation de la fonction
 }
 
-void GameGui::drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos) {
+void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) {
     for (size_t i = 0; i < scores.size(); ++i) {
         sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
         scoreText.setFillColor(sf::Color::White);
@@ -136,7 +135,7 @@ void GameGui::sendInputToServer(char input, bool& gameFinished){
 }
 
 void GameGui::startGame() {
-    std::cout<<"Starting game..."<<std::endl;
+    std::cout << "Starting game..." << std::endl;
     sf::Text title("Game", font, 50);
     title.setFillColor(sf::Color::White);
     title.setPosition(target.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
@@ -154,6 +153,7 @@ void GameGui::startGame() {
     chronoText.setCharacterSize(30);
     chronoText.setFillColor(sf::Color::White);
     chronoText.setPosition(10, 10);
+
     std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
     
     ResourceManager::getInstance().playMusic("in-game");
@@ -163,6 +163,7 @@ void GameGui::startGame() {
         sf::Event event;
         if (window->pollEvent(event)) {
             if (event.type == sf::Event::Closed){
+                //TODO ToChek
                 gameServer.disconnect();    
                 serverDB.disconnect();
                 serverGameController.disconnect();
@@ -225,7 +226,7 @@ void GameGui::startGame() {
                 // std::cout<<"le score est de: " << scores[0] << std::endl;
                 drawGrids(grids);
                 //applyBonusLightning(grids[0], *window);
-                drawHUD(*window, states, scores, combos);
+                drawHUD(scores, combos);
             }
             // else if(status == StatusInternetCode::END_OF_GAME) {
             //     drawGameOver();
@@ -366,7 +367,6 @@ void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     // Facultatif : attendre légèrement avant la suite
     sf::sleep(sf::milliseconds(150));
 }
-
 void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
     int width = grid.getWidth();
     int height = grid.getHeight();
@@ -428,7 +428,6 @@ void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const 
 }
 
 void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
-
     float panelWidth = 300;  // tu peux aussi tester 340 ici
     float panelX = renderWindow.getSize().x - panelWidth - 50;  // ✅ décalage de 50px vers la gauche
     float marginLeft = 20;

@@ -10,10 +10,12 @@
 
 class GameMenuScreen : public Screen {
     std::vector<TextButton> buttonVector;
+    bool isPlayer = false;
     public:
         GameMenuScreen(ScreenManager* screenManager);
         ~GameMenuScreen();
 
+        void setIsPlayer(bool value) { isPlayer = value; }
         void handleEvent(const sf::Event& event) override;
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };

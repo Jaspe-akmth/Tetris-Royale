@@ -26,7 +26,6 @@ private:
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
     std::vector<std::string> wrapText(const std::string& text, unsigned maxWidth, const sf::Font& font, unsigned fontSize) const;
-    
     sf::TcpSocket& serverDB;
     std::string& currentUsername;
 
@@ -36,6 +35,7 @@ private:
     bool isFocused;
     InputBox inputBox;
     TextButton sendButton;
+
 
     IconButton scrollUpButton;
     IconButton scrollDownButton;
@@ -47,9 +47,8 @@ private:
     std::vector<std::string> allWrappedLines;
     int maxVisibleLines = 20;
 
-    
-    std::thread fetchThread;
     std::atomic<bool> running;
+    std::thread fetchThread;
 
     bool firstDrawDone = false;
 

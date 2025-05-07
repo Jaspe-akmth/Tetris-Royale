@@ -2,13 +2,11 @@
 #include <memory>
 #include <map>
 #include "screenInclude.hpp"
-//#include "endlessGame.hpp"
-//#include "serverConst.hpp"
 #include <SFML/Network.hpp>
 
 class ScreenManager{
 public:
-    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& gameSocket, sf::TcpSocket& gameServer, std::string& currentUsername);
+    ScreenManager(sf::RenderWindow& window, sf::TcpSocket& dbSocket, sf::TcpSocket& serverGameController, sf::TcpSocket& gameServer, std::string& currentUsername);
     ~ScreenManager();
 
     sf::RenderWindow& getWindow();
@@ -23,14 +21,16 @@ public:
         ListFriendsScreen,
         FriendsScreen,
         ManageChatScreen,
-        LeaderboardScreen
+        LeaderboardScreen,
+        MatchmakingScreen,
+        JoinGameScreen
     };
     Screen& getCurrentScreen();
     void setCurrentScreen(TypeScreen newScreen);
 
 private:
-    std::map<TypeScreen, std::shared_ptr<Screen>> dictionaryScreen;
     sf::RenderWindow& window;
     std::string& currentUsername;
     TypeScreen currentScreen;
+    std::map<TypeScreen, std::shared_ptr<Screen>> dictionaryScreen;
 };

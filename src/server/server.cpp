@@ -32,15 +32,8 @@ int Server::main(){
 							data.clear();
 							StatusInternetCode status = handleRequest(request, receivedPacket, data, i);  //TODO
 							addLogs(preLogs, ' ');
-							addLogs(status);/*
-							if (status == StatusInternetCode::IS_MALUS){
-								std::cout << "rentrer dans isMalus" << std::endl;
-								int targetedPlayerSpell;
-								data >> targetedPlayerSpell;
-								std::cout << targetedPlayerSpell << std::endl;
-								clients[targetedPlayerSpell] -> send(data); 
-							}*/
-							addLogs("envoie les données");
+							addLogs(status);
+                            addLogs("envoie les données");
 							clients[i]->send(data);
 						}
 						else if(clients[i] -> receive(receivedPacket) == sf::Socket::Disconnected){

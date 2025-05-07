@@ -11,8 +11,6 @@ ServerGame<TypeGame>::~ServerGame()
 {
 }
 
-
-
     template<typename TypeGame>
 StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index)
 {
@@ -62,8 +60,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
             }
             for(size_t i = 0; i < games.size(); ++i)
             {
-                size_t targetedPlayerTransformed =  static_cast<size_t>(targetedPlayer);
-                if(i != targetedPlayerTransformed)
+                if(static_cast<int>(i) != targetedPlayer)
                 {
                     games[i].executePower(effectivePower);
                 }
@@ -104,7 +101,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         args >> name;
         data << StatusInternetCode::SUCCESS_OK;
         if(playerName.size() + 1 <= maxNbPlayer)
-
         {
             playerName.push_back(name);
             games.push_back(TypeGame());
@@ -122,7 +118,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 
         }
         else
-
         {
             observerName.push_back(name);
             data << "Observer";

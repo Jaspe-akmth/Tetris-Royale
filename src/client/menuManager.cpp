@@ -244,9 +244,7 @@ std::pair<std::string, std::string> MenuManager::accountForm() {
     return {username, password};
 }
 
-
 std::string MenuManager::manageFriendsForm() {
-
     std::string username;
     std::vector<FIELD*> fields;
 
@@ -327,9 +325,7 @@ std::string MenuManager::manageFriendsForm() {
     return username;
 }
 
-
 void MenuManager::displayFriendsList(std::vector<std::string> friendUsernames){
-
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
@@ -454,7 +450,6 @@ std::string MenuManager::manageChat() {
 }
 
 void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, int>>& leaderboard){
-
     clear();
     printw("=== Leaderboard ===\n");
     for (const auto& entry : leaderboard)
@@ -468,13 +463,12 @@ void MenuManager::displayLeaderboard(const std::vector<std::pair<std::string, in
     clear();
 }
 
-
 void MenuManager::displayMessage(std::string message) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
 
-    int width = std::min(40, maxX - 4);
+    long unsigned int width = std::min(40, maxX - 4);
     int height = std::min(10, maxY - 2);
 
     int startY = 2;
@@ -486,7 +480,7 @@ void MenuManager::displayMessage(std::string message) {
 
     int paddingSize = 6;
 
-    int textStartX = 4 + paddingSize;
+    long unsigned int textStartX = 4 + paddingSize;
 
     auto displayMessages = [&]() {
         std::istringstream stream(message);
@@ -519,8 +513,6 @@ void MenuManager::displayMessage(std::string message) {
     delwin(messageWin);
     wrefresh(menuWindow);
 }
-
-
 
 MenuManager::~MenuManager(){
     for (auto& menu : getMenus())

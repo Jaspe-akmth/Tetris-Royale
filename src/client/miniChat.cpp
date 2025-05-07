@@ -133,9 +133,6 @@ void MiniChat::handleEvent(const sf::Event& event) {
     scrollDownButton.handleEvent(event);
 }
 
-
-
-
 void MiniChat::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(background, states);
     target.draw(title, states);
@@ -231,8 +228,6 @@ const std::vector<sf::Color> predefinedColors = {
         sf::Color(240, 128, 128)
 };
 
-
-
 sf::Color MiniChat::getColorForUsername(const std::string& username) const {
     if (username == currentUsername) {
         return sf::Color(255, 182, 255);
@@ -248,5 +243,3 @@ sf::Color MiniChat::getColorForUsername(const std::string& username) const {
 
     return usernameColorMap[username] = predefinedColors[index];
 }
-
-
