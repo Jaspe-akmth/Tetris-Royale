@@ -1,7 +1,7 @@
 #include "../include/gameGui.hpp"
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::RenderStates states) 
-    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), states(states){}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states) 
+    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states){}
 
 GameGui::~GameGui() {
     //gameServer.disconnect();
@@ -110,7 +110,7 @@ sf::Color GameGui::getColor(const std::string& color) {
     return colorMap[color];
 }
 
-void GameGui::sendInputToServer(char input) {
+void GameGui::sendInputToServer(char input, bool& gameFinished){
     sf::Packet packet;
     packet << "Give input" << input;
     gameServer.send(packet);
@@ -119,21 +119,17 @@ void GameGui::sendInputToServer(char input) {
     if (gameServer.receive(packet) == sf::Socket::Done) {
         StatusInternetCode status;
         packet >> status;
-        std::cout<<"je suis dans give input et mon status internet code est: " << static_cast<int>(status)<<std::endl;
         if (status == StatusInternetCode::END_OF_GAME) {
-            std::cout<<"la taille de ma grille est de: " << grids.size()<<std::endl; 
             if (grids.size()==1){
-                std::cout << "je suis dans sendInputToServer" << std::endl;
                 packet.clear();
                 packet << "Update score for LB" << currentUsername << scores[0];
-                serverDB.connect("127.0.0.1", 5000);
+                //serverDB.connect("127.0.0.1", 5000);
                 serverDB.send(packet);
-                serverDB.disconnect();
             }
             drawGameOver();
             gameServer.disconnect();
-            window->close();
-            return;
+            gameFinished = true;
+            //return;
         }
     }
     packet.clear();
@@ -162,11 +158,16 @@ void GameGui::startGame() {
     
     ResourceManager::getInstance().playMusic("in-game");
 
-    while (window->isOpen()) {
+    bool gameFinished = false;
+    while (window->isOpen()&& !gameFinished) {
         sf::Event event;
         if (window->pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
+            if (event.type == sf::Event::Closed){
+                gameServer.disconnect();    
+                serverDB.disconnect();
+                serverGameController.disconnect();
                 window->close();
+            }
             else if (event.type == sf::Event::KeyPressed) {
                 char input = '\0';
                 if (event.key.code == sf::Keyboard::Z) input = 'z';
@@ -188,14 +189,14 @@ void GameGui::startGame() {
                 
                 
                 if (input != '\0'){
-                    sendInputToServer(input);
+                    sendInputToServer(input, gameFinished);
                 }
             }
         }
 
         //chute pieces
         if (dropPieceClock.getElapsedTime() >= dropPieceInterval) {
-            sendInputToServer('s');
+            sendInputToServer('s', gameFinished);
             dropPieceClock.restart();
         }
 
@@ -216,7 +217,7 @@ void GameGui::startGame() {
         StatusInternetCode status;
         if (gameServer.receive(packet) == sf::Socket::Done) {
             packet >> status;
-            std::cout << "je suis dans startGame et mon status internet code est:" << static_cast<int>(status)<<std::endl;
+            //std::cout << "je suis dans startGame et mon status internet code est:" << static_cast<int>(status)<<std::endl;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
                 // std::cout<< "nombre de grilles:" << grids.size()<<std::endl;

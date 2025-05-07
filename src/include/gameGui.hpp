@@ -15,6 +15,7 @@ private:
     sf::RenderTarget& target;
     sf::TcpSocket& serverDB;
     std::string& currentUsername;
+    sf::TcpSocket& serverGameController;    
     sf::RenderStates states;   
 
     // int idPlayer;
@@ -28,7 +29,7 @@ private:
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::RenderStates states);
+    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states);
     ~GameGui();
 
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
@@ -37,7 +38,7 @@ public:
     void drawHUD(sf::RenderTarget& target, sf::RenderStates states, std::vector<int> scores, std::vector<int> combos);
     void drawGameOver();
     void startGame();
-    void sendInputToServer(char input);
+    void sendInputToServer(char input, bool& isFinished);
     sf::Color getColor(const std::string& color);
     void applyBonusInvertedControls(sf::RenderWindow& window ,sf::Vector2f playerOrigin, char pressedKey) ;
     void applyBonusLightning(Grid& grid, sf::RenderWindow& window);

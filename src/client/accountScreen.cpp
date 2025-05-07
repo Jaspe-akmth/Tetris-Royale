@@ -51,9 +51,9 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                         if (serverDB.receive(packet) == sf::Socket::Done) {
                             ResourceManager::getInstance().playSound("right");
                             //packet >> status;
-                            serverDB.disconnect();
+                            //serverDB.disconnect();
                         }
-                        serverDB.disconnect();
+                        //serverDB.disconnect();
                         //screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
                     }
             },

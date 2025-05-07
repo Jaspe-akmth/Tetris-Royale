@@ -174,11 +174,8 @@ void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int
     for(TypeGame& game:games)
     {
         grids.push_back(game.getGrid());
-        // std::cout<< "nombre de grilles:" << grids.size()<<std::endl;
-        combos.push_back(game.getPlayer().combo); //tocheck the necessity of getPlayer
-        //std::cout<<"le combo est de: " << combos[0] << std::endl;
-        scores.push_back(game.getPlayer().score); 
-        //std::cout<<"le score est de: " << scores[0] << std::endl;
+        combos.push_back(game.getCombo()); //tocheck the necessity of getPlayer
+        scores.push_back(game.getScore()); 
     }
 }
 
