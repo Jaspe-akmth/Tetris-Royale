@@ -136,6 +136,7 @@ void GameGui::sendInputToServer(char input) {
             return;
         }
     }
+    packet.clear();
 }
 
 void GameGui::startGame() {
@@ -208,13 +209,14 @@ void GameGui::startGame() {
         sf::Packet packet;
         packet << "Get Game";
         gameServer.send(packet);
-
+        packet.clear();
         // std::vector<Grid> grids;
         // std::vector<int> combos, scores;
 
         StatusInternetCode status;
         if (gameServer.receive(packet) == sf::Socket::Done) {
             packet >> status;
+            std::cout << "je suis dans startGame et mon status internet code est:" << static_cast<int>(status)<<std::endl;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
                 // std::cout<< "nombre de grilles:" << grids.size()<<std::endl;
@@ -230,7 +232,7 @@ void GameGui::startGame() {
             //     return;
             // }
         }
-
+        packet.clear();
         sf::Time elapsed = clock.getElapsedTime();
         int seconds = static_cast<int>(elapsed.asSeconds());
         int minutes = seconds / 60;

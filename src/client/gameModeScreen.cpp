@@ -160,6 +160,8 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
             }
             //running = false; //TODO should be stopped when the game is launch not at matchmaking
             // matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
+            packet.clear();        
+            gameServer.receive(packet);
         }
     }
     packet.clear();
