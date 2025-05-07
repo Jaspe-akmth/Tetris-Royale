@@ -15,7 +15,6 @@
 #include "../include/serverConst.hpp"
 #include "../include/gameConst.hpp"
 #include "../include/chatManager.hpp"
-#include "../include/globalState.hpp"
 
 template <typename T>
 void addLogs(const T& data, const char end='\n'){

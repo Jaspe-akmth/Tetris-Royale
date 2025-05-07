@@ -29,7 +29,6 @@ void TextButton::updateStringPosition() {
     );
 }
 
-
 std::string TextButton::getString() const{
     return text.getString();
 }
@@ -40,10 +39,6 @@ sf::Color TextButton::getStringColor() const{
 
 Alignment TextButton::getAlignment() const{
     return alignment;
-}
-
-void TextButton::setFontSize(int fontSize) {
-    text.setCharacterSize(fontSize);
 }
 
 void TextButton::setString(const std::string& newString){

@@ -6,19 +6,19 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
       isFocused(false),
       inputBox(InputBoxConfig{
           .position = sf::Vector2f(30, 470),
-          .size = sf::Vector2f(280, 30),
+          .size = sf::Vector2f(260, 50),
           .color = sf::Color::White,
-          .placeholder = "Type a message...",
+          .placeholder = "Type here...",
           .stringColor = sf::Color::Black
       }),
       sendButton(TextButtonConfig{
           .baseConfig = {
-              .position = sf::Vector2f(320, 470),
-              .size = sf::Vector2f(80, 30),
-              .color = sf::Color(128, 204, 98)
+              .position = sf::Vector2f(300, 470),
+              .size = sf::Vector2f(110, 50),
+              .color = sf::Color(230, 200, 255)
           },
           .string = "Send",
-          .stringColor = sf::Color::White
+          .stringColor = sf::Color::Black
       }),
       scrollUpButton(IconButtonConfig{
           .baseConfig = {
@@ -45,12 +45,12 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
 
     // Background
     background.setPosition(20, 20);
-    background.setSize(sf::Vector2f(400, 500));
+    background.setSize(sf::Vector2f(400, 510));
     background.setFillColor(sf::Color(50, 50, 50, 200));
 
     // Title
     title.setFont(font);
-    title.setCharacterSize(24);
+    title.setCharacterSize(30);
     title.setString("Chat");
     title.setFillColor(sf::Color::White);
     title.setPosition(30, 25);
@@ -59,10 +59,6 @@ MiniChat::MiniChat(sf::TcpSocket& serverDBRef, std::string& currentUsernameRef)
     chatLine.setFont(font);
     chatLine.setCharacterSize(fontSize);
     chatLine.setFillColor(sf::Color::White);
-
-    // Set font size for input box and send button
-    inputBox.setFontSize(fontSize);
-    sendButton.setFontSize(fontSize);
 
     // Send button callback
     sendButton.setCallback([this]() {

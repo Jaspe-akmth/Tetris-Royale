@@ -13,12 +13,14 @@ LeaderboardScreen::~LeaderboardScreen(){}
 void LeaderboardScreen::handleEvent(const sf::Event& event) {
     switch(event.type){
         case sf::Event::MouseButtonPressed:
+            isChatBlocked.store(false);
             screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
             break;
-        case sf::Event::MouseButtonReleased:
 
+        case sf::Event::MouseButtonReleased:
             leaderboard = fetchLeaderboard(serverDB);
             break;
+
         case sf::Event::MouseMoved:
             {
                 sf::Vector2f mousePos = {static_cast<float>(event.mouseMove.x), static_cast<float>(event.mouseMove.y)};
@@ -27,6 +29,7 @@ void LeaderboardScreen::handleEvent(const sf::Event& event) {
                         highlighted = static_cast<int>(i);
                     }
                 }
+                break;
             }
 
         default:
@@ -127,7 +130,7 @@ void LeaderboardScreen::displayLeaderboard(sf::RenderTarget& target, sf::RenderS
     }
 
     for (size_t i = 0; i < lines.size(); ++i) {
-        if (i == highlighted) {
+        if (static_cast<int>(i) == highlighted) {
             sf::RectangleShape highlight(sf::Vector2f(bounds[i].width + 20.f, bounds[i].height + 10.f));
             highlight.setFillColor(sf::Color(100, 100, 255, 100));
             highlight.setPosition(bounds[i].left - 10.f, bounds[i].top - 5.f);
@@ -136,49 +139,9 @@ void LeaderboardScreen::displayLeaderboard(sf::RenderTarget& target, sf::RenderS
         target.draw(lines[i], states);
     }
 
-    sf::Text exitText("Press any key to leave...", font, 28);
+    sf::Text exitText("Click anywhere on the screen to leave...", font, 28);
     exitText.setFillColor(sf::Color(200, 200, 200));
     exitText.setPosition(target.getSize().x / 2.f - exitText.getLocalBounds().width / 2.f, frameY + frameHeight + 30.f);
 
     target.draw(exitText, states);
-
-
-    //    window.display();
-    //    bool waiting = true;
-    //
-    //    while (waiting) {
-    //        sf::Event event;
-    //        while (window.pollEvent(event)) {
-    //            if (event.type == sf::Event::Closed) {
-    //                window.close();
-    //                return;
-    //            }
-    //            if (event.type == sf::Event::KeyPressed || event.type == sf::Event::MouseButtonPressed) {
-    //                isChatBlocked.store(false);
-    //                screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
-    //                return;
-    //            }
-    //        }
-    //
-    //
-    //        window.clear(sf::Color::Black);
-    //        window.draw(title);
-    //        window.draw(frame);
-    //
-    //        sf::Vector2i mousePos = sf::Mouse::getPosition(window);
-    //
-    //        //This part should probably be in the handle event
-    //        for (size_t i = 0; i < lines.size(); ++i) {
-    //            if (bounds[i].contains(static_cast<sf::Vector2f>(mousePos))) {
-    //                sf::RectangleShape highlight(sf::Vector2f(bounds[i].width + 20.f, bounds[i].height + 10.f));
-    //                highlight.setFillColor(sf::Color(100, 100, 255, 100));
-    //                highlight.setPosition(bounds[i].left - 10.f, bounds[i].top - 5.f);
-    //                window.draw(highlight);
-    //            }
-    //            window.draw(lines[i]);
-    //        }
-    //
-    //        window.draw(exitText);
-    //        window.display();
-    //    }
 }

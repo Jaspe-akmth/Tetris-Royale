@@ -13,6 +13,7 @@ void ListFriendsScreen::handleEvent(const sf::Event& event) {
     //Warning du handle sera gérer quand j'aurais fait la classe widget et forcerait un vecteur de widget qui pourra être vide 
     switch(event.type){
         case sf::Event::MouseButtonPressed:
+            isChatBlocked.store(false);
             screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);
             break;
         case sf::Event::MouseButtonReleased:
@@ -96,22 +97,8 @@ void ListFriendsScreen::displayFriendsList(sf::RenderTarget& target, sf::RenderS
             break;
     }
 
-    sf::Text exitText("Press any key to leave...", font, 28);
+    sf::Text exitText("Click anywhere on the screen to leave...", font, 28);
     exitText.setFillColor(sf::Color(200, 200, 200));
     exitText.setPosition(target.getSize().x / 2.f - exitText.getLocalBounds().width / 2.f, frameY + frameHeight + 30.f);
     target.draw(exitText, states);
-
-    //    window.display();
-
-    //    bool waiting = true;
-    //    while (waiting) {
-    //        sf::Event event;
-    //        while (window.pollEvent(event)) {
-    //            if (event.type == sf::Event::KeyPressed || event.type == sf::Event::MouseButtonPressed) {
-    //                isChatBlocked.store(false);
-    //                screenManager->setCurrentScreen(ScreenManager::TypeScreen::FriendsScreen);
-    //                return;
-    //            }
-    //        }
-    //    }
 }
