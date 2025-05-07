@@ -154,7 +154,7 @@ void Displayer::displayGame(std::vector<Grid>& grids, std::vector<int> scores, s
 }
 
 void Displayer::displayMatchmaking(std::vector<std::string> usernamesPlayers, std::vector<std::string> usernamesObservers, int gamePort){
-    mvwprintw(matchmakingWindow, 1, 0, ("Id Server : " + std::to_string(gamePort)).c_str());
+    mvwprintw(matchmakingWindow, 1, 0, "Id Server : %d", gamePort);
     mvwprintw(matchmakingWindow, 1, 18, "Waiting for players...");
     mvwprintw(matchmakingWindow, 2, 18, "Current players:");
     for (size_t i = 0; i < usernamesPlayers.size(); ++i) {

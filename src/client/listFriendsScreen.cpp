@@ -47,7 +47,6 @@ std::vector<std::string> ListFriendsScreen::fetchFriendsList(const std::string& 
 void ListFriendsScreen::displayFriendsList(sf::RenderWindow& window, const sf::Font& font, std::vector<std::string> friendsList) {
     window.clear(sf::Color::Black);
 
-
     sf::Text title("~ Friends List ~", font, 60);
     title.setFillColor(sf::Color(153, 255, 255));
     title.setPosition(window.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);

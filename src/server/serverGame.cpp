@@ -11,8 +11,6 @@ ServerGame<TypeGame>::~ServerGame()
 {
 }
 
-
-
     template<typename TypeGame>
 StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index)
 {
@@ -60,7 +58,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
             }
             for(size_t i = 0; i < games.size(); ++i)
             {
-                if(i != targetedPlayer)
+                if(static_cast<int>(i) != targetedPlayer)
                 {
                     games[i].executePower(effectivePower);
                 }

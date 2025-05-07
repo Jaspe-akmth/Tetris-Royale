@@ -14,11 +14,10 @@ const int CELL_SIZE = 40;
 
 class GameGui{
 private:
+    sf::TcpSocket& gameServer;
     sf::RenderTarget& target;
     sf::RenderStates states;
-    sf::TcpSocket& gameServer;
 
-    
     int idPlayer;
 
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);

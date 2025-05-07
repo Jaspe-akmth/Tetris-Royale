@@ -37,27 +37,29 @@ bool InputBox::hovering(sf::Vector2f mousePos) const{
 
 void InputBox::handleEvent(const sf::Event& event){
     switch(event.type){
-    case sf::Event::MouseButtonPressed:
-        {
-            sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
-            if(hovering(mousePosition)){
-                setIsFocused(true);
+        case sf::Event::MouseButtonPressed:
+            {
+                sf::Vector2f mousePosition = sf::Vector2f(event.mouseButton.x, event.mouseButton.y);
+                if(hovering(mousePosition)){
+                    setIsFocused(true);
+                }
+                else{
+                    setIsFocused(false);
+                }
+                break;
             }
-            else{
-                setIsFocused(false);
+        case sf::Event::TextEntered:
+            if (getFocused()){
+                if (event.text.unicode == '\b') {
+                    removeLastChar();
+                }
+                else{
+                    addChar(static_cast<char>(event.text.unicode));
+                }
             }
             break;
-        }
-    case sf::Event::TextEntered:
-        if (getFocused()){
-            if (event.text.unicode == '\b') {
-                removeLastChar();
-            }
-            else{
-                addChar(static_cast<char>(event.text.unicode));
-            }
-        }
-        break;
+        default:
+            break;
     }
 }
 

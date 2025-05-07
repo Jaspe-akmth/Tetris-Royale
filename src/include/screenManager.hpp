@@ -2,8 +2,6 @@
 #include <memory>
 #include <map>
 #include "screenInclude.hpp"
-//#include "endlessGame.hpp"
-//#include "serverConst.hpp"
 #include <SFML/Network.hpp>
 
 class ScreenManager{
@@ -31,8 +29,8 @@ public:
     void setCurrentScreen(TypeScreen newScreen);
 
 private:
+    sf::RenderWindow& window;
     std::string& currentUsername;
     TypeScreen currentScreen;
     std::map<TypeScreen, std::shared_ptr<Screen>> dictionaryScreen;
-    sf::RenderWindow& window;
 };

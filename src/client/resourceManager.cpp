@@ -107,10 +107,10 @@ void ResourceManager::loadMusic(const std::string& name, const std::string& file
 
 void ResourceManager::loadTexture(const std::string& name, const std::string& file){
     sf::Texture texture;
-        if (!texture.loadFromFile(file)) 
-            std::cerr << "Error loading texture:\n" << file << std::endl;
-        else{
-            textureMap[name] = std::move(texture);
-            std::cout << "Texture sucessfully loaded:\n" << file << std::endl;
-        }
+    if (!texture.loadFromFile(file)) 
+        std::cerr << "Error loading texture:\n" << file << std::endl;
+    else{
+        textureMap[name] = std::move(texture);
+        std::cout << "Texture sucessfully loaded:\n" << file << std::endl;
+    }
 }

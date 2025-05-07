@@ -2,7 +2,6 @@
 #include "textButton.hpp"
 #include "inputBox.hpp"
 #include "screenManager.hpp"
-#include "endlessGame.hpp"
 #include "serverConst.hpp"
 #include "SFML/Network.hpp"
 

@@ -1,7 +1,6 @@
 #pragma once
 #include "screenInclude.hpp"
 #include "screenManager.hpp"
-#include "endlessGame.hpp"
 #include "serverConst.hpp"
 #include "globalState.hpp"
 #include <sstream>
@@ -13,9 +12,9 @@ private:
     std::vector<std::pair<std::string, int>> fetchLeaderboard(sf::TcpSocket& serverDB);
     void displayLeaderboard(sf::RenderWindow& window, const sf::Font& font, const std::vector<std::pair<std::string, int>>& leaderboard);
 
-    sf::RenderWindow& window;
-    sf::TcpSocket& serverDB;
     ScreenManager* screenManager;
+    sf::TcpSocket& serverDB;
+    sf::RenderWindow& window;
 public:
     LeaderboardScreen(ScreenManager* screenManager, sf::RenderWindow& window, sf::TcpSocket& serverDB);
     ~LeaderboardScreen();

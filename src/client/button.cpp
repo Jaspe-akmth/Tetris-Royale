@@ -26,6 +26,8 @@ void Button::handleEvent(const sf::Event& event){
                     callback();
                 }
             }
+        default:
+            break;
     }
 }
 

@@ -27,19 +27,20 @@ private:
 
     std::vector<std::string> wrapText(const std::string& text, unsigned maxWidth, const sf::Font& font, unsigned fontSize) const;
 
+    sf::TcpSocket& serverDB;
     std::string& currentUsername;
 
     sf::Font font;
     sf::Text title;
     sf::RectangleShape background;
 
-    IconButton scrollUpButton;
-    IconButton scrollDownButton;
-
     bool isFocused;
     InputBox inputBox;
 
     TextButton sendButton;
+
+    IconButton scrollUpButton;
+    IconButton scrollDownButton;
 
     std::vector<std::pair<std::string, std::string>> chatHistory;
     std::vector<std::pair<std::string, std::string>> cachedChatHistory;
@@ -48,9 +49,8 @@ private:
     std::vector<std::string> allWrappedLines;
     int maxVisibleLines = 20;
 
-    sf::TcpSocket& serverDB;
-    std::thread fetchThread;
     std::atomic<bool> running;
+    std::thread fetchThread;
 
     bool firstDrawDone = false;
 

@@ -19,12 +19,11 @@ public:
     void onEnter() override;
 
 private:
+    ScreenManager* screenManager;
+    std::string& currentUsername;
+    sf::TcpSocket& serverDB;
+    sf::RenderWindow& window;
+
     std::vector<std::string> fetchFriendsList(const std::string& username, sf::TcpSocket& serverDB);
     void displayFriendsList(sf::RenderWindow& window, const sf::Font& font, std::vector<std::string> friendsList);
-
-    sf::RenderWindow& window;
-    sf::TcpSocket& serverDB;
-    std::string& currentUsername;
-    ScreenManager* screenManager;
-
 };

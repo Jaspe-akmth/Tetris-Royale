@@ -1,6 +1,6 @@
 SRCS_TUI= "mainClient menu menuManager displayer chatManager globalState"
 
-SRCS_GUI= "menu menuManager chatManager globalState miniChat displayer mainClientGui button textButton iconButton inputBox screen accountScreen mainScreen friendsScreen addFriendsScreen deleteFriendsScreen  gameMenuScreen gameModeScreen listFriendsScreen leaderboardScreen matchmakingScreen joinGameScreen screenManager resourceManager gameGui "
+SRCS_GUI= "chatManager globalState miniChat mainClientGui button textButton iconButton inputBox screen accountScreen mainScreen friendsScreen addFriendsScreen deleteFriendsScreen  gameMenuScreen gameModeScreen listFriendsScreen leaderboardScreen matchmakingScreen joinGameScreen screenManager resourceManager gameGui "
 
 fake:
 	@echo "To make TUI/GUI/Both use:"

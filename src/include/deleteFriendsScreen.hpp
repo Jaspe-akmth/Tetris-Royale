@@ -2,7 +2,6 @@
 #include "screen.hpp"
 #include "screenManager.hpp"
 
-
 class DeleteFriendsScreen: public Screen{
 private:
     std::vector<TextButton> buttonVector;
