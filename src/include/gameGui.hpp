@@ -18,7 +18,7 @@ private:
     sf::RenderTarget& target;
     sf::RenderStates states;
 
-    int idPlayer;
+    unsigned int idPlayer;
 
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target);
     const sf::Font& font = ResourceManager::getInstance().getFont("default");

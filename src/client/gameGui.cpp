@@ -38,7 +38,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     float rowSpacing = 1200.f; // Espacement ligne grilles adverses
 
     for (size_t i = 0; i < grids.size(); ++i) {
-        if (i == idPlayer) {
+        if (static_cast<int>(i) == idPlayer) {
             // Grille du joueur
             drawGrid(*window, states, grids[i], playerOrigin);
         } else {

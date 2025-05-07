@@ -7,9 +7,11 @@ fake:
 	@echo "    make TUI/GUI/Both"
 
 TUI:
-	make -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_TUI) TYPE=TUI
+	@echo "Making TUI Version"
+	@make --no-print-directory -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_TUI) TYPE=TUI --no-print-directory
 GUI:
-	make -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_GUI) TYPE=GUI
+	@echo "Making GUI Version"
+	@make --no-print-directory -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_GUI) TYPE=GUI 
 Both: GUI TUI
 
 .PHONY: clean
@@ -18,10 +20,3 @@ clean:
 	rm -r ./build
 reset_log:
 	rm -r ./build/log
-
-
-
-
-
-
-
