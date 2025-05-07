@@ -114,12 +114,16 @@ void GameGui::sendInputToServer(char input) {
     sf::Packet packet;
     packet << "Give input" << input;
     gameServer.send(packet);
+    packet.clear();
 
     if (gameServer.receive(packet) == sf::Socket::Done) {
         StatusInternetCode status;
         packet >> status;
+        std::cout<<"je suis dans give input et mon status internet code est: " << static_cast<int>(status)<<std::endl;
         if (status == StatusInternetCode::END_OF_GAME) {
+            std::cout<<"la taille de ma grille est de: " << grids.size()<<std::endl; 
             if (grids.size()==1){
+                std::cout << "je suis dans sendInputToServer" << std::endl;
                 packet.clear();
                 packet << "Update score for LB" << currentUsername << scores[0];
                 serverDB.connect("127.0.0.1", 5000);
@@ -194,6 +198,11 @@ void GameGui::startGame() {
             dropPieceClock.restart();
         }
 
+        //to avoid to push_back a lot of things into vectors
+        grids.clear();
+        combos.clear();
+        scores.clear();
+
         window->clear(sf::Color::Black);
         // Récupérer l'état du jeu
         sf::Packet packet;
@@ -208,6 +217,9 @@ void GameGui::startGame() {
             packet >> status;
             if (status == StatusInternetCode::SUCCESS_OK) {
                 packet >> grids >> combos >> scores;
+                // std::cout<< "nombre de grilles:" << grids.size()<<std::endl;
+                // std::cout<<"le combo est de: " << combos[0] << std::endl;
+                // std::cout<<"le score est de: " << scores[0] << std::endl;
                 drawGrids(grids);
                 //applyBonusLightning(grids[0], *window);
                 drawHUD(*window, states, scores, combos);
