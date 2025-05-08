@@ -17,6 +17,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
     if (request == "Give input") {
         int input;
         args >> input;
+        std::cout << "[SERVER] Received input: " << input << " from player index: " << index << std::endl;
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
         int numPlayer = idPlayer - idOfPlayerTCP.begin();
         games[numPlayer].userAction(input);
@@ -54,6 +55,9 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         Power power;
         int targetedPlayer;
         args >> targetedPlayer >> power;
+        std::cout << "[SERVER] Received Execute Power request: Power = " << static_cast<int>(power)
+              << ", Targeted Player = " << targetedPlayer << std::endl;
+
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), targetedPlayer);
         auto numTargetedPlayer = idPlayer - idOfPlayerTCP.begin();
         //Discusting but we don't have time it's 14-03-25 06:08
