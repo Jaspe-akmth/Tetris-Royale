@@ -2,7 +2,6 @@
 
 int Game::countId = 0;
 
-
 bool Game::checkEndGame(){
     if (tetriminos.isValid()){
         return false;
@@ -41,7 +40,6 @@ void Game::generateNewTetrimino(){
 Grid& Game::getGrid(){
     return grid;
 }
-
 
 void Game::insertTetriminos(){
     grid.setIsPiece(tetriminos.getForm(), true, tetriminos.getColor());
@@ -115,9 +113,6 @@ void Game::userAction(int input){
 			{
 				int direction = (input == 'd')?1:-1;
 				grid.xMove(tetriminos, direction);
-				// 	for(Point& elem:tetriminos.getForm())
-				// 		elem.x += direction;
-				// grid.correctXMove(tetriminos.getForm());
 				break;
 			}
 		case 's':
@@ -154,6 +149,7 @@ Game::~Game(){};
 void Game::setSpeed(float amount){
     speed = amount;
 };
+
 float Game::getSpeed() const{
     return speed;
 }
@@ -164,13 +160,13 @@ void Game::computingScore(int numberLinesBreak){
 	setCombo(getCombo() + 1);
 	switch (numberLinesBreak){
         case 1:
-            setScore(40 * getCombo() + 1);
+            setScore(getScore() + 40 * getCombo() + 1);
             break;
         case 2:
             setScore(getScore() + 100 * getCombo() + 1);
             break;
         case 3:
-            setScore(getScore() + 300* getCombo() + 1);
+            setScore(getScore() + 300 * getCombo() + 1);
             break;
         case 4:
             setScore(getScore() + 1200 * getCombo() + 1);
@@ -180,6 +176,5 @@ void Game::computingScore(int numberLinesBreak){
             setScore(getScore() + 1); // For the landing of a Tertiminos 
             break;
     }
-
 }
 
