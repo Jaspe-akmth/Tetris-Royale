@@ -20,6 +20,7 @@ private:
     std::string& currentUsername;
     sf::TcpSocket& serverGameController;    
     sf::RenderStates states;   
+    TypeGameId gameType;
 
     int idPlayer;
     int nbPlayer;
@@ -32,14 +33,14 @@ private:
     const sf::Font& font = ResourceManager::getInstance().getFont("default");
     sf::Music backgroundMusic;
 public:
-    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer);
+    GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer,TypeGameId gameType);
     ~GameGui();
-
+    void drawWinner();
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void drawGrids(std::vector<Grid> grids);
     void drawHUD(std::vector<int> scores, std::vector<int> combos);
-    void drawGameOver();
+    void drawGameOver(const std::string& message);
     void startGame();
     void sendInputToServer(char input, bool& isFinished);
     sf::Color getColor(const std::string& color);
@@ -48,4 +49,11 @@ public:
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
     void displayStatusPanel(sf::RenderWindow& window, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
+    TypeGameId getGameType() const {
+        return gameType;
+    }
+
+    void setGameType(TypeGameId newGameType) {
+        gameType = newGameType;
+    }
 };

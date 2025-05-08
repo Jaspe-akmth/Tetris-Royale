@@ -31,6 +31,7 @@ class ServerGame: public Server{
 	StatusInternetCode launch(sf::Packet& data, size_t index);
 	void setTypeGame(std::string newTypeGame){typeGame = newTypeGame;} 
 	std::string getTypeGame(){return typeGame;}
+	int getWinningPlayerId();
 
 	public:
 	ServerGame(int port, size_t nbPlayer, std::string typeGame);

@@ -1,8 +1,8 @@
 #include "../include/gameGui.hpp"
 #include <iostream>
 
-GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer)
-    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states), idPlayer(idPlayer){}
+GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer,TypeGameId gameType)
+    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states), idPlayer(idPlayer),gameType(gameType){}
 
 GameGui::~GameGui() {
     //gameServer.disconnect();
@@ -79,11 +79,35 @@ void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) {
         window->draw(comboText);
     }
 }
-
-void GameGui::drawGameOver() {
+void GameGui::drawGameOver(const std::string& message) {
     window->clear(sf::Color::Black);
 
-    sf::Text gameOverText("Game Over", font, 80);
+    sf::Text titleText("Game Over", font, 80);
+    titleText.setFillColor(sf::Color::Red);
+    titleText.setPosition(
+        window->getSize().x / 2.f - titleText.getLocalBounds().width / 2.f,
+        window->getSize().y / 4.f - titleText.getLocalBounds().height / 2.f
+    );
+
+    sf::Text messageText(message, font, 40);
+    messageText.setFillColor(sf::Color::White);
+    messageText.setPosition(
+        window->getSize().x / 2.f - messageText.getLocalBounds().width / 2.f,
+        window->getSize().y / 2.f
+    );
+
+    window->draw(titleText);
+    window->draw(messageText);
+    window->display();
+
+    sf::sleep(sf::seconds(5)); 
+}
+
+
+void GameGui::drawWinner() {
+    window->clear(sf::Color::Black);
+
+    sf::Text gameOverText("Winner", font, 80);
     gameOverText.setFillColor(sf::Color::Red);
     gameOverText.setPosition(window->getSize().x / 2.f - gameOverText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - gameOverText.getLocalBounds().height / 2.f);
 
@@ -109,31 +133,75 @@ sf::Color GameGui::getColor(const std::string& color) {
     return colorMap[color];
 }
 
-void GameGui::sendInputToServer(char input, bool& gameFinished){
+
+void GameGui::sendInputToServer(char input, bool& gameFinished) {
     sf::Packet packet;
     packet << "Give input" << input;
     gameServer.send(packet);
     packet.clear();
 
+    StatusInternetCode status;
     if (gameServer.receive(packet) == sf::Socket::Done) {
-        StatusInternetCode status;
         packet >> status;
+
         if (status == StatusInternetCode::END_OF_GAME) {
-            if (grids.size()==1){
+            if (grids.size() == 1 && gameType == TypeGameId::Endless) {
                 packet.clear();
                 packet << "Update score for LB" << currentUsername << scores[0];
-                //serverDB.connect("127.0.0.1", 5000);
                 serverDB.send(packet);
+                drawGameOver("Fin du mode solo !");
+            } 
+            else if (gameType == TypeGameId::Duel || gameType == TypeGameId::Classic) {
+                int winningPlayerId;
+                std::string winnerName;
+                packet.clear();
+                packet << "Request winner";
+                gameServer.send(packet);
+
+                if (gameServer.receive(packet) == sf::Socket::Done) {
+                    packet >> winningPlayerId >> winnerName;
+                    std::cout << "Received winner ID: " << winningPlayerId << ", Name: " << winnerName << std::endl;
+
+                    if (winningPlayerId == idPlayer) {
+                        drawGameOver("You are the Winner!");
+                    } else {
+                        drawGameOver("Winner: " + winnerName);
+                    }
+                } else {
+                    std::cout << "Failed to receive winner data from server." << std::endl;
+                }
+            } 
+            else if (gameType == TypeGameId::Royal) {
+                std::vector<std::string> podium;
+                packet.clear();
+                packet << "Request royale winners";
+                gameServer.send(packet);
+
+                if (gameServer.receive(packet) == sf::Socket::Done) {
+                    int count;
+                    packet >> count;
+                    for (int i = 0; i < count; ++i) {
+                        std::string name;
+                        packet >> name;
+                        podium.push_back(name);
+                    }
+                }
+
+                std::string message = "Ranking:\n";
+                for (size_t i = 0; i < podium.size(); ++i) {
+                    message += std::to_string(i + 1) + ". " + podium[i] + "\n";
+                }
+
+                drawGameOver(message);
             }
-            drawGameOver();
+
             gameServer.disconnect();
             gameFinished = true;
-            //return;
         }
     }
+
     packet.clear();
 }
-
 void GameGui::startGame() {
     std::cout << "Starting game..." << std::endl;
     sf::Text title("Game", font, 50);
@@ -187,7 +255,14 @@ void GameGui::startGame() {
                 else if (event.key.code == sf::Keyboard::Q) input = 'q';
                 else if (event.key.code == sf::Keyboard::D) input = 'd';
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
-                
+                else if (event.key.code == sf::Keyboard::Num1) input = '1';
+                else if (event.key.code == sf::Keyboard::Num2) input = '2';
+                else if (event.key.code == sf::Keyboard::Num3) input = '3';
+                else if (event.key.code == sf::Keyboard::Num4) input = '4';
+                else if (event.key.code == sf::Keyboard::Num5) input = '5';
+                else if (event.key.code == sf::Keyboard::Num6) input = '6';
+                else if (event.key.code == sf::Keyboard::Num7) input = '7';
+              
                 
                 if (input != '\0'){
                     sendInputToServer(input, gameFinished);

@@ -14,26 +14,39 @@ ServerGame<TypeGame>::~ServerGame()
     template<typename TypeGame>
 StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::Packet& args, sf::Packet& data, size_t index)
 {
-    if(request == "Give input")
-    {
+    if (request == "Give input") {
         int input;
         args >> input;
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
-        int numPlayer = idPlayer - idOfPlayerTCP.begin(); //If error compil switch int -> auto
+        int numPlayer = idPlayer - idOfPlayerTCP.begin();
         games[numPlayer].userAction(input);
-        // give it to right game
-        Power power;
-        if (games[numPlayer].getState() == 1)
-        {
-            std::cout << "je suis dans le server et j'ai atteint end_of_game" << std::endl;
+    
+        // Vérifie la fin individuelle
+        if (games[numPlayer].getState() == 1) {
+            std::cout << "[SERVER] Player " << numPlayer << " has reached END_OF_GAME\n";
             data << StatusInternetCode::END_OF_GAME;
             return StatusInternetCode::END_OF_GAME;
         }
-        else
-        {
-            data << StatusInternetCode::SUCCESS_OK;
-            return StatusInternetCode::SUCCESS_OK;
-        } 
+    
+        // 🔒 Nouvelle vérification : fin globale pour Duel ou Classic uniquement
+        if constexpr (
+            std::is_same<TypeGame, DuelGame>::value ||
+            std::is_same<TypeGame, ClassicGame>::value
+        ) {
+            bool everyoneFinished = std::all_of(games.begin(), games.end(), [](const TypeGame& game) {
+                return game.getState() == 1;
+            });
+    
+            if (everyoneFinished) {
+                std::cout << "[SERVER] All players finished in Duel/Classic. Sending END_OF_GAME to " << numPlayer << "\n";
+                data << StatusInternetCode::END_OF_GAME;
+                return StatusInternetCode::END_OF_GAME;
+            }
+        }
+    
+        // Retour standard si pas terminé
+        data << StatusInternetCode::SUCCESS_OK;
+        return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Execute Power")
     {
@@ -159,6 +172,21 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         data << StatusInternetCode::SUCCESS_OK << grids << combos << scores;
         return StatusInternetCode::SUCCESS_OK;
     }
+    else if (request == "Request winner") {
+        int winningPlayerId = getWinningPlayerId();
+        std::cout << "Sending winner ID: " << winningPlayerId << std::endl;
+    
+        data << "Winner" << winningPlayerId;
+    
+        if (winningPlayerId >= 0 && winningPlayerId < static_cast<int>(playerName.size())) {
+            std::cout << "Sending winner name: " << playerName[winningPlayerId] << std::endl;
+            data << playerName[winningPlayerId]; // Envoyer le nom du gagnant
+        } else {
+            std::cout << "Invalid winner ID or playerName not populated correctly." << std::endl;
+        }
+    
+        return StatusInternetCode::SUCCESS_OK;
+    }
     data << StatusInternetCode::NOT_FOUND;
     return StatusInternetCode::NOT_FOUND;
 }
@@ -209,4 +237,21 @@ StatusInternetCode ServerGame<TypeGame>::launch(sf::Packet& data, size_t index)
         return StatusInternetCode::LAUNCH;
     } 
     return StatusInternetCode::BAD_REQUEST;
+}
+template<typename TypeGame>
+int ServerGame<TypeGame>::getWinningPlayerId() {
+    int maxScore = -1;
+    int winningPlayerId = -1;
+
+    for (size_t i = 0; i < games.size(); ++i) {
+        int score = games[i].getScore(); // Supposons que chaque jeu a une méthode `getScore()`
+        std::cout << "Player " << i << " score: " << score << std::endl;
+        if (score > maxScore) {
+            maxScore = score;
+            winningPlayerId = static_cast<int>(i);
+        }
+    }
+
+    std::cout << "Winning player ID: " << winningPlayerId << std::endl;
+    return winningPlayerId;
 }

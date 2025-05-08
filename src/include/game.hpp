@@ -57,7 +57,7 @@ class Game{
 		//Getter
         Player& getPlayer();
         Grid& getGrid();
-        stateType getState();
+        stateType getState() const;
         Tetriminos getTetriminos();
         float getSpeed() const;
         int getCombo(){return player.combo;}

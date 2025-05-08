@@ -88,7 +88,7 @@ void Game::setState(int newState){
     }
 }
 
-Game::stateType Game::getState(){return state;}
+Game::stateType Game::getState()const{return state;}
 
 void Game::userAction(int input){
 	if(!checkEndGame()){

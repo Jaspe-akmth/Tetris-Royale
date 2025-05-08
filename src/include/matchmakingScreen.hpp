@@ -14,7 +14,8 @@ class MatchmakingScreen: public Screen{
         bool launchGame = false;
         int idPlayer = 0;
         int gamePort = 0;
-
+        
+        TypeGameId gameType;
         sf::TcpSocket& gameServer;
         std::vector<std::string> listPlayers;
         std::vector<std::string> listObservers;
@@ -37,4 +38,6 @@ class MatchmakingScreen: public Screen{
         void drawGamePort(sf::RenderTarget& target, sf::RenderStates states) const;
         void setGamePort(int port) { gamePort = port; }
         int getGamePort() const { return gamePort; }   
+        TypeGameId getGameType() const { return gameType; }
+        void setGameType(TypeGameId type) { gameType = type; }
 };

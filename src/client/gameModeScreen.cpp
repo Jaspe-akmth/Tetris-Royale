@@ -194,6 +194,7 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
                 MatchmakingScreen* matchmakingScreen = dynamic_cast<MatchmakingScreen*>(&screenManager->getCurrentScreen());
                 if (matchmakingScreen) {
                     matchmakingScreen->setGamePort(gamePort);
+                    matchmakingScreen->setGameType(typeGameId); // Transférer le mode de jeu
                 }
             }
             //running = false; //TODO should be stopped when the game is launch not at matchmaking
