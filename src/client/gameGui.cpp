@@ -137,7 +137,7 @@ bool GameGui::handleVictory() {
 
         std::cout << "Received winner ID: " << winningPlayerId << ", Name: " << winnerName << std::endl;
 
-        if (winningPlayerId == idPlayer) {
+        if (winningPlayerId == idPlayer && gameType != TypeGameId::Endless) {
             drawWinner();
             return true;
         }
