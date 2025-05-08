@@ -32,6 +32,17 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                         std::string username = this -> inputBoxVector[0].getString();
                         std::string password = this -> inputBoxVector[1].getString();
 
+                        sf::Packet checkPacket;
+                        checkPacket << "Check Username" << username;
+                        serverDB.send(checkPacket);
+                        checkPacket.clear();
+
+                        if (serverDB.receive(checkPacket) != sf::Socket::Done) {
+                            ResourceManager::getInstance().playSound("wrong");
+                            std::cerr << "Le nom d'utilisateur est déjà utilisé." << std::endl;
+                            return;
+                        }
+
                         if (username.empty() || password.empty()) {
                             ResourceManager::getInstance().playSound("wrong");
                             std::cerr << "Nom d'utilisateur ou mot de passe vide." << std::endl;
