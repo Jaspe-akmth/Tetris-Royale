@@ -40,8 +40,9 @@ public:
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void drawGrids(std::vector<Grid> grids);
     void drawHUD(std::vector<int> scores, std::vector<int> combos);
-    void drawGameOver(const std::string& message);
+    void drawGameOver();
     void startGame();
+    bool handleVictory();
     void sendInputToServer(char input, bool& isFinished);
     sf::Color getColor(const std::string& color);
     void applyBonusInvertedControls(sf::RenderWindow& window ,sf::Vector2f playerOrigin, char pressedKey) ;
