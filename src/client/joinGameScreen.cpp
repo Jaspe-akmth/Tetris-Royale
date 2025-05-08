@@ -3,11 +3,10 @@
 JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serverGameController, sf::TcpSocket& serverGame, std::string& currentUsername){
     TextButtonConfig bePlayerButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(1100, 300),
-            .size = sf::Vector2f(350, 60),
-            .color = sf::Color(100, 223, 186),
+            .position = sf::Vector2f(500, 300),
+            .size = sf::Vector2f(250, 50),
+            .color = isPlayer ? sf::Color(100, 223, 186) : sf::Color(180, 180, 180),
             .callback = [this]() {
-                std::cout << "Be Player has been clicked" << std::endl;
                 isPlayer = true;
             }
         },
@@ -19,11 +18,10 @@ JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serv
 
     TextButtonConfig beObserverButtonConfig = {
         .baseConfig = {
-            .position = sf::Vector2f(1100, 450),
-            .size = sf::Vector2f(350, 60),
-            .color = sf::Color(100, 223, 186),
+            .position = sf::Vector2f(750, 300),
+            .size = sf::Vector2f(250, 50),
+            .color = !isPlayer ? sf::Color(223, 100, 186) : sf::Color(180, 180, 180),
             .callback = [this]() {
-                std::cout << "Be Observer has been clicked" << std::endl;
                 isPlayer = false;
             }
         },
@@ -32,6 +30,7 @@ JoinGameScreen::JoinGameScreen(ScreenManager* screenManager, sf::TcpSocket& serv
         .stringColor = sf::Color::Black,
     };
     buttonVector.emplace_back(beObserverButtonConfig);
+
     
     InputBoxConfig numberOfPortBoxConfig = {
         .position = sf::Vector2f(550, 400),
@@ -79,6 +78,9 @@ void JoinGameScreen::handleEvent(const sf::Event& event){
     for (InputBox& box : inputBoxVector) {
         box.handleEvent(event);
     }
+
+    buttonVector[0].setColor(isPlayer ? sf::Color(100, 223, 186) : sf::Color(180, 180, 180));
+    buttonVector[1].setColor(!isPlayer ? sf::Color(223, 100, 186) : sf::Color(180, 180, 180));
 }
 
 void JoinGameScreen::draw(sf::RenderTarget& target, sf::RenderStates states) const {
