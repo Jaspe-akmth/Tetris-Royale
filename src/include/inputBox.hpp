@@ -129,4 +129,5 @@ public:
      * @param value True if the input is confidential, false otherwise.
      */
     void setIsConfidential(bool value);
+     void setColor(const sf::Color& color);
 };

@@ -1,14 +1,12 @@
 #include "../include/gameGui.hpp"
-#include <iostream>
 
 GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer,TypeGameId gameType)
-    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states), idPlayer(idPlayer),gameType(gameType){}
+    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states),gameType(gameType), idPlayer(idPlayer){}
 
 GameGui::~GameGui() {
     //gameServer.disconnect();
 }
 
-//overload Draw pour faire: target.draw(grid,states)
 void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin){
     sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 2, CELL_SIZE - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
@@ -31,7 +29,7 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
 
 void GameGui::drawGrids(std::vector<Grid> grids){
     sf::Vector2f playerOrigin(200, 50);
-    sf::Vector2f adversOrigin(2200, 400);
+    sf::Vector2f adversOrigin(2000, 400);
     float adversScale = 0.4f; // Échelle des grilles adverses
     int maxGrillesPerRow = 4;
     float adversSpacing = 600.f; // Espacement horizontal des grilles adverses
@@ -50,8 +48,9 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             sf::Transform transform;
             transform.scale(adversScale, adversScale);
 
-            int row = (i - 1) / maxGrillesPerRow;
-            int col = (i - 1) % maxGrillesPerRow;
+            int adversIndex = (i > idPlayer) ? i - 1 : i;
+            int row = adversIndex / maxGrillesPerRow;
+            int col = adversIndex % maxGrillesPerRow;
             sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
 
             transform.translate(adversPos);
@@ -59,7 +58,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             transformedStates.transform *= transform;
 
             drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
-            if (isSelectingTarget && static_cast<int>(i) == targetedEnemyId) {
+            if (static_cast<int>(i) == targetedEnemyId) {
                 if (blinkClock.getElapsedTime().asMilliseconds() % 1000 < 500) {
                     sf::RectangleShape outline(
                         sf::Vector2f(CELL_SIZE * grids[i].getWidth(), CELL_SIZE * grids[i].getHeight())
@@ -71,9 +70,6 @@ void GameGui::drawGrids(std::vector<Grid> grids){
                     window->draw(outline, transformedStates);
                 }
             }
-            
-            
-            
             }
         }
     }
@@ -81,7 +77,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     applyBonusInvertedControls(*window, playerOrigin, 's'); // Exemple d'utilisation de la fonction
 }
 
-void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) {
+void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) const {
     for (size_t i = 0; i < scores.size(); ++i) {
         sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
         scoreText.setFillColor(sf::Color::White);
@@ -94,29 +90,15 @@ void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) {
         window->draw(comboText);
     }
 }
-void GameGui::drawGameOver() {
+
+void GameGui::drawEndGameText(const std::string& text, const sf::Color& color) const {
     window->clear(sf::Color::Black);
 
-    sf::Text gameOverText("Game Over", font, 80);
-    gameOverText.setFillColor(sf::Color::Red);
-    gameOverText.setPosition(window->getSize().x / 2.f - gameOverText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - gameOverText.getLocalBounds().height / 2.f);
+    sf::Text displayedText(text, font, 80);
+    displayedText.setFillColor(color);
+    displayedText.setPosition(window->getSize().x / 2.f - displayedText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - displayedText.getLocalBounds().height / 2.f);
 
-    window->draw(gameOverText);
-    window->display();
-
-    sf::sleep(sf::seconds(3));
-}
-
-
-
-void GameGui::drawWinner() {
-    window->clear(sf::Color::Black);
-
-    sf::Text gameOverText("Winner", font, 80);
-    gameOverText.setFillColor(sf::Color::Green);
-    gameOverText.setPosition(window->getSize().x / 2.f - gameOverText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - gameOverText.getLocalBounds().height / 2.f);
-
-    window->draw(gameOverText);
+    window->draw(displayedText);
     window->display();
 
     sf::sleep(sf::seconds(3));
@@ -147,10 +129,7 @@ int GameGui::handleVictory() {
     if (gameServer.receive(packet) == sf::Socket::Done) {
         std::string response;
         std::string winnerName;
-
         packet >> response >> winningPlayerId >> winnerName;
-
-        std::cout << "Received winner ID: " << winningPlayerId << ", Name: " << winnerName << std::endl;
     } else {
         std::cout << "Failed to receive winner data from server." << std::endl;
     }
@@ -158,7 +137,6 @@ int GameGui::handleVictory() {
 }
 
 void GameGui::sendInputToServer(char input, bool& gameFinished) {
-    
     sf::Packet packet;
     packet << "Give input" << static_cast<int>(input);
     gameServer.send(packet);
@@ -170,7 +148,10 @@ void GameGui::sendInputToServer(char input, bool& gameFinished) {
 
         if (status == StatusInternetCode::END_OF_GAME) {
             if(handleVictory() != idPlayer){
-                drawGameOver();
+                drawEndGameText("Game Over", sf::Color::Red);
+            }
+            else{
+                drawEndGameText("Winner", sf::Color::Green);
             }
             gameServer.disconnect();
             gameFinished = true;
@@ -178,6 +159,7 @@ void GameGui::sendInputToServer(char input, bool& gameFinished) {
     }
     packet.clear();
 }
+
 void GameGui::startGame() {
     std::cout << "Starting game..." << std::endl;
     sf::Text title("Game", font, 50);
@@ -199,136 +181,107 @@ void GameGui::startGame() {
     chronoText.setPosition(10, 10);
 
     std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
-    
+
     ResourceManager::getInstance().playMusic("in-game");
 
     bool gameFinished = false;
     while (window->isOpen()&& !gameFinished) {
         sf::Event event;
-        
+        char input = -1;
+
         if (window->pollEvent(event)) {
             if (event.type == sf::Event::Closed){
-                //TODO ToChek
                 gameServer.disconnect();    
                 serverDB.disconnect();
                 serverGameController.disconnect();
                 window->close();
             }
             else if (event.type == sf::Event::KeyPressed) {
-                
-                char input = '\0';
                 if (event.key.code == sf::Keyboard::Z) input = 'z';
                 else if (event.key.code == sf::Keyboard::J) input = 'j';
                 else if (event.key.code == sf::Keyboard::K) input = 'k';
                 else if (event.key.code == sf::Keyboard::W) input = 'w' ;
                 else if (event.key.code == sf::Keyboard::Up) input = 'w';
                 else if (event.key.code == sf::Keyboard::Down) input = 's';
-                else if (event.key.code == sf::Keyboard::Left){ input = 'a';
-                    std::cout << "Left key pressed" << std::endl;}
+                else if (event.key.code == sf::Keyboard::Left){ input = 'a';}
                 else if (event.key.code == sf::Keyboard::Right) input = 'd';
                 else if (event.key.code == sf::Keyboard::Escape) window->close();
-                else if (event.key.code == sf::Keyboard::X) input = 'x';
-                else if (event.key.code == sf::Keyboard::C) input = 'c';
                 else if (event.key.code == sf::Keyboard::S) input = 's';
                 else if (event.key.code == sf::Keyboard::A) input = 'a';
                 else if (event.key.code == sf::Keyboard::Q) input = 'q';
                 else if (event.key.code == sf::Keyboard::D) input = 'd';
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
-                else if (event.key.code == sf::Keyboard::Num1) {
-                    
-                    startTargetSelection();
+                else if (event.key.code == sf::Keyboard::M) ResourceManager::getInstance().stopMusic();
+                // When transforming to switch case do a separate for below ie THE FUCKING TUI
+                else if (event.key.code == sf::Keyboard::Num1 || event.key.code == sf::Keyboard::Numpad1) {
+                    sf::Packet packet;
+                    packet << "Execute Power" << targetedEnemyId << Power::INVERT_CTRL;
+                    gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num2) {
-                   
-                    startTargetSelection();
+                else if (event.key.code == sf::Keyboard::Num2 || event.key.code == sf::Keyboard::Numpad2) {
+                    sf::Packet packet;
+                    packet << "Execute Power" << targetedEnemyId << Power::BLOCK_CTRL;
+                    gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num3) {
+                else if (event.key.code == sf::Keyboard::Num3 || event.key.code == sf::Keyboard::Numpad3) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::INCR_SPEED;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num4) {
+                else if (event.key.code == sf::Keyboard::Num4 || event.key.code == sf::Keyboard::Numpad4) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::LIGHTNING;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num5) {
+                else if (event.key.code == sf::Keyboard::Num5 || event.key.code == sf::Keyboard::Numpad5) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::FLASH;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num6) {
+                else if (event.key.code == sf::Keyboard::Num6 || event.key.code == sf::Keyboard::Numpad6) {
                     sf::Packet packet;
                     packet << "Execute Power" << idPlayer << Power::TRANSFORM_PIECES;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num7) {
+                else if (event.key.code == sf::Keyboard::Num7 || event.key.code == sf::Keyboard::Numpad7) {
                     sf::Packet packet;
                     packet << "Execute Power" << idPlayer << Power::DECR_SPEED;
                     gameServer.send(packet);
-                }
-                
-                // else if (event.key.code == sf::Keyboard::N) {
-                //     startTargetSelection();
-                // }
-                
-              
-                // if (isTargetSelectionActive()) {
-                //     if (event.key.code == sf::Keyboard::Right || event.key.code == sf::Keyboard::D) {
-                //         selectNextTarget(grids.size()); // Avancer la cible
-                //     } else if (event.key.code == sf::Keyboard::Left || event.key.code == sf::Keyboard::A) {
-                //         // Tu peux aussi ajouter une méthode selectPreviousTarget si besoin
-                //     } else if (event.key.code == sf::Keyboard::Return) {
-                //         // Appliquer ton malus ici par exemple :
-                //         applyBonusLightning(grids[targetedEnemyId], *window);
-                //         stopTargetSelection(); // Sortir du mode
-                //     }
-                
-                //     continue; // 
-                // }
-                
-                if (input != '\0'){
-                    sendInputToServer(input, gameFinished);
+                    gameServer.receive(packet);
                 }
             }
         }
-        //check if i am the winner
+
+        sendInputToServer(input, gameFinished);
+
+        // Check if i am the winner
         if(handleVictory() == idPlayer && gameType != TypeGameId::Endless){
-            drawWinner();
+            drawEndGameText("Winner", sf::Color::Green);
             gameFinished = true;
         }
-
-        //chute pieces
-        if (dropPieceClock.getElapsedTime() >= dropPieceInterval) {
-            sendInputToServer('s', gameFinished);
-            dropPieceClock.restart();
-        }
-
-        //to avoid to push_back a lot of things into vectors
-        grids.clear();
-        combos.clear();
-        scores.clear();
-
         window->clear(sf::Color::Black);
+
         // Récupérer l'état du jeu
         sf::Packet packet;
         packet << "Get Game";
         gameServer.send(packet);
         packet.clear();
-        // std::vector<Grid> grids;
-        // std::vector<int> combos, scores;
 
         StatusInternetCode status;
         if (gameServer.receive(packet) == sf::Socket::Done) {
             packet >> status;
-            //std::cout << "je suis dans startGame et mon status internet code est:" << static_cast<int>(status)<<std::endl;
             if (status == StatusInternetCode::SUCCESS_OK) {
+                grids.clear();
+                combos.clear();
+                scores.clear();
                 packet >> grids >> combos >> scores;
-                // std::cout<< "nombre de grilles:" << grids.size()<<std::endl;
-                // std::cout<<"le combo est de: " << combos[0] << std::endl;
-                // std::cout<<"le score est de: " << scores[0] << std::endl;
                 drawGrids(grids);
-                //applyBonusLightning(grids[0], *window);
                 drawHUD(scores, combos);
             }
             // else if(status == StatusInternetCode::END_OF_GAME) {
@@ -337,19 +290,22 @@ void GameGui::startGame() {
             //     return;
             // }
         }
+
         packet.clear();
+
+        // Processing time passed
         sf::Time elapsed = clock.getElapsedTime();
         int seconds = static_cast<int>(elapsed.asSeconds());
         int minutes = seconds / 60;
         seconds %= 60;
         chronoText.setString("Time: " + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds));
 
-        // Afficher titre et chrono
+        // Draw Title && Chrono 
         window->draw(title);
         window->draw(chronoText);
 
         window->display();
-        sf::sleep(sf::milliseconds(10)); 
+        sf::sleep(sf::milliseconds(10));
     }
 }
 
@@ -401,12 +357,11 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f 
     // Dessiner le triangle dans la direction correspondante
     drawRedTriangle(window, basePosition + sf::Vector2f(0, 0), direction);
     displayStatusPanel(window, "", "", 0); // Afficher le texte d'inversion des contrôles
-     // Appliquer l'effet de foudre   
 }
 
 void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) {
     // Création d'un tableau de sommets pour un triangle
-    position.x = window.getSize().x - 100; 
+    position.x = window.getSize().x - 100;
     sf::VertexArray triangle(sf::Triangles, 3);
 
     if (direction == "up") {
@@ -443,7 +398,7 @@ void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, c
 void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     sf::VertexArray lightning(sf::LinesStrip);
 
-    ResourceManager::getInstance().playSound("thunder"); 
+    ResourceManager::getInstance().playSound("thunder");
 
     // --- Génération de l'effet de foudre ---
     int width = grid.getWidth();
@@ -470,6 +425,7 @@ void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     // Facultatif : attendre légèrement avant la suite
     sf::sleep(sf::milliseconds(150));
 }
+
 void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
     int width = grid.getWidth();
     int height = grid.getHeight();
@@ -487,14 +443,14 @@ void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
         sf::sleep(sf::milliseconds(50));
     }
     window.setView(window.getDefaultView()); // Réinitialiser la vue
-   
+
     for (int step = 0; step < height; ++step) {
         for (int y = height - 1; y > 0; --y) {
             for (int x = 0; x < width; ++x) {
                 grid.getGrid()[y][x] = grid.getGrid()[y - 1][x];
             }
         }
-       
+
         int hole = rand() % width;
         for (int x = 0; x < width; ++x) {
             if (x == hole) {
@@ -509,11 +465,11 @@ void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
         window.display();
         sf::sleep(sf::milliseconds(100));
     }
-    
+
     for (int i = 0; i < 20; ++i) {
         sf::CircleShape smoke(10);
         smoke.setFillColor(sf::Color(128, 128, 128, 128)); // Couleur grise semi-transparente
-        //smoke.setPosition(rand() % WIDTHWINDOW, HEIGHTWINDOW - (rand() % 50));
+                                                           //smoke.setPosition(rand() % WIDTHWINDOW, HEIGHTWINDOW - (rand() % 50));
         window.draw(smoke);
         window.display();
         sf::sleep(sf::milliseconds(50));
@@ -523,10 +479,10 @@ void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
 void GameGui::render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) {
     if (isWindowOpen) {
         /*renderWindow.clear();
-        renderWindow.display();
-        renderWindow.clear();
-        displayStatusPanel(currentBonus, currentMalus, effectDuration);
-        renderWindow.display();*/
+          renderWindow.display();
+          renderWindow.clear();
+          displayStatusPanel(currentBonus, currentMalus, effectDuration);
+          renderWindow.display();*/
     }
 }
 
@@ -549,7 +505,7 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
     panel.setFillColor(sf::Color(50, 50, 50, 200));
     panel.setPosition(panelX, 0);
     renderWindow.draw(panel);
-    
+
 
     auto drawLine = [&](const sf::Texture& iconTex, const std::string& text, sf::Color color, unsigned int charSize) {
         sf::Sprite icon(iconTex);
@@ -558,12 +514,12 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
         } else {
             icon.setScale(0.6f, 0.6f); // Taille par défaut pour les autres icônes
         }
-    
+
         float verticalOffset = -10.0f; // Décalage vers le haut (ajustez cette valeur selon vos besoins)
         icon.setPosition(panelX + marginLeft, yOffset + verticalOffset);
         renderWindow.draw(icon);
 
-        sf::Text label(text, ResourceManager::getInstance().getFont("statusPanel"), charSize);  
+        sf::Text label(text, ResourceManager::getInstance().getFont("statusPanel"), charSize);
         label.setFillColor(color);
 
         float iconH = icon.getGlobalBounds().height;
@@ -577,32 +533,10 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
 
     // Ligne titre
     drawLine(ResourceManager::getInstance().getTexture("status"), "Status Panel", sf::Color::White, 14);
-    if (!currentBonus.empty()) 
+    if (!currentBonus.empty())
         drawLine(ResourceManager::getInstance().getTexture("brain"), "Bonus: " + currentBonus, sf::Color::Green, 10);
-    if (!currentMalus.empty()) 
+    if (!currentMalus.empty())
         drawLine(ResourceManager::getInstance().getTexture("skull"), "Malus: " + currentMalus, sf::Color::Red, 10);
-    if (effectDuration > 0) 
+    if (effectDuration > 0)
         drawLine(ResourceManager::getInstance().getTexture("timer"), "Duration: " + std::to_string(effectDuration) + "s", sf::Color::Cyan, 10);
-}
-void GameGui::startTargetSelection() {
-    isSelectingTarget = true;
-    blinkClock.restart();
-    targetedEnemyId = (idPlayer + 1) % nbPlayer; // commence par le prochain joueur
-    if (targetedEnemyId == idPlayer) targetedEnemyId = (targetedEnemyId + 1) % nbPlayer;
-}
-
-void GameGui::stopTargetSelection() {
-    isSelectingTarget = false;
-    targetedEnemyId = -1;
-}
-
-bool GameGui::isTargetSelectionActive() const {
-    return isSelectingTarget;
-}
-
-void GameGui::selectNextTarget(int totalPlayers) {
-    if (!isSelectingTarget) return;
-    do {
-        targetedEnemyId = (targetedEnemyId + 1) % totalPlayers;
-    } while (targetedEnemyId == idPlayer); // skip self
 }

@@ -35,8 +35,16 @@ private:
     bool isSelectingTarget = false; /**< Indicates whether target selection mode is active. */
     sf::Clock blinkClock; /**< Clock for managing blinking effects. */
 
+<<<<<<< HEAD
     std::vector<Grid> grids; /**< A vector of game grids. */
     std::vector<int> scores, combos; /**< Vectors for storing player scores and combos. */
+=======
+    int idPlayer;
+    int nbPlayer;
+    bool isPlayer;
+    int targetedEnemyId = 1;
+    sf::Clock blinkClock; // Pour faire clignoter le contour
+>>>>>>> main
 
     sf::RenderWindow* window = dynamic_cast<sf::RenderWindow*>(&target); /**< Pointer to the render window. */
     const sf::Font& font = ResourceManager::getInstance().getFont("default"); /**< Reference to the default font. */
@@ -61,6 +69,7 @@ public:
      * @brief Destructor for the GameGui class.
      */
     ~GameGui();
+<<<<<<< HEAD
 
     /**
      * @brief Draws the winner screen.
@@ -109,6 +118,13 @@ public:
     /**
      * @brief Starts the game.
      */
+=======
+    void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
+    void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
+    void drawGrids(std::vector<Grid> grids);
+    void drawHUD(std::vector<int> scores, std::vector<int> combos) const;
+    void drawEndGameText(const std::string& text, const sf::Color& color) const;
+>>>>>>> main
     void startGame();
 
     /**
@@ -150,6 +166,7 @@ public:
      * @param window The render window.
      */
     void applyBonusLightning(Grid& grid, sf::RenderWindow& window);
+<<<<<<< HEAD
 
     /**
      * @brief Applies the push lines malus.
@@ -195,6 +212,11 @@ public:
      * @return True if target selection mode is active, false otherwise.
      */
     bool isTargetSelectionActive() const;
+=======
+    void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
+    void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
+    void displayStatusPanel(sf::RenderWindow& window, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
+>>>>>>> main
 
     /**
      * @brief Selects the next target.
@@ -203,6 +225,7 @@ public:
      */
     void selectNextTarget(int totalPlayers);
 
+<<<<<<< HEAD
     /**
      * @brief Gets the game type.
      * 
@@ -231,3 +254,16 @@ public:
      */
     int getTargetedEnemy() const;
 };
+=======
+    int getTargetedEnemy() const {
+        return targetedEnemyId;
+    }
+
+    void setGameType(TypeGameId newGameType) {
+        gameType = newGameType;
+    }
+    void setTargetedEnemy(int enemyId) {
+        targetedEnemyId = enemyId;
+    }
+};
+>>>>>>> main

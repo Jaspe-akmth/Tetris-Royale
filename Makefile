@@ -14,7 +14,7 @@ GUI:
 	@make --no-print-directory -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_GUI) TYPE=GUI 
 Both: GUI TUI
 
-.PHONY: clean
+.PHONY: clean Both TUI GUI fake
 
 clean:
 	rm -r ./build
