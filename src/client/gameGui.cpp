@@ -1,5 +1,4 @@
 #include "../include/gameGui.hpp"
-#include <iostream>
 
 GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer,TypeGameId gameType)
     : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states),gameType(gameType), idPlayer(idPlayer){}
@@ -30,7 +29,7 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
 
 void GameGui::drawGrids(std::vector<Grid> grids){
     sf::Vector2f playerOrigin(200, 50);
-    sf::Vector2f adversOrigin(2200, 400);
+    sf::Vector2f adversOrigin(2000, 400);
     float adversScale = 0.4f; // Échelle des grilles adverses
     int maxGrillesPerRow = 4;
     float adversSpacing = 600.f; // Espacement horizontal des grilles adverses
@@ -49,8 +48,9 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             sf::Transform transform;
             transform.scale(adversScale, adversScale);
 
-            int row = (i - 1) / maxGrillesPerRow;
-            int col = (i - 1) % maxGrillesPerRow;
+            int adversIndex = (i > idPlayer) ? i - 1 : i;
+            int row = adversIndex / maxGrillesPerRow;
+            int col = adversIndex % maxGrillesPerRow;
             sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
 
             transform.translate(adversPos);
@@ -70,9 +70,6 @@ void GameGui::drawGrids(std::vector<Grid> grids){
                     window->draw(outline, transformedStates);
                 }
             }
-            
-            
-            
             }
         }
     }
@@ -132,10 +129,7 @@ int GameGui::handleVictory() {
     if (gameServer.receive(packet) == sf::Socket::Done) {
         std::string response;
         std::string winnerName;
-
         packet >> response >> winningPlayerId >> winnerName;
-
-        std::cout << "Received winner ID: " << winningPlayerId << ", Name: " << winnerName << std::endl;
     } else {
         std::cout << "Failed to receive winner data from server." << std::endl;
     }
@@ -187,7 +181,7 @@ void GameGui::startGame() {
     chronoText.setPosition(10, 10);
 
     std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
-    
+
     ResourceManager::getInstance().playMusic("in-game");
 
     bool gameFinished = false;
@@ -363,12 +357,11 @@ void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f 
     // Dessiner le triangle dans la direction correspondante
     drawRedTriangle(window, basePosition + sf::Vector2f(0, 0), direction);
     displayStatusPanel(window, "", "", 0); // Afficher le texte d'inversion des contrôles
-                                           // Appliquer l'effet de foudre   
 }
 
 void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) {
     // Création d'un tableau de sommets pour un triangle
-    position.x = window.getSize().x - 100; 
+    position.x = window.getSize().x - 100;
     sf::VertexArray triangle(sf::Triangles, 3);
 
     if (direction == "up") {
@@ -405,7 +398,7 @@ void GameGui::drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, c
 void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     sf::VertexArray lightning(sf::LinesStrip);
 
-    ResourceManager::getInstance().playSound("thunder"); 
+    ResourceManager::getInstance().playSound("thunder");
 
     // --- Génération de l'effet de foudre ---
     int width = grid.getWidth();
@@ -526,7 +519,7 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
         icon.setPosition(panelX + marginLeft, yOffset + verticalOffset);
         renderWindow.draw(icon);
 
-        sf::Text label(text, ResourceManager::getInstance().getFont("statusPanel"), charSize);  
+        sf::Text label(text, ResourceManager::getInstance().getFont("statusPanel"), charSize);
         label.setFillColor(color);
 
         float iconH = icon.getGlobalBounds().height;
@@ -540,10 +533,10 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
 
     // Ligne titre
     drawLine(ResourceManager::getInstance().getTexture("status"), "Status Panel", sf::Color::White, 14);
-    if (!currentBonus.empty()) 
+    if (!currentBonus.empty())
         drawLine(ResourceManager::getInstance().getTexture("brain"), "Bonus: " + currentBonus, sf::Color::Green, 10);
-    if (!currentMalus.empty()) 
+    if (!currentMalus.empty())
         drawLine(ResourceManager::getInstance().getTexture("skull"), "Malus: " + currentMalus, sf::Color::Red, 10);
-    if (effectDuration > 0) 
+    if (effectDuration > 0)
         drawLine(ResourceManager::getInstance().getTexture("timer"), "Duration: " + std::to_string(effectDuration) + "s", sf::Color::Cyan, 10);
 }

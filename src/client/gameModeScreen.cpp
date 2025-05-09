@@ -66,9 +66,11 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
             .callback = [this, &serverGameController, &gameServer, screenManager, &currentUsername](){
                 std::cout << "Classic has been clicked" << std::endl;
                 maxPlayersToInt();
-                sf::Packet packet;
-                packet << "New Game" << this->maxPlayers  << "Classic";
-                this->launchMatchmaking(serverGameController, gameServer, packet, screenManager, currentUsername);
+                if(isInputValid){
+                    sf::Packet packet;
+                    packet << "New Game" << this->maxPlayers  << "Classic";
+                    this->launchMatchmaking(serverGameController, gameServer, packet, screenManager, currentUsername);
+                }
             },
         },
         .string = "Classic",
@@ -103,9 +105,11 @@ GameModeScreen::GameModeScreen(ScreenManager* screenManager, sf::TcpSocket& serv
             .callback = [this, &serverGameController, &gameServer, screenManager, &currentUsername](){
                 std::cout << "Royal has been clicked" << std::endl;
                 maxPlayersToInt();
-                sf::Packet packet;
-                packet << "New Game" << maxPlayers << "Royal";
-                this->launchMatchmaking(serverGameController, gameServer, packet, screenManager, currentUsername);                
+                if(isInputValid){
+                    sf::Packet packet;
+                    packet << "New Game" << maxPlayers << "Royal";
+                    this->launchMatchmaking(serverGameController, gameServer, packet, screenManager, currentUsername);                
+                }
             },
         },
         .string = "Royal",
@@ -131,11 +135,19 @@ GameModeScreen::~GameModeScreen(){}
 
 void GameModeScreen::maxPlayersToInt(){
     std::string maxPlayersStr = this->inputBoxVector[0].getString();
+
+    if (maxPlayersStr.empty()) {
+        isInputValid = false;
+        inputBoxVector[0].setColor(sf::Color::Red);
+        return;
+    }
+
     try {
         setMaxPlayers(std::stoi(maxPlayersStr));
+        isInputValid = true;
     } catch (const std::invalid_argument& e) {
         std::cout << "Invalid input for max players: " << maxPlayersStr << std::endl;
-        return ;
+        isInputValid = false;
     }
 }
 
@@ -208,6 +220,8 @@ void GameModeScreen::handleEvent(const sf::Event& event){
         button.handleEvent(event);
     for(InputBox& box:inputBoxVector)
         box.handleEvent(event);
+
+    inputBoxVector[0].setColor(isInputValid ? sf::Color::White : sf::Color::Red);
 
     buttonVector[0].setColor(isPlayer ? sf::Color(100, 223, 186) : sf::Color(180, 180, 180));
     buttonVector[1].setColor(!isPlayer ? sf::Color(223, 100, 186) : sf::Color(180, 180, 180));
