@@ -30,7 +30,7 @@ void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const 
 
 void GameGui::drawGrids(std::vector<Grid> grids){
     sf::Vector2f playerOrigin(200, 50);
-    sf::Vector2f adversOrigin(2200, 400);
+    sf::Vector2f adversOrigin(2000, 400);
     float adversScale = 0.4f; // Échelle des grilles adverses
     int maxGrillesPerRow = 4;
     float adversSpacing = 600.f; // Espacement horizontal des grilles adverses
@@ -49,8 +49,9 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             sf::Transform transform;
             transform.scale(adversScale, adversScale);
 
-            int row = (i - 1) / maxGrillesPerRow;
-            int col = (i - 1) % maxGrillesPerRow;
+            int adversIndex = (i > idPlayer) ? i - 1 : i;
+            int row = adversIndex / maxGrillesPerRow;
+            int col = adversIndex % maxGrillesPerRow;
             sf::Vector2f adversPos = adversOrigin + sf::Vector2f(col * adversSpacing, row * rowSpacing);
 
             transform.translate(adversPos);
@@ -58,6 +59,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             transformedStates.transform *= transform;
 
             drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
+
             if (isSelectingTarget && static_cast<int>(i) == targetedEnemyId) {
                 if (blinkClock.getElapsedTime().asMilliseconds() % 1000 < 500) {
                     sf::RectangleShape outline(
@@ -70,9 +72,6 @@ void GameGui::drawGrids(std::vector<Grid> grids){
                     window->draw(outline, transformedStates);
                 }
             }
-
-
-
             }
         }
     }
