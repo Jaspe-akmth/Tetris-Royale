@@ -467,20 +467,15 @@ void MenuManager::displayMessage(std::string message) {
     int maxY, maxX;
     getmaxyx(stdscr, maxY, maxX);
 
-
-    long unsigned int width = std::min(40, maxX - 4);
+    int width = std::min(40, maxX - 4);
     int height = std::min(10, maxY - 2);
 
-    int startY = 2;
-    int startX = maxX - width - 2;
+    int startY = (maxY - height) / 2;
+    int startX = (maxX - width) / 2;
 
     WINDOW* messageWin = newwin(height, width, startY, startX);
     box(messageWin, 0, 0);
     wattron(messageWin, A_BOLD);
-
-    int paddingSize = 6;
-
-    long unsigned int textStartX = 4 + paddingSize;
 
     auto displayMessages = [&]() {
         std::istringstream stream(message);
@@ -490,21 +485,16 @@ void MenuManager::displayMessage(std::string message) {
         box(messageWin, 0, 0);
 
         while (std::getline(stream, line)) {
-            size_t endOfLine = static_cast<size_t>(width - textStartX - 2);
-            while (line.length() > endOfLine){
-                std::string part = line.substr(0, width - textStartX - 2);
-                mvwprintw(messageWin, currentY, textStartX, "%s", part.c_str());
+            while (!line.empty()) {
+                std::string part = line.substr(0, std::min(static_cast<size_t>(width - 4), line.length()));
+                line = line.substr(part.length());
+
+                int lineStartX = (width - part.length()) / 2;
+                mvwprintw(messageWin, currentY, lineStartX, "%s", part.c_str());
                 wrefresh(messageWin);
                 napms(1000);
                 currentY++;
-                line = line.substr(part.length());
             }
-
-            mvwprintw(messageWin, currentY, textStartX, "%s", line.c_str());
-            wrefresh(messageWin);
-            napms(1000);
-
-            currentY++;
         }
     };
 

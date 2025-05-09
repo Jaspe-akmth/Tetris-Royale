@@ -540,6 +540,17 @@ int main(int argc, const char* argv[]){
                 serverDB.connect("127.0.0.1", DB_SERVER_PORT);
                 packet <<"New Account"<< usernameAndPassword.first << usernameAndPassword.second;
                 serverDB.send(packet);
+                packet.clear();
+
+                if (serverDB.receive(packet) == sf::Socket::Done) {
+                    StatusInternetCode status;
+                    packet >> status;
+                        if (status == StatusInternetCode::SUCCESS_OK) {
+                            menuManager.displayMessage("Compte créé avec succès.");
+                        } else if (status == StatusInternetCode::BAD_REQUEST) {
+                              menuManager.displayMessage("Le nom d'utilisateur est déjà utilisé.");
+                          }
+                }
 
                 serverDB.disconnect();
             }},
