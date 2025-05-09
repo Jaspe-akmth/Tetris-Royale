@@ -59,7 +59,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
             transformedStates.transform *= transform;
 
             drawGrid(*window, transformedStates, grids[i], sf::Vector2f(0, 0));
-            if (isSelectingTarget && static_cast<int>(i) == targetedEnemyId) {
+            if (static_cast<int>(i) == targetedEnemyId) {
                 if (blinkClock.getElapsedTime().asMilliseconds() % 1000 < 500) {
                     sf::RectangleShape outline(
                         sf::Vector2f(CELL_SIZE * grids[i].getWidth(), CELL_SIZE * grids[i].getHeight())
@@ -106,8 +106,6 @@ void GameGui::drawGameOver() {
 
     sf::sleep(sf::seconds(3));
 }
-
-
 
 void GameGui::drawWinner() {
     window->clear(sf::Color::Black);
@@ -158,7 +156,6 @@ int GameGui::handleVictory() {
 }
 
 void GameGui::sendInputToServer(char input, bool& gameFinished) {
-    
     sf::Packet packet;
     packet << "Give input" << static_cast<int>(input);
     gameServer.send(packet);
@@ -208,14 +205,12 @@ void GameGui::startGame() {
         
         if (window->pollEvent(event)) {
             if (event.type == sf::Event::Closed){
-                //TODO ToChek
                 gameServer.disconnect();    
                 serverDB.disconnect();
                 serverGameController.disconnect();
                 window->close();
             }
             else if (event.type == sf::Event::KeyPressed) {
-                
                 char input = '\0';
                 if (event.key.code == sf::Keyboard::Z) input = 'z';
                 else if (event.key.code == sf::Keyboard::J) input = 'j';
@@ -223,8 +218,7 @@ void GameGui::startGame() {
                 else if (event.key.code == sf::Keyboard::W) input = 'w' ;
                 else if (event.key.code == sf::Keyboard::Up) input = 'w';
                 else if (event.key.code == sf::Keyboard::Down) input = 's';
-                else if (event.key.code == sf::Keyboard::Left){ input = 'a';
-                    std::cout << "Left key pressed" << std::endl;}
+                else if (event.key.code == sf::Keyboard::Left){ input = 'a';}
                 else if (event.key.code == sf::Keyboard::Right) input = 'd';
                 else if (event.key.code == sf::Keyboard::Escape) window->close();
                 else if (event.key.code == sf::Keyboard::X) input = 'x';
@@ -235,12 +229,14 @@ void GameGui::startGame() {
                 else if (event.key.code == sf::Keyboard::D) input = 'd';
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
                 else if (event.key.code == sf::Keyboard::Num1) {
-                    
-                    startTargetSelection();
+                    sf::Packet packet;
+                    packet << "Execute Power" << targetedEnemyId << Power::INVERT_CTRL;
+                    gameServer.send(packet);
                 }
                 else if (event.key.code == sf::Keyboard::Num2) {
-                   
-                    startTargetSelection();
+                    sf::Packet packet;
+                    packet << "Execute Power" << targetedEnemyId << Power::BLOCK_CTRL;
+                    gameServer.send(packet);
                 }
                 else if (event.key.code == sf::Keyboard::Num3) {
                     sf::Packet packet;
@@ -583,26 +579,4 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
         drawLine(ResourceManager::getInstance().getTexture("skull"), "Malus: " + currentMalus, sf::Color::Red, 10);
     if (effectDuration > 0) 
         drawLine(ResourceManager::getInstance().getTexture("timer"), "Duration: " + std::to_string(effectDuration) + "s", sf::Color::Cyan, 10);
-}
-void GameGui::startTargetSelection() {
-    isSelectingTarget = true;
-    blinkClock.restart();
-    targetedEnemyId = (idPlayer + 1) % nbPlayer; // commence par le prochain joueur
-    if (targetedEnemyId == idPlayer) targetedEnemyId = (targetedEnemyId + 1) % nbPlayer;
-}
-
-void GameGui::stopTargetSelection() {
-    isSelectingTarget = false;
-    targetedEnemyId = -1;
-}
-
-bool GameGui::isTargetSelectionActive() const {
-    return isSelectingTarget;
-}
-
-void GameGui::selectNextTarget(int totalPlayers) {
-    if (!isSelectingTarget) return;
-    do {
-        targetedEnemyId = (targetedEnemyId + 1) % totalPlayers;
-    } while (targetedEnemyId == idPlayer); // skip self
 }

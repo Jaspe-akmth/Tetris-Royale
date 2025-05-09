@@ -60,6 +60,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
 
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), targetedPlayer);
         auto numTargetedPlayer = idPlayer - idOfPlayerTCP.begin();
+
         //Discusting but we don't have time it's 14-03-25 06:08
         if(power == Power::ADD_ROW) //In Classic game
         {
@@ -89,7 +90,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         data << StatusInternetCode::SUCCESS_OK;
         if constexpr (std::is_base_of<RoyalCompetitionGame, TypeGame>::value)
         {
-            addLogs(games[index].isFlashed());
             data << games[index].isFlashed();
             if(games[index].isFlashed()) 
             {
@@ -186,7 +186,7 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
             std::cout << "Sending winner name: " << playerName[winningPlayerId] << std::endl;
             data << playerName[winningPlayerId]; // Envoyer le nom du gagnant
         } else {
-            std::cout << "Invalid winner ID or playerName not populated correctly." << std::endl;
+//            std::cout << "Invalid winner ID or playerName not populated correctly." << std::endl;
         }
     
         return StatusInternetCode::SUCCESS_OK;
@@ -201,7 +201,7 @@ void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int
     for(TypeGame& game:games)
     {
         grids.push_back(game.getGrid());
-        combos.push_back(game.getCombo()); //tocheck the necessity of getPlayer
+        combos.push_back(game.getCombo());
         scores.push_back(game.getScore()); 
     }
 }
@@ -236,7 +236,7 @@ StatusInternetCode ServerGame<TypeGame>::launch(sf::Packet& data, size_t index)
             idPlayer = temp - idOfPlayerTCP.begin();
         else 
             idPlayer = -1;
-        data << StatusInternetCode::LAUNCH << idPlayer; //BUG if connection is Player, observer, player
+        data << StatusInternetCode::LAUNCH << idPlayer;
         gameLaunched = true;
         return StatusInternetCode::LAUNCH;
     } 

@@ -27,7 +27,6 @@ private:
     int nbPlayer;
     bool isPlayer;
     int targetedEnemyId = 1;
-    bool isSelectingTarget = false;
     sf::Clock blinkClock; // Pour faire clignoter le contour
 
 
@@ -56,14 +55,13 @@ public:
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
     void displayStatusPanel(sf::RenderWindow& window, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
-    void startTargetSelection();         // Active le mode sélection
-    void stopTargetSelection();          // Désactive le mode sélection
-    bool isTargetSelectionActive() const;
-    void selectNextTarget(int totalPlayers); // Pour changer la cible
-    // int getTargetedEnemy() const;
 
     TypeGameId getGameType() const {
         return gameType;
+    }
+
+    int getTargetedEnemy() const {
+        return targetedEnemyId;
     }
 
     void setGameType(TypeGameId newGameType) {
@@ -72,17 +70,4 @@ public:
     void setTargetedEnemy(int enemyId) {
         targetedEnemyId = enemyId;
     }
-    int getTargetedEnemy() const {
-        return targetedEnemyId;
-    }
-    
-    // void sendPowerToServer(Power power, int targetedPlayer) {
-    //     sf::Packet packet;
-    //     packet << "Execute Power";
-    //     packet << targetedEnemyId << Power::INVERT_CTRL;
-    //     gameServer.send(packet);
-
-    //     std::cout << "Sending power: " << static_cast<int>(power) << " to player: " << targetedPlayer << std::endl;
-    // }
-    
 };
