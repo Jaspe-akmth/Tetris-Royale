@@ -27,21 +27,12 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                     .position = sf::Vector2f(790, 430),
                     .size = sf::Vector2f(170, 60),
                     .color = sf::Color(173, 216, 220),
-                    .callback = [screenManager, this, &serverDB]() {
+                    .callback = [screenManager, this, &serverDB, &currentUsername]() {
 
                         std::string username = this -> inputBoxVector[0].getString();
                         std::string password = this -> inputBoxVector[1].getString();
 
-                        sf::Packet checkPacket;
-                        checkPacket << "Check Username" << username;
-                        serverDB.send(checkPacket);
-                        checkPacket.clear();
-
-                        if (serverDB.receive(checkPacket) != sf::Socket::Done) {
-                            ResourceManager::getInstance().playSound("wrong");
-                            std::cerr << "Le nom d'utilisateur est déjà utilisé." << std::endl;
-                            return;
-                        }
+                        bool success = false;
 
                         if (username.empty() || password.empty()) {
                             ResourceManager::getInstance().playSound("wrong");
@@ -57,15 +48,26 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                         packet << "New Account" << username << password;
                         serverDB.send(packet);
                         packet.clear();
-                        //StatusInternetCode status;
 
                         if (serverDB.receive(packet) == sf::Socket::Done) {
-                            ResourceManager::getInstance().playSound("right");
-                            //packet >> status;
-                            //serverDB.disconnect();
+                            StatusInternetCode status;
+                            packet >> status;
+                            if (status == StatusInternetCode::SUCCESS_OK) {
+                                std::cerr << "Compte créé avec succès." << std::endl;
+                                ResourceManager::getInstance().playSound("right");
+                                currentUsername = username;
+                                success = true;
+                            } else if (status == StatusInternetCode::BAD_REQUEST) {
+                                std::cerr << "Le nom d'utilisateur est déjà utilisé." << std::endl;
+                                ResourceManager::getInstance().playSound("wrong");
+                            } else {
+                                ResourceManager::getInstance().playSound("wrong");
+                            }
                         }
-                        //serverDB.disconnect();
-                        //screenManager->setCurrentScreen(ScreenManager::TypeScreen::AccountScreen);
+
+                        if (success) {
+                            screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
+                        }
                     }
             },
             .string = "Create",

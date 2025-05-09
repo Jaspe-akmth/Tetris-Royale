@@ -9,6 +9,10 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
     if (request == "New Account") {
         std::string username, password;
         args >> username >> password;
+        if (db.userExists(username)) {
+            data << StatusInternetCode::BAD_REQUEST;
+            return StatusInternetCode::BAD_REQUEST;
+        }
         if (db.createUser(username, password)){
             data << StatusInternetCode::SUCCESS_OK;
             return StatusInternetCode::SUCCESS_OK;
@@ -19,9 +23,12 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
         }
     }
     else if (request == "Check Username") {
+        std::cerr << "CHECKING USERNAME" << std::endl;
         std::string username;
         args >> username;
-        if (!db.userExists(username)){
+        bool check = db.userExists(username);
+        std::cerr << check << std::endl;
+        if (!check){
             data << StatusInternetCode::SUCCESS_OK;
             return StatusInternetCode::SUCCESS_OK;
         }
