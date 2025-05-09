@@ -101,8 +101,6 @@ void MatchmakingScreen::draw(sf::RenderTarget& target, sf::RenderStates states) 
     if (getGamePort() != 0){
         drawGamePort(target, states);
     }
-
-
 }
 
 void MatchmakingScreen::handleEvent(const sf::Event& event){

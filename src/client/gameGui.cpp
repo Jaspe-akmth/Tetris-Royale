@@ -374,7 +374,6 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
 
 
 void GameGui::startGame(int idPlayer, int nbPlayer, bool isPlayer, TypeGameId typeGame, std::string username){
-
     int targetId = 0; //Shouldn't exists but ...
     int score = 0;
     sf::Event event;
@@ -532,6 +531,8 @@ void GameGui::startGame(int idPlayer, int nbPlayer, bool isPlayer, TypeGameId ty
             packet >> requestStatus;
             packet >> isFlashed;
             packet.clear();
+
+            if(isFlashed) window->clear(sf::Color::White);
         }
         else if(typeGame == TypeGameId::Classic)
         {
