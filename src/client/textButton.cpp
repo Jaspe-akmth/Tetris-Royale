@@ -1,61 +1,73 @@
 #include "../include/textButton.hpp"
 
-TextButton::TextButton(const TextButtonConfig& config): Button(config.baseConfig){
-    text.setFont(*config.font);
-    setString(config.string);
-    setStringColor(config.stringColor);
+// Constructor: initializes the button and sets the text string, font, and color
+TextButton::TextButton(const TextButtonConfig& config)
+        : Button(config.baseConfig) {
+    text.setFont(*config.font);                  // Set the font
+    setString(config.string);                    // Set the string content
+    setStringColor(config.stringColor);          // Set the text color
 }
 
-TextButton::~TextButton(){};
+// Destructor (no dynamic resource to release)
+TextButton::~TextButton() {}
 
-void TextButton::draw(sf::RenderTarget& target, sf::RenderStates states) const{
-    Button::draw(target, states);
-    target.draw(text, states);
+// Draw the button background and the text on top of it
+void TextButton::draw(sf::RenderTarget& target, sf::RenderStates states) const {
+    Button::draw(target, states);  // Draw base button shape
+    target.draw(text, states);     // Draw text on top
 }
 
+// Re-center the text inside the button
 void TextButton::updateStringPosition() {
-    sf::FloatRect buttonBounds = getShape().getGlobalBounds();
-    sf::FloatRect textBounds = text.getLocalBounds();
+    sf::FloatRect buttonBounds = getShape().getGlobalBounds(); // Get size/position of button
+    sf::FloatRect textBounds = text.getLocalBounds();          // Get text dimensions
 
-    // Correction : centrage visuel exact
+    // Set origin to the center of the text rectangle for accurate centering
     text.setOrigin(
             textBounds.left + textBounds.width / 2.f,
             textBounds.top + textBounds.height / 2.f
     );
 
+    // Place the text in the middle of the button
     text.setPosition(
             buttonBounds.left + buttonBounds.width / 2.f,
             buttonBounds.top + buttonBounds.height / 2.f
     );
 }
 
-std::string TextButton::getString() const{
+// Getter for the button's text content
+std::string TextButton::getString() const {
     return text.getString();
 }
 
-sf::Color TextButton::getStringColor() const{
+// Getter for the text color
+sf::Color TextButton::getStringColor() const {
     return text.getFillColor();
 }
 
-Alignment TextButton::getAlignment() const{
+// Getter for the alignment property (not currently used in rendering)
+Alignment TextButton::getAlignment() const {
     return alignment;
 }
 
-void TextButton::setString(const std::string& newString){
+// Setter for the text content, automatically updates its position
+void TextButton::setString(const std::string& newString) {
     text.setString(newString);
-    updateStringPosition();
+    updateStringPosition(); // Recenter text
 }
 
-void TextButton::setStringColor(const sf::Color& newColor){
+// Setter for the text color
+void TextButton::setStringColor(const sf::Color& newColor) {
     text.setFillColor(newColor);
 }
 
-void TextButton::setPosition(const sf::Vector2f& newPosition){
+// Override base Button::setPosition to also reposition text
+void TextButton::setPosition(const sf::Vector2f& newPosition) {
     Button::setPosition(newPosition);
     updateStringPosition();
 }
 
-void TextButton::setAlignment(const Alignment& newAlignment){
+// Setter for the alignment
+void TextButton::setAlignment(const Alignment& newAlignment) {
     alignment = newAlignment;
 }
-
