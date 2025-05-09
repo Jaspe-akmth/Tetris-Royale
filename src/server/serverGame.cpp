@@ -177,13 +177,10 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Request winner") {
-        int winningPlayerId = getWinningPlayerId();
-        std::cout << "Sending winner ID: " << winningPlayerId << std::endl;
-    
+        int winningPlayerId = getWinningPlayerId();    
         data << "Winner" << winningPlayerId;
     
         if (winningPlayerId >= 0 && winningPlayerId < static_cast<int>(playerName.size())) {
-            std::cout << "Sending winner name: " << playerName[winningPlayerId] << std::endl;
             data << playerName[winningPlayerId]; // Envoyer le nom du gagnant
         } else {
             std::cout << "Invalid winner ID or playerName not populated correctly." << std::endl;

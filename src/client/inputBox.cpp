@@ -95,6 +95,10 @@ void InputBox::setFontSize(int fontSize) {
     placeholderText.setCharacterSize(fontSize);
 }
 
+void InputBox::setColor(const sf::Color& color) {
+    shape.setFillColor(color);
+}
+
 // Return the actual input string (not masked)
 std::string InputBox::getString() const{
     return currentInput;

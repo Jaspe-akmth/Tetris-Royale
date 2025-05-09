@@ -145,10 +145,7 @@ int GameGui::handleVictory() {
     if (gameServer.receive(packet) == sf::Socket::Done) {
         std::string response;
         std::string winnerName;
-
         packet >> response >> winningPlayerId >> winnerName;
-
-        std::cout << "Received winner ID: " << winningPlayerId << ", Name: " << winnerName << std::endl;
     } else {
         std::cout << "Failed to receive winner data from server." << std::endl;
     }

@@ -36,6 +36,8 @@ public:
 
     void setFontSize(int fontSize);
 
+    void setColor(const sf::Color& color);
+
     void addChar(char charToAdd);
     void removeLastChar();
     void clear();
