@@ -27,7 +27,6 @@ private:
     int nbPlayer;
     bool isPlayer;
     int targetedEnemyId = 1;
-    bool isSelectingTarget = false;
     sf::Clock blinkClock; // Pour faire clignoter le contour
 
 
@@ -41,12 +40,11 @@ private:
 public:
     GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer,TypeGameId gameType);
     ~GameGui();
-    void drawWinner();
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void drawGrids(std::vector<Grid> grids);
-    void drawHUD(std::vector<int> scores, std::vector<int> combos);
-    void drawGameOver();
+    void drawHUD(std::vector<int> scores, std::vector<int> combos) const;
+    void drawEndGameText(const std::string& text, const sf::Color& color) const;
     void startGame();
     int handleVictory();
     void sendInputToServer(char input, bool& isFinished);
@@ -56,14 +54,13 @@ public:
     void applyMalusPushLines(Grid& grid, sf::RenderWindow& window) ;
     void render(bool& isWindowOpen, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
     void displayStatusPanel(sf::RenderWindow& window, const std::string& currentBonus, const std::string& currentMalus, int effectDuration) ;
-    void startTargetSelection();         // Active le mode sélection
-    void stopTargetSelection();          // Désactive le mode sélection
-    bool isTargetSelectionActive() const;
-    void selectNextTarget(int totalPlayers); // Pour changer la cible
-    // int getTargetedEnemy() const;
 
     TypeGameId getGameType() const {
         return gameType;
+    }
+
+    int getTargetedEnemy() const {
+        return targetedEnemyId;
     }
 
     void setGameType(TypeGameId newGameType) {
@@ -72,17 +69,4 @@ public:
     void setTargetedEnemy(int enemyId) {
         targetedEnemyId = enemyId;
     }
-    int getTargetedEnemy() const {
-        return targetedEnemyId;
-    }
-    
-    // void sendPowerToServer(Power power, int targetedPlayer) {
-    //     sf::Packet packet;
-    //     packet << "Execute Power";
-    //     packet << targetedEnemyId << Power::INVERT_CTRL;
-    //     gameServer.send(packet);
-
-    //     std::cout << "Sending power: " << static_cast<int>(power) << " to player: " << targetedPlayer << std::endl;
-    // }
-    
 };

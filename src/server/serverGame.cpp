@@ -17,14 +17,17 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
     if (request == "Give input") {
         int input;
         args >> input;
-        std::cout << "[SERVER] Received input: " << input << " from player index: " << index << std::endl;
+        //TODO TEST
+        addLogs("Input : ");
+        addLogs(input);
+
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
         int numPlayer = idPlayer - idOfPlayerTCP.begin();
         games[numPlayer].userAction(input);
     
         // Vérifie la fin individuelle
         if (games[numPlayer].getState() == 1) {
-            std::cout << "[SERVER] Player " << numPlayer << " has reached END_OF_GAME\n";
+            addLogs("Has reached END_OF_GAME");
             data << StatusInternetCode::END_OF_GAME;
             return StatusInternetCode::END_OF_GAME;
         }
@@ -55,11 +58,12 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         Power power;
         int targetedPlayer;
         args >> targetedPlayer >> power;
-        std::cout << "[SERVER] Received Execute Power request: Power = " << static_cast<int>(power)
-              << ", Targeted Player = " << targetedPlayer << std::endl;
+        addLogs(static_cast<int>(power));
+        addLogs(targetedPlayer);
 
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), targetedPlayer);
         auto numTargetedPlayer = idPlayer - idOfPlayerTCP.begin();
+
         //Discusting but we don't have time it's 14-03-25 06:08
         if(power == Power::ADD_ROW) //In Classic game
         {
@@ -89,7 +93,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         data << StatusInternetCode::SUCCESS_OK;
         if constexpr (std::is_base_of<RoyalCompetitionGame, TypeGame>::value)
         {
-            addLogs(games[index].isFlashed());
             data << games[index].isFlashed();
             if(games[index].isFlashed()) 
             {
@@ -177,13 +180,15 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         return StatusInternetCode::SUCCESS_OK;
     }
     else if (request == "Request winner") {
-        int winningPlayerId = getWinningPlayerId();    
+        int winningPlayerId = getWinningPlayerId();
+        std::cout << "Sending winner ID: " << winningPlayerId << std::endl;
+    
         data << "Winner" << winningPlayerId;
     
         if (winningPlayerId >= 0 && winningPlayerId < static_cast<int>(playerName.size())) {
+            std::cout << "Sending winner name: " << playerName[winningPlayerId] << std::endl;
             data << playerName[winningPlayerId]; // Envoyer le nom du gagnant
         } else {
-            std::cout << "Invalid winner ID or playerName not populated correctly." << std::endl;
         }
     
         return StatusInternetCode::SUCCESS_OK;
@@ -198,7 +203,7 @@ void ServerGame<TypeGame>::getGameData(std::vector<Grid>& grids, std::vector<int
     for(TypeGame& game:games)
     {
         grids.push_back(game.getGrid());
-        combos.push_back(game.getCombo()); //tocheck the necessity of getPlayer
+        combos.push_back(game.getCombo());
         scores.push_back(game.getScore()); 
     }
 }
@@ -233,13 +238,14 @@ StatusInternetCode ServerGame<TypeGame>::launch(sf::Packet& data, size_t index)
             idPlayer = temp - idOfPlayerTCP.begin();
         else 
             idPlayer = -1;
-        data << StatusInternetCode::LAUNCH << idPlayer; //BUG if connection is Player, observer, player
+        data << StatusInternetCode::LAUNCH << idPlayer;
         gameLaunched = true;
         return StatusInternetCode::LAUNCH;
     } 
     return StatusInternetCode::BAD_REQUEST;
 }
-template<typename TypeGame>
+
+    template<typename TypeGame>
 int ServerGame<TypeGame>::getWinningPlayerId() {
     int winningPlayerId = -1;
 
