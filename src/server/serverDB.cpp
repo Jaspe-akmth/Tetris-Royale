@@ -22,21 +22,6 @@ StatusInternetCode ServerDB::handleRequest(std::string request, sf::Packet& args
             return StatusInternetCode::NOT_FOUND;
         }
     }
-    else if (request == "Check Username") {
-        std::cerr << "CHECKING USERNAME" << std::endl;
-        std::string username;
-        args >> username;
-        bool check = db.userExists(username);
-        std::cerr << check << std::endl;
-        if (!check){
-            data << StatusInternetCode::SUCCESS_OK;
-            return StatusInternetCode::SUCCESS_OK;
-        }
-        else{
-            data << StatusInternetCode::NOT_FOUND;
-            return StatusInternetCode::NOT_FOUND;
-        }
-    }
     else if (request == "Get Account"){
         std::string username, password;
         args >> username >> password;

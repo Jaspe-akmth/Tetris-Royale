@@ -535,17 +535,12 @@ int main(int argc, const char* argv[]){
                 clear();
                 refresh();
                 std::pair<std::string, std::string> usernameAndPassword = menuManager.accountForm();
-                sf::Packet checkPacket;
-                checkPacket << "Check Username" << usernameAndPassword.first;
-                serverDB.send(checkPacket);
-                checkPacket.clear();
 
-                if (serverDB.receive(checkPacket) == sf::Socket::Done) {
-                    sf::Packet packet;
-                    serverDB.connect("127.0.0.1", DB_SERVER_PORT);
-                    packet <<"New Account"<< usernameAndPassword.first << usernameAndPassword.second;
-                    serverDB.send(packet);
-                }
+                sf::Packet packet;
+                serverDB.connect("127.0.0.1", DB_SERVER_PORT);
+                packet <<"New Account"<< usernameAndPassword.first << usernameAndPassword.second;
+                serverDB.send(packet);
+
                 serverDB.disconnect();
             }},
         {"Login account", [&]()

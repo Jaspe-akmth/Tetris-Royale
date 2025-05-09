@@ -27,12 +27,10 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                     .position = sf::Vector2f(790, 430),
                     .size = sf::Vector2f(170, 60),
                     .color = sf::Color(173, 216, 220),
-                    .callback = [screenManager, this, &serverDB, &currentUsername]() {
+                    .callback = [screenManager, this, &serverDB]() {
 
                         std::string username = this -> inputBoxVector[0].getString();
                         std::string password = this -> inputBoxVector[1].getString();
-
-                        bool success = false;
 
                         if (username.empty() || password.empty()) {
                             ResourceManager::getInstance().playSound("wrong");
@@ -55,18 +53,12 @@ AccountScreen::AccountScreen(ScreenManager* screenManager, sf::TcpSocket& server
                             if (status == StatusInternetCode::SUCCESS_OK) {
                                 std::cerr << "Compte créé avec succès." << std::endl;
                                 ResourceManager::getInstance().playSound("right");
-                                currentUsername = username;
-                                success = true;
                             } else if (status == StatusInternetCode::BAD_REQUEST) {
                                 std::cerr << "Le nom d'utilisateur est déjà utilisé." << std::endl;
                                 ResourceManager::getInstance().playSound("wrong");
                             } else {
                                 ResourceManager::getInstance().playSound("wrong");
                             }
-                        }
-
-                        if (success) {
-                            screenManager->setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
                         }
                     }
             },
