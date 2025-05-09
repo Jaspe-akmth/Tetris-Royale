@@ -1,5 +1,13 @@
 #pragma once
 
+/**
+ * @file screenInclude.hpp
+ * @brief Includes all screen-related headers for the application.
+ * 
+ * This file serves as a central include for all screen-related classes,
+ * simplifying the inclusion of multiple screen headers in other parts of the application.
+ */
+
 #include "screen.hpp"
 #include "mainScreen.hpp"
 #include "accountScreen.hpp"
