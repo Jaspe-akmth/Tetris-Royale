@@ -2,7 +2,7 @@
 #include <iostream>
 
 GameGui::GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer,TypeGameId gameType)
-    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states), idPlayer(idPlayer),gameType(gameType){}
+    : gameServer(gameServer), target(target), serverDB(serverDB), currentUsername(currentUsername), serverGameController(serverGameController), states(states),gameType(gameType), idPlayer(idPlayer){}
 
 GameGui::~GameGui() {
     //gameServer.disconnect();
@@ -219,40 +219,47 @@ void GameGui::startGame() {
                 else if (event.key.code == sf::Keyboard::Q) input = 'q';
                 else if (event.key.code == sf::Keyboard::D) input = 'd';
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
-                else if (event.key.code == sf::Keyboard::Num1) {
+                else if (event.key.code == sf::Keyboard::Num1 || event.key.code == sf::Keyboard::Numpad1) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::INVERT_CTRL;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num2) {
+                else if (event.key.code == sf::Keyboard::Num2 || event.key.code == sf::Keyboard::Numpad2) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::BLOCK_CTRL;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num3) {
+                else if (event.key.code == sf::Keyboard::Num3 || event.key.code == sf::Keyboard::Numpad3) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::INCR_SPEED;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num4) {
+                else if (event.key.code == sf::Keyboard::Num4 || event.key.code == sf::Keyboard::Numpad4) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::LIGHTNING;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num5) {
+                else if (event.key.code == sf::Keyboard::Num5 || event.key.code == sf::Keyboard::Numpad5) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::FLASH;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num6) {
+                else if (event.key.code == sf::Keyboard::Num6 || event.key.code == sf::Keyboard::Numpad6) {
                     sf::Packet packet;
                     packet << "Execute Power" << idPlayer << Power::TRANSFORM_PIECES;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
-                else if (event.key.code == sf::Keyboard::Num7) {
+                else if (event.key.code == sf::Keyboard::Num7 || event.key.code == sf::Keyboard::Numpad7) {
                     sf::Packet packet;
                     packet << "Execute Power" << idPlayer << Power::DECR_SPEED;
                     gameServer.send(packet);
+                    gameServer.receive(packet);
                 }
                 
                 // else if (event.key.code == sf::Keyboard::N) {
