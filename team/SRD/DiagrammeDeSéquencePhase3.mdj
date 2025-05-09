@@ -3115,13 +3115,12 @@
 													"_parent": {
 														"$ref": "AAAAAAGWttAG3SzsPEg="
 													},
+													"visible": false,
 													"font": "Arial;13;0",
 													"parentStyle": true,
 													"left": 1712.72998046875,
 													"top": 373,
-													"width": 70.46533203125,
-													"height": 13,
-													"text": "event != null"
+													"height": 13
 												},
 												{
 													"_type": "LabelView",
@@ -5870,6 +5869,20 @@
 											"width": 101.0380859375,
 											"height": 64,
 											"text": " event.key.code == sf::Keyboard::M"
+										},
+										{
+											"_type": "UMLTextView",
+											"_id": "AAAAAAGWtv2dax+/eFE=",
+											"_parent": {
+												"$ref": "AAAAAAGTtdXnUbIqkvU="
+											},
+											"font": "Arial;13;0",
+											"parentStyle": false,
+											"left": 1736,
+											"top": 368,
+											"width": 120,
+											"height": 38,
+											"text": "event != null"
 										}
 									]
 								}
@@ -6542,7 +6555,6 @@
 									"_parent": {
 										"$ref": "AAAAAAGTtdXnUbIpUoA="
 									},
-									"name": "event != null",
 									"interactionOperator": "alt",
 									"operands": [
 										{
