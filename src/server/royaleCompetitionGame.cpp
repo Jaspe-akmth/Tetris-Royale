@@ -16,7 +16,6 @@ void RoyalCompetitionGame::transformNextPieces(int numberOfPieces) {
 }
 
 void RoyalCompetitionGame::userAction(int input) { 
-
     if (blocksToBlockControls > 0 && input != -1) {
         //Game::userAction('.'); 
 		blocksToBlockControls--;

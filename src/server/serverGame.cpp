@@ -17,14 +17,17 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
     if (request == "Give input") {
         int input;
         args >> input;
-        std::cout << "[SERVER] Received input: " << input << " from player index: " << index << std::endl;
+        //TODO TEST
+        addLogs("Input : ");
+        addLogs(input);
+
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), index);
         int numPlayer = idPlayer - idOfPlayerTCP.begin();
         games[numPlayer].userAction(input);
     
         // Vérifie la fin individuelle
         if (games[numPlayer].getState() == 1) {
-            std::cout << "[SERVER] Player " << numPlayer << " has reached END_OF_GAME\n";
+            addLogs("Has reached END_OF_GAME");
             data << StatusInternetCode::END_OF_GAME;
             return StatusInternetCode::END_OF_GAME;
         }
@@ -55,8 +58,8 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
         Power power;
         int targetedPlayer;
         args >> targetedPlayer >> power;
-        std::cout << "[SERVER] Received Execute Power request: Power = " << static_cast<int>(power)
-              << ", Targeted Player = " << targetedPlayer << std::endl;
+        addLogs(static_cast<int>(power));
+        addLogs(targetedPlayer);
 
         auto idPlayer = std::find(idOfPlayerTCP.begin(), idOfPlayerTCP.end(), targetedPlayer);
         auto numTargetedPlayer = idPlayer - idOfPlayerTCP.begin();

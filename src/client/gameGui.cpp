@@ -193,7 +193,7 @@ void GameGui::startGame() {
     bool gameFinished = false;
     while (window->isOpen()&& !gameFinished) {
         sf::Event event;
-        char input = '.';
+        char input = -1;
 
         if (window->pollEvent(event)) {
             if (event.type == sf::Event::Closed){
@@ -217,6 +217,8 @@ void GameGui::startGame() {
                 else if (event.key.code == sf::Keyboard::Q) input = 'q';
                 else if (event.key.code == sf::Keyboard::D) input = 'd';
                 else if (event.key.code == sf::Keyboard::Space) input = ' ';
+                else if (event.key.code == sf::Keyboard::M) ResourceManager::getInstance().stopMusic();
+                // When transforming to switch case do a separate for below ie THE FUCKING TUI
                 else if (event.key.code == sf::Keyboard::Num1 || event.key.code == sf::Keyboard::Numpad1) {
                     sf::Packet packet;
                     packet << "Execute Power" << targetedEnemyId << Power::INVERT_CTRL;
@@ -264,13 +266,13 @@ void GameGui::startGame() {
 
         sendInputToServer(input, gameFinished);
 
-        //check if i am the winner
+        // Check if i am the winner
         if(handleVictory() == idPlayer && gameType != TypeGameId::Endless){
             drawEndGameText("Winner", sf::Color::Green);
             gameFinished = true;
         }
-
         window->clear(sf::Color::Black);
+
         // Récupérer l'état du jeu
         sf::Packet packet;
         packet << "Get Game";
@@ -286,7 +288,6 @@ void GameGui::startGame() {
                 scores.clear();
                 packet >> grids >> combos >> scores;
                 drawGrids(grids);
-                //applyBonusLightning(grids[0], *window);
                 drawHUD(scores, combos);
             }
             // else if(status == StatusInternetCode::END_OF_GAME) {
@@ -295,19 +296,22 @@ void GameGui::startGame() {
             //     return;
             // }
         }
+
         packet.clear();
+
+        // Processing time passed
         sf::Time elapsed = clock.getElapsedTime();
         int seconds = static_cast<int>(elapsed.asSeconds());
         int minutes = seconds / 60;
         seconds %= 60;
         chronoText.setString("Time: " + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds));
 
-        // Afficher titre et chrono
+        // Draw Title && Chrono 
         window->draw(title);
         window->draw(chronoText);
 
         window->display();
-        sf::sleep(sf::milliseconds(10)); 
+        sf::sleep(sf::milliseconds(10));
     }
 }
 
