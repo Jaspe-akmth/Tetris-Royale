@@ -40,12 +40,11 @@ private:
 public:
     GameGui(sf::TcpSocket& gameServer, sf::RenderTarget& target, sf::TcpSocket& serverDB, std::string& currentUsername, sf::TcpSocket& serverGameController, sf::RenderStates states, int idPlayer,TypeGameId gameType);
     ~GameGui();
-    void drawWinner();
     void drawRedTriangle(sf::RenderWindow& window, sf::Vector2f position, const std::string& direction) ;
     void drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin);
     void drawGrids(std::vector<Grid> grids);
-    void drawHUD(std::vector<int> scores, std::vector<int> combos);
-    void drawGameOver();
+    void drawHUD(std::vector<int> scores, std::vector<int> combos) const;
+    void drawEndGameText(const std::string& text, const sf::Color& color) const;
     void startGame();
     int handleVictory();
     void sendInputToServer(char input, bool& isFinished);

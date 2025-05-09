@@ -186,7 +186,6 @@ StatusInternetCode ServerGame<TypeGame>::handleRequest(std::string request, sf::
             std::cout << "Sending winner name: " << playerName[winningPlayerId] << std::endl;
             data << playerName[winningPlayerId]; // Envoyer le nom du gagnant
         } else {
-//            std::cout << "Invalid winner ID or playerName not populated correctly." << std::endl;
         }
     
         return StatusInternetCode::SUCCESS_OK;
@@ -242,7 +241,8 @@ StatusInternetCode ServerGame<TypeGame>::launch(sf::Packet& data, size_t index)
     } 
     return StatusInternetCode::BAD_REQUEST;
 }
-template<typename TypeGame>
+
+    template<typename TypeGame>
 int ServerGame<TypeGame>::getWinningPlayerId() {
     int winningPlayerId = -1;
 

@@ -8,7 +8,6 @@ GameGui::~GameGui() {
     //gameServer.disconnect();
 }
 
-//overload Draw pour faire: target.draw(grid,states)
 void GameGui::drawGrid(sf::RenderTarget& target, sf::RenderStates states, const Grid& grid,sf::Vector2f origin){
     sf::RectangleShape rect(sf::Vector2f(CELL_SIZE - 2, CELL_SIZE - 2));
     for (int y = 0; y < grid.getHeight(); ++y) {
@@ -81,7 +80,7 @@ void GameGui::drawGrids(std::vector<Grid> grids){
     applyBonusInvertedControls(*window, playerOrigin, 's'); // Exemple d'utilisation de la fonction
 }
 
-void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) {
+void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) const {
     for (size_t i = 0; i < scores.size(); ++i) {
         sf::Text scoreText("Score: " + std::to_string(scores[i]), font, 20);
         scoreText.setFillColor(sf::Color::White);
@@ -94,27 +93,15 @@ void GameGui::drawHUD(std::vector<int> scores, std::vector<int> combos) {
         window->draw(comboText);
     }
 }
-void GameGui::drawGameOver() {
+
+void GameGui::drawEndGameText(const std::string& text, const sf::Color& color) const {
     window->clear(sf::Color::Black);
 
-    sf::Text gameOverText("Game Over", font, 80);
-    gameOverText.setFillColor(sf::Color::Red);
-    gameOverText.setPosition(window->getSize().x / 2.f - gameOverText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - gameOverText.getLocalBounds().height / 2.f);
+    sf::Text displayedText(text, font, 80);
+    displayedText.setFillColor(color);
+    displayedText.setPosition(window->getSize().x / 2.f - displayedText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - displayedText.getLocalBounds().height / 2.f);
 
-    window->draw(gameOverText);
-    window->display();
-
-    sf::sleep(sf::seconds(3));
-}
-
-void GameGui::drawWinner() {
-    window->clear(sf::Color::Black);
-
-    sf::Text gameOverText("Winner", font, 80);
-    gameOverText.setFillColor(sf::Color::Green);
-    gameOverText.setPosition(window->getSize().x / 2.f - gameOverText.getLocalBounds().width / 2.f, window->getSize().y / 2.f - gameOverText.getLocalBounds().height / 2.f);
-
-    window->draw(gameOverText);
+    window->draw(displayedText);
     window->display();
 
     sf::sleep(sf::seconds(3));
@@ -167,7 +154,10 @@ void GameGui::sendInputToServer(char input, bool& gameFinished) {
 
         if (status == StatusInternetCode::END_OF_GAME) {
             if(handleVictory() != idPlayer){
-                drawGameOver();
+                drawEndGameText("Game Over", sf::Color::Red);
+            }
+            else{
+                drawEndGameText("Winner", sf::Color::Green);
             }
             gameServer.disconnect();
             gameFinished = true;
@@ -175,6 +165,7 @@ void GameGui::sendInputToServer(char input, bool& gameFinished) {
     }
     packet.clear();
 }
+
 void GameGui::startGame() {
     std::cout << "Starting game..." << std::endl;
     sf::Text title("Game", font, 50);
@@ -290,7 +281,7 @@ void GameGui::startGame() {
         }
         //check if i am the winner
         if(handleVictory() == idPlayer && gameType != TypeGameId::Endless){
-            drawWinner();
+            drawEndGameText("Winner", sf::Color::Green);
             gameFinished = true;
         }
 
@@ -466,6 +457,7 @@ void GameGui::applyBonusLightning(Grid& grid, sf::RenderWindow& window) {
     // Facultatif : attendre légèrement avant la suite
     sf::sleep(sf::milliseconds(150));
 }
+
 void GameGui::applyMalusPushLines(Grid& grid, sf::RenderWindow& window) {
     int width = grid.getWidth();
     int height = grid.getHeight();
