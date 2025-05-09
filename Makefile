@@ -1,3 +1,5 @@
+.PHONY: clean Both TUI GUI fake
+
 SRCS_TUI= "mainClient menu menuManager displayer chatManager globalState"
 
 SRCS_GUI= "chatManager globalState miniChat mainClientGui button textButton iconButton inputBox screen accountScreen mainScreen friendsScreen addFriendsScreen deleteFriendsScreen  gameMenuScreen gameModeScreen listFriendsScreen leaderboardScreen matchmakingScreen joinGameScreen screenManager resourceManager gameGui "
@@ -5,16 +7,13 @@ SRCS_GUI= "chatManager globalState miniChat mainClientGui button textButton icon
 fake:
 	@echo "To make TUI/GUI/Both use:"
 	@echo "    make TUI/GUI/Both"
-
 TUI:
 	@echo "Making TUI Version"
-	@make --no-print-directory -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_TUI) TYPE=TUI --no-print-directory
+	@make --no-print-directory -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_TUI) TYPE=TUI
 GUI:
 	@echo "Making GUI Version"
 	@make --no-print-directory -f Makefile.JeSaisPasQuoiMettre  SRCS_CLIENT_TEMP=$(SRCS_GUI) TYPE=GUI 
 Both: GUI TUI
-
-.PHONY: clean Both TUI GUI fake
 
 clean:
 	rm -r ./build

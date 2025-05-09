@@ -39,7 +39,11 @@ class GameModeScreen : public Screen {
          * @brief The maximum number of players allowed in the game.
          */
         int maxPlayers = 0;
-
+        
+        /**
+         * @brief if the input is valid 
+         */
+        bool isInputValid = false;
         /**
          * @brief Launches the matchmaking process.
          * 
