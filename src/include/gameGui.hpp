@@ -48,7 +48,7 @@ public:
     void drawHUD(std::vector<int> scores, std::vector<int> combos);
     void drawGameOver();
     void startGame();
-    bool handleVictory();
+    int handleVictory();
     void sendInputToServer(char input, bool& isFinished);
     sf::Color getColor(const std::string& color);
     void applyBonusInvertedControls(sf::RenderWindow& window ,sf::Vector2f playerOrigin, char pressedKey) ;

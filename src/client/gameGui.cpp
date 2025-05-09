@@ -138,28 +138,23 @@ sf::Color GameGui::getColor(const std::string& color) {
     return colorMap[color];
 }
 
-bool GameGui::handleVictory() {
+int GameGui::handleVictory() {
     sf::Packet packet;
+    int winningPlayerId = -1;
     packet << "Request winner";
     gameServer.send(packet);
 
     if (gameServer.receive(packet) == sf::Socket::Done) {
         std::string response;
-        int winningPlayerId;
         std::string winnerName;
 
         packet >> response >> winningPlayerId >> winnerName;
 
         std::cout << "Received winner ID: " << winningPlayerId << ", Name: " << winnerName << std::endl;
-
-        if (winningPlayerId == idPlayer && gameType != TypeGameId::Endless) {
-            drawWinner();
-            return true;
-        }
     } else {
         std::cout << "Failed to receive winner data from server." << std::endl;
     }
-    return false;
+    return winningPlayerId;
 }
 
 void GameGui::sendInputToServer(char input, bool& gameFinished) {
@@ -174,7 +169,7 @@ void GameGui::sendInputToServer(char input, bool& gameFinished) {
         packet >> status;
 
         if (status == StatusInternetCode::END_OF_GAME) {
-            if(!handleVictory()){
+            if(handleVictory() != idPlayer){
                 drawGameOver();
             }
             gameServer.disconnect();
@@ -296,6 +291,11 @@ void GameGui::startGame() {
                     sendInputToServer(input, gameFinished);
                 }
             }
+        }
+        //check if i am the winner
+        if(handleVictory() == idPlayer && gameType != TypeGameId::Endless){
+            drawWinner();
+            gameFinished = true;
         }
 
         //chute pieces

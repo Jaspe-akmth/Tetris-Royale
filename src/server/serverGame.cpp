@@ -244,18 +244,15 @@ StatusInternetCode ServerGame<TypeGame>::launch(sf::Packet& data, size_t index)
 }
 template<typename TypeGame>
 int ServerGame<TypeGame>::getWinningPlayerId() {
-    int maxScore = -1;
     int winningPlayerId = -1;
 
     for (size_t i = 0; i < games.size(); ++i) {
-        int score = games[i].getScore(); // Supposons que chaque jeu a une méthode `getScore()`
-        std::cout << "Player " << i << " score: " << score << std::endl;
-        if (score > maxScore) {
-            maxScore = score;
+        if (games[i].getState() != 1) {
+            if (winningPlayerId != -1) {
+                return -1;
+            }
             winningPlayerId = static_cast<int>(i);
         }
     }
-
-    std::cout << "Winning player ID: " << winningPlayerId << std::endl;
     return winningPlayerId;
 }
