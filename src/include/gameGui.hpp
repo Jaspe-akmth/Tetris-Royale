@@ -102,24 +102,11 @@ public:
     void drawEndGameText(const std::string& text, const sf::Color& color) const;
 
     /**
-     * @brief Starts the game.
-     */
-    void startGame();
-
-    /**
      * @brief Handles victory conditions and returns the winner ID.
      * 
      * @return The ID of the winning player.
      */
     int handleVictory();
-
-    /**
-     * @brief Sends player input to the server.
-     * 
-     * @param input The input character.
-     * @param isFinished Reference to a boolean indicating if the game is finished.
-     */
-    void sendInputToServer(char input, bool& isFinished);
 
     /**
      * @brief Gets the color corresponding to a string name.
@@ -225,4 +212,8 @@ public:
      * @return The ID of the targeted enemy.
      */
     int getTargetedEnemy() const;
+
+
+
+    void startGame(int idPlayer, int nbPlayer, bool isPlayer, TypeGameId typeGame, std::string username);
 };

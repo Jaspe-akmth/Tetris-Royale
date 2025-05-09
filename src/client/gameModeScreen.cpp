@@ -207,8 +207,6 @@ void GameModeScreen::launchMatchmaking(sf::TcpSocket& serverGameController, sf::
                     matchmakingScreen->setGameType(typeGameId); // Transférer le mode de jeu
                 }
             }
-            //running = false; //TODO should be stopped when the game is launch not at matchmaking
-            // matchmaking(gameServer, serverDB, currentUsername, displayer, gamePort);
             packet.clear();        
         }
     }

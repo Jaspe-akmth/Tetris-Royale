@@ -136,179 +136,6 @@ int GameGui::handleVictory() {
     return winningPlayerId;
 }
 
-void GameGui::sendInputToServer(char input, bool& gameFinished) {
-    sf::Packet packet;
-    packet << "Give input" << static_cast<int>(input);
-    gameServer.send(packet);
-    packet.clear();
-
-    StatusInternetCode status;
-    if (gameServer.receive(packet) == sf::Socket::Done) {
-        packet >> status;
-
-        if (status == StatusInternetCode::END_OF_GAME) {
-            if(handleVictory() != idPlayer){
-                drawEndGameText("Game Over", sf::Color::Red);
-            }
-            else{
-                drawEndGameText("Winner", sf::Color::Green);
-            }
-            gameServer.disconnect();
-            gameFinished = true;
-        }
-    }
-    packet.clear();
-}
-
-void GameGui::startGame() {
-    std::cout << "Starting game..." << std::endl;
-    sf::Text title("Game", font, 50);
-    title.setFillColor(sf::Color::White);
-    title.setPosition(target.getSize().x / 2.f - title.getLocalBounds().width / 2.f, 50);
-
-    if (!window) {
-        std::cerr << "Invalid RenderTarget. Not a RenderWindow." << std::endl;
-        return;
-    }
-    sf::Clock dropPieceClock;
-    sf::Time dropPieceInterval = sf::seconds(1);
-
-    sf::Clock clock;
-    sf::Text chronoText;
-    chronoText.setFont(font);
-    chronoText.setCharacterSize(30);
-    chronoText.setFillColor(sf::Color::White);
-    chronoText.setPosition(10, 10);
-
-    std::cout << "chronoText position: " << chronoText.getPosition().x << ", " << chronoText.getPosition().y << std::endl;
-
-    ResourceManager::getInstance().playMusic("in-game");
-
-    bool gameFinished = false;
-    while (window->isOpen()&& !gameFinished) {
-        sf::Event event;
-        char input = -1;
-
-        if (window->pollEvent(event)) {
-            if (event.type == sf::Event::Closed){
-                gameServer.disconnect();    
-                serverDB.disconnect();
-                serverGameController.disconnect();
-                window->close();
-            }
-            else if (event.type == sf::Event::KeyPressed) {
-                if (event.key.code == sf::Keyboard::Z) input = 'z';
-                else if (event.key.code == sf::Keyboard::J) input = 'j';
-                else if (event.key.code == sf::Keyboard::K) input = 'k';
-                else if (event.key.code == sf::Keyboard::W) input = 'w' ;
-                else if (event.key.code == sf::Keyboard::Up) input = 'w';
-                else if (event.key.code == sf::Keyboard::Down) input = 's';
-                else if (event.key.code == sf::Keyboard::Left){ input = 'a';}
-                else if (event.key.code == sf::Keyboard::Right) input = 'd';
-                else if (event.key.code == sf::Keyboard::Escape) window->close();
-                else if (event.key.code == sf::Keyboard::S) input = 's';
-                else if (event.key.code == sf::Keyboard::A) input = 'a';
-                else if (event.key.code == sf::Keyboard::Q) input = 'q';
-                else if (event.key.code == sf::Keyboard::D) input = 'd';
-                else if (event.key.code == sf::Keyboard::Space) input = ' ';
-                else if (event.key.code == sf::Keyboard::M) ResourceManager::getInstance().stopMusic();
-                // When transforming to switch case do a separate for below ie THE FUCKING TUI
-                else if (event.key.code == sf::Keyboard::Num1 || event.key.code == sf::Keyboard::Numpad1) {
-                    sf::Packet packet;
-                    packet << "Execute Power" << targetedEnemyId << Power::INVERT_CTRL;
-                    gameServer.send(packet);
-                    gameServer.receive(packet);
-                }
-                else if (event.key.code == sf::Keyboard::Num2 || event.key.code == sf::Keyboard::Numpad2) {
-                    sf::Packet packet;
-                    packet << "Execute Power" << targetedEnemyId << Power::BLOCK_CTRL;
-                    gameServer.send(packet);
-                    gameServer.receive(packet);
-                }
-                else if (event.key.code == sf::Keyboard::Num3 || event.key.code == sf::Keyboard::Numpad3) {
-                    sf::Packet packet;
-                    packet << "Execute Power" << targetedEnemyId << Power::INCR_SPEED;
-                    gameServer.send(packet);
-                    gameServer.receive(packet);
-                }
-                else if (event.key.code == sf::Keyboard::Num4 || event.key.code == sf::Keyboard::Numpad4) {
-                    sf::Packet packet;
-                    packet << "Execute Power" << targetedEnemyId << Power::LIGHTNING;
-                    gameServer.send(packet);
-                    gameServer.receive(packet);
-                }
-                else if (event.key.code == sf::Keyboard::Num5 || event.key.code == sf::Keyboard::Numpad5) {
-                    sf::Packet packet;
-                    packet << "Execute Power" << targetedEnemyId << Power::FLASH;
-                    gameServer.send(packet);
-                    gameServer.receive(packet);
-                }
-                else if (event.key.code == sf::Keyboard::Num6 || event.key.code == sf::Keyboard::Numpad6) {
-                    sf::Packet packet;
-                    packet << "Execute Power" << idPlayer << Power::TRANSFORM_PIECES;
-                    gameServer.send(packet);
-                    gameServer.receive(packet);
-                }
-                else if (event.key.code == sf::Keyboard::Num7 || event.key.code == sf::Keyboard::Numpad7) {
-                    sf::Packet packet;
-                    packet << "Execute Power" << idPlayer << Power::DECR_SPEED;
-                    gameServer.send(packet);
-                    gameServer.receive(packet);
-                }
-            }
-        }
-
-        sendInputToServer(input, gameFinished);
-
-        // Check if i am the winner
-        if(handleVictory() == idPlayer && gameType != TypeGameId::Endless){
-            drawEndGameText("Winner", sf::Color::Green);
-            gameFinished = true;
-        }
-        window->clear(sf::Color::Black);
-
-        // Récupérer l'état du jeu
-        sf::Packet packet;
-        packet << "Get Game";
-        gameServer.send(packet);
-        packet.clear();
-
-        StatusInternetCode status;
-        if (gameServer.receive(packet) == sf::Socket::Done) {
-            packet >> status;
-            if (status == StatusInternetCode::SUCCESS_OK) {
-                grids.clear();
-                combos.clear();
-                scores.clear();
-                packet >> grids >> combos >> scores;
-                drawGrids(grids);
-                drawHUD(scores, combos);
-            }
-            // else if(status == StatusInternetCode::END_OF_GAME) {
-            //     drawGameOver();
-            //     gameServer.disconnect();
-            //     return;
-            // }
-        }
-
-        packet.clear();
-
-        // Processing time passed
-        sf::Time elapsed = clock.getElapsedTime();
-        int seconds = static_cast<int>(elapsed.asSeconds());
-        int minutes = seconds / 60;
-        seconds %= 60;
-        chronoText.setString("Time: " + std::to_string(minutes) + ":" + (seconds < 10 ? "0" : "") + std::to_string(seconds));
-
-        // Draw Title && Chrono 
-        window->draw(title);
-        window->draw(chronoText);
-
-        window->display();
-        sf::sleep(sf::milliseconds(10));
-    }
-}
-
 void GameGui::applyBonusInvertedControls(sf::RenderWindow& window, sf::Vector2f playerOrigin, char pressedKey) {
     // Taille réduite pour les flèches
     float arrowSize = 20.0f;
@@ -540,3 +367,199 @@ void GameGui::displayStatusPanel(sf::RenderWindow& renderWindow, const std::stri
     if (effectDuration > 0)
         drawLine(ResourceManager::getInstance().getTexture("timer"), "Duration: " + std::to_string(effectDuration) + "s", sf::Color::Cyan, 10);
 }
+
+
+
+
+
+
+void GameGui::startGame(int idPlayer, int nbPlayer, bool isPlayer, TypeGameId typeGame, std::string username){
+
+    int targetId = 0; //Shouldn't exists but ...
+    int score = 0;
+    sf::Event event;
+    bool isFlashed = false;
+
+    while(window->isOpen()) //TODO
+    {
+        window->clear();
+        char input = -1; //==ERR
+
+        sf::Packet packet;
+        packet.clear();
+        packet << "Get Game";
+        gameServer.send(packet);
+        packet.clear();
+
+        //Réception Données
+        StatusInternetCode requestStatus;
+        if (gameServer.receive(packet) == sf::Socket::Done)
+        {
+            packet >>requestStatus;
+            if (requestStatus == StatusInternetCode::SUCCESS_OK)
+            {
+                std::vector<Grid> grids;
+                std::vector<int> combos, scores;
+                packet >> grids >> combos >> scores;
+
+                drawHUD(scores, combos);
+                drawGrids(grids);
+                packet.clear();
+            }
+        }
+        if(!isPlayer)
+            continue;
+
+        //Envoi Données
+        window->pollEvent(event);
+        switch(event.type){
+            case sf::Event::KeyPressed:
+                switch(event.key.code){
+
+                    case sf::Keyboard::Q:
+                    case sf::Keyboard::A:
+                    case sf::Keyboard::Left:
+                        input = 'q';
+                        break;
+
+                    case sf::Keyboard::D:
+                    case sf::Keyboard::Right:
+                        input = 'd';
+                        break;
+
+                    case sf::Keyboard::S:
+                    case sf::Keyboard::Down:
+                        input = 's';
+                        break;
+                        //Counter ClockWise
+                    case sf::Keyboard::J:
+                    case sf::Keyboard::W:
+                        input = 'j';
+                        break;
+                        //ClockWise
+                    case sf::Keyboard::K:
+                    case sf::Keyboard::Z:
+                        input = 'k';
+                        break;
+
+                    case sf::Keyboard::Space:
+                        input = ' ';
+                        break;
+                    default:
+                        break;
+                }
+                break;
+            case sf::Event::Closed:
+                window->close();
+                break;
+            default:
+                break;
+        }
+
+        packet.clear();
+        packet << "Give input" << input;
+        gameServer.send(packet);
+        if (gameServer.receive(packet) == sf::Socket::Done)
+        {
+            packet >> requestStatus;
+            if (requestStatus == StatusInternetCode::END_OF_GAME)
+            {
+                gameServer.disconnect();
+                return;
+            }
+        }
+        packet.clear();
+
+        if(typeGame == TypeGameId::Royal)
+        {
+            packet << "Execute Power";
+            switch(event.type){
+                case sf::Event::KeyPressed:
+                    switch(event.key.code){
+                        case sf::Keyboard::N:
+                            targetId++;
+                            targetId %= nbPlayer;
+                            packet << idPlayer << 5000;
+                            break;
+                        case sf::Keyboard::P:
+                            targetId--;
+                            targetId %= nbPlayer;
+                            packet << idPlayer << 5000;
+                            break;
+
+                        case sf::Keyboard::Num1:
+                        case sf::Keyboard::Numpad1:
+                            packet << targetId << Power::INVERT_CTRL;
+                            break;
+                        case sf::Keyboard::Num2:
+                        case sf::Keyboard::Numpad2:
+                            packet << targetId << Power::BLOCK_CTRL;
+                            break;
+                        case sf::Keyboard::Num3:
+                        case sf::Keyboard::Numpad3:
+                            packet << targetId << Power::INCR_SPEED;
+                            break;
+                        case sf::Keyboard::Num4:
+                        case sf::Keyboard::Numpad4:
+                            packet << targetId << Power::LIGHTNING;
+                            break;
+                        case sf::Keyboard::Num5:
+                        case sf::Keyboard::Numpad5:
+                            packet << targetId << Power::FLASH;
+                            break;
+                        case sf::Keyboard::Num6:
+                        case sf::Keyboard::Numpad6:
+                            packet << idPlayer << Power::TRANSFORM_PIECES;
+                            break;
+                        case sf::Keyboard::Num7:
+                        case sf::Keyboard::Numpad7:
+                            packet << idPlayer << Power::DECR_SPEED;
+                            break;
+                        default:
+                            packet << idPlayer << 5000;
+                            break;
+                    }
+                    break;
+                default:
+                    packet << idPlayer << 5000;
+                    break;
+            }
+
+            gameServer.send(packet);
+            packet.clear();
+
+            gameServer.receive(packet);
+            packet >> requestStatus;
+            packet >> isFlashed;
+            packet.clear();
+        }
+        else if(typeGame == TypeGameId::Classic)
+        {
+            packet.clear();
+            packet << "Execute Power" << idPlayer << Power::ADD_ROW;
+            gameServer.send(packet);
+            packet.clear();
+            gameServer.receive(packet);
+        }
+
+        packet.clear();
+        window->display();
+        sf::sleep(sf::milliseconds(10));
+    }
+
+
+    if (nbPlayer == 1)
+    {
+        sf::Packet updatePacket;
+        updatePacket << "Update score for LB" << username << score;
+        serverDB.send(updatePacket);
+        usleep(100 * 1000);
+    }
+    window->clear();
+}
+
+
+
+
+
+

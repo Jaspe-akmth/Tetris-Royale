@@ -32,7 +32,7 @@ int main(){
             GameGui gameGui(gameServer, window, serverDB, currentUsername, serverGameController, sf::RenderStates::Default, matchmakingScreen->getIdPlayer(),
                             matchmakingScreen->getGameType());
             ResourceManager::getInstance().stopMusic();
-            gameGui.startGame();
+            gameGui.startGame(matchmakingScreen->getIdPlayer(), 2, true,matchmakingScreen->getGameType(), currentUsername);
             matchmakingScreen->setLaunchGame(false);
             screenManager.setCurrentScreen(ScreenManager::TypeScreen::MainScreen);
         } else {
